@@ -9,7 +9,7 @@
     <OutputType>WinExe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>gvtrademap_cs</RootNamespace>
-    <AssemblyName>gvtrademap_cs_</AssemblyName>
+    <AssemblyName>gvtrademap_cs</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <ApplicationIcon>gvicon.ico</ApplicationIcon>
@@ -20,7 +20,6 @@
     <TargetZone>LocalIntranet</TargetZone>
     <SignManifests>false</SignManifests>
     <SignAssembly>false</SignAssembly>
-    <RunPostBuildEvent>OnOutputUpdated</RunPostBuildEvent>
     <StartupObject>
     </StartupObject>
     <FileUpgradeFlags>
@@ -217,11 +216,14 @@
       <DesignTime>True</DesignTime>
     </Compile>
     <None Include="app.config" />
+    <None Include="README.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="app.manifest" />
     <None Include="font\NanumGothicExtraBold.ttf">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="..\tools\_deps\*.dll">
+    <None Include="..\tools\_deps\*.dll;..\tools\_deps\*.txt">
       <Link>%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -308,7 +310,9 @@
     <Content Include="map\worldmap_c.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="map\worldmap_mask.png" />
+    <Content Include="map\worldmap_mask.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="map\worldmap_r.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -376,8 +380,4 @@
   <Target Name="AfterBuild">
   </Target>
   -->
-  <PropertyGroup>
-    <PostBuildEvent>"c:\Program Files (x86)\Microsoft\ILMerge\ILMerge.exe" /targetplatform:v4,"$(MSBuildFrameworkToolsPath)" /out:gvtrademap_cs.exe $(TargetFileName) utility.dll directx.dll gvo_base.dll net.dll gvo_net_base.dll PanelManager.dll
-copy /y gvtrademap_cs_.exe.config gvtrademap_cs.exe.config</PostBuildEvent>
-  </PropertyGroup>
 </Project>

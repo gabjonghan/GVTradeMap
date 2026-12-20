@@ -1,11 +1,42 @@
-gvtrademap_csƒRƒ“ƒpƒCƒ‹‚Ì’ˆÓ–€
-Visual C# 2008‚ÅŠJ”­‚µ‚Ä‚¢‚Ü‚·B
-Visual C# 2008 Express Edition‚Å‚àƒRƒ“ƒpƒCƒ‹‚Å‚«‚Ü‚·B
+ï»¿ëŒ€í•­í•´ì‹œëŒ€Online êµì—­MAP C# í•œêµ­ì–´íŒ
 
-ƒtƒ@ƒCƒ‹ƒTƒCƒY‚ÌŠÖŒW‚Åbin\Release‚ğíœ‚µ‚Ä‚¢‚Ü‚·B
-Release‚ÅƒRƒ“ƒpƒCƒ‹‚·‚éê‡‚Íbin\Debug“à‚É‚ ‚éƒtƒHƒ‹ƒ_‚ğ‘S‚Äbin\Release‚ÉƒRƒs[‚µ‚Ä‚­‚¾‚³‚¢B
-Debug‚Å‚µ‚©ƒRƒ“ƒpƒCƒ‹‚µ‚È‚¢ê‡‚ÍƒRƒs[‚·‚é•K—v‚Í‚ ‚è‚Ü‚¹‚ñB
+ì›ì‘: cookie@Zephyros (gvtrademap_cs)
+í•œêµ­ì–´íŒ: https://github.com/gabjonghan/GVTradeMap
 
-ƒ\ƒŠƒ…[ƒVƒ‡ƒ“ƒtƒ@ƒCƒ‹‚Í
-.\gvtrademap_cs\gvtrademap_cs.sln
-‚Å‚·B
+â–  ì‹¤í–‰
+ì••ì¶•ì„ í‘¼ íŒŒì¼ì„ ëª¨ë‘ ê°™ì€ í´ë”ì— ë‘ê³  gvtrademap_cs.exe ë¥¼ ì‹¤í–‰í•˜ì‹­ì‹œì˜¤.
+.NET Framework 4.8 ì´ í•„ìš”í•©ë‹ˆë‹¤. Windows 10(1903) ì´í›„ì™€ Windows 11 ì—ëŠ” ë“¤ì–´ ìˆìŠµë‹ˆë‹¤.
+DirectX(Managed DirectX) ëŠ” ì„¤ì¹˜í•˜ì§€ ì•Šì•„ë„ ë©ë‹ˆë‹¤.
+
+â–  ì´ì „ ë²„ì „ì—ì„œ ì˜¬ë¦´ ë•Œ
+ì´ì „ í´ë”ì— ë®ì–´ì“°ë©´ ì„¤ì •(gvtrademap_cs.ini)ê³¼ temp, memo, SS í´ë”ì˜ ìë£ŒëŠ” ê·¸ëŒ€ë¡œ ë‚¨ìŠµë‹ˆë‹¤.
+ë§Œì•½ì„ ìœ„í•´ ë®ì–´ì“°ê¸° ì „ì— í´ë”ë¥¼ ë³µì‚¬í•´ ë‘ì‹­ì‹œì˜¤.
+
+â–  ê²Œì„ ìë£Œ ì¶œì²˜
+dhoSQL(https://github.com/dhosql/dhoSQL), ëŒ€í•­í•´ì‹œëŒ€ ì¸ë²¤(https://dho.inven.co.kr)
+
+â–  í•¨ê»˜ ë“¤ì–´ ìˆëŠ” ë¼ì´ë¸ŒëŸ¬ë¦¬
+SkiaSharp.dll, libSkiaSharp.dll
+  SkiaSharp-LICENSE.txt, SkiaSharp-THIRD-PARTY-NOTICES.txt ë¥¼ ë³´ì‹­ì‹œì˜¤.
+System.Memory.dll, System.Buffers.dll, System.Numerics.Vectors.dll,
+System.Runtime.CompilerServices.Unsafe.dll
+  The MIT License (MIT)
+  Copyright (c) .NET Foundation and Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

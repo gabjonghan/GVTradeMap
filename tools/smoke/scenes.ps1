@@ -47,7 +47,7 @@ public struct RECT { public int L, T, R, B; }
 [Smoke.Native]::SetProcessDPIAware() | Out-Null
 
 $App = (Resolve-Path $App).Path
-$exe = Join-Path $App "gvtrademap_cs_.exe"
+$exe = Join-Path $App "gvtrademap_cs.exe"
 $ini = Join-Path $App "gvtrademap_cs.ini"
 $perf = Join-Path $App "temp\smoke_perf.txt"
 $route = Join-Path $App "temp\searoute.txt"
@@ -63,7 +63,7 @@ $GAME_CLASS = "Greate Voyages Online Game MainFrame"
 if ([Smoke.Native]::FindWindowA($GAME_CLASS, [NullString]::Value) -ne [IntPtr]::Zero) { throw "게임이 실행 중입니다. 앱이 게임 화면을 읽으므로 종료한 뒤 다시 실행하세요." }
 $dpi = [Smoke.Native]::GetDpiForSystem()
 if ($dpi -ne $BASE_DPI) { throw "화면 배율이 $($dpi / 0.96)% 입니다. 기준 화면은 $($BASE_DPI / 0.96)% 에서 찍었습니다." }
-New-Item -ItemType Directory -Force $Out | Out-Null
+New-Item -ItemType Directory -Force $Out, (Split-Path $perf) | Out-Null
 $Out = (Resolve-Path $Out).Path
 
 function Get-Client($h) {

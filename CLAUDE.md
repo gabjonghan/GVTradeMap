@@ -9,7 +9,7 @@ Cookie Zephyros의 일본어 원본 `gvtrademap_cs`(대항해시대Online 교역
 ## 빌드
 
 - 솔루션: `gvtrademap_cs/gvtrademap_cs.sln` (앱 1개 + `library_cs` 하위 6개 프로젝트)
-- 타깃: .NET Framework **v4.8**, PlatformTarget **x86**, WinExe. 솔루션 포맷은 VS14(2015) 기준이며 원본 README는 VS2008 기준이라고 적혀 있다.
+- 타깃: .NET Framework **v4.8**, PlatformTarget **x86**, WinExe. 솔루션 포맷은 VS14(2015) 기준이다. `gvtrademap_cs/README.txt` 는 배포본에 들어가는 사용자 안내다.
 - 그리기는 SkiaSharp 4.x 를 쓴다(`library_cs/directx`. 폴더·네임스페이스 이름만 옛 이름이다). 실행 폴더에 `SkiaSharp.dll`, `libSkiaSharp.dll`(x86), `System.Memory.dll` 등 `tools/_deps` 의 DLL 이 모두 있어야 하며, 앱 csproj 가 출력 폴더로 복사한다. 빠지면 시작할 때 `Program.load_assemblies` 나 `d3d_device` 가 파일 이름을 알려 준다. Managed DirectX 는 더 이상 필요 없다.
 - 외부 패키지(SkiaSharp 등)는 `tools/deps.json` 에 버전과 SHA256 을 고정하고 `python tools/fetch_deps.py` 로 `tools/_deps`(git 제외)에 받는다. 버전을 바꾸면 `--print-hash` 로 얻은 값을 적는다.
 
@@ -22,12 +22,11 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
 
 대신 **컴파일 검사**는 가능하다: dotnet SDK 의 Roslyn(`C:\Program Files\dotnet\sdk\<ver>\Roslyn\bincore\csc.dll`)으로 각 csproj 의 `Compile` 목록을 의존 순서(utility → PanelManager → net → gvo_base → directx → gvo_net_base → 앱)대로 `-nostdlib+ -langversion:7.3 -platform:x86 -define:DEBUG;TRACE -unsafe+`, 참조는 `Framework\v4.0.30319\*.dll` 과 `tools/_deps/*.dll` 로 넘기면 된다. resx 는 처리되지 않으므로 "컴파일 확인"이지 "빌드 확인"이 아니다. 만든 `gvo_base.dll` 등은 작은 콘솔 프로그램(x86)으로 DB 로딩·매칭을 실제 실행해 볼 수 있다. 소스의 C# 버전은 7.3 까지 쓸 수 있다.
 
-**csproj 검사**도 가능하다. csproj 나 참조를 고쳤으면 저장소 사본에서 `dotnet msbuild gvtrademap_cs/gvtrademap_cs.csproj -p:Configuration=Release -p:Platform=AnyCPU -p:FrameworkPathOverride=C:/Windows/Microsoft.NET/Framework/v4.0.30319 -p:PostBuildEvent= -p:GenerateManifests=false -p:SignManifests=false -p:GenerateResourceUsePreserializedResources=true` 를 돌린다. 앱 csproj 사본에는 dotnet SDK 폴더의 `System.Resources.Extensions.dll` 참조를 더해야 한다(dotnet 판 MSBuild 만의 요구라 저장소에는 넣지 않는다). `build_run.py` 는 csproj 의 `LangVersion` 등을 보지 않으므로 이 검사에서만 드러나는 오류가 있다. 이렇게 만든 exe 는 리소스 형식 때문에 실행되지 않는다(라이브러리 DLL 은 `build_run.py` 결과에 끼워 돌려 볼 수 있다). 사본은 한글 파일명이 빠지지 않게 `git -c core.quotepath=off ls-files` 로 만든다.
+**csproj 검사**도 가능하다. csproj 나 참조를 고쳤으면 저장소 사본에서 `dotnet msbuild gvtrademap_cs/gvtrademap_cs.csproj -p:Configuration=Release -p:Platform=AnyCPU -p:FrameworkPathOverride=C:/Windows/Microsoft.NET/Framework/v4.0.30319 -p:GenerateManifests=false -p:SignManifests=false -p:GenerateResourceUsePreserializedResources=true` 를 돌린다. 앱 csproj 사본에는 dotnet SDK 폴더의 `System.Resources.Extensions.dll` 참조를 더해야 한다(dotnet 판 MSBuild 만의 요구라 저장소에는 넣지 않는다). `build_run.py` 는 csproj 의 `LangVersion` 등을 보지 않으므로 이 검사에서만 드러나는 오류가 있다. 이렇게 만든 exe 는 리소스 형식 때문에 실행되지 않는다(라이브러리 DLL 은 `build_run.py` 결과에 끼워 돌려 볼 수 있다). 사본은 한글 파일명이 빠지지 않게 `git -c core.quotepath=off ls-files` 로 만든다.
 
 그 밖의 빌드 관련 사실:
-- 포스트빌드에서 ILMerge(`c:\Program Files (x86)\Microsoft\ILMerge\ILMerge.exe`)로 `gvtrademap_cs_.exe` + 각 DLL을 `gvtrademap_cs.exe` 하나로 합친다. ILMerge가 없으면 이 단계만 실패하고 산출물은 `gvtrademap_cs_.exe` + DLL들로 남는다.
+- 배포본은 exe 하나가 아니라 `gvtrademap_cs.exe` + DLL 폴더다(ILMerge 는 2026-12 에 없앴다). `python tools/build_run.py <빈 폴더> --release` 가 최적화 빌드와 zip 을 만든다. 이때 데이터 파일은 csproj 의 `CopyToOutputDirectory` 항목만 넣으므로, 런타임에 읽는 파일을 추가하면 csproj 에도 넣을 것(옵션 없는 빌드는 폴더째 복사해서 빠진 것이 드러나지 않는다).
 - 아이콘 그림은 png 다(`map/gv_pics20.png`, `library_cs/directx/image/systemfont_8x16_ui_gothic.png`). dds 를 받으면 `tools/dds_to_png.py` 로 바꾼다.
-- Release로 빌드할 때는 `bin\Debug` 안의 데이터 폴더들을 `bin\Release`로 복사해야 한다(원본 `gvtrademap_cs/README.txt`).
 - 단위 테스트는 `tests/render_tests`(프레임워크 없음). `python tools/build_run.py <출력 폴더> --tests` 로 빌드·실행하며 종료 코드가 실패 수다. 나머지는 실제 실행과 아래 화면 비교로 확인한다.
 - 화면 비교: `pwsh tools/smoke/scenes.ps1 -App <build_run 출력> -Out <폴더>` 가 정해진 장면 12개와 프레임 시간을 찍고, `python tools/smoke/compare.py tools/smoke/baseline <폴더> --strict --check-seam --out <폴더>` 가 기준 화면과 비교한다(Pillow 필요). 마우스·키보드 입력을 쓰지 않으므로 사용자가 PC 를 쓰는 중에도 돌릴 수 있다. 화면 배율 150% 에서만 돌고, 교역MAP 이 이미 떠 있으면 중단한다. 앱의 `--perf-log`, `--fixed-time`, `--ignore-mouse` 인자(`Utility.smoke_option`)는 이 검증 전용이다. 장소·품목 데이터를 바꾸면 기준 화면도 다시 찍어 함께 커밋한다.
 - 실행 확인 시 주의: 입력은 자체 루프로 처리되어 합성 클릭(`orca computer click`)은 메뉴를 띄우지 못한다. 실제 입력(`mouse_event`)을 쓴다. 지도 메뉴는 기본 설정에서 **Ctrl+우클릭**이다(`compatible_windows_rclick`). 게임 화면 캡처(좌표·일수·나침반 인식, 배 그리기)는 `tools/smoke/fake_game.ps1` 이 띄우는 가짜 게임 창으로 시험한다(scenes.ps1 의 `ship` 장면). 실제 게임의 글꼴·화면 배율과 맞는지는 게임이 있어야 확인된다. 실제 입력은 맨 앞 창으로 가므로 사용자가 PC 를 쓰는 중이면 다른 창에 들어갈 수 있다. 입력 전에 앱이 맨 앞인지 확인할 것.

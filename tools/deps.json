@@ -13,7 +13,9 @@
       "version": "4.159.0",
       "sha256": "a0cdf3230afccac5200eb4a982c9dfb203b599606e07a307f5554f98cc876b74",
       "files": [
-        "runtimes/win-x86/native/libSkiaSharp.dll"
+        "runtimes/win-x86/native/libSkiaSharp.dll",
+        "LICENSE.txt > SkiaSharp-LICENSE.txt",
+        "THIRD-PARTY-NOTICES.txt > SkiaSharp-THIRD-PARTY-NOTICES.txt"
       ]
     },
     {

@@ -193,13 +193,22 @@
 - [ ] (해당 없음) **Step 7(조건부):** 16ms를 넘으면 호스트를 `SKGLControl` 로 바꾸고 Step 6 재측정. 그래도 넘으면 이름·아이콘 묶음을 `SKPicture` 캐시로 만들어 재측정하고 결과를 기록.
 - [x] **Step 8: Commit** `git commit -m "앱을 SkiaSharp 그리기 계층에 연결하고 MDX 참조 제거"`
 
-### Task 7: 정리와 배포
+### Task 7: 정리와 배포 (완료, 2026-12-20)
+
+**계획과 달라진 점:**
+- ILMerge 를 없애면서 실행 파일 이름을 `gvtrademap_cs_.exe` 에서 배포 이름 `gvtrademap_cs.exe` 로 바꿨다.
+- Visual Studio 없이 배포본을 만들 수 있게 `build_run.py --release` 를 넣었다.
+- 정식 빌드에서 `map/worldmap_mask.png`(해역 표시)가 빠지던 것을 고쳤다.
+- SkiaSharp 라이선스 파일을 함께 배포한다.
+
+**확인 결과:** 배포 zip 을 새 폴더에 풀어 12장면 0.000%, 프레임 시간 6.401 ms, 수명·DLL 누락 시험 통과. csproj 를 MSBuild 로 빌드한 폴더에도 배포본의 파일이 모두 있음. DirectX 관련 파일 없음. Managed DirectX 가 없는 PC, Visual Studio, 실제 게임에서는 확인하지 못함.
+
 
 **Files:**
 - Delete: `gvtrademap_cs/app.config` 의 레거시 활성화 줄, `gvtrademap_cs/form/assembly_load_error_form*`(사용처 없으면), ILMerge 포스트빌드
 - Modify: `CLAUDE.md`(빌드·그래픽·아이콘 칸·검증 절차), `gvtrademap_cs/README.txt`, `def.cs`(`VERSION`, `WINDOW_TITLE`), `version.dat`
 
-- [ ] **Step 1:** 레거시 활성화와 ILMerge 제거 → 빌드·`render_tests` 통과·`scenes.ps1` 비교 통과.
-- [ ] **Step 2:** 깨끗한 Windows(DirectX End-User Runtime 미설치) 가정 확인: 출력 폴더에 `d3dx9`·MDX DLL이 없고, 실행에 필요한 것이 exe·관리 DLL·`libSkiaSharp.dll`·데이터 폴더뿐인지 목록으로 확인.
-- [ ] **Step 3:** 문서 갱신, 버전 올림(`def.VERSION` 다음 번호, `version.dat` 1행 같게, 2행에 "그래픽 엔진을 SkiaSharp로 교체, DirectX 런타임 설치 불필요").
-- [ ] **Step 4: Commit** `git commit -m "MDX 잔재 정리, 문서·버전 갱신"` 후 `kr-feature-port`(또는 머지 후 master) 대상 PR 생성.
+- [x] **Step 1:** 레거시 활성화와 ILMerge 제거 → 빌드·`render_tests` 통과·`scenes.ps1` 비교 통과.
+- [x] **Step 2:** 깨끗한 Windows(DirectX End-User Runtime 미설치) 가정 확인: 출력 폴더에 `d3dx9`·MDX DLL이 없고, 실행에 필요한 것이 exe·관리 DLL·`libSkiaSharp.dll`·데이터 폴더뿐인지 목록으로 확인.
+- [x] **Step 3:** 문서 갱신, 버전 올림(`def.VERSION` 다음 번호, `version.dat` 1행 같게, 2행에 "그래픽 엔진을 SkiaSharp로 교체, DirectX 런타임 설치 불필요").
+- [x] **Step 4: Commit** `git commit -m "MDX 잔재 정리, 문서·버전 갱신"` 후 `kr-feature-port`(또는 머지 후 master) 대상 PR 생성.

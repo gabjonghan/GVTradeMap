@@ -11,20 +11,14 @@ namespace gvtrademap_cs
 	{
 		/// <summary>
 		/// 실행에 필요한 DLL 을 모두 읽을 수 있는지 확인한다
-		/// SkiaSharp 는 directx.dll 만 참조한다. ILMerge 로 합친 exe 에는 directx.dll 이 없고 exe 자신이 참조한다
+		/// SkiaSharp 는 directx.dll 만 참조하고, System.Memory 등은 SkiaSharp 만 참조한다
 		/// </summary>
 		static bool load_assemblies(out AssemblyName error_ass)
 		{
 			if(!Useful.LoadReferencedAssembly(Assembly.GetExecutingAssembly(), out error_ass))	return false;
 
 			foreach(string name in new string[]{ "directx", "SkiaSharp" }){
-				Assembly	ass;
-				try{
-					ass	= Assembly.Load(name);
-				}catch(System.IO.FileNotFoundException){
-					continue;
-				}
-				if(!Useful.LoadReferencedAssembly(ass, out error_ass))	return false;
+				if(!Useful.LoadReferencedAssembly(Assembly.Load(name), out error_ass))	return false;
 			}
 			return true;
 		}
