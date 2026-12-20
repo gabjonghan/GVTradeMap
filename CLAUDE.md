@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 
-Cookie Zephyros의 일본어 원본 `gvtrademap_cs`(대항해시대Online 교역MAP C#)를 한국어판 게임에 맞게 포크·현지화한 저장소다. Windows Forms 셸 위에서 Managed DirectX 1.1로 세계지도를 그리는 오버레이 도구로, 게임 클라이언트 창을 화면 캡처해 자기 배의 위치·방향을 읽고, 채팅 로그를 파싱해 해역 변동 등을 추적한다.
+Cookie Zephyros의 일본어 원본 `gvtrademap_cs`(대항해시대Online 교역MAP C#)를 한국어판 게임에 맞게 포크·현지화한 저장소다. Windows Forms 셸 위에서 SkiaSharp(CPU)로 세계지도를 그리는 오버레이 도구로, 게임 클라이언트 창을 화면 캡처해 자기 배의 위치·방향을 읽고, 채팅 로그를 파싱해 해역 변동 등을 추적한다.
 
 ## 빌드
 
 - 솔루션: `gvtrademap_cs/gvtrademap_cs.sln` (앱 1개 + `library_cs` 하위 6개 프로젝트)
 - 타깃: .NET Framework **v4.8**, PlatformTarget **x86**, WinExe. 솔루션 포맷은 VS14(2015) 기준이며 원본 README는 VS2008 기준이라고 적혀 있다.
-- 필수 의존: **Managed DirectX 1.1**(`C:\Windows\Microsoft.NET\DirectX for Managed Code\`). 없으면 실행 시 `assembly_load_error_form`이 뜬다. CLR 2.0 용 혼합 어셈블리라 `app.config` 의 `useLegacyV2RuntimeActivationPolicy="true"` 가 있어야 읽힌다. 즉 **exe 옆에 `.config` 가 반드시 있어야 한다**(SkiaSharp 로 바꾸면 없앤다. `docs/superpowers/plans/2026-11-09-skiasharp-migration.md`).
-- 외부 패키지(SkiaSharp 등, 아직 앱에서 쓰지 않음)는 `tools/deps.json` 에 버전과 SHA256 을 고정하고 `python tools/fetch_deps.py` 로 `tools/_deps`(git 제외)에 받는다. 버전을 바꾸면 `--print-hash` 로 얻은 값을 적는다.
+- 그리기는 SkiaSharp 4.x 를 쓴다(`library_cs/directx`). 실행 폴더에 `SkiaSharp.dll`, `libSkiaSharp.dll`(x86), `System.Memory.dll` 등 `tools/_deps` 의 DLL 이 모두 있어야 한다. 앱 csproj 의 MDX 참조, 시작할 때의 MDX 확인, `useLegacyV2RuntimeActivationPolicy` 는 아직 남아 있고 작업 6 에서 지운다(`docs/superpowers/plans/2026-11-09-skiasharp-migration.md`).
+- 외부 패키지(SkiaSharp 등)는 `tools/deps.json` 에 버전과 SHA256 을 고정하고 `python tools/fetch_deps.py` 로 `tools/_deps`(git 제외)에 받는다. 버전을 바꾸면 `--print-hash` 로 얻은 값을 적는다.
 
 ```powershell
 # Visual Studio가 있을 때
@@ -20,11 +20,11 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
 
 현재 개발 머신 상태(확인함): Visual Studio·Windows SDK가 설치돼 있지 않아 `C:\Windows\Microsoft.NET\Framework\v4.0.30319\MSBuild.exe`로 빌드하면 `utility.csproj`에서 **MSB3091 (resgen.exe 없음)**으로 실패한다. 빌드하려면 VS 또는 Windows SDK 7.0A(NetFx35 Tools)가 필요하다. 대신 `python tools/build_run.py <출력 폴더>` 로 resx 까지 묶어 **실제로 실행되는 앱**을 만들 수 있다(dotnet SDK 의 Roslyn + CLR 4, ILMerge 없음). UI·데이터를 고쳤으면 이 앱을 띄워 확인할 것. 파서만 따로 돌린 결과나 컴파일 통과를 "앱에서 된다"로 보고하지 말 것.
 
-대신 **컴파일 검사**는 가능하다: dotnet SDK 의 Roslyn(`C:\Program Files\dotnet\sdk\<ver>\Roslyn\bincore\csc.dll`)으로 각 csproj 의 `Compile` 목록을 의존 순서(utility → PanelManager → net → gvo_base → directx → gvo_net_base → 앱)대로 `-nostdlib+ -langversion:7.3 -platform:x86 -define:DEBUG;TRACE -unsafe+`, 참조는 `Framework\v4.0.30319\*.dll` 과 MDX 1.1 DLL(Direct3DX 만 1.0.2911.0, 나머지 1.0.2902.0)로 넘기면 된다. resx 는 처리되지 않으므로 "컴파일 확인"이지 "빌드 확인"이 아니다. 만든 `gvo_base.dll` 등은 작은 콘솔 프로그램(x86)으로 DB 로딩·매칭을 실제 실행해 볼 수 있다. 소스의 C# 버전은 7.3 까지 쓸 수 있다.
+대신 **컴파일 검사**는 가능하다: dotnet SDK 의 Roslyn(`C:\Program Files\dotnet\sdk\<ver>\Roslyn\bincore\csc.dll`)으로 각 csproj 의 `Compile` 목록을 의존 순서(utility → PanelManager → net → gvo_base → directx → gvo_net_base → 앱)대로 `-nostdlib+ -langversion:7.3 -platform:x86 -define:DEBUG;TRACE -unsafe+`, 참조는 `Framework\v4.0.30319\*.dll` 과 MDX 1.1 DLL(Direct3DX 만 1.0.2911.0, 나머지 1.0.2902.0), `tools/_deps/*.dll` 로 넘기면 된다. resx 는 처리되지 않으므로 "컴파일 확인"이지 "빌드 확인"이 아니다. 만든 `gvo_base.dll` 등은 작은 콘솔 프로그램(x86)으로 DB 로딩·매칭을 실제 실행해 볼 수 있다. 소스의 C# 버전은 7.3 까지 쓸 수 있다.
 
 그 밖의 빌드 관련 사실:
 - 포스트빌드에서 ILMerge(`c:\Program Files (x86)\Microsoft\ILMerge\ILMerge.exe`)로 `gvtrademap_cs_.exe` + 각 DLL을 `gvtrademap_cs.exe` 하나로 합친다. ILMerge가 없으면 이 단계만 실패하고 산출물은 `gvtrademap_cs_.exe` + DLL들로 남는다.
-- 셰이더는 자동 빌드되지 않는다. `library_cs/directx/fx/sprite.fx`를 고치면 같은 폴더의 `fxc_cnv.bat`(fxc `/Tfx_2_0`)를 직접 돌려 `sprite.fxo`를 갱신해야 한다. `.fxo`는 directx 어셈블리에 `directx.fx.sprite.fxo`로 임베드된다.
+- 아이콘 그림은 png 다(`map/gv_pics20.png`, `library_cs/directx/image/systemfont_8x16_ui_gothic.png`). dds 를 받으면 `tools/dds_to_png.py` 로 바꾼다.
 - Release로 빌드할 때는 `bin\Debug` 안의 데이터 폴더들을 `bin\Release`로 복사해야 한다(원본 `gvtrademap_cs/README.txt`).
 - 단위 테스트는 `tests/render_tests`(프레임워크 없음). `python tools/build_run.py <출력 폴더> --tests` 로 빌드·실행하며 종료 코드가 실패 수다. 나머지는 실제 실행과 아래 화면 비교로 확인한다.
 - 화면 비교: `pwsh tools/smoke/scenes.ps1 -App <build_run 출력> -Out <폴더>` 가 정해진 장면 12개와 프레임 시간을 찍고, `python tools/smoke/compare.py tools/smoke/baseline <폴더> --strict --check-seam --out <폴더>` 가 기준 화면과 비교한다(Pillow 필요). 마우스·키보드 입력을 쓰지 않으므로 사용자가 PC 를 쓰는 중에도 돌릴 수 있다. 화면 배율 150% 에서만 돌고, 교역MAP 이 이미 떠 있으면 중단한다. 앱의 `--perf-log`, `--fixed-time`, `--ignore-mouse` 인자(`Utility.smoke_option`)는 이 검증 전용이다. 장소·품목 데이터를 바꾸면 기준 화면도 다시 찍어 함께 커밋한다.
@@ -38,12 +38,12 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
 
 ### 두 개의 중심 객체
 
-- `gvt_lib` (`lib.cs`) — `d3d_device`, `LoopXImage`(지도), `icons`, `nameTexture`, `GlobalSettings`, `IniProfileSetting`, `KeyAssignManager`를 묶은 공용 컨테이너. Dispose 순서가 중요하며 **D3D 디바이스를 가장 마지막에 해제**해야 한다. 키 할당 항목은 `gvt_lib.init_key_assign()`에 `KeyFunction` enum과 1:1로 등록된다 — 기능을 추가하려면 enum과 이 메서드, 그리고 처리부(`process_cnd_key`)를 함께 건드려야 한다.
+- `gvt_lib` (`lib.cs`) — `d3d_device`, `LoopXImage`(지도), `icons`, `nameTexture`, `GlobalSettings`, `IniProfileSetting`, `KeyAssignManager`를 묶은 공용 컨테이너. Dispose 순서가 중요하며 **그리기 장치(`d3d_device`)를 가장 마지막에 해제**해야 한다. 키 할당 항목은 `gvt_lib.init_key_assign()`에 `KeyFunction` enum과 1:1로 등록된다 — 기능을 추가하려면 enum과 이 메서드, 그리고 처리부(`process_cnd_key`)를 함께 건드려야 한다.
 - `GvoDatabase` (`database/database.cs`) — 도메인 데이터/서비스 집합(`GvoWorldInfo`, `SeaRoutes`, `ShareRoutes`, `WebIcons`, `gvo_chat`, `map_mark`, `ItemDatabaseCustom`, `ShipPartsDataBase`, `sea_area`, `speed_calculator` 등). 생성자에서 대부분의 DB 파일을 읽고, `WriteSettings()`에서 사용자 데이터를 되쓴다.
 
 ### UI가 두 겹이다
 
-- `window/` 아래의 `item_window`, `setting_window`, `info_windows`는 WinForms 컨트롤이 **아니라** `library_cs/directx/d3d_window.cs`의 `d3d_windows.window`를 상속한 D3D 자체 렌더링 윈도우다. 좌표 히트 테스트, 최소화, 툴팁까지 직접 구현돼 있다.
+- `window/` 아래의 `item_window`, `setting_window`, `info_windows`는 WinForms 컨트롤이 **아니라** `library_cs/directx/d3d_window.cs`의 `d3d_windows.window`를 상속한 자체 렌더링 윈도우다. 좌표 히트 테스트, 최소화, 툴팁까지 직접 구현돼 있다.
 - 진짜 WinForms 대화상자는 `gvtrademap_cs/form/`에 있다(`find_form2`, `sea_routes_form2`, `setting_form2`, `map_mark_form` 등). 파일명에 `2`가 붙은 쪽이 현행이고, 접미사 없는 구버전(`setting_form.cs`, `sea_routes_form.cs`)과 `draw_setting_form.cs`, `version_form.cs`, `error_form.cs`는 디스크에만 남아 있을 뿐 csproj의 Compile 목록에서 빠진 잔재다(빌드에 포함되지 않음) — **파일을 고치기 전에 csproj에 실제로 포함돼 있는지 먼저 확인**할 것.
 
 ### 좌표계
@@ -55,7 +55,7 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
 
 ### 스레드
 
-`gvtrademap_cs_form`이 지도 로드/정보 로드/항로 공유/채팅 로그 분석용 백그라운드 스레드를 각각 띄우고 `m_exit_thread_event`(ManualResetEvent)로 종료를 통보한다. `is_load` 중에는 `update_main_window_load()`가 진행률 화면만 그린다. 백그라운드에서 D3D 리소스를 만지지 말 것.
+`gvtrademap_cs_form`이 지도 로드/정보 로드/항로 공유/채팅 로그 분석용 백그라운드 스레드를 각각 띄우고 `m_exit_thread_event`(ManualResetEvent)로 종료를 통보한다. `is_load` 중에는 `update_main_window_load()`가 진행률 화면만 그린다. 백그라운드에서 그리지 말 것(텍스쳐를 만드는 것은 된다).
 
 ### 게임 클라이언트 연동
 
@@ -72,7 +72,7 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
 - `cityinfos.xml` — 도시별 교역품/가격, `item_db.txt` — CSV(`id,상태,분류,이름,설명`, UTF-8 BOM), `itemtype_db.xml`, `ShipParts.xml`, `webicons.txt`, `domaininfo.xml`
 - 데이터 간 이름 일치가 기능의 전제다: `cityinfos.xml`·`itemtype_db.xml`·`ShipParts.xml` 의 아이템명은 `item_db.txt` 의 이름으로 조회된다(`ItemDatabase.Find` — 정확 일치 → `m_ajust_name_list` → 띄어쓰기·괄호·♂♀ 무시 비교). 이름을 고칠 때는 `item_db.txt` 표기를 기준으로 할 것. `item_db.txt` 의 분류명(3열, 옛 형식은 2열)은 `gvo_item_database.cs` 의 switch 와 1:1이므로 바꾸면 카테고리 판정이 깨진다.
 - `ShipParts.xml` 의 `PartsType`/`ShipSizeType` 값은 `ShipPartsDataBase` 의 한국어 키워드("선체","돛","대포","병기" / "소형","중형","대형","전부","중형, 대형")와 정확히 같아야 한다. 해석 실패 시 조용히 기본값(Hull/All)이 된다.
-- 아이콘 칸을 추가하려면 `map/gv_pics20.dds`(DXT1, 256×256)의 빈 칸을 쓰고 `icons.cs` 의 `icon_index` 끝과 `add_rects()` 끝에 같은 순서로 넣는다. `.pdn` 원본에는 주점 종업원 아이콘(144,128)이 없다.
+- 아이콘 칸을 추가하려면 `map/gv_pics20.png`(256×256, 투명도는 0 또는 255)의 빈 칸을 쓰고 `icons.cs` 의 `icon_index` 끝과 `add_rects()` 끝에 같은 순서로 넣는다. `.pdn` 원본에는 주점 종업원 아이콘(144,128)이 없다.
 - `cityinfos.xml` 의 그룹명은 `world_info.cs` 의 `m_group_name_tbl` 과 정확히 같아야 한다. 다르면 그 그룹은 통째로 읽히지 않는다.
 - `worldinfos.xml` 의 `url_index` 는 인벤 지리 DB 의 code 다(원본의 일본 사이트 번호에서 교체). 인벤에 없는 장소는 `-1`.
 - 장소명은 한국 서버 표기를 따른다: dhoSQL 과 인벤 지리 DB 를 본다. `worldinfos.xml` 과 `cityinfos.xml` 의 이름은 정확히 같아야 하고(다르면 품목이 조용히 버려짐), 같은 이름이 두 번 있으면 안 된다.
@@ -85,7 +85,7 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
 
 ### library_cs
 
-`directx`(D3D 래퍼, 스프라이트, 폰트, 자체 윈도우 시스템), `utility`(ini, 키 할당, 스크린 캡처, win32 래퍼), `gvo_base`(게임 특화 파싱·DB 베이스), `net`/`gvo_net_base`(TCP), `PanelManager`. **`useful_win32`는 솔루션에 포함되지 않은 레거시**로 `utility`가 대체했다.
+`directx`(SkiaSharp 그리기 래퍼, 스프라이트, 폰트, 자체 윈도우 시스템), `utility`(ini, 키 할당, 스크린 캡처, win32 래퍼), `gvo_base`(게임 특화 파싱·DB 베이스), `net`/`gvo_net_base`(TCP), `PanelManager`. **`useful_win32`는 솔루션에 포함되지 않은 레거시**로 `utility`가 대체했다.
 
 `utility/IIni.cs`, `utility/EnumParser*.cs`, `gvo_base/ShipPartsDataBase.cs`는 배포된 exe에서 역컴파일해 복원한 파일이다(헤더에 `Assembly location:` 주석이 남아 있음). 스타일이 다른 것은 의도된 것이 아니라 출처 때문이다.
 
@@ -97,8 +97,11 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
   - `library_cs/utility/useful.cs`, `library_cs/directx/d3d_device.cs` 의 `"メイリオ"` — Windows 폰트 이름(Meiryo)이라 바꾸면 폰트를 찾지 못한다.
   - `library_cs/utility/SFMT.cs`, `RandomBase.cs` — 제3자 라이브러리(Copyright © Rei HOBARA 2007), Shift-JIS 인코딩. 손대지 말 것.
 - **네이밍**: 필드는 `m_` 접두사, 메서드·지역변수는 snake_case가 다수(일본어 원본 스타일). 새 코드도 주변 파일 스타일을 따를 것.
-- **그리기는 `d3d_device` 를 거친다**: 앱(`gvtrademap_cs/`)에서 `Microsoft.DirectX` 를 직접 쓰지 않는다(SkiaSharp 교체 준비). 텍스쳐는 `gv_texture`(`CreateTexture`/`CreateRenderTexture`), 텍스쳐에 그리기는 `BeginRenderTo`/`EndRenderTo`(겹쳐 쓸 수 있다), 깊이·합성은 `SetDepthTest`/`SetAdditiveBlend`, 반복해서 그리는 아이콘·이름은 `gv_sprite_batch` + `sprites.DrawBatch` 를 쓴다.
-- **셰이더 미지원 폴백**: `d3d_sprite`의 `m_effect`가 `null`일 수 있다. 이 처리는 라이브러리 안(`d3d_sprite`)에만 둔다. `NOUSE_SHADER` 를 정의해 빌드하면 이 경로를 시험할 수 있다.
+- **그리기는 `d3d_device` 를 거친다**: 앱(`gvtrademap_cs/`)에서 SkiaSharp 를 직접 쓰지 않는다. 텍스쳐는 `gv_texture`(`CreateTexture`/`CreateRenderTexture`), 텍스쳐에 그리기는 `BeginRenderTo`/`EndRenderTo`(겹쳐 쓸 수 있다), 깊이·합성은 `SetDepthTest`/`SetAdditiveBlend`, 반복해서 그리는 아이콘·이름은 `gv_sprite_batch` + `sprites.DrawBatch` 를 쓴다.
+- **깊이(z)**: SkiaSharp 에는 깊이 버퍼가 없다. 깊이 판정이 켜져 있으면 그리기를 모아 두었다가 먼 것(z 가 큰 것)부터 그리고, 같으면 나중에 호출한 것이 앞이다. `DrawText` 와 `line.Draw` 는 z = 0(맨 앞)이다. 그리기를 모아 둔 동안 텍스쳐를 `Dispose` 하지 말 것.
+- **글자**: `gv_font` 가 GDI 로 글자의 농도 그림을 만들어 쓴다(글꼴에 없는 글자를 Windows 가 이어 주기 때문). 같은 문자열은 그림을 다시 쓴다.
+- **스프라이트 배율**: 가로와 세로 배율이 다르면 `ArgumentException` 이 난다(`DrawAtlas` 가 지원하지 않음).
+- **창 배경을 지우지 않는다**: 메인 창의 `OnPaintBackground` 를 되살리면 다시 그릴 때마다 회색으로 깜빡인다.
 - **버전 문자열**: 릴리스 시 `def.VERSION`(정수)과 `def.WINDOW_TITLE`, 저장소 루트 `version.dat`(1행째 = 새 VERSION, 2행째 이후 = 업데이트 내용)을 함께 갱신한다. `version.dat` 은 master 에 올라가야 사용자에게 보인다.
 - **알려진 quirk**: `gvtrademap_cs.csproj`의 `utility` ProjectReference GUID가 `{154900C4-...}`(= `useful_win32`의 GUID)로 잘못 적혀 있다. 실제 `utility.csproj`는 `{793B3A37-...}`다. 경로 기준으로는 정상 빌드되므로 굳이 손대지 말고, "고친다"며 `useful_win32`를 참조하게 만들지 말 것.
 - **데이터 커밋**: `database/` 갱신은 커뮤니티 기여자(백지훈, Seyren, 데이셔넬 등)가 제공한 자료를 반영하는 작업이다. 커밋 메시지에 출처를 남기는 관례가 있고, 스키마는 유지한 채 값만 갱신한다. 2026-10 의 일본어 잔재 정리는 인벤 대항해시대 DB(dho.inven.co.kr — robots 허용, 요청 간격을 둘 것), 직접 번역을 출처로 했다.

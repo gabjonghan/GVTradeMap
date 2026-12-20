@@ -9,6 +9,8 @@ TESTS = "--tests" in sys.argv
 os.makedirs(OBJ, exist_ok=True)
 FW = "C:/Windows/Microsoft.NET/Framework/v4.0.30319/"
 MDX = "C:/Windows/Microsoft.NET/DirectX for Managed Code/"
+DEPS = R + "/tools/_deps"        # fetch_deps.py 가 받아 둔 SkiaSharp 등
+assert os.path.exists(DEPS + "/SkiaSharp.dll"), "먼저 python tools/fetch_deps.py 를 실행하세요"
 CSC = glob.glob("C:/Program Files/dotnet/sdk/*/Roslyn/bincore/csc.dll")[0]
 BASE = ["-nologo", "-nostdlib+", "-noconfig", "-langversion:7.3", "-platform:x86"]
 
@@ -44,6 +46,8 @@ def class_of(cs):
 
 P = ["library_cs/utility/utility", "library_cs/PanelManager/PanelManager", "library_cs/net/net", "library_cs/gvo_base/gvo_base", "library_cs/directx/directx", "library_cs/gvo_net_base/gvo_net_base", "gvtrademap_cs/gvtrademap_cs"]
 built = []
+for f in glob.glob(DEPS + "/*.dll"):
+    shutil.copy(f, O)
 if TESTS:
     P = P[:-1]
 for p in P:
@@ -60,6 +64,8 @@ for p in P:
     for r in refs:
         if r.startswith("Microsoft.DirectX"):
             a.append("-r:%s%s/%s.dll" % (MDX, "1.0.2911.0" if r.endswith("3DX") else "1.0.2902.0", r))
+        elif os.path.exists("%s/%s.dll" % (DEPS, r)):
+            a.append("-r:%s/%s.dll" % (DEPS, r))
         else:
             a.append("-r:%s%s.dll" % (FW, r))
     a += ["-r:" + b for b in built]
@@ -94,7 +100,7 @@ for p in P:
 if TESTS:
     src = sorted(glob.glob(R + "/tests/render_tests/*.cs"))
     a = BASE + ["-define:DEBUG;TRACE", "-target:exe", "-out:" + O + "/render_tests.exe"]
-    a += ["-r:" + FW + x + ".dll" for x in ("mscorlib", "System", "System.Drawing", "System.Windows.Forms")] + ["-r:" + b for b in built] + src
+    a += ["-r:" + FW + x + ".dll" for x in ("mscorlib", "System", "System.Core", "System.Drawing", "System.Windows.Forms")] + ["-r:" + b for b in built] + src
     rc, errs = run(a)
     print("render_tests exit", rc, "errors", len(errs))
     for l in errs[:8]:

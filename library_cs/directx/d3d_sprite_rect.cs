@@ -8,7 +8,6 @@
  using
 ---------------------------------------------------------------------------*/
 using Utility;
-using Microsoft.DirectX.Direct3D;
 using System.Collections.Generic;
 using System;
 using System.Drawing;
@@ -112,14 +111,11 @@ namespace directx {
 
 		/*-------------------------------------------------------------------------
 		 파일명으로부터 구축
-		 통상 DDS 파일을 사용할 것
-
-		 2의 거듭제곱이 아닌 경우 강제로 2의 거듭제곱으로 변환되므로 주의
-		 2의 제곱으로 그림을 만들것
+		 png 파일을 사용할 것
 		---------------------------------------------------------------------------*/
 		public d3d_sprite_rects(d3d_device device, string fname) {
 			try {
-				m_texture = new gv_texture(TextureLoader.FromFile(device.device, fname));
+				using (FileStream stream = File.OpenRead(fname)) m_texture = gv_texture.Load(stream);
 				m_texture_size = m_texture.size;
 			} catch {
 				m_texture = null;
@@ -132,14 +128,11 @@ namespace directx {
 		/*-------------------------------------------------------------------------
 		 Stream을 사용
 		 내장 리소스로부터 만들때
-		 통상 DDS 파일을 사용할 것
-
-		 2의 거듭제곱이 아닌 경우 강제로 2의 거듭제곱으로 변환되므로 주의
-		 2의 제곱으로 그림을 만들것
+		 png 파일을 사용할 것
 		---------------------------------------------------------------------------*/
 		public d3d_sprite_rects(d3d_device device, Stream stream) {
 			try {
-				m_texture = new gv_texture(TextureLoader.FromStream(device.device, stream));
+				m_texture = gv_texture.Load(stream);
 				m_texture_size = m_texture.size;
 			} catch {
 				m_texture = null;

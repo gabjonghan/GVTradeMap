@@ -30,6 +30,7 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		private d3d_device m_d3d_device;        // 
 
+		private PrivateFontCollection m_private_fonts;	// 이름을 다 그릴 때까지 가지고 있어야 한다
 		private gv_font m_font;
 
 		private Dictionary<string, d3d_sprite_rects.rect> m_nameRect;
@@ -59,17 +60,15 @@ namespace gvtrademap_cs {
 				return;
 			}
 
-			PrivateFontCollection privateFonts = new PrivateFontCollection();
-			//privateFonts.AddFontFile("font/NanumBarunpenB.ttf");
-			privateFonts.AddFontFile("font/NanumGothicExtraBold.ttf");
+			m_private_fonts = new PrivateFontCollection();
+			//m_private_fonts.AddFontFile("font/NanumBarunpenB.ttf");
+			m_private_fonts.AddFontFile("font/NanumGothicExtraBold.ttf");
 						
 			m_nameRect = new Dictionary<string, d3d_sprite_rects.rect>(512);
 			
 			m_d3d_device = device;
 
-			m_d3d_device.DeviceReset += new System.EventHandler(device_reset);
-			
-			m_font = m_d3d_device.CreateFont(privateFonts.Families[0].Name, 14);
+			m_font = m_d3d_device.CreateFont(m_private_fonts.Families[0].Name, 14);
 
 			m_textureSize = new Vector2(1024, 1024);
 			m_offset = new Vector2(0, 0);
@@ -98,13 +97,13 @@ namespace gvtrademap_cs {
 			// 지도에 합성하는 도중에 불릴 수도 있다
 			m_d3d_device.SetDepthTest(false);
 			m_d3d_device.BeginRenderTo(m_cityTexture, false);
-			m_d3d_device.ClearTarget(Color.FromArgb(0, 0, 0, 0));
+			m_d3d_device.Clear(Color.FromArgb(0, 0, 0, 0));
 			drawWorlds(ref index, ref xIndex, ref yIndex, ref xPos, ref yPos, m_world.Cities);
 
 			m_d3d_device.EndRenderTo();
 
 			m_d3d_device.BeginRenderTo(m_elseTexture, false);
-			m_d3d_device.ClearTarget(Color.FromArgb(0, 0, 0, 0));
+			m_d3d_device.Clear(Color.FromArgb(0, 0, 0, 0));
 
 			xIndex = 0;
 			yIndex = 0;
@@ -119,6 +118,10 @@ namespace gvtrademap_cs {
 
 			m_d3d_device.EndRenderTo();
 			m_d3d_device.SetDepthTest(true);
+
+			// 다시 그릴 일은 없다
+			m_font.Dispose();
+			m_font = null;
 		}
 
 		private void drawWorlds(ref int index, ref int xIndex, ref int yIndex, ref int xPos, ref int yPos, hittest_list list) {
@@ -199,15 +202,6 @@ namespace gvtrademap_cs {
 			} else {
 				return null;
 			}
-		}
-
-		public void device_reset(object sender, System.EventArgs e) {
-			if (m_nameRect != null) {
-				m_nameRect.Clear();
-			}
-			if (m_cityTexture != null) m_cityTexture.Dispose();
-			if (m_elseTexture != null) m_elseTexture.Dispose();
-			m_isInitialized = false;
 		}
 
 		public void Dispose() {

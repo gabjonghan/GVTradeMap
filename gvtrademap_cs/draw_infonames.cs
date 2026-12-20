@@ -22,7 +22,7 @@ namespace gvtrademap_cs {
 	/*-------------------------------------------------------------------------
 
 	---------------------------------------------------------------------------*/
-	class draw_infonames : IDisposable {
+	class draw_infonames {
 		// 이보다 축소하면 조합 도시만 그린다
 		private const float SCALE_ONLY_BIG_CITY = 0.8f;
 
@@ -52,20 +52,6 @@ namespace gvtrademap_cs {
 		public draw_infonames(gvt_lib lib, GvoWorldInfo world) {
 			m_lib = lib;
 			m_world = world;
-			m_is_create = false;
-		}
-
-		/*-------------------------------------------------------------------------
-		 
-		---------------------------------------------------------------------------*/
-		public void Dispose() {
-			gv_sprite_batch[] list = new gv_sprite_batch[] {
-				m_icons1, m_icons2, m_icons3, m_city_names1, m_city_names2, m_city_names3,
-				m_shore_names, m_land_names, m_sea_icons1, m_sea_icons2, m_sea_names,
-			};
-			foreach (gv_sprite_batch b in list) {
-				if (b != null) b.Dispose();
-			}
 			m_is_create = false;
 		}
 

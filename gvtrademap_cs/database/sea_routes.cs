@@ -1432,13 +1432,9 @@ namespace gvtrademap_cs {
 
 			m_lib.device.line.Width = size;
 			m_lib.device.line.Antialias = m_lib.setting.enable_line_antialias;
-			m_lib.device.line.Pattern = -1;
-			m_lib.device.line.PatternScale = 1.0f;
 
 			m_lib.device.SetDepthTest(false);
-			m_lib.device.line.Begin();
 			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_routes_proc), 8f);
-			m_lib.device.line.End();
 
 #if DRAW_SEA_ROUTES_BOUNDINGBOX
 			// debug

@@ -33,8 +33,6 @@ namespace gvtrademap_cs
 		private gv_texture m_texture;			  // 그릴 텍스쳐
 		private Vector2 m_offset;			   // 잘라내기 오프셋
 		private Size m_size;					// 잘라내기 크기
-		private Size m_texture_size;			// 텍스쳐사이즈
-												// 
 
 		/*-------------------------------------------------------------------------
 		 
@@ -55,7 +53,7 @@ namespace gvtrademap_cs
 
 		/*-------------------------------------------------------------------------
 		 image 에서 rect 크기만큼 잘라내 텍스쳐를 작성
-		 렌더링 타겟으로 작성하기 때문에, 크기를 2 의 거듭제곱으로 조정한다
+		 지도 끝에서는 남은 만큼만 잘라낸다
 		---------------------------------------------------------------------------*/
 		virtual public void Create(d3d_device device, ref byte[] image, Size size, int stride, Rectangle rect)
 		{
@@ -74,11 +72,7 @@ namespace gvtrademap_cs
 				m_size.Height = size.Height - rect.Y;
 			}
 
-			// 텍스쳐 크기를 2 의 거듭제곱으로 만든다
-			m_texture_size = gv_texture.SizePow2(m_size);
-			//			m_texture_size	= m_size;
-
-			UInt16[] buf = new UInt16[m_texture_size.Width * m_texture_size.Height];
+			UInt16[] buf = new UInt16[m_size.Width * m_size.Height];
 
 			// 텍스쳐 내용 생성
 			int index = (stride * rect.Y) + (rect.X * sizeof(UInt16));
@@ -89,19 +83,13 @@ namespace gvtrademap_cs
 				{
 					color = (UInt16)((image[index + x * sizeof(UInt16) + 1] << 8)
 										| (image[index + x * sizeof(UInt16) + 0] << 0));
-					buf[y * m_texture_size.Width + x] = color;
-				}
-				// 크기 조정을 한 경우에는 1 도트 여분으로 복사한다
-				// 바이리니어 필터일 때의 참조 위치 대책
-				if (m_texture_size.Width > m_size.Width)
-				{
-					buf[y * m_texture_size.Width + m_size.Width] = color;
+					buf[y * m_size.Width + x] = color;
 				}
 				index += stride;
 			}
 			if (m_texture != null) m_texture.Dispose();
 			// 해역과 이름을 덧그리므로 렌더링 타겟으로 만든다
-			m_texture = m_device.CreateTexture(buf, m_texture_size.Width, m_texture_size.Height, gv_pixel_format.r5g6b5, true);
+			m_texture = m_device.CreateTexture(buf, m_size.Width, m_size.Height, gv_pixel_format.r5g6b5, true);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -124,8 +112,6 @@ namespace gvtrademap_cs
 			{
 				m_size.Height = size.Height - rect.Y;
 			}
-
-			m_texture_size = m_size;
 
 			UInt16[] buf = new UInt16[m_size.Width * m_size.Height];
 
@@ -169,7 +155,7 @@ namespace gvtrademap_cs
 
 		/*-------------------------------------------------------------------------
 		 리프레시
-		 디바이스 로스트 대책
+		 덧그린 내용을 지운다
 		---------------------------------------------------------------------------*/
 		public void RefreshTexture()
 		{
@@ -189,7 +175,7 @@ namespace gvtrademap_cs
 
 			Vector2 offset = m_offset * scale;
 			//			Vector2		ImageSize		= new Vector2(ImageScale * m_size.Width, ImageScale * m_size.Height);
-			Vector2 size = new Vector2(scale * m_texture_size.Width, scale * m_texture_size.Height);
+			Vector2 size = new Vector2(scale * m_size.Width, scale * m_size.Height);
 			Vector2 client_size = m_device.client_size;
 
 			// 오프셋을 고려
@@ -249,8 +235,6 @@ namespace gvtrademap_cs
 		// 그릴 때의 X 방향 루프에 대응해 오프셋을 해결한다
 		// 이 델리게이트가 몇 번 호출되는지는 클라이언트 크기와 이미지 크기에 따라 다르다
 		public delegate void DrawHandler(Vector2 draw_offset, LoopXImage image);
-
-		private bool m_device_lost;
 
 		public int MargeImageMS;
 
@@ -357,17 +341,6 @@ namespace gvtrademap_cs
 			m_offset_shelter = new Vector2(0, 0);
 			m_scale_shelter = 1;
 
-			m_device_lost = false;
-			m_device.DeviceReset += new System.EventHandler(device_reset);
-		}
-
-		/*-------------------------------------------------------------------------
-		 디바이스 로스트
-		 플래그만 세운다
-		---------------------------------------------------------------------------*/
-		private void device_reset(object sender, System.EventArgs e)
-		{
-			m_device_lost = true;
 		}
 
 		/*-------------------------------------------------------------------------
@@ -489,14 +462,12 @@ namespace gvtrademap_cs
 		 이미지와 합성
 		 Begin() 을 호출한 직후에 호출할 것
 		 must_marge 가 true 일 때는 반드시 합성한다
-		 디바이스 로스트 시에는 반드시 합성한다
 		 합성하지 않을 때는 handler 에 null 을 지정할 수 있다
 
-		 디바이스 로스트 시의 처리를 포함하므로, 반드시 호출해야 한다
 		---------------------------------------------------------------------------*/
 		public void MergeImage(DrawHandler handler, bool must_merge)
 		{
-			if (!m_device_lost && !must_merge) return;
+			if (!must_merge) return;
 
 			DateTimer d = new DateTimer();
 
@@ -508,7 +479,6 @@ namespace gvtrademap_cs
 			// 합성 대상이 없으면 돌아간다
 			if (handler == null)
 			{
-				m_device_lost = false;
 				// 합성에 걸린 시간
 				MargeImageMS = d.GetSectionTimeMilliseconds();
 				return;
@@ -542,7 +512,6 @@ namespace gvtrademap_cs
 				}
 			}
 
-			m_device_lost = false;
 			// 합성에 걸린 시간
 			MargeImageMS = d.GetSectionTimeMilliseconds();
 		}

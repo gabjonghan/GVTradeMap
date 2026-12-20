@@ -127,7 +127,20 @@
 
 - [x] 메서드 추가, 앱 파일 치환, 검색 0건, 장면 비교, 커밋
 
-### Task 5: SkiaSharp 구현(그리기 계층 속 바꾸기)
+### Task 5: SkiaSharp 구현(그리기 계층 속 바꾸기) (완료, 2026-12-20)
+
+**계획과 달라진 점:**
+- 글자는 `SKFont` 가 아니라 GDI 로 만든 농도 그림을 쓴다(`gv_font`, `gv_gdi`). 글꼴에 없는 글자를 Windows 가 이어 주고, 글꼴과 줄 바꿈이 기존과 같다.
+- 스프라이트는 `DrawAtlas` 로 한꺼번에 그린다. 깊이 버퍼가 없으므로 깊이 판정 중의 그리기는 모아서 먼 것부터 그린다.
+- 화면은 `SKSurface` 대신 `SKBitmap` + `SKCanvas`, `Snapshot()` 은 `int[]`(0xAARRGGBB)를 돌려준다.
+- 점선은 앱이 쓰지 않아 없앴다. `dxconv.cs` 는 이미 없었다. 쓰는 곳이 없는 `d3d_point.cs`, directx 의 `Resources.resx` 도 지웠다.
+- `Paint` 에서는 기존처럼 프레임을 다시 그린다. 배경 지우기(`OnPaintBackground`)는 깜빡임 때문에 막았다.
+
+**확인 결과:**
+- MDX 기준 화면과 비교: 12장면 중 10장면이 한계 안. `world` 8.755%(한계 8%), `mixed` 13.587%(한계 12%)는 넘었다. 원인은 지도 위 이름의 흰 테두리다. MDX 는 투명한 텍스쳐에 글자를 그릴 때 투명도를 두 번 곱해 테두리가 회색으로 흐렸고, 지금은 코드가 지정한 색대로 나온다. 예전 합성을 흉내 낸 임시 빌드는 12장면 모두 한계 안이었다(`world` 4.979%, `mixed` 6.962%).
+- 그래서 기준 화면을 이 빌드로 다시 찍었다. MDX 기준 화면은 커밋 7a4368c 에 있다.
+- 프레임 시간(`zoomout`) 6.519 ms. MDX 는 1.339 ms, 한계는 16 ms.
+
 
 **Files:**
 - Modify: `library_cs/directx/d3d_device.cs`, `d3d_base_device.cs`, `d3d_sprite.cs`, `d3d_systemfont.cs`, `d3d_textured_font.cs`, `d3d_sprite_rect.cs`, `d3d_point.cs`, `gv_texture.cs`, `directx.csproj`
@@ -141,19 +154,19 @@
 - 스프라이트 색 곱셈: `SKPaint.ColorFilter = SKColorFilter.CreateBlendMode(color, SKBlendMode.Modulate)`, 회전·확대는 `canvas.Save/RotateRadians/Scale/Restore`.
 - 선 점선: `SKPathEffect.CreateDash`.
 
-- [ ] **Step 1: 실패 테스트** `skia_device_tests.cs`(오프스크린 64×64):
+- [x] **Step 1: 실패 테스트** `skia_device_tests.cs`(오프스크린 64×64):
   - `fill_rect_sets_pixels`: `DrawFillRect((8,8),(16,16), 0xFFFF0000)` 뒤 (10,10) 픽셀이 빨강, (40,40)은 지운 색.
   - `sprite_draws_atlas_rect`: 4×4 초록 영역이 있는 아틀라스에서 `AddDrawSpritesNC` 로 (20,20)에 그리면 (21,21)이 초록.
   - `sprite_color_modulates`: 흰 아틀라스 + 색 0x80FF0000 → 해당 픽셀 R>200, G<30, 알파 약 128.
   - `text_glyphs_have_coverage`: `"리스본★♂♀·漢"` 의 글자마다 `MeasureText` 폭>0, 그린 영역의 불투명 픽셀 수가 글자당 8 이상(두부 방지).
   - `zero_size_surface_is_noop`: `CreateOffscreen(0,0)` 에서 모든 Draw 호출이 예외 없이 반환.
   - `render_texture_roundtrip`: `BeginRenderTo(t)` → 채우기 → `EndRenderTo()` → `DrawTexture(t)` 결과 픽셀 일치.
-- [ ] **Step 2:** `build_run.py --tests` → 위 6개 실패 확인.
-- [ ] **Step 3:** 디바이스·텍스처·사각형·선 구현 → `fill_rect`, `render_texture`, `zero_size` 통과.
-- [ ] **Step 4:** 스프라이트 배처 구현(`Begin/Add/End`, `DrawSpriteBatchGlobal`) → `sprite_*` 통과.
-- [ ] **Step 5:** 글꼴·텍스트·`nameTexture` 아틀라스 구현 → `text_glyphs_have_coverage` 통과.
-- [ ] **Step 6:** 아이콘 아틀라스 `map/gv_pics20.dds` → `map/gv_pics20.png` 변환 스크립트 `tools/dds_to_png.py`(Pillow DXT1 읽기) 실행, `def.ICONSIMAGE_FULLNAME` 을 png로. 아이콘 칸 규칙(CLAUDE.md)도 png 기준으로 고침.
-- [ ] **Step 7: Commit** `git commit -m "그리기 계층을 SkiaSharp 로 다시 구현"`
+- [x] **Step 2:** `build_run.py --tests` → 위 6개 실패 확인.
+- [x] **Step 3:** 디바이스·텍스처·사각형·선 구현 → `fill_rect`, `render_texture`, `zero_size` 통과.
+- [x] **Step 4:** 스프라이트 배처 구현(`Begin/Add/End`, `DrawSpriteBatchGlobal`) → `sprite_*` 통과.
+- [x] **Step 5:** 글꼴·텍스트·`nameTexture` 아틀라스 구현 → `text_glyphs_have_coverage` 통과.
+- [x] **Step 6:** 아이콘 아틀라스 `map/gv_pics20.dds` → `map/gv_pics20.png` 변환 스크립트 `tools/dds_to_png.py`(Pillow DXT1 읽기) 실행, `def.ICONSIMAGE_FULLNAME` 을 png로. 아이콘 칸 규칙(CLAUDE.md)도 png 기준으로 고침.
+- [x] **Step 7: Commit** `git commit -m "그리기 계층을 SkiaSharp 로 다시 구현"`
 
 ### Task 6: 앱 연결과 화면 검증
 

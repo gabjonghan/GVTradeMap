@@ -239,7 +239,7 @@
     <None Include="font\NanumGothicExtraBold.ttf">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="map\gv_pics20.dds">
+    <None Include="map\gv_pics20.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="map\gv_pics20.pdn" />

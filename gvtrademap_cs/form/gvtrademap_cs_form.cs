@@ -248,6 +248,8 @@ namespace gvtrademap_cs {
 
 			// 그리기 관계
 			m_lib = new gvt_lib(this, Path.Combine(m_current_path, def.INI_FNAME));
+			// 그리기 장치를 만들지 못하면 안내는 이미 나왔으므로 그대로 끝낸다
+			if (!m_lib.device.is_created) return false;
 			// 디바이스 정보를 얻어 둔다
 			// 예기치 못한 오류 표시 시용
 			m_device_info_string = m_lib.device.deviec_info_string_short;
@@ -494,6 +496,15 @@ namespace gvtrademap_cs {
 			// 배경을 그리는 함수를 알 수 없어서, 한 번 배경색으로 전체를 칠한다
 			m_lib.device.SetMustDrawFlag();
 			update_main_window();
+		}
+
+		/*-------------------------------------------------------------------------
+		 배경 지우기
+		 클라이언트 전체를 직접 그리므로 지우지 않는다. 지우면 다시 그릴 때마다 깜빡인다
+		---------------------------------------------------------------------------*/
+		protected override void OnPaintBackground(PaintEventArgs e) {
+			if ((m_lib != null) && (m_lib.device != null) && m_lib.device.is_created) return;
+			base.OnPaintBackground(e);
 		}
 
 		/*-------------------------------------------------------------------------

@@ -12,7 +12,6 @@
 ---------------------------------------------------------------------------*/
 using System.Drawing;
 using Utility;
-using Microsoft.DirectX.Direct3D;
 
 using System.IO;
 using System.Reflection;
@@ -50,7 +49,6 @@ namespace directx
 											set{	m_position	= value;
 													m_return_x	= m_position.X;		}}
 		public gv_texture texture		{	get{	return m_sprite_rects.texture;	}}
-		public int sprite_count			{	get{	return m_sprite.draw_sprites_in_frame;	}}
 	
 		/*-------------------------------------------------------------------------
 		 초기화
@@ -59,10 +57,8 @@ namespace directx
 		{
 			if(device == null)	return;
 
-			// 2 의 거듭제곱이 아닐 경우 강제로 2 의 거듭제곱으로 변환되므로 주의
-			// 2 의 거듭제곱으로 그림을 만들 것
 			Assembly	ass		= Assembly.GetExecutingAssembly();
-			Stream		stream	= ass.GetManifestResourceStream("directx.image.systemfont_8x16_ui_gothic.dds");
+			Stream		stream	= ass.GetManifestResourceStream("directx.image.systemfont_8x16_ui_gothic.png");
 			m_sprite_rects	= new d3d_sprite_rects(device, stream);
 			initialize(device);
 		}
@@ -73,7 +69,6 @@ namespace directx
 		public void Dispose()
 		{
 			if(m_sprite_rects != null)		m_sprite_rects.Dispose();
-			if(m_sprite != null)			m_sprite.Dispose();
 			m_sprite_rects	= null;
 			m_sprite		= null;
 		}
@@ -84,9 +79,7 @@ namespace directx
 		private void initialize(d3d_device device)
 		{
 			m_d3d_device	= device;
-			if(device.device == null)	return;
-
-			m_sprite		= new d3d_sprite(device.device, device.is_use_ve1_1_ps1_1);
+			m_sprite		= new d3d_sprite(device);
 
 			// 사각형 등록
 			init_rects();
@@ -125,15 +118,6 @@ namespace directx
 			};
 		}
 
-		/*-------------------------------------------------------------------------
-		 그리기 프레임 시작
-		 그린 스프라이트 수를 초기화한다
-		---------------------------------------------------------------------------*/
-		public void BeginFrame()
-		{
-			m_sprite.BeginFrame();
-		}
-	
 		/*-------------------------------------------------------------------------
 		 그릴 때의 크기를 얻는다
 		 리턴 코드는 무시되므로, 세로는 항상 HEIGHT 를 반환한다

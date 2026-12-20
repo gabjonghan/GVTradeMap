@@ -261,7 +261,6 @@ namespace gvtrademap_cs {
 		 
 		---------------------------------------------------------------------------*/
 		public void Dispose() {
-			if (m_draw_infonames != null) m_draw_infonames.Dispose();
 			m_draw_infonames = null;
 		}
 

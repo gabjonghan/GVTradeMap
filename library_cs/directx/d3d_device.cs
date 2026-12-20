@@ -1,24 +1,24 @@
 ﻿/*-------------------------------------------------------------------------
 
- Direct3D
+ 그리기 장치
+ SkiaSharp 로 메모리에 화면을 그리고, Present() 에서 창으로 옮긴다
+
+ 깊이(z)는 작을수록 앞이다. 깊이 판정이 켜져 있는 동안의 그리기는 모아 두었다가
+ 먼 것부터 그린다. 깊이가 같으면 나중에 호출한 것이 앞이다
 
 ---------------------------------------------------------------------------*/
-
-/*-------------------------------------------------------------------------
- define
----------------------------------------------------------------------------*/
-// 쉐이더를 강제로 사용하지 않음
-//#define	NOUSE_SHADER
 
 /*-------------------------------------------------------------------------
  using
 ---------------------------------------------------------------------------*/
-using System.Drawing;
-using Utility;
-using Microsoft.DirectX.Direct3D;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using SkiaSharp;
+using Utility;
 
 /*-------------------------------------------------------------------------
 
@@ -33,80 +33,73 @@ namespace directx
 	/*-------------------------------------------------------------------------
 
 	---------------------------------------------------------------------------*/
-	public class d3d_device : d3d_base_device
+	public class d3d_device : IDisposable
 	{
-		/*-------------------------------------------------------------------------
-
-		---------------------------------------------------------------------------*/
-		private Microsoft.DirectX.Direct3D.Font		m_font;
-		private Microsoft.DirectX.Direct3D.Font		m_font_small;
-		// 그리는 곳을 바꾸기 전의 상태
-		private struct render_target
+		// 그리는 곳
+		private class render_target
 		{
-			public Surface		color;
-			public Surface		depth;
-			public bool			next_has_depth;		// 바꾼 뒤의 대상에 깊이 버퍼가 있는지
-		}
-		private Stack<render_target>				m_render_targets;
-		private Format								m_alpha_target_format;
+			public SKBitmap		bitmap;
+			public SKCanvas		canvas;
+			public bool			has_depth;		// false 면 깊이를 무시하고 호출한 순서대로 그린다
 
-		// 디바이스 로스트에서 돌아왔을 때. 렌더링 타겟의 내용을 다시 그려야 한다
-		public event EventHandler DeviceReset
+			public render_target(SKBitmap _bitmap, bool _has_depth)
+			{
+				bitmap		= _bitmap;
+				canvas		= new SKCanvas(_bitmap);
+				has_depth	= _has_depth;
+			}
+		}
+		// 깊이 순서를 기다리는 그리기
+		private struct command
 		{
-			add{	if(base.device != null)	base.device.DeviceReset	+= new System.EventHandler(value);	}
-			remove{	if(base.device != null)	base.device.DeviceReset	-= new System.EventHandler(value);	}
+			public float				z;
+			public Action<SKCanvas>		draw;
 		}
 
+		private static readonly SKSamplingOptions	LINEAR	= new SKSamplingOptions(SKFilterMode.Linear);
+
+		private Form								m_form;				// 화면 없이 쓸 때는 null
+		private Size								m_offscreen_size;
+		private render_target						m_screen;
+		private Stack<render_target>				m_targets;			// 맨 위가 지금 그리는 곳
+		private List<command>						m_commands;
+		private bool								m_is_depth_test;
+		private bool								m_is_additive;
+		private SKPaint								m_paint;			// 그릴 때마다 설정해서 쓴다
+
+		private gv_font								m_font;
+		private gv_font								m_font_small;
 		private d3d_line							m_line;
-		private Sprite								m_font_sprite;
-		private bool								m_is_use_font_sprite;
-	
-		// 쉐이더버전
-		// VS1.1 PS1.1 을 쓸 수 있는지 여부
-		private bool								m_is_use_ve1_1_ps1_1;
-		private string								m_device_info_string;
-		private string								m_device_info_string_short;
-
-		// 그리기 지원
-		private	d3d_point							m_points;
 		private d3d_sprite							m_sprite;
-
 		private d3d_systemfont						m_systemfont;
 		private d3d_textured_font					m_textured_font;
-
-		private Vector2								m_client_size;
 
 		// 그리기스킵
 		// Present() 가 호출되면 초기화된다
 		private int									m_skip_count;		// 스킵 프레임 수
 		private int									m_skip_max;			// 스킵할 최대 프레임 수
 		private bool								m_is_must_draw;		// 무조건 그릴 경우 true
-		
+
 		/*-------------------------------------------------------------------------
 
 		---------------------------------------------------------------------------*/
-		public bool is_created						{	get{	return base.device != null;	}}
+		public Form form							{	get{	return m_form;				}}
+		public bool is_created						{	get{	return m_screen != null;	}}
 		public d3d_line line						{	get{	return m_line;				}}
 		public d3d_systemfont systemfont			{	get{	return m_systemfont;		}}
 		public d3d_textured_font textured_font		{	get{	return m_textured_font;		}}
+		public d3d_sprite sprites					{	get{	return m_sprite;			}}
 
-		public Vector2 client_size					{	get{	return m_client_size;		}}
-
-		public d3d_point points						{	get{	return m_points;		}}
-		public d3d_sprite sprites					{	get{	return m_sprite;		}}
-#if NOUSE_SHADER
-		public bool is_use_ve1_1_ps1_1				{	get{	return false;					}}
-#else
-		public bool is_use_ve1_1_ps1_1				{	get{	return m_is_use_ve1_1_ps1_1;	}}
-#endif
-		public string deviec_info_string			{	get{	return m_device_info_string;		}}
-		public string deviec_info_string_short		{	get{	return m_device_info_string_short;	}}
-		public bool now_use_shader					{	get{
-																if(!is_use_ve1_1_ps1_1)		return false;
-																if(!m_sprite.is_use_effect)	return false;
-																return true;
+		// 지금 그리는 곳의 크기
+		public Vector2 client_size					{	get{
+																if(!is_created)	return new Vector2(100, 100);
+																SKBitmap	b	= m_targets.Peek().bitmap;
+																return new Vector2(b.Width, b.Height);
 														}
 													}
+
+		public string deviec_info_string			{	get{	return deviec_info_string_short + "\nlibSkiaSharp " + SkiaSharpVersion.Native;	}}
+		public string deviec_info_string_short		{	get{	return "SkiaSharp " + typeof(SKCanvas).Assembly.GetName().Version.ToString(3) + " (CPU)";	}}
 
 		public int skip_count						{	get{	return m_skip_count;	}}
 		public int skip_max							{	get{	return m_skip_max;		}
@@ -115,191 +108,93 @@ namespace directx
 		/*-------------------------------------------------------------------------
 		 초기화
 		---------------------------------------------------------------------------*/
-		public d3d_device(System.Windows.Forms.Form form)
-			: base()
+		public d3d_device(Form form)
 		{
-			// 작성 파라미터
-			PresentParameters	param		= new PresentParameters();
-			param.Windowed					= true;
-			param.SwapEffect				= SwapEffect.Discard;
-			param.PresentationInterval		= PresentInterval.Immediate;
-			param.EnableAutoDepthStencil	= true;
-			param.AutoDepthStencilFormat	= DepthFormat.D16;
-			param.BackBufferCount			= 1;
-			param.BackBufferFormat			= Format.Unknown;
-
-			// 디바이스를 작성
+			m_form	= form;
 			try{
-				base.Create(form, param);
-			}catch{
-				MessageBox.Show("DirectX 초기화에 실패하였습니다. ", "초기화오류");
-				return;
+				initialize();
+			}catch(Exception ex){
+				// 대부분 libSkiaSharp.dll 을 읽지 못한 경우이다
+				Dispose();
+				MessageBox.Show("그리기 초기화에 실패하였습니다. \n" + ex.GetBaseException().Message, "초기화오류");
 			}
-	
-			try{
-				// 리셋 시의 델리게이트 추가
-				base.device.DeviceReset	+= new System.EventHandler(device_reset);
-				// 쉐이더 버전을 조사한다
-				check_shader_support();
-
-				// 폰트를 작성
-				m_font			= new Microsoft.DirectX.Direct3D.Font(base.device, new System.Drawing.Font("MS UI Gothic", 9));
-				m_font_small	= new Microsoft.DirectX.Direct3D.Font(base.device, new System.Drawing.Font("MS UI Gothic", 8));
-// CreaType 으로 그릴 수 없으므로 메이리오는 사용하지 않음
-//				m_font			= new Microsoft.DirectX.Direct3D.Font(base.device, new System.Drawing.Font("メイリオ", 9));
-//				m_font_small	= new Microsoft.DirectX.Direct3D.Font(base.device, new System.Drawing.Font("メイリオ", 7));
-
-				m_font_sprite			= new Sprite(base.device);
-				m_is_use_font_sprite	= false;
-
-				// 라인그리기
-				m_line	= new d3d_line(base.device);
-
-				// 스테이트 초기화
-				device_reset(this, null);
-
-				// 그리기 지원
-				m_points			= new d3d_point(device);
-				m_render_targets	= new Stack<render_target>();
-				// 투명도가 있는 렌더링 타겟의 포맷. A1R5G5B5 는 드라이버에 따라 쓸 수 없다
-				m_alpha_target_format	= base.CheckDeviceFormat(Usage.RenderTarget, ResourceType.Textures, Format.A1R5G5B5)? Format.A1R5G5B5: Format.A8R8G8B8;
-				m_sprite			= new d3d_sprite(device, is_use_ve1_1_ps1_1);
-	
-				// 시스템 폰트
-				m_systemfont		= new d3d_systemfont(this);
-				// 텍스쳐화된 폰트
-				// 그다지 변동하지 않는 문자열 그리기용
-				m_textured_font		= new d3d_textured_font(this, m_font);
-
-				// 디바이스 정보를 얻는다
-				get_device_information();
-				// 클라이언트 크기 갱신
-				UpdateClientSize();
-			}catch{
-				MessageBox.Show("DirectX 초기화후 설정에 실패하였습니다. ", "초기화오류");
-				base.Dispose();
-			}
-
-			m_skip_count	= 0;
-			m_skip_max		= 0;
-			m_is_must_draw	= false;
 		}
 
 		/*-------------------------------------------------------------------------
-		 
+		 창 없이 메모리에만 그린다. 테스트용
 		---------------------------------------------------------------------------*/
-		public override void Dispose()
+		static public d3d_device CreateOffscreen(int width, int height)
 		{
-			if(m_textured_font != null)		m_textured_font.Dispose();
+			return new d3d_device(new Size(width, height));
+		}
+		private d3d_device(Size size)
+		{
+			m_offscreen_size	= size;
+			initialize();
+		}
+
+		private void initialize()
+		{
+			m_targets		= new Stack<render_target>();
+			m_commands		= new List<command>();
+			m_is_depth_test	= true;
+			m_paint			= new SKPaint();
+			update_screen();
+
+			using(System.Drawing.Font normal = new System.Drawing.Font("MS UI Gothic", 9))
+			using(System.Drawing.Font small = new System.Drawing.Font("MS UI Gothic", 8)){
+				m_font			= new gv_font(this, normal);
+				m_font_small	= new gv_font(this, small);
+			}
+			m_textured_font	= new d3d_textured_font(m_font);
+			m_line			= new d3d_line(this);
+			m_sprite		= new d3d_sprite(this);
+			m_systemfont	= new d3d_systemfont(this);
+		}
+
+		/*-------------------------------------------------------------------------
+
+		---------------------------------------------------------------------------*/
+		public void Dispose()
+		{
 			if(m_systemfont != null)		m_systemfont.Dispose();
-			if(m_sprite != null)			m_sprite.Dispose();
-			if(m_font_sprite != null)		m_font_sprite.Dispose();
-			if(m_line != null)				m_line.Dispose();
 			if(m_font_small != null)		m_font_small.Dispose();
 			if(m_font != null)				m_font.Dispose();
-
-			m_textured_font		= null;
-			m_systemfont		= null;
-			m_sprite			= null;
-			m_font_sprite		= null;
-			m_line				= null;
-			m_font_small		= null;
-			m_font				= null;
-
-			// device
-			base.Dispose();
+			if(m_paint != null)				m_paint.Dispose();
+			dispose_screen();
+			m_systemfont	= null;
+			m_font_small	= null;
+			m_font			= null;
+			m_paint			= null;
+		}
+		private void dispose_screen()
+		{
+			if(m_screen == null)	return;
+			m_commands.Clear();
+			m_targets.Clear();
+			m_screen.canvas.Dispose();
+			m_screen.bitmap.Dispose();
+			m_screen	= null;
 		}
 
 		/*-------------------------------------------------------------------------
-		 쉐이더를 사용할 수 있는지 조사한다
+		 화면 비트맵을 창 크기에 맞춘다
+		 최소화해서 크기가 0 이면 1x1 로 둔다
 		---------------------------------------------------------------------------*/
-		private void check_shader_support()
+		private void update_screen()
 		{
-			// 버전이 쉐이더 1.1 이상인지 확인한다
-			Version	v1_1	= new Version(1,1);
+			if(m_targets.Count > 1)	return;		// 텍스쳐에 그리는 중
 
-			// 디바이스 성능
-			Caps	caps	= base.caps;
+			Size	size	= (m_form != null)? m_form.ClientSize: m_offscreen_size;
+			int		width	= Math.Max(size.Width, 1);
+			int		height	= Math.Max(size.Height, 1);
+			if((m_screen != null) && (m_screen.bitmap.Width == width) && (m_screen.bitmap.Height == height))	return;
 
-			// 지원되는 쉐이더 버전을 확인한다.
-			if((caps.VertexShaderVersion >= v1_1) && (caps.PixelShaderVersion >= v1_1)){
-				m_is_use_ve1_1_ps1_1	= true;
-			}else{
-				m_is_use_ve1_1_ps1_1	= false;
-			}
-		}
-	
-		/*-------------------------------------------------------------------------
-		 디바이스 정보를 얻는다
-		 단순히 문자열로 만든다
-		---------------------------------------------------------------------------*/
-		private void get_device_information()
-		{
-			Caps			caps		= base.caps;
-			AdapterDetails	details		= Manager.Adapters[base.adpter_index].Information;
-			
-			// 짧은 버전
-			m_device_info_string_short	= details.Description;
-
-			// 통상
-			m_device_info_string	= details.Description + "\n";
-			m_device_info_string	+= "VertexShader: " + caps.VertexShaderVersion.ToString() + "  ";
-			m_device_info_string	+= "PixelShader: " + caps.PixelShaderVersion.ToString() + "\n";
-
-			m_device_info_string	+= "정점처리:";
-			if((base.create_flags & CreateFlags.HardwareVertexProcessing) != 0){
-				// 하드웨어가 정점 변환을 지원한다
-				m_device_info_string	+= "HardwareVertexProcessing";
-				if((base.create_flags & CreateFlags.PureDevice) != 0){
-					// 퓨어 디바이스
-					m_device_info_string	+= "(PureDevice)\n";
-				}else{
-					m_device_info_string	+= "\n";
-				}
-			}else{
-				// 하드웨어가 정점 변환을 지원하지 않는다
-				if((base.create_flags & CreateFlags.SoftwareVertexProcessing) != 0){
-					m_device_info_string	+= "SoftwareVertexProcessing\n";
-				}
-			}
-			m_device_info_string	+= "Vertex/Pixel Shader:";
-			m_device_info_string	+= (now_use_shader)? "유효": "무효";
-		}
-	
-		/*-------------------------------------------------------------------------
-		 디바이스 리셋 시의 초기화
-		---------------------------------------------------------------------------*/
-		private void device_reset(object sender, System.EventArgs e)
-		{
-			// 적당히 스테이트 설정
-			// 통상 반투명 설정
-			//	정점 컬러에서의 반투명 유효
-			//	텍스쳐에 포함된 반투명 유효
-			// 뒷면 폴리곤 컬링 없음
-			// Z 버퍼 유효
-			// 라이팅 무효
-			// 바이리니어 필터
-			// UV 클램프
-			base.device.RenderState.CullMode				= Cull.None;
-			base.device.RenderState.Lighting				= false;
-//			base.device.RenderState.ZBufferEnable			= false;
-			base.device.RenderState.ZBufferEnable			= true;
-			base.device.RenderState.ZBufferFunction			= Compare.LessEqual;
-			base.device.RenderState.AlphaBlendEnable		= true;
-			base.device.RenderState.AlphaTestEnable			= true;
-			base.device.RenderState.AlphaFunction			= Compare.Greater;
-			base.device.RenderState.ReferenceAlpha			= 0;
-			base.device.RenderState.SourceBlend				= Blend.SourceAlpha;
-			base.device.RenderState.DestinationBlend		= Blend.InvSourceAlpha;
-			base.device.SamplerState[0].MagFilter			= TextureFilter.Linear;
-			base.device.SamplerState[0].MinFilter			= TextureFilter.Linear;
-			base.device.SamplerState[0].AddressU			= TextureAddress.Clamp;
-			base.device.SamplerState[0].AddressV			= TextureAddress.Clamp;
-			base.device.TextureState[0].AlphaOperation		= TextureOperation.Modulate;
-			base.device.TextureState[0].AlphaArgument1		= TextureArgument.TextureColor;
-			base.device.TextureState[0].AlphaArgument2		= TextureArgument.Current;
-
-//			UpdateFontPreLoadCharactor();
+			dispose_screen();
+			SKBitmap	bitmap	= new SKBitmap(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Opaque));
+			bitmap.Erase(SKColors.Black);
+			m_screen	= new render_target(bitmap, true);
+			m_targets.Push(m_screen);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -325,40 +220,89 @@ namespace directx
 		}
 
 		/*-------------------------------------------------------------------------
-		 그리기 시작
+		 지금 그리는 곳을 한 색으로 채운다. 투명도도 그대로 쓴다
 		---------------------------------------------------------------------------*/
-		public override bool Begin()
+		public void Clear(Color color)
 		{
-			if(!base.Begin())	return false;
+			if(!is_created)	return;
+			update_screen();
+			m_commands.Clear();
+			m_targets.Peek().canvas.Clear(new SKColor((uint)color.ToArgb()));
+		}
 
-			UpdateClientSize();
-			m_sprite.BeginFrame();
-			m_systemfont.BeginFrame();
+		/*-------------------------------------------------------------------------
+		 그리기 시작
+		 그릴 수 없으면 false
+		---------------------------------------------------------------------------*/
+		public bool Begin()
+		{
+			if(!is_created)	return false;
+			update_screen();
+			flush();
+			m_font.Trim();
+			m_font_small.Trim();
 			return true;
 		}
 
 		/*-------------------------------------------------------------------------
-		 present
+		 그리기종료
 		---------------------------------------------------------------------------*/
-		public override bool Present()
+		public void End()
 		{
-			m_skip_count	= 0;
-			m_is_must_draw	= false;
-
-			return base.Present();
+			flush();
 		}
 
 		/*-------------------------------------------------------------------------
-		 클라이언트 크기 갱신
+		 완성된 화면을 창으로 옮긴다
 		---------------------------------------------------------------------------*/
-		public void UpdateClientSize()
+		public void Present()
 		{
-			if(base.device != null){
-				m_client_size	= new Vector2(	base.device.Viewport.Width,
-												base.device.Viewport.Height);
-			}else{
-				m_client_size	= new Vector2(100, 100);
+			m_skip_count	= 0;
+			m_is_must_draw	= false;
+			if(!is_created)	return;
+
+			flush();
+			if((m_form == null) || !m_form.IsHandleCreated)	return;
+
+			// 메모 입력창처럼 창 위에 올린 컨트롤은 덮지 않는다
+			IntPtr	hdc	= gv_gdi.GetDCEx(m_form.Handle, IntPtr.Zero, gv_gdi.DCX_CACHE | gv_gdi.DCX_CLIPCHILDREN | gv_gdi.DCX_CLIPSIBLINGS);
+			if(hdc == IntPtr.Zero)	return;
+
+			SKBitmap			b		= m_screen.bitmap;
+			gv_gdi.BITMAPINFO	info	= new gv_gdi.BITMAPINFO(b.Width, b.Height);
+			gv_gdi.SetDIBitsToDevice(hdc, 0, 0, (uint)b.Width, (uint)b.Height, 0, 0, 0, (uint)b.Height, b.GetPixels(), ref info, 0);
+			gv_gdi.ReleaseDC(m_form.Handle, hdc);
+		}
+
+		/*-------------------------------------------------------------------------
+		 그린다
+		 깊이 판정이 켜져 있으면 모아 둔다
+		---------------------------------------------------------------------------*/
+		private void add(float z, Action<SKCanvas> draw)
+		{
+			if(!is_created)	return;
+
+			render_target	target	= m_targets.Peek();
+			if(!m_is_depth_test || !target.has_depth){
+				draw(target.canvas);
+				return;
 			}
+			command	c	= new command();
+			c.z			= z;
+			c.draw		= draw;
+			m_commands.Add(c);
+		}
+
+		/*-------------------------------------------------------------------------
+		 모아 둔 것을 먼 것부터 그린다
+		---------------------------------------------------------------------------*/
+		private void flush()
+		{
+			if(m_commands.Count == 0)	return;
+
+			SKCanvas	canvas	= m_targets.Peek().canvas;
+			foreach(command c in m_commands.OrderByDescending(i => i.z))	c.draw(canvas);
+			m_commands.Clear();
 		}
 
 		/*-------------------------------------------------------------------------
@@ -367,18 +311,18 @@ namespace directx
 		---------------------------------------------------------------------------*/
 		public void SetDepthTest(bool enable)
 		{
-			base.device.RenderState.ZBufferEnable	= enable;
+			if(m_is_depth_test == enable)	return;
+			flush();
+			m_is_depth_test	= enable;
 		}
 
 		/*-------------------------------------------------------------------------
-		 더하기 합성을 켜고 끈다
-		 켜면 배경을 밝게 하고, 같은 깊이에는 한 번만 그려진다
+		 더하기 합성을 켜고 끈다. 스프라이트에만 쓴다
+		 켜면 배경을 밝게 하고, 한 번에 그리는 스프라이트끼리 겹친 곳은 한 번만 밝아진다
 		---------------------------------------------------------------------------*/
 		public void SetAdditiveBlend(bool enable)
 		{
-			base.device.RenderState.ZBufferFunction		= enable? Compare.Less: Compare.LessEqual;
-			base.device.RenderState.SourceBlend			= Blend.SourceAlpha;
-			base.device.RenderState.DestinationBlend	= enable? Blend.One: Blend.InvSourceAlpha;
+			m_is_additive	= enable;
 		}
 
 		/*-------------------------------------------------------------------------
@@ -388,12 +332,25 @@ namespace directx
 		---------------------------------------------------------------------------*/
 		public gv_texture CreateTexture(UInt16[] pixels, int width, int height, gv_pixel_format format, bool is_render_target)
 		{
-			Texture		tex	= new Texture(base.device, width, height, 1, Usage.Dynamic,
-										(format == gv_pixel_format.r5g6b5)? Format.R5G6B5: Format.A1R5G5B5, Pool.SystemMemory);
-			UInt16[,]	buf	= (UInt16[,])tex.LockRectangle(typeof(UInt16), 0, LockFlags.Discard, height, width);
-			Buffer.BlockCopy(pixels, 0, buf, 0, width * height * sizeof(UInt16));
-			tex.UnlockRectangle(0);
-			return to_texture(tex, is_render_target);
+			bool	has_alpha	= (format == gv_pixel_format.a1r5g5b5);
+			int[]	buf			= new int[width * height];
+			for(int i=0; i<buf.Length; i++){
+				int	c	= pixels[i];
+				int	b	= c & 0x1f;
+				int	r, g;
+				if(has_alpha){
+					if((c & 0x8000) == 0)	continue;		// 투명
+					r	= (c >> 10) & 0x1f;
+					g	= (c >> 5) & 0x1f;
+					g	= (g << 3) | (g >> 2);
+				}else{
+					r	= c >> 11;
+					g	= (c >> 5) & 0x3f;
+					g	= (g << 2) | (g >> 4);
+				}
+				buf[i]	= (255 << 24) | (((r << 3) | (r >> 2)) << 16) | (g << 8) | ((b << 3) | (b >> 2));
+			}
+			return new gv_texture(buf, width, height, has_alpha, is_render_target);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -401,61 +358,28 @@ namespace directx
 		---------------------------------------------------------------------------*/
 		public gv_texture CreateTexture(UInt32[] pixels, int width, int height)
 		{
-			Texture		tex	= new Texture(base.device, width, height, 1, Usage.Dynamic, Format.X8R8G8B8, Pool.SystemMemory);
-			UInt32[,]	buf	= (UInt32[,])tex.LockRectangle(typeof(UInt32), 0, LockFlags.Discard, height, width);
-			Buffer.BlockCopy(pixels, 0, buf, 0, width * height * sizeof(UInt32));
-			tex.UnlockRectangle(0);
-			return to_texture(tex, false);
-		}
-
-		private gv_texture to_texture(Texture sysmem, bool is_render_target)
-		{
-			if(is_render_target)	return new gv_texture(base.device, sysmem);
-
-			// 사용 가능한 메모리로 전송한다
-			using(sysmem){
-				return new gv_texture(d3d_utility.CreateTextureFromTexture(base.device, sysmem));
-			}
+			int[]	buf	= new int[width * height];
+			for(int i=0; i<buf.Length; i++)	buf[i]	= (int)(pixels[i] | 0xff000000);
+			return new gv_texture(buf, width, height, false, false);
 		}
 
 		/*-------------------------------------------------------------------------
 		 빈 렌더링 타겟을 만든다
-		 has_alpha 가 false 면 R5G6B5 이고 ReadPixels() 로 읽을 수 있다
 		---------------------------------------------------------------------------*/
 		public gv_texture CreateRenderTexture(int width, int height, bool has_alpha)
 		{
-			return new gv_texture(new Texture(base.device, width, height, 1, Usage.RenderTarget,
-											has_alpha? m_alpha_target_format: Format.R5G6B5, Pool.Default));
+			return new gv_texture(width, height, has_alpha);
 		}
 
 		/*-------------------------------------------------------------------------
 		 그리는 곳을 텍스쳐로 바꾼다
 		 EndRenderTo() 로 되돌린다. 겹쳐서 쓸 수 있다
-		 use_depth 가 false 면 깊이 버퍼 없이 그린다
+		 use_depth 가 false 면 깊이를 무시하고 호출한 순서대로 그린다
 		---------------------------------------------------------------------------*/
 		public void BeginRenderTo(gv_texture tex, bool use_depth)
 		{
-			render_target	old	= new render_target();
-			// 깊이 버퍼가 없을 때 DepthStencilSurface 를 읽으면 예외가 난다
-			bool	has_depth	= (m_render_targets.Count == 0) || m_render_targets.Peek().next_has_depth;
-			old.depth			= has_depth? base.device.DepthStencilSurface: null;
-			old.next_has_depth	= use_depth;
-			old.color			= base.device.GetRenderTarget(0);
-
-			Surface		depth	= null;
-			if(use_depth){
-				depth			= base.device.CreateDepthStencilSurface((int)tex.size.X, (int)tex.size.Y,
-																		DepthFormat.D16, MultiSampleType.None, 0, false);
-			}
-			m_render_targets.Push(old);
-
-			base.device.DepthStencilSurface	= depth;
-			using(Surface surface = tex.texture.GetSurfaceLevel(0)){
-				base.device.SetRenderTarget(0, surface);
-			}
-			// 디바이스가 참조를 갖고 있으므로 여기서 놓아도 된다
-			if(depth != null)	depth.Dispose();
-			UpdateClientSize();
+			flush();
+			m_targets.Push(new render_target(tex.bitmap, use_depth));
 		}
 
 		/*-------------------------------------------------------------------------
@@ -463,40 +387,33 @@ namespace directx
 		---------------------------------------------------------------------------*/
 		public void EndRenderTo()
 		{
-			render_target	old	= m_render_targets.Pop();
-			base.device.DepthStencilSurface	= old.depth;
-			base.device.SetRenderTarget(0, old.color);
-			if(old.depth != null)	old.depth.Dispose();
-			old.color.Dispose();
-			UpdateClientSize();
+			flush();
+			m_targets.Pop().canvas.Dispose();
 		}
 
 		/*-------------------------------------------------------------------------
-		 그리는 곳의 색만 지운다. 깊이 버퍼가 없을 때 쓴다
-		---------------------------------------------------------------------------*/
-		public void ClearTarget(Color color)
-		{
-			base.Clear(ClearFlags.Target, color);
-		}
-
-		/*-------------------------------------------------------------------------
-		 CreateRenderTexture(.., false) 로 만든 텍스쳐의 내용을 R5G6B5 로 읽는다
-		 그리기가 끝날 때까지 기다린다
+		 텍스쳐의 내용을 R5G6B5 로 읽는다
 		---------------------------------------------------------------------------*/
 		public UInt16[] ReadPixels(gv_texture tex)
 		{
-			int			width	= (int)tex.size.X;
-			int			height	= (int)tex.size.Y;
-			UInt16[]	pixels	= new UInt16[width * height];
-			using(Surface mem = base.device.CreateOffscreenPlainSurface(width, height, Format.R5G6B5, Pool.SystemMemory))
-			using(Surface surface = tex.texture.GetSurfaceLevel(0)){
-				SurfaceLoader.FromSurface(mem, surface, Filter.None, 0);
-				int			pitch;
-				UInt16[,]	buf		= (UInt16[,])mem.LockRectangle(typeof(UInt16), LockFlags.ReadOnly, out pitch, height, width);
-				Buffer.BlockCopy(buf, 0, pixels, 0, pixels.Length * sizeof(UInt16));
-				mem.UnlockRectangle();
-			}
-			return pixels;
+			flush();
+			return Array.ConvertAll(read_pixels(tex.bitmap),
+						c => (UInt16)(((c >> 8) & 0xf800) | ((c >> 5) & 0x07e0) | ((c >> 3) & 0x001f)));
+		}
+
+		/*-------------------------------------------------------------------------
+		 화면의 내용을 0xAARRGGBB 로 읽는다. 테스트용
+		---------------------------------------------------------------------------*/
+		public int[] Snapshot()
+		{
+			flush();
+			return read_pixels(m_screen.bitmap);
+		}
+		private int[] read_pixels(SKBitmap bitmap)
+		{
+			int[]	buf	= new int[bitmap.Width * bitmap.Height];
+			Marshal.Copy(bitmap.GetPixels(), buf, 0, buf.Length);
+			return buf;
 		}
 
 		/*-------------------------------------------------------------------------
@@ -508,13 +425,11 @@ namespace directx
 		}
 		public gv_font CreateFont(string face_name, int height)
 		{
-			return new gv_font(base.device, face_name, height);
+			return new gv_font(this, face_name, height);
 		}
 
 		/*-------------------------------------------------------------------------
 		 텍스쳐 그리기
-		 텍스쳐를 size 크기로 그린다
-		 UV 는 지정할 수 없다
 		 size 와 텍스쳐 크기가 다르면 스케일링된다
 		---------------------------------------------------------------------------*/
 		public void DrawTexture(gv_texture tex, Vector3 pos, Vector2 size)
@@ -523,193 +438,162 @@ namespace directx
 		}
 		public void DrawTexture(gv_texture tex, Vector3 pos, Vector2 size, int color)
 		{
-			if((tex == null) || (tex.texture == null))	return;
+			if((tex == null) || (tex.image == null))	return;
 
-			CustomVertex.TransformedColoredTextured[]	vb	= new CustomVertex.TransformedColoredTextured[4];
-										
-			pos.X	-= 0.5f;
-			pos.Y	-= 0.5f;
-	
-			for(int i=0; i<4; i++){
-				vb[i].Color	= color;
-				vb[i].Rhw	= 1f;
-				vb[i].Z		= pos.Z;
-			}
-			vb[0].X		= pos.X;
-			vb[0].Y		= pos.Y;
-			vb[0].Tu	= 0;
-			vb[0].Tv	= 0;
-
-			vb[1].X		= pos.X + size.X;
-			vb[1].Y		= pos.Y;
-			vb[1].Tu	= 1;
-			vb[1].Tv	= 0;
-
-			vb[2].X		= pos.X;
-			vb[2].Y		= pos.Y + size.Y;
-			vb[2].Tu	= 0;
-			vb[2].Tv	= 1;
-	
-			vb[3].X		= pos.X + size.X;
-			vb[3].Y		= pos.Y + size.Y;
-			vb[3].Tu	= 1;
-			vb[3].Tv	= 1;
-
-			base.device.VertexFormat	= CustomVertex.TransformedColoredTextured.Format;
-			base.device.SetTexture(0, tex.texture);
-			base.device.DrawUserPrimitives(PrimitiveType.TriangleStrip, 2, vb);
+			SKImage	image	= tex.image;
+			SKRect	dest	= SKRect.Create(pos.X, pos.Y, size.X, size.Y);
+			add(pos.Z, canvas => {
+				m_paint.Reset();
+				if(color == -1){
+					canvas.DrawImage(image, dest, LINEAR, m_paint);
+					return;
+				}
+				using(SKColorFilter filter = SKColorFilter.CreateBlendMode(new SKColor((uint)color), SKBlendMode.Modulate)){
+					m_paint.ColorFilter	= filter;
+					canvas.DrawImage(image, dest, LINEAR, m_paint);
+					m_paint.ColorFilter	= null;
+				}
+			});
 		}
 
 		/*-------------------------------------------------------------------------
-		 단색 사각형 그리기
-		 채워진 사각형
+		 같은 텍스쳐에서 잘라낸 스프라이트들을 그린다
+		 colors 가 null 이면 흰색, 불투명
+		---------------------------------------------------------------------------*/
+		internal void draw_atlas(SKImage image, float z, SKRect[] src, SKRotationScaleMatrix[] mat, SKColor[] colors)
+		{
+			bool	is_additive	= m_is_additive;
+			add(z, canvas => {
+				m_paint.Reset();
+				if(is_additive){
+					// 서로 겹친 곳이 두 번 밝아지지 않도록 한 장에 모은 뒤에 더한다
+					// 밝기는 첫 스프라이트의 투명도를 쓴다
+					m_paint.BlendMode	= SKBlendMode.Plus;
+					m_paint.Color		= SKColors.White.WithAlpha((colors == null)? (byte)255: colors[0].Alpha);
+					canvas.SaveLayer(m_paint);
+					m_paint.Reset();
+					m_paint.BlendMode	= SKBlendMode.DstOver;
+					canvas.DrawAtlas(image, src, mat, LINEAR, m_paint);
+					canvas.Restore();
+				}else if(colors == null){
+					canvas.DrawAtlas(image, src, mat, LINEAR, m_paint);
+				}else{
+					canvas.DrawAtlas(image, src, mat, colors, SKBlendMode.Modulate, LINEAR, m_paint);
+				}
+			});
+		}
+
+		/*-------------------------------------------------------------------------
+		 농도만 가진 그림에 색을 입혀 그린다. 문자열용
+		---------------------------------------------------------------------------*/
+		internal void draw_mask(SKImage image, int x, int y, float z, Color color)
+		{
+			add(z, canvas => {
+				m_paint.Reset();
+				m_paint.Color	= new SKColor((uint)color.ToArgb());
+				canvas.DrawImage(image, x, y, m_paint);
+			});
+		}
+
+		/*-------------------------------------------------------------------------
+		 굵기가 있는 선을 가장 앞에 그린다
+		 path 는 이 안에서 해제한다
+		---------------------------------------------------------------------------*/
+		internal void draw_path(SKPath path, float width, bool is_antialias, int color)
+		{
+			add(0, canvas => {
+				m_paint.Reset();
+				m_paint.Style		= SKPaintStyle.Stroke;
+				m_paint.StrokeWidth	= width;
+				m_paint.IsAntialias	= is_antialias;
+				m_paint.Color		= new SKColor((uint)color);
+				canvas.DrawPath(path, m_paint);
+				path.Dispose();
+			});
+		}
+
+		/*-------------------------------------------------------------------------
+		 채워진 사각형 그리기
 		---------------------------------------------------------------------------*/
 		public void DrawFillRect(Vector3 pos, Vector2 size, int color)
 		{
-			CustomVertex.TransformedColored[]	vb	= new CustomVertex.TransformedColored[4];
-									
-			for(int i=0; i<4; i++){
-				vb[i].Color	= color;
-				vb[i].Rhw	= 1f;
-				vb[i].Z		= pos.Z;
-			}
-			vb[0].X		= pos.X;
-			vb[0].Y		= pos.Y;
-
-			vb[1].X		= pos.X + size.X;
-			vb[1].Y		= pos.Y;
-
-			vb[2].X		= pos.X;
-			vb[2].Y		= pos.Y + size.Y;
-	
-			vb[3].X		= pos.X + size.X;
-			vb[3].Y		= pos.Y + size.Y;
-
-			base.device.VertexFormat	= CustomVertex.TransformedColored.Format;
-			base.device.SetTexture(0, null);
-			base.device.DrawUserPrimitives(PrimitiveType.TriangleStrip, 2, vb);
+			fill(pos.Z, color, (int)Math.Ceiling(pos.X), (int)Math.Ceiling(pos.Y),
+								(int)Math.Ceiling(pos.X + size.X), (int)Math.Ceiling(pos.Y + size.Y));
 		}
-	
+		private void fill(float z, int color, int left, int top, int right, int bottom)
+		{
+			if((left >= right) || (top >= bottom))	return;
+
+			add(z, canvas => {
+				m_paint.Reset();
+				m_paint.Color	= new SKColor((uint)color);
+				canvas.DrawRect(new SKRect(left, top, right, bottom), m_paint);
+			});
+		}
+
 		/*-------------------------------------------------------------------------
-		 사각형 그리기
-		 채우지 않음
+		 사각형 테두리 그리기
+		 오른쪽과 아래 테두리는 pos + size 의 픽셀이다
 		---------------------------------------------------------------------------*/
 		public void DrawLineRect(Vector3 pos, Vector2 size, int color)
 		{
-			CustomVertex.TransformedColored[]	vb	= new CustomVertex.TransformedColored[5];
-									
-			for(int i=0; i<5; i++){
-				vb[i].Color	= color;
-				vb[i].Rhw	= 1f;
-				vb[i].Z		= pos.Z;
-			}
-
-//			pos.X		-= 0.5f;
-//			pos.Y		-= 0.5f;
-	
-			vb[0].X		= pos.X;
-			vb[0].Y		= pos.Y;
-/*
-			vb[1].X		= pos.X + Size.X - 1;
-			vb[1].Y		= pos.Y;
-
-			vb[2].X		= pos.X + Size.X - 1;
-			vb[2].Y		= pos.Y + Size.Y - 1;
-
-			vb[3].X		= pos.X;
-			vb[3].Y		= pos.Y + Size.Y - 1;
-*/
-			vb[1].X		= pos.X + size.X;
-			vb[1].Y		= pos.Y;
-
-			vb[2].X		= pos.X + size.X;
-			vb[2].Y		= pos.Y + size.Y;
-
-			vb[3].X		= pos.X;
-			vb[3].Y		= pos.Y + size.Y;
-
-			vb[4].X		= pos.X;
-			vb[4].Y		= pos.Y;
-
-			base.device.VertexFormat	= CustomVertex.TransformedColored.Format;
-			base.device.SetTexture(0, null);
-			base.device.DrawUserPrimitives(PrimitiveType.LineStrip, 4, vb);
+			Vector2	p	= new Vector2(pos.X, pos.Y);
+			Vector2	q	= p + size;
+			draw_line(pos.Z, p, new Vector2(q.X, p.Y), color);
+			draw_line(pos.Z, new Vector2(q.X, p.Y), q, color);
+			draw_line(pos.Z, q, new Vector2(p.X, q.Y), color);
+			draw_line(pos.Z, new Vector2(p.X, q.Y), p, color);
 		}
 
 		/*-------------------------------------------------------------------------
-		 선 그리기
+		 굵기 1 의 선 그리기
+		 끝점의 픽셀은 그리지 않는다
 		---------------------------------------------------------------------------*/
 		public void DrawLine(Vector3 pos, Vector2 pos2, int color)
 		{
-			CustomVertex.TransformedColored[]	vb	= new CustomVertex.TransformedColored[2];
-									
-			vb[0].X		= pos.X;
-			vb[0].Y		= pos.Y;
-			vb[0].Rhw	= 1f;
-			vb[0].Z		= pos.Z;
-			vb[0].Color	= color;
-
-			vb[1].X		= pos2.X;
-			vb[1].Y		= pos2.Y;
-			vb[1].Rhw	= 1f;
-			vb[1].Z		= pos.Z;
-			vb[1].Color	= color;
-
-			base.device.VertexFormat	= CustomVertex.TransformedColored.Format;
-			base.device.SetTexture(0, null);
-			base.device.DrawUserPrimitives(PrimitiveType.LineList, 1, vb);
+			draw_line(pos.Z, new Vector2(pos.X, pos.Y), pos2, color);
 		}
-
-		/*-------------------------------------------------------------------------
-		 선 그리기
-		---------------------------------------------------------------------------*/
-		public void DrawLineStrip(Vector3 pos, Vector2[] vec, int color)
+		private void draw_line(float z, Vector2 p, Vector2 q, int color)
 		{
-			CustomVertex.TransformedColored[]	vb	= new CustomVertex.TransformedColored[vec.Length];
-
-			for(int i=0; i<vec.Length; i++){
-				vb[i].X		= pos.X + vec[i].X;
-				vb[i].Y		= pos.Y + vec[i].Y;
-				vb[i].Z		= pos.Z;
-				vb[i].Rhw	= 1f;
-				vb[i].Color	= color;
+			int	x0	= (int)Math.Floor(p.X + 0.5f);
+			int	y0	= (int)Math.Floor(p.Y + 0.5f);
+			int	x1	= (int)Math.Floor(q.X + 0.5f);
+			int	y1	= (int)Math.Floor(q.Y + 0.5f);
+			if(y0 == y1){
+				if(x0 < x1)	fill(z, color, x0, y0, x1, y0 + 1);
+				else		fill(z, color, x1 + 1, y0, x0 + 1, y0 + 1);
+			}else if(x0 == x1){
+				if(y0 < y1)	fill(z, color, x0, y0, x0 + 1, y1);
+				else		fill(z, color, x0, y1 + 1, x0 + 1, y0 + 1);
+			}else{
+				add(z, canvas => {
+					m_paint.Reset();
+					m_paint.Color	= new SKColor((uint)color);
+					canvas.DrawLine(x0 + 0.5f, y0 + 0.5f, x1 + 0.5f, y1 + 0.5f, m_paint);
+				});
 			}
-
-			base.device.VertexFormat	= CustomVertex.TransformedColored.Format;
-			base.device.SetTexture(0, null);
-			base.device.DrawUserPrimitives(PrimitiveType.LineStrip, vec.Length -1, vb);
 		}
 
-		/*-------------------------------------------------------------------------
-		 문자열 그리기 시작
-		 여러 문자열을 그릴 때용
-		---------------------------------------------------------------------------*/
-		public void BeginFont()
-		{
-			m_font_sprite.Begin(SpriteFlags.AlphaBlend | SpriteFlags.SortTexture);
-			m_is_use_font_sprite	= true;
-		}
-	
-		/*-------------------------------------------------------------------------
-		 문자열 그리기 종료
-		 여러 문자열을 그릴 때용
-		---------------------------------------------------------------------------*/
-		public void EndFont()
-		{
-			m_font_sprite.End();
-			m_is_use_font_sprite	= false;
-		}
-		
 		/*-------------------------------------------------------------------------
 		 문자열 그리기
+		 DrawTextR 은 x 에서 끝나고, DrawTextC 는 x 가 한가운데이다
+		 가장 앞에 그려진다
 		---------------------------------------------------------------------------*/
 		public void DrawText(font_type type, string str, int x, int y, Color color)
 		{
-			Microsoft.DirectX.Direct3D.Font	font;
-			if(type == font_type.normal)		font	= m_font;
-			else								font	= m_font_small;
-			Sprite	sprite	= (m_is_use_font_sprite)? m_font_sprite: null;
-			font.DrawText(sprite, str, new Point(x, y+1), color);
+			get_font(type).DrawText(str, x, y + 1, color);
+		}
+		public void DrawTextR(font_type type, string str, int x, int y, Color color)
+		{
+			DrawText(type, str, x - MeasureText(type, str, color).Width, y, color);
+		}
+		public void DrawTextC(font_type type, string str, int x, int y, Color color)
+		{
+			DrawText(type, str, x - (MeasureText(type, str, color).Width / 2), y, color);
+		}
+		private gv_font get_font(font_type type)
+		{
+			return (type == font_type.normal)? m_font: m_font_small;
 		}
 
 		/*-------------------------------------------------------------------------
@@ -717,43 +601,7 @@ namespace directx
 		---------------------------------------------------------------------------*/
 		public Rectangle MeasureText(font_type type, string str, Color color)
 		{
-			Microsoft.DirectX.Direct3D.Font	font;
-			if(type == font_type.normal)		font	= m_font;
-			else								font	= m_font_small;
-			Sprite	sprite	= (m_is_use_font_sprite)? m_font_sprite: null;
-			return font.MeasureString(sprite, str, DrawTextFormat.None, color);
-		}
-
-		/*-------------------------------------------------------------------------
-		 문자열 그리기
-		 오른쪽 정렬
-		 x 에서 끝나도록 그려진다
-		---------------------------------------------------------------------------*/
-		public void DrawTextR(font_type type, string str, int x, int y, Color color)
-		{
-			Microsoft.DirectX.Direct3D.Font	font;
-			if(type == font_type.normal)		font	= m_font;
-			else								font	= m_font_small;
-
-			Sprite	sprite	= (m_is_use_font_sprite)? m_font_sprite: null;
-			Rectangle rect	= font.MeasureString(sprite, str, DrawTextFormat.None, color);
-			font.DrawText(sprite, str, new Point(x - rect.Width, y+1), color);
-		}
-
-		/*-------------------------------------------------------------------------
-		 문자열 그리기
-		 센터링
-		 x 가 한가운데 오도록 그려진다
-		---------------------------------------------------------------------------*/
-		public void DrawTextC(font_type type, string str, int x, int y, Color color)
-		{
-			Microsoft.DirectX.Direct3D.Font	font;
-			if(type == font_type.normal)		font	= m_font;
-			else								font	= m_font_small;
-
-			Sprite	sprite	= (m_is_use_font_sprite)? m_font_sprite: null;
-			Rectangle rect	= font.MeasureString(sprite, str, DrawTextFormat.None, color);
-			font.DrawText(sprite, str, new Point(x - (rect.Width / 2), y+1), color);
+			return get_font(type).MeasureText(str);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -763,7 +611,7 @@ namespace directx
 		public Point GetClientMousePosition()
 		{
 			if(Utility.smoke_option.ignore_mouse)	return new Point(-1000, -1000);
-			return base.form.PointToClient(System.Windows.Forms.Control.MousePosition);
+			return m_form.PointToClient(Control.MousePosition);
 		}
 	}
 }

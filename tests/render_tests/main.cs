@@ -38,6 +38,7 @@ namespace render_tests
 		{
 			Console.OutputEncoding	= Encoding.UTF8;
 			vecmath_tests.run();
+			skia_device_tests.run();
 			Console.WriteLine("통과 {0}, 실패 {1}", m_passed, m_failed);
 			return m_failed;
 		}

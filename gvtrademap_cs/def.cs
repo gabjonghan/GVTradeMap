@@ -118,7 +118,7 @@ namespace gvtrademap_cs {
 
 		public const string INFONAMEIMAGE_FULLNAME = MAP_PATH + "infonames.dds";
 		public const string SEAINFONAMEIMAGE_FULLNAME = MAP_PATH + "seainfonames.dds";
-		public const string ICONSIMAGE_FULLNAME = MAP_PATH + "gv_pics20.dds";
+		public const string ICONSIMAGE_FULLNAME = MAP_PATH + "gv_pics20.png";
 
 		// 스프라이트그리기용쉐이더
 		// 쉐이더는 임베드된 리소스

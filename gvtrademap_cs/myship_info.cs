@@ -462,9 +462,6 @@ namespace gvtrademap_cs {
 
 			m_lib.device.line.Width = 1;
 			m_lib.device.line.Antialias = m_lib.setting.enable_line_antialias;
-			m_lib.device.line.Pattern = -1;
-			m_lib.device.line.PatternScale = 1.0f;
-			m_lib.device.line.Begin();
 
 			float length = 0;
 			int count = 1;
@@ -516,7 +513,6 @@ namespace gvtrademap_cs {
 				// 일수제한
 				if (++count > STEP_POSITION_DAYS_MAX) break;
 			}
-			m_lib.device.line.End();
 			//
 
 			m_lib.device.SetDepthTest(true);
@@ -576,9 +572,6 @@ namespace gvtrademap_cs {
 
 			m_lib.device.line.Width = width;
 			m_lib.device.line.Antialias = m_lib.setting.enable_line_antialias;
-			m_lib.device.line.Pattern = -1;
-			m_lib.device.line.PatternScale = 1.0f;
-			m_lib.device.line.Begin();
 
 			Vector2 vec = transform.ToVector2(gvo_capture.AngleToVector(angle));
 			Vector2[] points = new Vector2[2];
@@ -586,7 +579,6 @@ namespace gvtrademap_cs {
 			points[1] = pos + (vec * (ANGLE_LINE_LENGTH * image.ImageScale));
 			m_lib.device.line.Draw(points, color);
 
-			m_lib.device.line.End();
 			m_lib.device.SetDepthTest(true);
 		}
 
