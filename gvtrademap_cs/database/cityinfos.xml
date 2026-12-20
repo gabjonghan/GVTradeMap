@@ -18265,7 +18265,7 @@
 	<group name="[교역]">
 	  <item name="모래" price="-1" />
 	  <item name="노란색 광석" price="-1" />
-	  <item name="목화" price="-1" />
+	  <item name="면화" price="-1" />
 	  <item name="석재" price="-1" />
 	  <item name="모래" price="-2" />
 	  <item name="나무 열매" price="-2" />
@@ -18426,7 +18426,7 @@
 	  <item name="흰 꽃" price="-1" />
 	  <item name="노란색 광석" price="-1" />
 	  <item name="깨" price="-1" />
-	  <item name="목화" price="-1" />
+	  <item name="면화" price="-1" />
 	  <item name="후추" price="-1" />
 	  <item name="생사" price="-1" />
 	  <item name="풀" price="-2" />
@@ -18762,7 +18762,7 @@
 	  <item name="모래" price="-1" />
 	  <item name="풀" price="-1" />
 	  <item name="식물성 기름" price="-1" />
-	  <item name="목화" price="-1" />
+	  <item name="면화" price="-1" />
 	  <item name="석재" price="-1" />
 	  <item name="몰약" price="-1" />
 	  <item name="돌" price="-2" />
@@ -18793,7 +18793,7 @@
 	<group name="[교역]">
 	  <item name="돌" price="-1" />
 	  <item name="모래" price="-1" />
-	  <item name="목화" price="-1" />
+	  <item name="면화" price="-1" />
 	  <item name="석재" price="-1" />
 	  <item name="사금" price="-1" />
 	</group>
@@ -19084,7 +19084,7 @@
 	  <item name="삼" price="-1" />
 	  <item name="식물성 기름" price="-1" />
 	  <item name="노란색 광석" price="-1" />
-	  <item name="목화" price="-1" />
+	  <item name="면화" price="-1" />
 	  <item name="모래" price="-2" />
 	  <item name="팥" price="-2" />
 	</group>
@@ -19118,7 +19118,7 @@
 	<group name="[교역]">
 	  <item name="풀" price="-1" />
 	  <item name="삼" price="-1" />
-	  <item name="목화" price="-1" />
+	  <item name="면화" price="-1" />
 	  <item name="흑연" price="-1" />
 	  <item name="나무껍질" price="-1" />
 	  <item name="풀" price="-2" />
@@ -19131,7 +19131,7 @@
   <cityinfo name="일본 열도 서쪽 해안">
 	<group name="[교역]">
 	  <item name="돌" price="-1" />
-	  <item name="목화" price="-1" />
+	  <item name="면화" price="-1" />
 	  <item name="철광석" price="-1" />
 	  <item name="옻나무" price="-1" />
 	  <item name="돌" price="-2" />
@@ -19146,7 +19146,7 @@
 	  <item name="풀" price="-1" />
 	  <item name="삼" price="-1" />
 	  <item name="옻나무" price="-1" />
-	  <item name="목화" price="-1" />
+	  <item name="면화" price="-1" />
 	  <item name="흑연" price="-1" />
 	  <item name="살구씨" price="-1" />
 	</group>
@@ -19177,7 +19177,7 @@
   <cityinfo name="에도 북쪽">
 	<group name="[교역]">
 	  <item name="풀" price="-1" />
-	  <item name="목화" price="-1" />
+	  <item name="면화" price="-1" />
 	  <item name="목재" price="-1" />
 	  <item name="옻나무" price="-1" />
 	</group>
@@ -19186,7 +19186,7 @@
 	<group name="[교역]">
 	  <item name="풀" price="-1" />
 	  <item name="식물성 기름" price="-1" />
-	  <item name="목화" price="-1" />
+	  <item name="면화" price="-1" />
 	  <item name="목재" price="-1" />
 	  <item name="철광석" price="-1" />
 	  <item name="풀" price="-2" />
@@ -20321,7 +20321,7 @@
 	  <item name="풀" price="-1" />
 	  <item name="통나무" price="-1" />
 	  <item name="검은색 진흙" price="-1" />
-	  <item name="목화" price="-1" />
+	  <item name="면화" price="-1" />
 			<item name="거대한 바위" price="-1" />
 			<item name="담배" price="-1" />
 			<item name="거대한 잎" price="-1" />
