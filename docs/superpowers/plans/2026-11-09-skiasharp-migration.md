@@ -20,7 +20,7 @@
 - 코드 서식: `.cs`는 UTF-8 BOM + CRLF + 탭, 주석 한국어, 필드 `m_`, 메서드 snake_case(주변 파일 스타일).
 - 빌드: VS 없이 `python tools/build_run.py <출력>` 으로 실행 가능한 앱이 나와야 한다. ILMerge는 쓰지 않는다(네이티브 `libSkiaSharp.dll` 을 exe 옆에 둔다).
 - 백그라운드 스레드에서 그래픽 리소스를 만들거나 그리지 않는다(지금 규칙 유지).
-- 실제 마우스·키보드 입력으로 검증하지 않는다. 창 메시지(`PostMessage`)와 `PrintWindow`만 쓴다(`tools/smoke/pm.ps1`).
+- 실제 마우스·키보드 입력으로 검증하지 않는다. 창 메시지(`PostMessage`)와 `PrintWindow`만 쓴다(`tools/smoke/scenes.ps1`).
 
 ## Review Focus
 
@@ -36,7 +36,6 @@
 
 | 경로 | 책임 |
 |---|---|
-| `tools/smoke/pm.ps1` | 앱 창에 메시지 보내기·`PrintWindow` 캡처(지금 scratchpad의 것을 정리해 옮김) |
 | `tools/smoke/scenes.ps1` | 고정 ini로 앱을 띄워 장면 6개를 찍는다 |
 | `tools/smoke/compare.py` | 기준 화면과 새 화면의 차이(%)와 나란히 놓은 비교 이미지 |
 | `tools/smoke/baseline/*.png` | MDX 기준 화면(Task 1에서 생성, 커밋) |
@@ -50,26 +49,29 @@
 
 ---
 
-### Task 1: 기준 화면과 검증 도구
+### Task 1: 기준 화면과 검증 도구 (완료, 2026-12-20)
 
 **Files:**
-- Create: `tools/smoke/pm.ps1`, `tools/smoke/scenes.ps1`, `tools/smoke/compare.py`, `tools/smoke/scenes.ini`, `tools/smoke/baseline/*.png`
-- Modify: `CLAUDE.md`(검증 방법 한 단락), `gvtrademap_cs/Program.cs`(실행 인자 `--perf-log <파일>`: 300프레임마다 `update_main_window()` 평균 ms를 한 줄씩 덧붙임)
+- Create: `tools/smoke/scenes.ps1`, `tools/smoke/compare.py`, `tools/smoke/baseline/*`, `library_cs/utility/smoke_option.cs`
+- Modify: `gvtrademap_cs/Program.cs`, `gvtrademap_cs/form/gvtrademap_cs_form.cs`, `library_cs/directx/d3d_device.cs`(`GetClientMousePosition`), `library_cs/gvo_base/gvo_season.cs`, `CLAUDE.md`
 
 **Interfaces:**
-- Produces: `scenes.ps1 -App <exe 폴더> -Out <폴더>` → `<장면>.png` 6장(`world`, `lisbon_trade`, `lisbon_ships`, `seam`, `gameinfo`, `zoomout`)과 `perf.txt`(`zoomout` 장면에서 `--perf-log` 로 받은 마지막 값). `compare.py <기준> <새것> --out <폴더>` → 장면별 `diff%`와 `side_<장면>.png`, 기준 초과 시 종료 코드 1.
+- `scenes.ps1 -App <exe 폴더> -Out <폴더> [-Only 장면,...] [-NoPerf]` → 장면 6장(`world`, `lisbon_trade`, `lisbon_ships`, `seam`, `gameinfo`, `zoomout`)과 `perf.txt`(`frame_ms <값>`).
+- `compare.py <기준> <새것> [--out 폴더] [--strict] [--check-seam]` → 기준 초과 시 종료 코드 1. `--strict` 는 모든 장면 0.01%.
+- 앱 인자 `--perf-log <파일>`(로딩 뒤 `ready`, 이후 300프레임마다 `frame_ms`), `--fixed-time <시각>`, `--ignore-mouse`.
 
-- [ ] **Step 1:** `scenes.ini` 작성: 지도 중심·배율·창 크기(1500×950)·표시 옵션을 고정한 `gvtrademap_cs.ini`. 스크립트가 실행 전에 출력 폴더에 복사한다.
-- [ ] **Step 2:** `scenes.ps1` 작성: 앱 실행 → `MoveWindow` → 장면별로 `pm.ps1 left/drag/move` 와 `PrintWindow`. 리스본 선택은 게임 좌표 (15784, 3205)를 고정 배율에서 화면 좌표로 계산해 클릭한다.
-- [ ] **Step 3:** 현재 MDX 빌드로 `scenes.ps1` 실행 → 6장 생성 확인. 같은 빌드로 두 번 찍어 `compare.py` 결과가 0.5% 이하인지 확인(재현성).
-- [ ] **Step 4:** 기준 화면을 `tools/smoke/baseline/` 에 커밋. `compare.py` 기준값: 글꼴이 바뀌므로 `world`/`zoomout`은 8%, 나머지 12%(장면별 값은 스크립트 상단 표). 초과하면 사람이 `side_*.png`를 보고 판정한다.
-- [ ] **Step 5: Commit** `git commit -m "그래픽 교체 검증용 장면 캡처·비교 도구와 MDX 기준 화면"`
+처음 계획과 달라진 점: 지도 위치·배율·선택 도시가 ini 에 저장되므로 지도를 끌거나 도시를 누르지 않고 장면마다 ini 를 써서 앱을 새로 띄운다(`pm.ps1`, `scenes.ini` 는 만들지 않음). 계절에 따른 풍향과 실제 마우스 위치가 화면을 바꾸므로 인자로 고정했다.
+
+결과: 같은 빌드를 두 번 찍어 전 장면 0.000%. MDX 프레임 시간 1.39ms(`zoomout`). 기준 화면은 배율 150% 에서 찍었다.
+
+- [x] 장면 캡처, 비교 도구, 재현성 확인, 기준 화면, 커밋
 
 ### Task 2: .NET Framework 4.8로 올리기(MDX 유지)
 
 **Files:**
 - Modify: 7개 `*.csproj`(`TargetFrameworkVersion` v4.8), `tools/build_run.py`(참조 경로 `Framework\v4.0.30319`, `-langversion:7.3` 허용), `gvtrademap_cs/Program.cs`(필요 시)
-- Create: `gvtrademap_cs/app.config`(`<startup useLegacyV2RuntimeActivationPolicy="true"><supportedRuntime version="v4.0" sku=".NETFramework,Version=v4.8"/></startup>`), `tools/deps.json`, `tools/fetch_deps.py`
+- Modify: `gvtrademap_cs/app.config`(이미 있음, v2.0 지정을 `<startup useLegacyV2RuntimeActivationPolicy="true"><supportedRuntime version="v4.0" sku=".NETFramework,Version=v4.8"/></startup>` 로 바꿈)
+- Create: `tools/deps.json`, `tools/fetch_deps.py`
 
 **Interfaces:**
 - Produces: `python tools/fetch_deps.py` → `tools/_deps/<패키지>/<버전>/...` 풀기, SHA256 불일치 시 종료 코드 1. `build_run.py`가 출력 폴더에 `gvtrademap_cs_.exe.config` 를 복사.
@@ -77,7 +79,7 @@
 - [ ] **Step 1:** `deps.json`에 SkiaSharp, SkiaSharp.NativeAssets.Win32, SkiaSharp.Views.WindowsForms, SkiaSharp.Views.Desktop.Common 의 버전·SHA256 기록(NuGet `https://api.nuget.org/v3-flatcontainer/<id>/<ver>/<id>.<ver>.nupkg`). net462 lib 폴더가 있는 버전만.
 - [ ] **Step 2:** `fetch_deps.py` 실행 → 4개 패키지가 풀리고 `lib/net462/*.dll`, `runtimes/win-x86/native/libSkiaSharp.dll` 이 있는지 확인.
 - [ ] **Step 3:** 프레임워크를 4.8로 바꾸고 빌드 → 오류 0. MDX는 레거시 활성화로 로드된다.
-- [ ] **Step 4:** `scenes.ps1` → `compare.py baseline` 모든 장면 0.5% 이하(그리기 코드는 그대로이므로 같아야 함).
+- [ ] **Step 4:** `scenes.ps1` → `compare.py baseline` 모든 장면 0.01% 이하(`--strict`)(그리기 코드는 그대로이므로 같아야 함).
 - [ ] **Step 5: Commit** `git commit -m ".NET Framework 4.8 로 올림(MDX 는 레거시 활성화로 유지), SkiaSharp 패키지 내려받기 도구"`
 
 ### Task 3: 자체 수학 타입
@@ -94,7 +96,7 @@
 - [ ] **Step 2:** `build_run.py --tests` → 컴파일 실패(타입 없음) 확인.
 - [ ] **Step 3:** `vecmath.cs` 구현 → 테스트 통과.
 - [ ] **Step 4:** 앱·라이브러리의 `using Microsoft.DirectX;` 를 `using Utility;` 로 바꾸고 MDX 경계에 `dxconv` 삽입. 빌드 오류 0.
-- [ ] **Step 5:** `scenes.ps1` + `compare.py` → 모든 장면 0.5% 이하.
+- [ ] **Step 5:** `scenes.ps1` + `compare.py` → 모든 장면 0.01% 이하(`--strict`).
 - [ ] **Step 6: Commit** `git commit -m "Vector2/Vector3/Matrix 를 자체 타입으로 바꿔 MDX 의존을 그리기 계층으로 한정"`
 
 ### Task 4: 앱의 직접 D3D 사용을 그리기 API 뒤로(아직 MDX)
@@ -114,7 +116,7 @@
 - [ ] **Step 1:** 위 메서드를 `d3d_device`에 MDX로 추가(기존 코드를 옮기는 것).
 - [ ] **Step 2:** 9개 앱 파일을 새 메서드로 바꿈. `effect == null` 폴백 경로는 `DrawSpriteBatchGlobal` 안의 CPU 변환 경로로 유지.
 - [ ] **Step 3:** `grep -rn "Microsoft.DirectX\|RenderState\|\.device\.device" gvtrademap_cs --include=*.cs` → 0건.
-- [ ] **Step 4:** `scenes.ps1` + `compare.py` → 모든 장면 0.5% 이하.
+- [ ] **Step 4:** `scenes.ps1` + `compare.py` → 모든 장면 0.01% 이하(`--strict`).
 - [ ] **Step 5: Commit** `git commit -m "앱의 직접 Direct3D 사용을 d3d_device 그리기 API 뒤로 옮김"`
 
 ### Task 5: SkiaSharp 구현(그리기 계층 속 바꾸기)

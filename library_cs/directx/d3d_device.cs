@@ -588,6 +588,7 @@ namespace directx
 		---------------------------------------------------------------------------*/
 		public Point GetClientMousePosition()
 		{
+			if(Utility.smoke_option.ignore_mouse)	return new Point(-1000, -1000);
 			return base.form.PointToClient(System.Windows.Forms.Control.MousePosition);
 		}
 	}

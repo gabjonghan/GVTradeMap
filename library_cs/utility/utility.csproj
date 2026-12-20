@@ -60,6 +60,7 @@
       <DependentUpon>error_form.cs</DependentUpon>
     </Compile>
     <Compile Include="file_ctrl.cs" />
+    <Compile Include="smoke_option.cs" />
     <Compile Include="hittest.cs" />
     <Compile Include="IIni.cs" />
     <Compile Include="ini.cs" />

@@ -195,6 +195,16 @@ namespace gvtrademap_cs {
 		public string device_info_string { get { return m_device_info_string; } }
 
 		/*-------------------------------------------------------------------------
+		 다음 갱신에서 반드시 그리게 한다 (프레임 시간 측정용)
+		 로딩 중이거나 최소화 중이면 false 를 반환한다
+		---------------------------------------------------------------------------*/
+		public bool request_draw_for_perf() {
+			if (is_load || m_pause) return false;
+			m_lib.device.SetMustDrawFlag();
+			return true;
+		}
+
+		/*-------------------------------------------------------------------------
 
 		---------------------------------------------------------------------------*/
 		public gvtrademap_cs_form() {
@@ -1147,6 +1157,7 @@ namespace gvtrademap_cs {
 		 메인 윈도우 안에서 마우스 이동
 		---------------------------------------------------------------------------*/
 		private void MainWindowMouseMove(object sender, MouseEventArgs e) {
+			if (smoke_option.ignore_mouse) return;
 			// 마우스 캡처 중이면
 			if (this.Capture) {
 				// 이동량을 가산한다

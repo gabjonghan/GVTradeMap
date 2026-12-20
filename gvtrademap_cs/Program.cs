@@ -17,6 +17,7 @@ namespace gvtrademap_cs
 		{
 			// 고DPI 화면에서 흐려지지 않도록 DPI 인식을 켠다
 			// 게임 화면 캡처가 어긋나면 --no-dpi-aware 를 붙여 실행하면 예전처럼 동작한다
+			smoke_option.init(Environment.GetCommandLineArgs());		// 화면 검증용 인자
 			if(Array.IndexOf(Environment.GetCommandLineArgs(), "--no-dpi-aware") < 0)	Useful.EnableDpiAware();
 
 			Mutex	m	= new Mutex(false, "mutex_gvtrademap_cs_cookie_Zephyros");
@@ -51,7 +52,15 @@ namespace gvtrademap_cs
 								// 그다지 정확도가 높지는 않을 것이다
 								if(System.Environment.TickCount - old_tick_count >= 1000/60){
 									old_tick_count	= System.Environment.TickCount;
-									frm.update_main_window();
+									if(smoke_option.is_perf_log){
+										// 프레임 스킵 없이 매번 그려서 잰다
+										bool		is_draw	= frm.request_draw_for_perf();
+										Stopwatch	sw		= Stopwatch.StartNew();
+										frm.update_main_window();
+										if(is_draw)	smoke_option.add_frame(sw.Elapsed.TotalMilliseconds);
+									}else{
+										frm.update_main_window();
+									}
 								}
 								Application.DoEvents();
 								Thread.Sleep(1);		// 가능한 한 CPU 를 쓰지 않는다
