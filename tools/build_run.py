@@ -8,7 +8,6 @@ OBJ = O + "/obj"
 TESTS = "--tests" in sys.argv
 os.makedirs(OBJ, exist_ok=True)
 FW = "C:/Windows/Microsoft.NET/Framework/v4.0.30319/"
-MDX = "C:/Windows/Microsoft.NET/DirectX for Managed Code/"
 DEPS = R + "/tools/_deps"        # fetch_deps.py 가 받아 둔 SkiaSharp 등
 assert os.path.exists(DEPS + "/SkiaSharp.dll"), "먼저 python tools/fetch_deps.py 를 실행하세요"
 CSC = glob.glob("C:/Program Files/dotnet/sdk/*/Roslyn/bincore/csc.dll")[0]
@@ -62,9 +61,7 @@ for p in P:
     is_exe = p.endswith("gvtrademap_cs")
     a += ["-target:" + ("winexe" if is_exe else "library"), "-out:%s/%s.%s" % (O, asm, "exe" if is_exe else "dll")]
     for r in refs:
-        if r.startswith("Microsoft.DirectX"):
-            a.append("-r:%s%s/%s.dll" % (MDX, "1.0.2911.0" if r.endswith("3DX") else "1.0.2902.0", r))
-        elif os.path.exists("%s/%s.dll" % (DEPS, r)):
+        if os.path.exists("%s/%s.dll" % (DEPS, r)):
             a.append("-r:%s/%s.dll" % (DEPS, r))
         else:
             a.append("-r:%s%s.dll" % (FW, r))

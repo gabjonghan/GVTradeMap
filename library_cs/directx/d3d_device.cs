@@ -116,7 +116,7 @@ namespace directx
 			}catch(Exception ex){
 				// 대부분 libSkiaSharp.dll 을 읽지 못한 경우이다
 				Dispose();
-				MessageBox.Show("그리기 초기화에 실패하였습니다. \n" + ex.GetBaseException().Message, "초기화오류");
+				MessageBox.Show("그리기 초기화에 실패하였습니다.\n압축을 푼 파일을 모두 같은 폴더에 두고 실행하십시오.\n\n" + ex.GetBaseException().Message, "초기화오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
 			}
 		}
 

@@ -168,19 +168,30 @@
 - [x] **Step 6:** 아이콘 아틀라스 `map/gv_pics20.dds` → `map/gv_pics20.png` 변환 스크립트 `tools/dds_to_png.py`(Pillow DXT1 읽기) 실행, `def.ICONSIMAGE_FULLNAME` 을 png로. 아이콘 칸 규칙(CLAUDE.md)도 png 기준으로 고침.
 - [x] **Step 7: Commit** `git commit -m "그리기 계층을 SkiaSharp 로 다시 구현"`
 
-### Task 6: 앱 연결과 화면 검증
+### Task 6: 앱 연결과 화면 검증 (완료, 2026-12-20)
+
+**계획과 달라진 점:** MDX 확인은 없애는 대신 동봉 DLL 이 빠졌는지 알려 주는 확인(`load_assemblies`)으로 바꿨다. `app.config` 의 `useLegacyV2RuntimeActivationPolicy` 도 지웠다.
+
+**확인 결과:**
+- `Microsoft.DirectX` 참조 0건(`vecmath.cs` 의 설명 주석만 남음). 실행 중인 앱이 읽은 모듈에 DirectX 없음.
+- 12장면이 작업 5 의 기준 화면과 0.000%. 이음매 정상. 프레임 시간 6.521 ms(한계 16 ms)라 Step 7 은 하지 않았다.
+- 기준 화면이 배율 150% 이고 `lisbon_ships` 장면이 탭 클릭을 포함하므로 Step 5 는 따로 만들지 않았다.
+- DLL 을 하나씩 빼고 실행: 안내 뒤 종료 코드 0. `System.Numerics.Vectors.dll` 은 없어도 떴다.
+- csproj 를 dotnet 판 MSBuild 로 사본에서 빌드: `directx.csproj` 의 `LangVersion` 3 때문에 실패하던 것을 7.3 으로 고쳤고, 이후 Release 빌드 성공. 이때 만든 라이브러리 6개를 앱에 끼워 돌린 화면도 기준과 같다. exe 는 dotnet 판 MSBuild 의 리소스 형식 때문에 실행해 보지 못했다.
+- 확인하지 못함: Visual Studio 와 ILMerge 단계, 실제 게임.
+
 
 **Files:**
 - Modify: `gvtrademap_cs/Program.cs`(60fps 루프에서 `Begin/Present` 호출 방식), `gvtrademap_cs/form/gvtrademap_cs_form.cs`(디바이스 생성 인자), `gvtrademap_cs/form/assembly_load_error_form.cs` 사용부(MDX 로드 확인 제거), `gvtrademap_cs/gvtrademap_cs.csproj`(MDX 참조 제거, SkiaSharp 참조), `tools/build_run.py`(MDX 참조 제거, `libSkiaSharp.dll` 복사)
 
-- [ ] **Step 1:** MDX 참조를 모두 없애고 빌드 → 오류 0, `grep -rn "Microsoft.DirectX" --include=*.cs --include=*.csproj .` → 0건.
-- [ ] **Step 2:** 앱 실행 → 지도·아이콘·이름·자체 창이 뜨는지 `scenes.ps1` 로 6장 생성.
-- [ ] **Step 3:** `compare.py baseline` → 장면별 기준값 이하. 넘는 장면은 `side_*.png` 를 사람이 보고 차이가 글꼴 렌더링뿐인지 판정, 결과를 PR 설명에 이미지로 첨부.
-- [ ] **Step 4:** `seam` 장면에서 X 경계 좌우 40px 안에 타일 틈(배경색 줄)이 없는지 `compare.py --check-seam` 로 확인.
-- [ ] **Step 5:** `dpi150` 장면(시스템 배율 150% 또는 `--dpi-scale 1.5`) 캡처, 도시 창 탭 클릭 위치가 탭 글자와 맞는지 확인(메시지로 탭 클릭 → 선택된 쪽 이름이 바뀌는지).
-- [ ] **Step 6:** `perf.txt` → `zoomout` 장면 평균 16ms 이하.
-- [ ] **Step 7(조건부):** 16ms를 넘으면 호스트를 `SKGLControl` 로 바꾸고 Step 6 재측정. 그래도 넘으면 이름·아이콘 묶음을 `SKPicture` 캐시로 만들어 재측정하고 결과를 기록.
-- [ ] **Step 8: Commit** `git commit -m "앱을 SkiaSharp 그리기 계층에 연결하고 MDX 참조 제거"`
+- [x] **Step 1:** MDX 참조를 모두 없애고 빌드 → 오류 0, `grep -rn "Microsoft.DirectX" --include=*.cs --include=*.csproj .` → 0건.
+- [x] **Step 2:** 앱 실행 → 지도·아이콘·이름·자체 창이 뜨는지 `scenes.ps1` 로 6장 생성.
+- [x] **Step 3:** `compare.py baseline` → 장면별 기준값 이하. 넘는 장면은 `side_*.png` 를 사람이 보고 차이가 글꼴 렌더링뿐인지 판정, 결과를 PR 설명에 이미지로 첨부.
+- [x] **Step 4:** `seam` 장면에서 X 경계 좌우 40px 안에 타일 틈(배경색 줄)이 없는지 `compare.py --check-seam` 로 확인.
+- [x] **Step 5:** `dpi150` 장면(시스템 배율 150% 또는 `--dpi-scale 1.5`) 캡처, 도시 창 탭 클릭 위치가 탭 글자와 맞는지 확인(메시지로 탭 클릭 → 선택된 쪽 이름이 바뀌는지).
+- [x] **Step 6:** `perf.txt` → `zoomout` 장면 평균 16ms 이하.
+- [ ] (해당 없음) **Step 7(조건부):** 16ms를 넘으면 호스트를 `SKGLControl` 로 바꾸고 Step 6 재측정. 그래도 넘으면 이름·아이콘 묶음을 `SKPicture` 캐시로 만들어 재측정하고 결과를 기록.
+- [x] **Step 8: Commit** `git commit -m "앱을 SkiaSharp 그리기 계층에 연결하고 MDX 참조 제거"`
 
 ### Task 7: 정리와 배포
 

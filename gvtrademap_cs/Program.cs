@@ -10,20 +10,23 @@ namespace gvtrademap_cs
 	static class Program
 	{
 		/// <summary>
-		/// 참조하는 어셈블리를 모두 읽을 수 있는지 확인한다
-		/// MDX 는 directx.dll 만 참조한다. ILMerge 로 합친 exe 에는 directx.dll 이 없고 exe 자신이 참조한다
+		/// 실행에 필요한 DLL 을 모두 읽을 수 있는지 확인한다
+		/// SkiaSharp 는 directx.dll 만 참조한다. ILMerge 로 합친 exe 에는 directx.dll 이 없고 exe 자신이 참조한다
 		/// </summary>
-		static bool load_mdx(out AssemblyName error_ass)
+		static bool load_assemblies(out AssemblyName error_ass)
 		{
 			if(!Useful.LoadReferencedAssembly(Assembly.GetExecutingAssembly(), out error_ass))	return false;
 
-			Assembly	directx;
-			try{
-				directx	= Assembly.Load("directx");
-			}catch(System.IO.FileNotFoundException){
-				return true;
+			foreach(string name in new string[]{ "directx", "SkiaSharp" }){
+				Assembly	ass;
+				try{
+					ass	= Assembly.Load(name);
+				}catch(System.IO.FileNotFoundException){
+					continue;
+				}
+				if(!Useful.LoadReferencedAssembly(ass, out error_ass))	return false;
 			}
-			return Useful.LoadReferencedAssembly(directx, out error_ass);
+			return true;
 		}
 
 		/// <summary>
@@ -44,14 +47,9 @@ namespace gvtrademap_cs
 				Application.EnableVisualStyles();
 				Application.SetCompatibleTextRenderingDefault(false);
 
-				// MDX1.1 확인
 				AssemblyName	error_ass	= null;
-				if(!load_mdx(out error_ass)){
-					// Assembly 읽기에 실패
-					// 주로 MDX1.1 이 설치되어 있지 않은 경우
-					using(assembly_load_error_form dlg = new assembly_load_error_form(error_ass)){
-						dlg.ShowDialog();
-					}
+				if(!load_assemblies(out error_ass)){
+					MessageBox.Show(error_ass.Name + ".dll 을 읽을 수 없습니다.\n압축을 푼 파일을 모두 같은 폴더에 두고 실행하십시오.", def.WINDOW_TITLE, MessageBoxButtons.OK, MessageBoxIcon.Error);
 					return;
 				}
 #if !DEBUG

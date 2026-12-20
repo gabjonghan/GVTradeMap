@@ -10,7 +10,7 @@ Cookie Zephyros의 일본어 원본 `gvtrademap_cs`(대항해시대Online 교역
 
 - 솔루션: `gvtrademap_cs/gvtrademap_cs.sln` (앱 1개 + `library_cs` 하위 6개 프로젝트)
 - 타깃: .NET Framework **v4.8**, PlatformTarget **x86**, WinExe. 솔루션 포맷은 VS14(2015) 기준이며 원본 README는 VS2008 기준이라고 적혀 있다.
-- 그리기는 SkiaSharp 4.x 를 쓴다(`library_cs/directx`). 실행 폴더에 `SkiaSharp.dll`, `libSkiaSharp.dll`(x86), `System.Memory.dll` 등 `tools/_deps` 의 DLL 이 모두 있어야 한다. 앱 csproj 의 MDX 참조, 시작할 때의 MDX 확인, `useLegacyV2RuntimeActivationPolicy` 는 아직 남아 있고 작업 6 에서 지운다(`docs/superpowers/plans/2026-11-09-skiasharp-migration.md`).
+- 그리기는 SkiaSharp 4.x 를 쓴다(`library_cs/directx`. 폴더·네임스페이스 이름만 옛 이름이다). 실행 폴더에 `SkiaSharp.dll`, `libSkiaSharp.dll`(x86), `System.Memory.dll` 등 `tools/_deps` 의 DLL 이 모두 있어야 하며, 앱 csproj 가 출력 폴더로 복사한다. 빠지면 시작할 때 `Program.load_assemblies` 나 `d3d_device` 가 파일 이름을 알려 준다. Managed DirectX 는 더 이상 필요 없다.
 - 외부 패키지(SkiaSharp 등)는 `tools/deps.json` 에 버전과 SHA256 을 고정하고 `python tools/fetch_deps.py` 로 `tools/_deps`(git 제외)에 받는다. 버전을 바꾸면 `--print-hash` 로 얻은 값을 적는다.
 
 ```powershell
@@ -20,7 +20,9 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
 
 현재 개발 머신 상태(확인함): Visual Studio·Windows SDK가 설치돼 있지 않아 `C:\Windows\Microsoft.NET\Framework\v4.0.30319\MSBuild.exe`로 빌드하면 `utility.csproj`에서 **MSB3091 (resgen.exe 없음)**으로 실패한다. 빌드하려면 VS 또는 Windows SDK 7.0A(NetFx35 Tools)가 필요하다. 대신 `python tools/build_run.py <출력 폴더>` 로 resx 까지 묶어 **실제로 실행되는 앱**을 만들 수 있다(dotnet SDK 의 Roslyn + CLR 4, ILMerge 없음). UI·데이터를 고쳤으면 이 앱을 띄워 확인할 것. 파서만 따로 돌린 결과나 컴파일 통과를 "앱에서 된다"로 보고하지 말 것.
 
-대신 **컴파일 검사**는 가능하다: dotnet SDK 의 Roslyn(`C:\Program Files\dotnet\sdk\<ver>\Roslyn\bincore\csc.dll`)으로 각 csproj 의 `Compile` 목록을 의존 순서(utility → PanelManager → net → gvo_base → directx → gvo_net_base → 앱)대로 `-nostdlib+ -langversion:7.3 -platform:x86 -define:DEBUG;TRACE -unsafe+`, 참조는 `Framework\v4.0.30319\*.dll` 과 MDX 1.1 DLL(Direct3DX 만 1.0.2911.0, 나머지 1.0.2902.0), `tools/_deps/*.dll` 로 넘기면 된다. resx 는 처리되지 않으므로 "컴파일 확인"이지 "빌드 확인"이 아니다. 만든 `gvo_base.dll` 등은 작은 콘솔 프로그램(x86)으로 DB 로딩·매칭을 실제 실행해 볼 수 있다. 소스의 C# 버전은 7.3 까지 쓸 수 있다.
+대신 **컴파일 검사**는 가능하다: dotnet SDK 의 Roslyn(`C:\Program Files\dotnet\sdk\<ver>\Roslyn\bincore\csc.dll`)으로 각 csproj 의 `Compile` 목록을 의존 순서(utility → PanelManager → net → gvo_base → directx → gvo_net_base → 앱)대로 `-nostdlib+ -langversion:7.3 -platform:x86 -define:DEBUG;TRACE -unsafe+`, 참조는 `Framework\v4.0.30319\*.dll` 과 `tools/_deps/*.dll` 로 넘기면 된다. resx 는 처리되지 않으므로 "컴파일 확인"이지 "빌드 확인"이 아니다. 만든 `gvo_base.dll` 등은 작은 콘솔 프로그램(x86)으로 DB 로딩·매칭을 실제 실행해 볼 수 있다. 소스의 C# 버전은 7.3 까지 쓸 수 있다.
+
+**csproj 검사**도 가능하다. csproj 나 참조를 고쳤으면 저장소 사본에서 `dotnet msbuild gvtrademap_cs/gvtrademap_cs.csproj -p:Configuration=Release -p:Platform=AnyCPU -p:FrameworkPathOverride=C:/Windows/Microsoft.NET/Framework/v4.0.30319 -p:PostBuildEvent= -p:GenerateManifests=false -p:SignManifests=false -p:GenerateResourceUsePreserializedResources=true` 를 돌린다. 앱 csproj 사본에는 dotnet SDK 폴더의 `System.Resources.Extensions.dll` 참조를 더해야 한다(dotnet 판 MSBuild 만의 요구라 저장소에는 넣지 않는다). `build_run.py` 는 csproj 의 `LangVersion` 등을 보지 않으므로 이 검사에서만 드러나는 오류가 있다. 이렇게 만든 exe 는 리소스 형식 때문에 실행되지 않는다(라이브러리 DLL 은 `build_run.py` 결과에 끼워 돌려 볼 수 있다). 사본은 한글 파일명이 빠지지 않게 `git -c core.quotepath=off ls-files` 로 만든다.
 
 그 밖의 빌드 관련 사실:
 - 포스트빌드에서 ILMerge(`c:\Program Files (x86)\Microsoft\ILMerge\ILMerge.exe`)로 `gvtrademap_cs_.exe` + 각 DLL을 `gvtrademap_cs.exe` 하나로 합친다. ILMerge가 없으면 이 단계만 실패하고 산출물은 `gvtrademap_cs_.exe` + DLL들로 남는다.
@@ -34,7 +36,7 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
 
 ### 실행 흐름
 
-`Program.Main`은 `Application.Run`을 쓰지 않는다. 단일 인스턴스 Mutex → MDX 어셈블리 로드 확인 → `gvtrademap_cs_form.Initialize()` → `while(frm.Created)` 수동 루프에서 `TickCount` 기준 60fps로 `update_main_window()`를 호출하고 `Application.DoEvents()` + `Thread.Sleep(1)`을 돈다. 즉 **모든 갱신·렌더링은 이 한 루프 안에서 일어난다**. 프레임 단위 작업을 추가할 곳은 `do_tasks()`(로직)와 `do_draw()`/`draw_map()`(렌더링)이다.
+`Program.Main`은 `Application.Run`을 쓰지 않는다. 단일 인스턴스 Mutex → 필요한 DLL 확인(`load_assemblies`) → `gvtrademap_cs_form.Initialize()` → `while(frm.Created)` 수동 루프에서 `TickCount` 기준 60fps로 `update_main_window()`를 호출하고 `Application.DoEvents()` + `Thread.Sleep(1)`을 돈다. 즉 **모든 갱신·렌더링은 이 한 루프 안에서 일어난다**. 프레임 단위 작업을 추가할 곳은 `do_tasks()`(로직)와 `do_draw()`/`draw_map()`(렌더링)이다.
 
 ### 두 개의 중심 객체
 
