@@ -380,18 +380,31 @@ namespace gvtrademap_cs {
 		public void Draw() {
 			if (!is_analized_pos) return;
 
+			// 각도선은 깊이 판정을 끄고 그리므로, 그때까지 모아 둔 것이 먼저 그려진다
+			// 배를 먼저 그리면 나중에 그리는 장소 강조의 어두운 막에 덮이므로 각도선을 모두 그린 뒤에 그린다
+			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_angle_line_proc), ANGLE_LINE_LENGTH);
 			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_myship_proc), ANGLE_LINE_LENGTH);
+		}
+
+		/*-------------------------------------------------------------------------
+		 본인 배의 화면 좌표
+		---------------------------------------------------------------------------*/
+		private Vector2 get_myship_local_pos(Vector2 offset, LoopXImage image) {
+			return image.GlobalPos2LocalPos(transform.game_pos2_map_pos(transform.ToVector2(m_pos), m_lib.loop_image), offset);
+		}
+
+		/*-------------------------------------------------------------------------
+		 본인 배의 각도선 그리기
+		---------------------------------------------------------------------------*/
+		private void draw_angle_line_proc(Vector2 offset, LoopXImage image) {
+			draw_angle_line_all(get_myship_local_pos(offset, image), image);
 		}
 
 		/*-------------------------------------------------------------------------
 		 본인 배 그리기
 		---------------------------------------------------------------------------*/
 		private void draw_myship_proc(Vector2 offset, LoopXImage image) {
-			// 지도좌표로 변환
-			Vector2 pos = image.GlobalPos2LocalPos(transform.game_pos2_map_pos(transform.ToVector2(m_pos), m_lib.loop_image), offset);
-
-			// 각도
-			draw_angle_line_all(pos, image);
+			Vector2 pos = get_myship_local_pos(offset, image);
 
 			m_lib.device.sprites.BeginDrawSprites(m_lib.icons.texture);
 			// 도달예상위치

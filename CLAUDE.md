@@ -28,7 +28,7 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
 - 배포본은 exe 하나가 아니라 `gvtrademap_cs.exe` + DLL 폴더다(ILMerge 는 2026-12 에 없앴다). `python tools/build_run.py <빈 폴더> --release` 가 최적화 빌드와 zip 을 만든다. 이때 데이터 파일은 csproj 의 `CopyToOutputDirectory` 항목만 넣으므로, 런타임에 읽는 파일을 추가하면 csproj 에도 넣을 것(옵션 없는 빌드는 폴더째 복사해서 빠진 것이 드러나지 않는다).
 - 아이콘 그림은 png 다(`map/gv_pics20.png`, `library_cs/directx/image/systemfont_8x16_ui_gothic.png`). dds 를 받으면 `tools/dds_to_png.py` 로 바꾼다.
 - 단위 테스트는 `tests/render_tests`(프레임워크 없음). `python tools/build_run.py <출력 폴더> --tests` 로 빌드·실행하며 종료 코드가 실패 수다. 나머지는 실제 실행과 아래 화면 비교로 확인한다.
-- 화면 비교: `pwsh tools/smoke/scenes.ps1 -App <build_run 출력> -Out <폴더>` 가 정해진 장면 12개와 프레임 시간을 찍고, `python tools/smoke/compare.py tools/smoke/baseline <폴더> --strict --check-seam --out <폴더>` 가 기준 화면과 비교한다(Pillow 필요). 마우스·키보드 입력을 쓰지 않으므로 사용자가 PC 를 쓰는 중에도 돌릴 수 있다. 화면 배율 150% 에서만 돌고, 교역MAP 이 이미 떠 있으면 중단한다. 앱의 `--perf-log`, `--fixed-time`, `--ignore-mouse` 인자(`Utility.smoke_option`)는 이 검증 전용이다. 장소·품목 데이터를 바꾸면 기준 화면도 다시 찍어 함께 커밋한다.
+- 화면 비교: `pwsh tools/smoke/scenes.ps1 -App <build_run 출력> -Out <폴더>` 가 정해진 장면 13개와 프레임 시간을 찍고, `python tools/smoke/compare.py tools/smoke/baseline <폴더> --strict --check-seam --out <폴더>` 가 기준 화면과 비교한다(Pillow 필요). 마우스·키보드 입력을 쓰지 않으므로 사용자가 PC 를 쓰는 중에도 돌릴 수 있다. 화면 배율 150% 에서만 돌고, 교역MAP 이 이미 떠 있으면 중단한다. 앱의 `--perf-log`, `--fixed-time`, `--ignore-mouse` 인자(`Utility.smoke_option`)는 이 검증 전용이다. 장소·품목 데이터를 바꾸면 기준 화면도 다시 찍어 함께 커밋한다.
 - 실행 확인 시 주의: 입력은 자체 루프로 처리되어 합성 클릭(`orca computer click`)은 메뉴를 띄우지 못한다. 실제 입력(`mouse_event`)을 쓴다. 지도 메뉴는 기본 설정에서 **Ctrl+우클릭**이다(`compatible_windows_rclick`). 게임 화면 캡처(좌표·일수·나침반 인식, 배 그리기)는 `tools/smoke/fake_game.ps1` 이 띄우는 가짜 게임 창으로 시험한다(scenes.ps1 의 `ship` 장면). 실제 게임의 글꼴·화면 배율과 맞는지는 게임이 있어야 확인된다. 실제 입력은 맨 앞 창으로 가므로 사용자가 PC 를 쓰는 중이면 다른 창에 들어갈 수 있다. 입력 전에 앱이 맨 앞인지 확인할 것.
 
 ## 아키텍처
@@ -99,7 +99,7 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
   - `library_cs/utility/SFMT.cs`, `RandomBase.cs` — 제3자 라이브러리(Copyright © Rei HOBARA 2007), Shift-JIS 인코딩. 손대지 말 것.
 - **네이밍**: 필드는 `m_` 접두사, 메서드·지역변수는 snake_case가 다수(일본어 원본 스타일). 새 코드도 주변 파일 스타일을 따를 것.
 - **그리기는 `d3d_device` 를 거친다**: 앱(`gvtrademap_cs/`)에서 SkiaSharp 를 직접 쓰지 않는다. 텍스쳐는 `gv_texture`(`CreateTexture`/`CreateRenderTexture`), 텍스쳐에 그리기는 `BeginRenderTo`/`EndRenderTo`(겹쳐 쓸 수 있다), 깊이·합성은 `SetDepthTest`/`SetAdditiveBlend`, 반복해서 그리는 아이콘·이름은 `gv_sprite_batch` + `sprites.DrawBatch` 를 쓴다.
-- **깊이(z)**: SkiaSharp 에는 깊이 버퍼가 없다. 깊이 판정이 켜져 있으면 그리기를 모아 두었다가 먼 것(z 가 큰 것)부터 그리고, 같으면 나중에 호출한 것이 앞이다. `DrawText` 와 `line.Draw` 는 z = 0(맨 앞)이다. 그리기를 모아 둔 동안 텍스쳐를 `Dispose` 하지 말 것.
+- **깊이(z)**: SkiaSharp 에는 깊이 버퍼가 없다. 깊이 판정이 켜져 있으면 그리기를 모아 두었다가 먼 것(z 가 큰 것)부터 그리고, 같으면 나중에 호출한 것이 앞이다. **`SetDepthTest` 를 부르는 순간 모아 둔 것이 모두 그려지므로**, 그 뒤에 그리는 것은 z 가 더 커도 앞에 나온다(본인 배는 각도선을 모두 그린 뒤에 그린다). `DrawText` 와 `line.Draw` 는 z = 0(맨 앞)이다. 그리기를 모아 둔 동안 텍스쳐를 `Dispose` 하지 말 것.
 - **글자**: `gv_font` 가 GDI 로 글자의 농도 그림을 만들어 쓴다(글꼴에 없는 글자를 Windows 가 이어 주기 때문). 같은 문자열은 그림을 다시 쓴다.
 - **스프라이트 배율**: 가로와 세로 배율이 다르면 `ArgumentException` 이 난다(`DrawAtlas` 가 지원하지 않음).
 - **창 배경을 지우지 않는다**: 메인 창의 `OnPaintBackground` 를 되살리면 다시 그릴 때마다 회색으로 깜빡인다.

@@ -65,7 +65,8 @@ public static class FakeGame {
 		// 주 화면 안에 두되 다른 창들 맨 뒤로 보낸다. 가려지는 것은 상관없다(DWM 이 창마다 그림을 보관한다)
 		IntPtr h = CreateWindowExA(0x08000080, CLASS, "fake game", 0x80000000, 0, 0, W, H, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
 		if (h == IntPtr.Zero) throw new Exception("CreateWindow 실패");
-		SetWindowPos(h, (IntPtr)1, 0, 0, 0, 0, 0x53); UpdateWindow(h);		// NOSIZE | NOMOVE | NOACTIVATE | SHOWWINDOW SetTimer(h, (IntPtr)1, 500, IntPtr.Zero);
+		SetWindowPos(h, (IntPtr)1, 0, 0, 0, 0, 0x53); UpdateWindow(h);		// NOSIZE | NOMOVE | NOACTIVATE | SHOWWINDOW
+		SetTimer(h, (IntPtr)1, 500, IntPtr.Zero);		// 부모가 끝났는지 확인한다
 		MSG m; while (GetMessageA(out m, IntPtr.Zero, 0, 0) > 0) DispatchMessageA(ref m);
 	}
 }

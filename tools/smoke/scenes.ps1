@@ -25,6 +25,7 @@ $SCENES = [ordered]@{
 	resize       = @{ x = 15784; y = 3205; scale = 1.5;  city = ""; resize = @(1300, 800) }        # 창 크기를 바꿔 그리기 장치를 다시 만든 뒤
 	ship         = @{ x = 15000; y = 3600; scale = 1.0;  city = ""; ship = $true }                # 가짜 게임 창을 캡처해 배 위치와 각도선을 그린다
 	spot         = @{ x = 15784; y = 3205; scale = 1.0;  city = "리스본"; click = @(19, 25); dim = $true }     # 국기를 누르면 동맹 도시를 밝힌다
+	shipspot     = @{ x = 15000; y = 3600; scale = 1.0;  city = "리스본"; click = @(19, 25); dim = $true; ship = $true; bright = @(702, 516, 762, 556) }   # 장소를 강조해도 배는 어두워지지 않는다
 	zoomout      = @{ x = 8192;  y = 4096; scale = 0.25; city = "" }
 }
 $WIN_W = 1500; $WIN_H = 950
@@ -99,12 +100,12 @@ function Wait-Until($p, $what, $cond) {
 }
 
 # 여섯 번(캡처 간격 0.5초보다 길게) 이어서 같은 화면이 나오면 그 화면을 쓴다. $not 과 같은 화면은 아직 바뀌지 않은 것으로 본다
-function Get-StableShot($p, $h, $name, $not = "") {
+function Get-StableShot($p, $h, $name, $not = "", $check = $null) {
 	$s = @{ last = ""; same = 0 }
 	return Wait-Until $p "$name 화면이 멈추지 않음(또는 바뀌지 않음)" {
 		$shot = Get-Shot $h
 		if ($shot.hash -eq $s.last) { $s.same++ } else { $s.same = 0; $s.last = $shot.hash }
-		if ($s.same -ge 5 -and $shot.hash -ne $not) { $shot }
+		if ($s.same -ge 5 -and $shot.hash -ne $not -and (-not $check -or (& $check $shot.bytes))) { $shot }
 	}
 }
 
@@ -127,6 +128,19 @@ function Get-Brightness($bytes) {
 	$b = [System.Drawing.Bitmap]::FromStream([IO.MemoryStream]::new($bytes)); $t = 0.0; $n = 0
 	for ($y = 200; $y -lt 800; $y += 15) { for ($x = 500; $x -lt 1400; $x += 15) { $t += $b.GetPixel($x, $y).GetBrightness(); $n++ } }
 	$b.Dispose(); return $t / $n
+}
+
+# 앱이 가짜 게임 창의 나침반(노란 사각형)을 읽었는지 본다. 창이 다 그려지기 전의 캡처로 찍지 않기 위해
+function Test-Captured($bytes) {
+	$b = [System.Drawing.Bitmap]::FromStream([IO.MemoryStream]::new($bytes)); $c = $b.GetPixel(1432, 118); $b.Dispose()
+	return $c.R -gt 240 -and $c.G -gt 200 -and $c.B -lt 60
+}
+
+# 범위(왼쪽, 위, 오른쪽, 아래) 안에 흰색이 있는지
+function Test-White($bytes, $r) {
+	$b = [System.Drawing.Bitmap]::FromStream([IO.MemoryStream]::new($bytes)); $found = $false
+	for ($y = $r[1]; $y -lt $r[3]; $y++) { for ($x = $r[0]; $x -lt $r[2]; $x++) { $c = $b.GetPixel($x, $y); if ($c.R -gt 240 -and $c.G -gt 240 -and $c.B -gt 240) { $found = $true } } }
+	$b.Dispose(); return $found
 }
 
 function Read-Perf { if (Test-Path $perf) { @(Get-Content $perf -ErrorAction SilentlyContinue) } else { @() } }
@@ -189,7 +203,8 @@ foreach ($name in $names) {
 		if ($s.ship) {
 			$game = Start-Process pwsh -PassThru -WindowStyle Hidden -ArgumentList "-NoProfile", "-File", "`"$PSScriptRoot\fake_game.ps1`"", "-ParentId", $PID
 			Wait-Until $p "가짜 게임 창" { if ($game.HasExited) { throw "fake_game.ps1 이 끝났습니다(코드 $($game.ExitCode))" }; [Smoke.Native]::FindWindowA($GAME_CLASS, [NullString]::Value) -ne [IntPtr]::Zero } | Out-Null
-			$shot = Get-StableShot $p $h "$name 캡처 뒤" $shot.hash
+			$shot = Get-StableShot $p $h "$name 캡처 뒤" $shot.hash { param($b) Test-Captured $b }
+			if ($s.bright -and -not (Test-White $shot.bytes $s.bright)) { throw "$name : 배가 어두워졌습니다" }
 		}
 		[IO.File]::WriteAllBytes((Join-Path $Out "$name.png"), $shot.bytes)
 		"$name ok"
