@@ -360,6 +360,12 @@ namespace gvtrademap_cs {
 		 검색할 문자를 포함하는 것을 전체 검색한다
 		---------------------------------------------------------------------------*/
 		public void FindAll(string find_string, List<GvoDatabase.Find> list, GvoDatabase.Find.FindHandler handler) {
+			// 품목 설명에 섞여 묻히지 않도록 장소 이름을 먼저 넣는다
+			foreach (Info _info in m_world) {
+				if (handler(_info.Name, find_string)) {
+					list.Add(new GvoDatabase.Find(_info.Name));
+				}
+			}
 			foreach (Info _info in m_world) {
 				_info.FindAll(find_string, list, handler);
 			}
@@ -1093,13 +1099,9 @@ namespace gvtrademap_cs {
 
 			/*-------------------------------------------------------------------------
 			 전체검색
+			 장소 이름은 GvoWorldInfo.FindAll() 에서 먼저 찾는다
 			---------------------------------------------------------------------------*/
 			public void FindAll(string find_string, List<GvoDatabase.Find> list, GvoDatabase.Find.FindHandler handler) {
-				// 이름
-				if (handler(Name, find_string)) {
-					list.Add(new GvoDatabase.Find(Name));
-				}
-
 				// 언어
 				if (handler(Lang1, find_string)) {
 					list.Add(new GvoDatabase.Find(Name, Lang1));
@@ -1372,6 +1374,13 @@ namespace gvtrademap_cs {
 					foreach (Data d in m_datas) {
 						if (handler(d.Name, find_string)) {
 							list.Add(new GvoDatabase.Find(GvoDatabase.Find.FindType.Data, info_name, d));
+						}
+						// 할 일은 price 에 조건과 목적지가 들어 있다. 이름을 앞에 보이고 한 번만 넣는다
+						if (m_index == (int)GroupIndex._12) {
+							if (!handler(d.Name, find_string) && handler(d.Price, find_string)) {
+								list.Add(new GvoDatabase.Find(GvoDatabase.Find.FindType.Data, info_name, d));
+							}
+							continue;
 						}
 						if (handler(d.Price, find_string)) {
 							list.Add(new GvoDatabase.Find(GvoDatabase.Find.FindType.DataPrice, info_name, d));
