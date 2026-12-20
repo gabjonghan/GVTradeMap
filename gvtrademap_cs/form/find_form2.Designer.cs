@@ -370,7 +370,7 @@
 			// button4
 			// 
 			this.button4.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-			this.button4.Location = new System.Drawing.Point(177, 241);
+			this.button4.Location = new System.Drawing.Point(-100, -100);
 			this.button4.Name = "button4";
 			this.button4.Size = new System.Drawing.Size(37, 15);
 			this.button4.TabIndex = 9;
