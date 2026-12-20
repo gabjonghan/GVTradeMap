@@ -90,22 +90,21 @@ def parse_item_line(l):
 
 old_rows = [r for r in (parse_item_line(l) for l in io.open(ITEM_DB, encoding="utf-8-sig").read().split("\n")) if r]
 nkey = lambda s: re.sub(r"[\s()（）]", "", s)
-old_by_name = {}
+old_by_name = {}         # 이름 -> 행 목록. 단검(장비품·교역품)처럼 이름이 같고 분류가 다른 아이템이 있다
 for r in old_rows:
-    old_by_name.setdefault(r["name"], r)
-    old_by_name.setdefault(nkey(r["name"]), r)
+    old_by_name.setdefault(nkey(r["name"]), []).append(r)
 clean = lambda s: re.sub(r"\s+", " ", (s or "").replace("\\,", ",")).strip().strip('"').replace(",", "，")
 
 # dhoSQL 상세 표의 설명
 dho_desc = {}
-for t in ["consumable", "recipebook", "ship", "technic"]:
+for t, cat in [("consumable", "consumable"), ("recipebook", "recipeBook"), ("ship", "ship"), ("technic", "technic")]:
     for n, d in q('select name,description from "%s"' % t):
-        if n and d and n not in dho_desc:
-            dho_desc[n] = clean(d)
+        if n and d:
+            dho_desc.setdefault((cat, n), clean(d))
 # 판매 목록의 분류(교역품·장비 세부 분류를 알 수 있다)
 sale_kind = {}
 for n, k in q("select item,item_category from npcsale where item_category is not null and item_category <> '#N/A'"):
-    sale_kind.setdefault(n, k)
+    sale_kind.setdefault(n, set()).add(k)
 SHIP_SIZE = {"소형1": "소형", "소형2": "중소형", "중형": "중형", "대형1": "중대형", "대형2": "대형"}
 ship_type = {n: SHIP_SIZE.get(s, "") + ("갤리" if cat == "갤리" else "범선") for n, s, cat in q("select name,size,category from ship")}
 ship_type_n = {re.sub(r"[\s()（）]", "", n): t for n, t in ship_type.items()}
@@ -121,43 +120,68 @@ CAT_TYPE = {"tradeGoods": None, "equipment": None, "cannon": None, "ship": None,
             "itemEffect": "아이템 효과", "technic": "테크닉", "certificate": "추천서"}
 
 
+# 이름이 같은 다른 아이템의 분류를 가져오지 않도록, 분류마다 받아들이는 값을 정한다
+TRADE = {"식료품", "조미료", "기호품", "향신료", "향료", "주류", "가축", "의약품", "섬유", "염료", "직물", "공업품",
+         "광석", "귀금속", "보석", "공예품", "미술품", "잡화", "무기류", "총포류"}
+SALE_PREFIX = {"tradeGoods": "교역품", "equipment": "장비품", "cannon": "대포"}
+OLD_OK = {"tradeGoods": lambda t: t in TRADE, "cannon": lambda t: t in ("선측포", "선수포", "선미포"),
+          "equipment": lambda t: t.endswith("장비품") or t in ("장신구", "무기/도구"),
+          "skill": lambda t: t.endswith("스킬"), "ship": lambda t: t in ("소재", "선박 소재"),
+          "ornament": lambda t: t not in TRADE and t not in CAT_TYPE}
+
+
 def item_type(cat, n):
     if cat == "ship" and (n in ship_type or nkey(n) in ship_type_n):
         return ship_type.get(n) or ship_type_n[nkey(n)]
     t = CAT_TYPE.get(cat)
     if t:
         return t
-    k = sale_kind.get(n, "")
-    for pat, typ in KIND_TYPE:
-        m = re.match(pat, k)
-        if m:
-            return typ or m.group(1)
-    o = old_by_name.get(n) or old_by_name.get(nkey(n))
-    if o and o["type"] not in CAT_TYPE:     # 앞선 실행이 남긴 영문 분류명은 쓰지 않는다
-        return o["type"]
+    for k in sorted(sale_kind.get(n, ())):
+        if cat in SALE_PREFIX and not k.startswith(SALE_PREFIX[cat]):
+            continue
+        for pat, typ in KIND_TYPE:
+            m = re.match(pat, k)
+            if m:
+                return typ or m.group(1)
+    for o in old_by_name.get(nkey(n), ()):
+        if OLD_OK[cat](o["type"]):
+            return o["type"]
     # 세부 분류를 알 수 없을 때. 장비는 부위를 몰라 "장비품", 교역품은 "교역품"으로 둔다.
     # dhoSQL 선박 분류 중 선박 표에 없는 것은 목재 등 선박 기본 재료다
     return {"cannon": "선측포", "skill": "모험스킬", "ornament": "장신구", "equipment": "장비품", "tradeGoods": "교역품", "ship": "선박 소재"}.get(cat, cat)
 
 
-new_rows, reg_keys = [], set()
+dho_items = []
 for i, n, cat in q("select id,name,category from allData order by category,id"):
-    if cat not in CAT_TYPE:
+    if cat in CAT_TYPE:
+        dho_items.append((i, re.sub(r"\s*,\s*", "·", re.sub(r"^.*?\] ", "", n).strip()), cat))
+types_of = {}            # 이름 -> dhoSQL 에서 이 이름이 갖는 분류들
+for i, n, cat in dho_items:
+    types_of.setdefault(nkey(n), set()).add(item_type(cat, n))
+
+
+def old_desc(n, t):
+    """지금 파일의 설명. 같은 분류의 행을 쓰고, 이름이 하나뿐인 아이템이면 분류가 달라도 쓴다"""
+    rows = old_by_name.get(nkey(n), [])
+    same = [r for r in rows if r["type"] == t]
+    if not same and len(types_of[nkey(n)]) == 1 and len({r["type"] for r in rows}) == 1:
+        same = rows
+    return next((r["desc"] for r in same if r["desc"] and "판매 목록 기준으로 추가한 아이템" not in r["desc"]), "")
+
+
+# 이름과 분류가 모두 같을 때만 같은 아이템으로 본다
+new_rows, reg_keys, reg_pairs = [], set(), set()
+for i, n, cat in dho_items:
+    t = item_type(cat, n)
+    if (nkey(n), t) in reg_pairs:
         continue
-    n = re.sub(r"\s*,\s*", "·", re.sub(r"^.*?\] ", "", n).strip())
-    if n in reg_keys:
-        continue
-    reg_keys.add(n)
+    reg_pairs.add((nkey(n), t))
     reg_keys.add(nkey(n))
-    o = old_by_name.get(n) or old_by_name.get(nkey(n))
-    desc = dho_desc.get(n) or (o["desc"] if o else "")
-    if "판매 목록 기준으로 추가한 아이템" in desc:      # 앞선 버전이 넣은 안내문
-        desc = ""
-    new_rows.append({"id": str(i), "status": "등록", "type": item_type(cat, n), "name": n, "desc": desc})
+    new_rows.append({"id": str(i), "status": "등록", "type": t, "name": n, "desc": dho_desc.get((cat, n)) or old_desc(n, t)})
 # 판매 목록에만 있는 이름(입수 방법이 붙은 변형 등)도 dhoSQL 이름이므로 등록한다
 for n, k in q("select distinct item,item_category from npcsale where item_category is not null and item_category <> '#N/A'"):
     n = re.sub(r"\s*,\s*", "·", n.strip())
-    if n in reg_keys or nkey(n) in reg_keys:
+    if nkey(n) in reg_keys:
         continue
     t = None
     for pat, typ in KIND_TYPE + [(r"레시피 책", "레시피"), (r"추가장갑", "추가장갑"), (r"아이템 효과", "아이템 효과"), (r"소비품|선박 데코", "소비품"), (r"선박", "선박")]:
@@ -167,14 +191,13 @@ for n, k in q("select distinct item,item_category from npcsale where item_catego
             break
     if not t:
         continue
-    reg_keys.add(n)
     reg_keys.add(nkey(n))
     new_rows.append({"id": "0", "status": "등록", "type": t, "name": n, "desc": ""})
 n_reg = len(new_rows)
 for r in old_rows:
-    if r["name"] in reg_keys or nkey(r["name"]) in reg_keys:
+    if nkey(r["name"]) in reg_keys or (r["name"], r["type"]) in reg_pairs:
         continue
-    reg_keys.add(r["name"])
+    reg_pairs.add((r["name"], r["type"]))
     new_rows.append(dict(r, status="미등록"))
 report.append("item_db 등록 %d, 미등록 %d" % (n_reg, len(new_rows) - n_reg))
 items = set(r["name"] for r in new_rows)
