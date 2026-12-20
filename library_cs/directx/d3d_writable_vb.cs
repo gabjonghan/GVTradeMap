@@ -16,7 +16,7 @@
 /*-------------------------------------------------------------------------
  using
 ---------------------------------------------------------------------------*/
-using Microsoft.DirectX;
+using Utility;
 using Microsoft.DirectX.Direct3D;
 using System;
 using System.Runtime.InteropServices;

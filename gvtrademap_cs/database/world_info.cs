@@ -17,7 +17,6 @@ using directx;
 using Utility;
 using gvo_base;
 using System.Diagnostics;
-using Microsoft.DirectX;
 using System.Xml;
 
 /*-------------------------------------------------------------------------

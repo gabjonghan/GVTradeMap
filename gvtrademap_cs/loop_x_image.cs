@@ -14,7 +14,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
-using Microsoft.DirectX;
 using Microsoft.DirectX.Direct3D;
 
 using directx;

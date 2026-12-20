@@ -82,22 +82,21 @@
 
 - [x] 패키지 고정, 4.8 전환, 장면 비교, 대화상자 비교, 커밋
 
-### Task 3: 자체 수학 타입
+### Task 3: 자체 수학 타입 (완료, 2026-12-20)
 
 **Files:**
-- Create: `library_cs/utility/vecmath.cs`, `tests/render_tests/vecmath_tests.cs`, `tests/render_tests/main.cs`
-- Modify: `using Microsoft.DirectX;` 를 쓰는 약 36개 파일(앱·라이브러리). `library_cs/directx` 안에서 MDX API를 부르는 줄에만 변환(`dxconv.to_dx(v)`, `dxconv.from_dx(v)`, 새 파일 `library_cs/directx/dxconv.cs`, Task 7에서 삭제)
+- Create: `library_cs/utility/vecmath.cs`, `library_cs/directx/d3d_line.cs`, `tests/render_tests/main.cs`, `tests/render_tests/vecmath_tests.cs`, `tools/smoke/fake_game.ps1`
+- Modify: `using Microsoft.DirectX;` 를 쓰던 36개 파일, `tools/build_run.py`(`--tests`), `tools/smoke/scenes.ps1`
 
 **Interfaces:**
-- Produces: `namespace Utility` 의 `struct Vector2 { public float X, Y; }`, `struct Vector3 { public float X, Y, Z; }`, `struct Matrix`(사용처가 쓰는 멤버만: `Identity`, `Scaling`, `Translation`, `RotationZ`, `Multiply`, `*`). 연산자 `+ - *(float) /(float) ==`, 메서드 `Length()`, `LengthSq()`, `Normalize()`, `static Normalize`, `static Dot`, `TransformCoordinate`. 사용처에서 실제로 쓰는 멤버만 만든다(grep으로 목록화).
-- `tests/render_tests` → `build_run.py --tests` 가 `render_tests.exe` 를 만들고 실행, 실패 수를 종료 코드로.
+- `Utility.Vector2`, `Vector3`, `Matrix`(행 벡터 기준, MDX 와 같은 규칙).
+- `directx.d3d_line`: `Width`, `Antialias`, `Pattern`, `PatternScale`, `Begin()`, `Draw(Vector2[], int|Color)`, `End()`. 앱이 MDX 로 벡터를 넘기던 곳은 선 그리기뿐이어서 `dxconv` 는 만들지 않았다.
+- `python tools/build_run.py <출력> --tests` → 테스트 실행, 종료 코드 = 실패 수.
+- 장면 추가: `routes`(항로·재해·위험 해역·메모·위도선), `ship`(가짜 게임 창 캡처), `spot`(장소 강조).
 
-- [ ] **Step 1: 실패 테스트** `vecmath_tests.cs`: `check(new Vector2(3,4).Length() == 5f, "v2_length")`, `check(Vector2.Normalize(new Vector2(0,2)) == new Vector2(0,1), "v2_normalize")`, `check(new Vector3(1,2,3) + new Vector3(1,1,1) == new Vector3(2,3,4), "v3_add")`, `check(Vector2.Dot(new Vector2(1,0), new Vector2(0,1)) == 0, "v2_dot")`, 행렬 회전 90°로 (1,0)→(0,1) 오차 1e-5.
-- [ ] **Step 2:** `build_run.py --tests` → 컴파일 실패(타입 없음) 확인.
-- [ ] **Step 3:** `vecmath.cs` 구현 → 테스트 통과.
-- [ ] **Step 4:** 앱·라이브러리의 `using Microsoft.DirectX;` 를 `using Utility;` 로 바꾸고 MDX 경계에 `dxconv` 삽입. 빌드 오류 0.
-- [ ] **Step 5:** `scenes.ps1` + `compare.py` → 모든 장면 0.01% 이하(`--strict`).
-- [ ] **Step 6: Commit** `git commit -m "Vector2/Vector3/Matrix 를 자체 타입으로 바꿔 MDX 의존을 그리기 계층으로 한정"`
+결과: 테스트 19개 통과. 무작위 20만 건에서 사칙연산은 MDX 와 비트까지 같고 행렬 변환 오차는 5e-6 이하. 9개 장면 0.000%.
+
+- [x] 실패 테스트, 구현, 치환, MDX 대조, 장면 비교, 커밋
 
 ### Task 4: 앱의 직접 D3D 사용을 그리기 API 뒤로(아직 MDX)
 

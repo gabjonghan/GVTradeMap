@@ -13,7 +13,7 @@ using System;
 using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
-using Microsoft.DirectX;
+using Utility;
 using Microsoft.DirectX.Direct3D;
 
 using directx;

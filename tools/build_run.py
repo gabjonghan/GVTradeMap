@@ -1,9 +1,11 @@
 import glob, os, re, shutil, subprocess, sys
 # VS/SDK 없이 리소스까지 묶어 실행 가능한 앱을 만든다. ILMerge 는 하지 않으므로 exe + DLL 구성이다.
 # usage: python tools/build_run.py <출력 폴더>   (출력 폴더의 gvtrademap_cs_.exe 를 그 폴더를 작업 폴더로 실행)
+#        python tools/build_run.py <출력 폴더> --tests   (라이브러리와 tests/render_tests 만 빌드해 실행. 종료 코드 = 실패 수)
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
 O = os.path.abspath(sys.argv[1]).replace("\\", "/")
 OBJ = O + "/obj"
+TESTS = "--tests" in sys.argv
 os.makedirs(OBJ, exist_ok=True)
 FW = "C:/Windows/Microsoft.NET/Framework/v4.0.30319/"
 MDX = "C:/Windows/Microsoft.NET/DirectX for Managed Code/"
@@ -42,6 +44,8 @@ def class_of(cs):
 
 P = ["library_cs/utility/utility", "library_cs/PanelManager/PanelManager", "library_cs/net/net", "library_cs/gvo_base/gvo_base", "library_cs/directx/directx", "library_cs/gvo_net_base/gvo_net_base", "gvtrademap_cs/gvtrademap_cs"]
 built = []
+if TESTS:
+    P = P[:-1]
 for p in P:
     cs = R + "/" + p + ".csproj"
     d = os.path.dirname(cs)
@@ -86,6 +90,19 @@ for p in P:
         sys.exit(1)
     if not is_exe:
         built.append("%s/%s.dll" % (O, asm))
+
+if TESTS:
+    src = sorted(glob.glob(R + "/tests/render_tests/*.cs"))
+    a = BASE + ["-define:DEBUG;TRACE", "-target:exe", "-out:" + O + "/render_tests.exe"]
+    a += ["-r:" + FW + x + ".dll" for x in ("mscorlib", "System", "System.Drawing", "System.Windows.Forms")] + ["-r:" + b for b in built] + src
+    rc, errs = run(a)
+    print("render_tests exit", rc, "errors", len(errs))
+    for l in errs[:8]:
+        print("  ", l[:200].encode("ascii", "backslashreplace").decode())
+    if rc:
+        sys.exit(1)
+    shutil.copy(R + "/gvtrademap_cs/app.config", O + "/render_tests.exe.config")
+    sys.exit(subprocess.run([O + "/render_tests.exe"], cwd=O).returncode)
 
 # 실행에 필요한 폴더
 G = R + "/gvtrademap_cs"

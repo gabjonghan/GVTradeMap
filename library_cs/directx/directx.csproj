@@ -64,6 +64,7 @@
     <Compile Include="d3d_textured_font.cs" />
     <Compile Include="d3d_sprite_rect.cs" />
     <Compile Include="d3d_systemfont.cs" />
+    <Compile Include="d3d_line.cs" />
     <Compile Include="d3d_utility.cs" />
     <Compile Include="d3d_window.cs" />
     <Compile Include="d3d_writable_vb.cs" />

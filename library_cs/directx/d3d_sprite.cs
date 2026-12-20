@@ -10,7 +10,7 @@
 /*-------------------------------------------------------------------------
  using
 ---------------------------------------------------------------------------*/
-using Microsoft.DirectX;
+using Utility;
 using Microsoft.DirectX.Direct3D;
 using System.Runtime.InteropServices;
 using System.IO;

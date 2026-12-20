@@ -34,7 +34,6 @@ using System.Windows.Forms;
 
 using directx;
 using gvo_base;
-using Microsoft.DirectX;
 using Microsoft.DirectX.Direct3D;
 using Utility;
 using win32;

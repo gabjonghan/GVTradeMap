@@ -1,1 +1,1 @@
-frame_ms 1.390
+frame_ms 1.317

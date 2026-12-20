@@ -12,7 +12,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using Microsoft.DirectX;
 using Utility;
 
 

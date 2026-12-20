@@ -16,7 +16,6 @@ using System.Drawing;
 using directx;
 using gvo_base;
 using Utility;
-using Microsoft.DirectX;
 using System.Runtime.InteropServices;
 using Microsoft.DirectX.Direct3D;
 using static directx.d3d_textured_font;

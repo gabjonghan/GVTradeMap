@@ -14,7 +14,6 @@ using System.Text;
 using Utility;
 using System.Drawing;
 using System.IO;
-using Microsoft.DirectX;
 
 /*-------------------------------------------------------------------------
 

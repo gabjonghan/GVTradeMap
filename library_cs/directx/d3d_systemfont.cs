@@ -11,7 +11,7 @@
  using
 ---------------------------------------------------------------------------*/
 using System.Drawing;
-using Microsoft.DirectX;
+using Utility;
 using Microsoft.DirectX.Direct3D;
 
 using System.IO;

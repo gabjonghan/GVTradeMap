@@ -61,6 +61,7 @@
     </Compile>
     <Compile Include="file_ctrl.cs" />
     <Compile Include="smoke_option.cs" />
+    <Compile Include="vecmath.cs" />
     <Compile Include="hittest.cs" />
     <Compile Include="IIni.cs" />
     <Compile Include="ini.cs" />

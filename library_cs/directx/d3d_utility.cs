@@ -10,7 +10,7 @@
 ---------------------------------------------------------------------------*/
 using System.Drawing;
 using Microsoft.DirectX.Direct3D;
-using Microsoft.DirectX;
+using Utility;
 
 /*-------------------------------------------------------------------------
 

@@ -14,7 +14,7 @@
  using
 ---------------------------------------------------------------------------*/
 using System.Drawing;
-using Microsoft.DirectX;
+using Utility;
 using Microsoft.DirectX.Direct3D;
 using System;
 using System.Windows.Forms;
@@ -39,7 +39,7 @@ namespace directx
 		---------------------------------------------------------------------------*/
 		private Microsoft.DirectX.Direct3D.Font		m_font;
 		private Microsoft.DirectX.Direct3D.Font		m_font_small;
-		private Line								m_line;
+		private d3d_line							m_line;
 		private Sprite								m_font_sprite;
 		private bool								m_is_use_font_sprite;
 	
@@ -67,7 +67,7 @@ namespace directx
 		/*-------------------------------------------------------------------------
 
 		---------------------------------------------------------------------------*/
-		public Line line							{	get{	return m_line;				}}
+		public d3d_line line						{	get{	return m_line;				}}
 		public d3d_systemfont systemfont			{	get{	return m_systemfont;		}}
 		public d3d_textured_font textured_font		{	get{	return m_textured_font;		}}
 
@@ -134,7 +134,7 @@ namespace directx
 				m_is_use_font_sprite	= false;
 
 				// 라인그리기
-				m_line	= new Line(base.device);
+				m_line	= new d3d_line(base.device);
 
 				// 스테이트 초기화
 				device_reset(this, null);

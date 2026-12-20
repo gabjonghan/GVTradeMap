@@ -12,7 +12,6 @@ using System.Collections.Generic;
 using gvo_base;
 using Utility;
 using System.IO;
-using Microsoft.DirectX;
 using System.Diagnostics;
 
 /*-------------------------------------------------------------------------

@@ -20,7 +20,6 @@ using System.Collections.Generic;
 using System.Text;
 using System.Drawing;
 
-using Microsoft.DirectX;
 using Microsoft.DirectX.Direct3D;
 
 using Utility;

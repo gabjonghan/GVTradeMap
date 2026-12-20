@@ -19,6 +19,9 @@ $SCENES = [ordered]@{
 	lisbon_ships = @{ x = 15784; y = 3205; scale = 1.0;  city = "리스본"; click = @(109, 839) }
 	seam         = @{ x = 0;     y = 2900; scale = 2.0;  city = "" }
 	gameinfo     = @{ x = 13000; y = 3700; scale = 1.0;  city = ""; info = @("침몰선", "보물지도") }
+	routes       = @{ x = 14600; y = 3600; scale = 1.0;  city = ""; routes = $true }
+	ship         = @{ x = 15000; y = 3600; scale = 1.0;  city = ""; ship = $true }                # 가짜 게임 창을 캡처해 배 위치와 각도선을 그린다
+	spot         = @{ x = 15784; y = 3205; scale = 1.0;  city = "리스본"; click = @(19, 25); dim = $true }     # 국기를 누르면 동맹 도시를 밝힌다
 	zoomout      = @{ x = 8192;  y = 4096; scale = 0.25; city = "" }
 }
 $WIN_W = 1500; $WIN_H = 950
@@ -32,6 +35,8 @@ Add-Type -Namespace Smoke -Name Native -MemberDefinition @'
 [DllImport("user32.dll")] public static extern uint GetDpiForSystem();
 [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
 [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+[DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern IntPtr FindWindowA(string c, string t);
+[DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int ht, uint f);
 [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
 public struct RECT { public int L, T, R, B; }
 '@
@@ -41,12 +46,17 @@ $App = (Resolve-Path $App).Path
 $exe = Join-Path $App "gvtrademap_cs_.exe"
 $ini = Join-Path $App "gvtrademap_cs.ini"
 $perf = Join-Path $App "temp\smoke_perf.txt"
+$route = Join-Path $App "temp\searoute.txt"
+$area = Join-Path $App "temp\seaarea.txt"
+$mark = Join-Path $App "map\mapmark.txt"
 $visible = Join-Path $App "temp\game_info_visible.txt"
 if (-not (Test-Path $exe)) { throw "앱이 없습니다: $exe" }
 if ((Test-Path $ini) -and -not (Select-String -Path $ini -Pattern '^\[smoke\]' -Quiet)) {
 	throw "검증용이 아닌 설정이 있어 중단합니다: $ini (build_run.py 로 새 폴더에 빌드해 쓰세요)"
 }
 if (Get-Process gvtrademap_cs_, gvtrademap_cs -ErrorAction SilentlyContinue) { throw "교역MAP 이 실행 중입니다. 종료한 뒤 다시 실행하세요." }
+$GAME_CLASS = "Greate Voyages Online Game MainFrame"
+if ([Smoke.Native]::FindWindowA($GAME_CLASS, [NullString]::Value) -ne [IntPtr]::Zero) { throw "게임이 실행 중입니다. 앱이 게임 화면을 읽으므로 종료한 뒤 다시 실행하세요." }
 $dpi = [Smoke.Native]::GetDpiForSystem()
 if ($dpi -ne $BASE_DPI) { throw "화면 배율이 $($dpi / 0.96)% 입니다. 기준 화면은 $($BASE_DPI / 0.96)% 에서 찍었습니다." }
 New-Item -ItemType Directory -Force $Out | Out-Null
@@ -84,18 +94,40 @@ function Wait-Until($p, $what, $cond) {
 	throw "시간 초과: $what"
 }
 
-# 세 번 이어서 같은 화면이 나오면 그 화면을 쓴다. $not 과 같은 화면은 아직 바뀌지 않은 것으로 본다
+# 여섯 번(캡처 간격 0.5초보다 길게) 이어서 같은 화면이 나오면 그 화면을 쓴다. $not 과 같은 화면은 아직 바뀌지 않은 것으로 본다
 function Get-StableShot($p, $h, $name, $not = "") {
 	$s = @{ last = ""; same = 0 }
 	return Wait-Until $p "$name 화면이 멈추지 않음(또는 바뀌지 않음)" {
 		$shot = Get-Shot $h
 		if ($shot.hash -eq $s.last) { $s.same++ } else { $s.same = 0; $s.last = $shot.hash }
-		if ($s.same -ge 2 -and $shot.hash -ne $not) { $shot }
+		if ($s.same -ge 5 -and $shot.hash -ne $not) { $shot }
 	}
+}
+
+# 항로 장면의 자료: 색이 다른 항로 세 개와 날짜·재해, 위험·무법 해역, 메모 아이콘
+function Write-RouteData {
+	$l = [Collections.Generic.List[string]]::new()
+	foreach ($k in 0..2) {
+		$l.Add("start routes"); $l.Add("draw,1"); $l.Add("date,2026/01/0$($k + 1) 12:00:00")
+		foreach ($i in 0..3) { $l.Add("popup,$(3500 + $i * 90),$(780 + $k * 60 + $i * 10),$(5 + $i * 5),$k") }
+		$l.Add("accidents,$(3560 + $k * 80),$(850 + $k * 60),7,$(101 + $k * 3)")
+		foreach ($i in 0..60) { $l.Add("routes,$(3450 + $i * 7),$(760 + $k * 60 + [int](25 * [Math]::Sin($i / 5))),$k") }
+	}
+	[IO.File]::WriteAllLines($route, $l, [Text.UTF8Encoding]::new($false))
+	[IO.File]::WriteAllLines($area, [string[]]@("카리브해,1", "남대서양,2", "아프리카 서해안,1"), [Text.UTF8Encoding]::new($false))
+	[IO.File]::WriteAllLines($mark, [string[]](0..11 | ForEach-Object { "$(3480 + $_ * 35)`t$(1010 + ($_ % 3) * 25)`t$_`t메모 $_" }), [Text.UTF8Encoding]::new($false))
+}
+
+# 지도 쪽(오른쪽 위 1/4 을 뺀 화면 가운데)의 평균 밝기
+function Get-Brightness($bytes) {
+	$b = [System.Drawing.Bitmap]::FromStream([IO.MemoryStream]::new($bytes)); $t = 0.0; $n = 0
+	for ($y = 200; $y -lt 800; $y += 15) { for ($x = 500; $x -lt 1400; $x += 15) { $t += $b.GetPixel($x, $y).GetBrightness(); $n++ } }
+	$b.Dispose(); return $t / $n
 }
 
 function Read-Perf { if (Test-Path $perf) { @(Get-Content $perf -ErrorAction SilentlyContinue) } else { @() } }
 
+$Only = @($Only | ForEach-Object { $_ -split ',' } | Where-Object { $_ })      # pwsh -File 은 a,b 를 한 문자열로 넘긴다
 $names = @($SCENES.Keys | Where-Object { $Only.Count -eq 0 -or $Only -contains $_ })
 if ($names.Count -eq 0) { throw "장면이 없습니다. 쓸 수 있는 이름: $($SCENES.Keys -join ', ')" }
 foreach ($name in $names) {
@@ -104,30 +136,44 @@ foreach ($name in $names) {
 	$ox = - ($s.x / $UNITS_PER_PIXEL - $WIN_W / 2 / $s.scale)
 	$oy = - ($s.y / $UNITS_PER_PIXEL - $WIN_H / 2 / $s.scale)
 	$inv = [Globalization.CultureInfo]::InvariantCulture
+	# 이 앱의 ini 는 참·거짓을 0/1 로 읽는다. True/False 로 쓰면 기본값이 된다
 	$text = @(
 		"[smoke]", "scene=$name",
 		"[window]", "pos_x=10", "pos_y=10", "size_x=$WIN_W", "size_y=$WIN_H",
-		"[find_window]", "visible=False", "[sea_routes_window]", "visible=False",
-		"[dialog]", "server=Helene", "map_index_new=0", "connect_network=False", "hook_mouse=False",
-		"enable_analize_log_chat=False", "is_share_routes=False", "connect_web_icon=False", "window_top_most=False",
-		"[icon]", "center_myship=False", "save_searoutes=False",
+		"[find_window]", "visible=0", "[sea_routes_window]", "visible=0",
+		"[dialog]", "server=Helene", "map_index_new=0", "connect_network=0", "hook_mouse=0",
+		"enable_analize_log_chat=0", "is_share_routes=0", "connect_web_icon=0", "window_top_most=0",
+		"windows_vista_aero=0", "capture_interval=0", "draw_capture_info=$([int][bool]$s.ship)",
+		"tude_interval=$(if ($s.routes) { 2 } else { 3 })",
+		"[icon]", "center_myship=0", "save_searoutes=$([int][bool]$s.ship)", "draw_sea_routes=1", "draw_popup_day_interval=1", "draw_accident=1", "draw_icons=1",
 		"[map]", "select_info=$($s.city)",
 		"map_pos_x=$($ox.ToString($inv))", "map_pos_y=$($oy.ToString($inv))", "map_scale=$($s.scale.ToString($inv))"
 	)
 	[IO.File]::WriteAllLines($ini, $text, [Text.Encoding]::Unicode)
 	[IO.File]::WriteAllLines($visible, [string[]]@($s.info | Where-Object { $_ }), [Text.UTF8Encoding]::new($true))
-	if (Test-Path $perf) { Remove-Item $perf }
+	foreach ($f in $perf, $route, $area, $mark) { if (Test-Path $f) { Remove-Item $f } }
+	if ($s.routes) { Write-RouteData }
 
 	$p = Start-Process $exe -WorkingDirectory $App -PassThru -ArgumentList "--perf-log", "temp\smoke_perf.txt", "--fixed-time", "2026-01-01T12:00:00", "--ignore-mouse"
+	$game = $null
 	try {
 		Wait-Until $p "$name 로딩" { (Read-Perf) -contains "ready" } | Out-Null
 		$p.Refresh(); $h = $p.MainWindowHandle
 		$shot = Get-StableShot $p $h $name
 		if ($s.click) {
+			# 클릭은 그 자리에 창이 보여야 처리된다. 활성화하지 않고 맨 위에 올린다
+			[Smoke.Native]::SetWindowPos($h, [IntPtr](-1), 0, 0, 0, 0, 0x13) | Out-Null
 			$l = [IntPtr](($s.click[1] -shl 16) -bor $s.click[0])
 			[Smoke.Native]::PostMessage($h, 0x201, [IntPtr]1, $l) | Out-Null
 			[Smoke.Native]::PostMessage($h, 0x202, [IntPtr]0, $l) | Out-Null
-			$shot = Get-StableShot $p $h "$name 클릭 뒤" $shot.hash
+			$before = $shot
+			$shot = Get-StableShot $p $h "$name 클릭 뒤" $before.hash
+			if ($s.dim -and (Get-Brightness $shot.bytes) -gt 0.7 * (Get-Brightness $before.bytes)) { throw "$name : 지도가 어두워지지 않았습니다" }
+		}
+		if ($s.ship) {
+			$game = Start-Process pwsh -PassThru -WindowStyle Hidden -ArgumentList "-NoProfile", "-File", "`"$PSScriptRoot\fake_game.ps1`"", "-ParentId", $PID
+			Wait-Until $p "가짜 게임 창" { if ($game.HasExited) { throw "fake_game.ps1 이 끝났습니다(코드 $($game.ExitCode))" }; [Smoke.Native]::FindWindowA($GAME_CLASS, [NullString]::Value) -ne [IntPtr]::Zero } | Out-Null
+			$shot = Get-StableShot $p $h "$name 캡처 뒤" $shot.hash
 		}
 		[IO.File]::WriteAllBytes((Join-Path $Out "$name.png"), $shot.bytes)
 		"$name ok"
@@ -141,5 +187,6 @@ foreach ($name in $names) {
 	} finally {
 		# 이 스크립트가 띄운 앱만 끝낸다
 		if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit() }
+		if ($game -and -not $game.HasExited) { $game.Kill(); $game.WaitForExit() }
 	}
 }
