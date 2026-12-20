@@ -637,9 +637,9 @@ namespace gvtrademap_cs {
 		 그리기
 		---------------------------------------------------------------------------*/
 		public void Draw() {
-			m_lib.device.device.RenderState.ZBufferEnable = false;
+			m_lib.device.SetDepthTest(false);
 			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_proc), 0);
-			m_lib.device.device.RenderState.ZBufferEnable = true;
+			m_lib.device.SetDepthTest(true);
 		}
 
 		/*-------------------------------------------------------------------------

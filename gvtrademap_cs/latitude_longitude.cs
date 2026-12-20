@@ -137,7 +137,7 @@ namespace gvtrademap_cs
 			d3d_systemfont	font	= lib.device.systemfont;
 
 			font.Begin();
-			lib.device.device.RenderState.ZBufferEnable		= false;
+			lib.device.SetDepthTest(false);
 			lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_points_proc), 0);
 
 			// 세로 방향은 한 번의 그리기로 충분하다
@@ -157,7 +157,7 @@ namespace gvtrademap_cs
 				font.DrawTextR(y.ToString(), (int)size.X, (int)pos.Y, Color.White);
 			}
 			font.End();
-			lib.device.device.RenderState.ZBufferEnable		= true;
+			lib.device.SetDepthTest(true);
 		}
 
 		/*-------------------------------------------------------------------------

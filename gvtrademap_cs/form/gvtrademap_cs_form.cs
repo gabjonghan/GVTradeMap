@@ -34,7 +34,6 @@ using System.Windows.Forms;
 
 using directx;
 using gvo_base;
-using Microsoft.DirectX.Direct3D;
 using Utility;
 using win32;
 
@@ -531,7 +530,7 @@ namespace gvtrademap_cs {
 		 메인 윈도우 갱신
 		---------------------------------------------------------------------------*/
 		public void update_main_window() {
-			if (m_lib.device.device == null) return;
+			if (!m_lib.device.is_created) return;
 
 			// 맨 앞 표시
 			if (this.TopMost != m_lib.setting.window_top_most) {
@@ -1424,30 +1423,11 @@ namespace gvtrademap_cs {
 				return;
 			}
 
-			Device device = m_lib.device.device;
-			Surface depth = device.DepthStencilSurface;
-			Surface backbuffer = device.GetBackBuffer(0, 0, BackBufferType.Mono);
-			Surface rendertarget = null;
-			Surface offscreen = null;
-			Surface rendertarget_depth = null;
-
+			gv_texture target = null;
 			try {
-				// 렌더링 타겟
-				rendertarget = device.CreateRenderTarget(RENDER_TARGET_SIZE_X, RENDER_TARGET_SIZE_Y,
-																Format.R5G6B5, MultiSampleType.None, 0, false);
-				// 메인 메모리상의 서페이스
-				// 렌더링 결과 꺼내기용
-				offscreen = device.CreateOffscreenPlainSurface(RENDER_TARGET_SIZE_X, RENDER_TARGET_SIZE_Y,
-																		Format.R5G6B5, Pool.SystemMemory);
-				// 깊이 버퍼
-				rendertarget_depth = device.CreateDepthStencilSurface(RENDER_TARGET_SIZE_X, RENDER_TARGET_SIZE_Y,
-																		DepthFormat.D16, MultiSampleType.None, 0, false);
+				target = m_lib.device.CreateRenderTexture(RENDER_TARGET_SIZE_X, RENDER_TARGET_SIZE_Y, false);
 			} catch {
 				// 렌더링용 버퍼 작성에 실패
-				if (rendertarget != null) rendertarget.Dispose();
-				if (offscreen != null) offscreen.Dispose();
-				if (rendertarget_depth != null) rendertarget_depth.Dispose();
-
 				MessageBox.Show("스크린샷 저장에 실패하였습니다. \n스크린샷 정보 작성에 실패하였습니다. ",
 								"보고", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 				return;
@@ -1456,8 +1436,7 @@ namespace gvtrademap_cs {
 			Cursor = Cursors.WaitCursor;
 
 			// 그리기 대상을 변경한다
-			device.DepthStencilSurface = rendertarget_depth;
-			device.SetRenderTarget(0, rendertarget);
+			m_lib.device.BeginRenderTo(target, true);
 
 			// 그리기 위치와 스케일을 대피
 			m_lib.loop_image.PushDrawParams();
@@ -1479,12 +1458,12 @@ namespace gvtrademap_cs {
 					screen_shot_draw();
 					// 결과를 꺼낸다
 					// 렌더링 종료까지 대기하게 된다
-					SurfaceLoader.FromSurface(offscreen, rendertarget, Filter.None, 0);
+					UInt16[] pixels = m_lib.device.ReadPixels(target);
 					// 연결한다
 					screen_shot_chain_image(buffer,
 											size.Width, size.Height, size.Width,
 											(int)pos.X, (int)pos.Y,
-											offscreen);
+											pixels, RENDER_TARGET_SIZE_X, RENDER_TARGET_SIZE_Y);
 				}
 			}
 
@@ -1492,16 +1471,8 @@ namespace gvtrademap_cs {
 			m_lib.loop_image.PopDrawParams();
 
 			// 그리기 대상을 원래대로 되돌린다
-			device.DepthStencilSurface = depth;
-			device.SetRenderTarget(0, backbuffer);
-			m_lib.device.UpdateClientSize();
-
-			// 확보한 버퍼 해제
-			rendertarget.Dispose();
-			offscreen.Dispose();
-			rendertarget_depth.Dispose();
-			depth.Dispose();
-			backbuffer.Dispose();
+			m_lib.device.EndRenderTo();
+			target.Dispose();
 
 			try {
 				// UInt16[] 을 bitmap 으로 변환해서 jpg 로 기록
@@ -1569,20 +1540,16 @@ namespace gvtrademap_cs {
 		 얻어진 이미지를 연결한다
 		 stride 는 보통 size_x 와 같은 값이 된다
 		---------------------------------------------------------------------------*/
-		private void screen_shot_chain_image(UInt16[] image, int size_x, int size_y, int stride, int offset_x, int offset_y, Surface offscreen) {
+		private void screen_shot_chain_image(UInt16[] image, int size_x, int size_y, int stride, int offset_x, int offset_y, UInt16[] src, int src_width, int src_height) {
 			// 전송 대상 사각형 밖일 때는 그대로 돌아간다
 			if (offset_x >= size_x) return;
 			if (offset_y >= size_y) return;
-			if (offset_x + offscreen.Description.Width < 0) return;
-			if (offset_y + offscreen.Description.Height < 0) return;
-
-			// 잠금
-			int pitch;
-			UInt16[,] buf = (UInt16[,])offscreen.LockRectangle(typeof(UInt16), LockFlags.ReadOnly, out pitch, offscreen.Description.Height, offscreen.Description.Width);
+			if (offset_x + src_width < 0) return;
+			if (offset_y + src_height < 0) return;
 
 			// 전송 대상 사각형에 들어가도록 크기를 수정한다
-			int src_size_x = offscreen.Description.Width;
-			int src_size_y = offscreen.Description.Height;
+			int src_size_x = src_width;
+			int src_size_y = src_height;
 			if (offset_x + src_size_x > size_x) src_size_x -= (offset_x + src_size_x) - size_x;
 			if (offset_y + src_size_y > size_y) src_size_y -= (offset_y + src_size_y) - size_y;
 
@@ -1604,13 +1571,10 @@ namespace gvtrademap_cs {
 			int index = (offset_y * stride) + offset_x;
 			for (int y = 0; y < src_size_y; y++) {
 				for (int x = 0; x < src_size_x; x++) {
-					image[index + x] = buf[start_y + y, start_x + x];
+					image[index + x] = src[(start_y + y) * src_width + start_x + x];
 				}
 				index += stride;
 			}
-
-			// 잠금 해제
-			offscreen.UnlockRectangle();
 		}
 		#endregion
 

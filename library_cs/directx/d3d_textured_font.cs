@@ -38,7 +38,7 @@ namespace directx {
 											// 그릴 때 사용한다
 											// 텍스쳐사이즈와 관계없음
 			private Vector2 m_texture_size; // 텍스쳐사이즈
-			private Texture m_texture;	  // 그리기용텍스쳐
+			private gv_texture m_texture;	  // 그리기용텍스쳐
 			private int m_ref_count;	// 참조회수
 
 			/*-------------------------------------------------------------------------
@@ -46,7 +46,7 @@ namespace directx {
 			---------------------------------------------------------------------------*/
 			public string str { get { return str; } }
 			public Vector2 size { get { return m_size; } }
-			public Texture texture { get { return m_texture; } }
+			public gv_texture texture { get { return m_texture; } }
 			public Vector2 texture_size { get { return m_texture_size; } }
 			public int ref_count {
 				get { return m_ref_count; }
@@ -56,10 +56,7 @@ namespace directx {
 			/*-------------------------------------------------------------------------
 
 			---------------------------------------------------------------------------*/
-			public textured_font(d3d_device device, string str, Microsoft.DirectX.Direct3D.Font font)
-				: this(device, str, font, Format.A8R8G8B8) {
-			}
-			public textured_font(d3d_device device, string str, Microsoft.DirectX.Direct3D.Font font, Format format) {
+			internal textured_font(d3d_device device, string str, Microsoft.DirectX.Direct3D.Font font) {
 				m_ref_count = 0;
 				m_str = str;
 				try {
@@ -71,8 +68,7 @@ namespace directx {
 					int width = (((int)m_size.X) + 3) & ~3;
 					int height = (((int)m_size.Y) + 3) & ~3;
 					m_texture_size = new Vector2(width, height);
-					m_texture = new Texture(device.device, width, height, 1,
-														Usage.RenderTarget, format, Pool.Default);
+					m_texture = device.CreateRenderTexture(width, height, true);
 				} catch {
 					// 텍스쳐작성실패
 					m_size = new Vector2(0, 0);
@@ -81,26 +77,13 @@ namespace directx {
 					return;
 				}
 
-				// 렌더링 타겟을 지정
-				Surface depth = device.device.DepthStencilSurface;
-				Surface backbuffer = device.device.GetBackBuffer(0, 0, BackBufferType.Mono);
-
-				device.device.DepthStencilSurface = null;	   // z 버퍼 없음
-				device.device.SetRenderTarget(0, m_texture.GetSurfaceLevel(0));
-
-				// 화면 클리어
-				device.Clear(ClearFlags.Target, Color.FromArgb(0, 0, 0, 0));
-				// 렌더링
-				device.device.RenderState.ZBufferEnable = false;
+				// 텍스쳐에 그린다
+				device.BeginRenderTo(m_texture, false);
+				device.ClearTarget(Color.FromArgb(0, 0, 0, 0));
+				device.SetDepthTest(false);
 				font.DrawText(null, str, new Point(0, 0), Color.White);
-				device.device.RenderState.ZBufferEnable = true;
-
-				// 렌더링 타겟을 원래대로 되돌린다
-				device.device.DepthStencilSurface = depth;
-				device.device.SetRenderTarget(0, backbuffer);
-
-				backbuffer.Dispose();
-				depth.Dispose();
+				device.SetDepthTest(true);
+				device.EndRenderTo();
 			}
 
 			/*-------------------------------------------------------------------------
@@ -118,7 +101,6 @@ namespace directx {
 		private d3d_device m_device;
 		private Microsoft.DirectX.Direct3D.Font m_font;
 		private Dictionary<string, textured_font> m_map;
-		private Format m_texture_format;
 
 		/*-------------------------------------------------------------------------
 
@@ -128,22 +110,11 @@ namespace directx {
 		/*-------------------------------------------------------------------------
 
 		---------------------------------------------------------------------------*/
-		public d3d_textured_font(d3d_device device, Microsoft.DirectX.Direct3D.Font font) {
+		internal d3d_textured_font(d3d_device device, Microsoft.DirectX.Direct3D.Font font) {
 			m_device = device;
 			m_font = font;
 			m_map = new Dictionary<string, textured_font>();
-			m_device.device.DeviceReset += new System.EventHandler(device_reset);
-
-			// A1R5G5B5 렌더링 타겟을 사용할 수 있는지 조사한다
-			// 사용할 수 없는 경우에는 A8R8G8B8 을 사용한다
-			// Radeon 계열은 사용 가능
-			// NVIDIA 계열은 사용 불가
-			// Intel 계열은 아마 사용 가능
-			m_texture_format = Format.A1R5G5B5;
-			if (!m_device.CheckDeviceFormat(Usage.RenderTarget, ResourceType.Textures, Format.A1R5G5B5)) {
-				// A1R5G5B5 렌더링 타겟을 만들 수 없다
-				m_texture_format = Format.A8R8G8B8;
-			}
+			m_device.DeviceReset += new System.EventHandler(device_reset);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -189,7 +160,7 @@ namespace directx {
 			}
 
 			// 없으므로 작성한다
-			tf = new textured_font(m_device, str, m_font, m_texture_format);
+			tf = new textured_font(m_device, str, m_font);
 			m_map.Add(str, tf);	 // 추가
 			return tf;
 		}

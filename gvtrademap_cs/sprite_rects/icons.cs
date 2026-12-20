@@ -8,7 +8,6 @@
  using
 ---------------------------------------------------------------------------*/
 using Utility;
-using Microsoft.DirectX.Direct3D;
 using System.Drawing;
 
 using directx;
@@ -307,7 +306,7 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		public icons(d3d_device device, string fname)
 			: base(device, fname) {
-			if (device.device == null) return;
+			if (!device.is_created) return;
 
 			// 사각형 등록
 			add_rects();

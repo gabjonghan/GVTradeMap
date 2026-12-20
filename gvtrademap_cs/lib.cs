@@ -14,7 +14,6 @@ using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
 using Utility;
-using Microsoft.DirectX.Direct3D;
 
 using directx;
 using System.Text;

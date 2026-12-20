@@ -98,25 +98,34 @@
 
 - [x] 실패 테스트, 구현, 치환, MDX 대조, 장면 비교, 커밋
 
-### Task 4: 앱의 직접 D3D 사용을 그리기 API 뒤로(아직 MDX)
+### Task 4: 앱의 직접 D3D 사용을 그리기 API 뒤로(아직 MDX) (완료, 2026-12-20)
 
 **Files:**
-- Create: `library_cs/directx/gv_texture.cs`
-- Modify: `library_cs/directx/d3d_device.cs`, `d3d_sprite.cs`, `gvtrademap_cs/loop_x_image.cs`, `gvtrademap_cs/sprite_rects/nameTexture.cs`, `gvtrademap_cs/draw_infonames.cs`, `gvtrademap_cs/spot.cs`, `gvtrademap_cs/gvo/gvo_capture.cs`, `gvtrademap_cs/form/gvtrademap_cs_form.cs`, `gvtrademap_cs/myship_info.cs`
+- Create: `library_cs/directx/gv_texture.cs`, `gv_sprite_batch.cs`, `gv_font.cs`
+- Modify: `library_cs/directx/` 의 `d3d_device.cs`, `d3d_base_device.cs`, `d3d_sprite.cs`, `d3d_sprite_rect.cs`, `d3d_systemfont.cs`, `d3d_textured_font.cs`, `d3d_line.cs`, `d3d_utility.cs`, 앱 파일 18개, `tools/smoke/scenes.ps1`
 
-**Interfaces:**
-- Produces(모두 `d3d_device` 메서드, MDX로 구현):
-  - `gv_texture CreateTexture(int w, int h, gv_pixel_format fmt)`; `void UpdateTexture(gv_texture t, ushort[] pixels, int stride)`(R5G6B5·A1R5G5B5 지도 타일·마스크용); `gv_texture LoadTexture(string path)`; `void DrawTexture(gv_texture t, Vector3 pos, Vector2 size, int color)`
-  - `gv_texture CreateRenderTexture(int w, int h)`; `void BeginRenderTo(gv_texture t)`; `void EndRenderTo()`(지도 병합·이름 텍스처용)
-  - `void DrawSpriteBatchGlobal(gv_texture t, gv_sprite_batch batch, Vector2 map_offset, float map_scale, Vector2 global_scale)`: 지금 `draw_infonames`가 Effect `SpriteWithGlobalParams`로 그리는 미리 만든 아이콘·이름 묶음. `gv_sprite_batch`는 `(Vector2 global_pos, d3d_sprite_rects.rect rect, int color, float angle, Vector2 scale)` 목록.
-  - `void SetDepthTest(bool enable)`: `RenderState.ZBufferEnable` 대체.
-- 이 Task가 끝나면 `gvtrademap_cs/` 안에서 `Microsoft.DirectX` 문자열 검색 결과가 0이어야 한다.
+**Interfaces**(Task 5 는 이 이름과 인자를 그대로 구현한다):
+- `d3d_device`
+  - `bool is_created`, `event DeviceReset`
+  - `gv_texture CreateTexture(UInt16[] pixels, int w, int h, gv_pixel_format format, bool is_render_target)`, `CreateTexture(UInt32[] pixels, int w, int h)`, `CreateRenderTexture(int w, int h, bool has_alpha)`
+  - `BeginRenderTo(gv_texture, bool use_depth)` / `EndRenderTo()`(겹쳐 쓸 수 있다), `ClearTarget(Color)`, `UInt16[] ReadPixels(gv_texture)`(R5G6B5, 스크린샷용)
+  - `SetDepthTest(bool)`, `SetAdditiveBlend(bool)`(장소 강조), `DrawTexture(gv_texture, Vector3 pos, Vector2 size[, int color])`
+  - `gv_sprite_batch CreateSpriteBatch(int count)`, `gv_font CreateFont(string face, int height)`
+- `gv_texture`: `size`, `Restore()`(덧그린 내용을 지우고 원본으로), `Dispose()`, `static SizePow2(Size)`
+- `gv_sprite_batch`: `count`, `Set(int index, Vector2 pos, Vector2 offset, rect, float angle)`, `Dispose()`
+- `gv_font`: `MeasureText(string)`, `DrawText(string, int x, int y, Color)`, `Dispose()`
+- `sprites.DrawBatch(gv_texture, gv_sprite_batch, Vector2 map_offset, float map_scale, Vector2 global_scale, int count = -1)`. 쉐이더가 없을 때의 처리도 이 안에 있다.
+- `Program.load_mdx`: 앱이 MDX 를 직접 참조하지 않게 되어 `directx.dll` 의 참조를 확인한다. Task 6 에서 지운다.
 
-- [ ] **Step 1:** 위 메서드를 `d3d_device`에 MDX로 추가(기존 코드를 옮기는 것).
-- [ ] **Step 2:** 9개 앱 파일을 새 메서드로 바꿈. `effect == null` 폴백 경로는 `DrawSpriteBatchGlobal` 안의 CPU 변환 경로로 유지.
-- [ ] **Step 3:** `grep -rn "Microsoft.DirectX\|RenderState\|\.device\.device" gvtrademap_cs --include=*.cs` → 0건.
-- [ ] **Step 4:** `scenes.ps1` + `compare.py` → 모든 장면 0.01% 이하(`--strict`).
-- [ ] **Step 5: Commit** `git commit -m "앱의 직접 Direct3D 사용을 d3d_device 그리기 API 뒤로 옮김"`
+**바뀐 동작**(둘 다 이전 코드의 오류):
+- "이름을 지도에 합성" 설정(`is_mixed_info_names`)을 켜면 이름과 아이콘이 모두 사라지던 것을 고쳤다. 합성 중에 이름 텍스쳐를 만들면 깊이 버퍼가 없어 예외가 났고, 그 예외가 삼켜졌다.
+- 쉐이더를 쓸 수 없을 때 아이콘과 이름이 화면 배율을 무시하고 작게 그려지던 것이 쉐이더 화면과 같아졌다.
+
+**장면 추가:** `screenshot`(항로 스크린샷 파일), `mixed`(이름 합성), `resize`(창 크기를 바꿔 장치를 다시 만든 뒤). 모두 12개.
+
+결과: `mixed` 를 뺀 11개 장면과 대화상자 11장이 이전 빌드와 0.000%, 프레임 1.34ms(이전 1.32ms). `NOUSE_SHADER` 빌드는 쉐이더 화면과 0.002% 이하. csproj 와 MSBuild 는 이 머신에서 돌리지 못했다.
+
+- [x] 메서드 추가, 앱 파일 치환, 검색 0건, 장면 비교, 커밋
 
 ### Task 5: SkiaSharp 구현(그리기 계층 속 바꾸기)
 

@@ -54,9 +54,6 @@ namespace directx {
 
 		---------------------------------------------------------------------------*/
 		public int draw_sprites_in_frame { get { return m_draw_sprites_in_frame; } }
-		// 외부에서 특별히 쉐이더를 사용할 때용
-		// 평소에는 얻을 필요가 없다
-		public Effect effect { get { return m_effect; } }
 
 		/*-------------------------------------------------------------------------
 		 프레임 시작
@@ -65,10 +62,13 @@ namespace directx {
 			m_draw_sprites_in_frame = 0;
 		}
 
+		// 쉐이더를 쓸 수 있으면 true
+		internal bool is_use_effect { get { return m_effect != null; } }
+
 		/*-------------------------------------------------------------------------
 
 		---------------------------------------------------------------------------*/
-		public d3d_sprite(Device device, bool is_use_ve1_1_ps1_1) {
+		internal d3d_sprite(Device device, bool is_use_ve1_1_ps1_1) {
 			m_d3d_device = device;
 
 			// 버퍼
@@ -99,7 +99,7 @@ namespace directx {
 		/*-------------------------------------------------------------------------
 		 이펙트 해제
 		---------------------------------------------------------------------------*/
-		public void DisposeEffect() {
+		private void DisposeEffect() {
 			if (m_effect != null) m_effect.Dispose();
 			if (m_decl != null) m_decl.Dispose();
 			if (m_vb != null) m_vb.Dispose();
@@ -173,13 +173,13 @@ namespace directx {
 		 스프라이트 그리기 시작
 		 같은 텍스쳐를 사용하는 스프라이트 그리기용
 		---------------------------------------------------------------------------*/
-		public void BeginDrawSprites(Texture tex) {
+		public void BeginDrawSprites(gv_texture tex) {
 			// 쉐이더 사용 시 설정
-			begin_draw_sprites_shader(tex);
+			begin_draw_sprites_shader(tex.texture);
 
 			if (m_effect == null) {
 				// 쉐이더 미사용 시 설정
-				m_texture = tex;
+				m_texture = tex.texture;
 				m_map_offset = new Vector2(0, 0);
 				m_map_scale = 1;
 				m_global_scale = new Vector2(1, 1);
@@ -215,13 +215,13 @@ namespace directx {
 		 같은 텍스쳐를 사용하는 스프라이트 그리기용
 		 글로벌 파라미터 지정
 		---------------------------------------------------------------------------*/
-		public void BeginDrawSprites(Texture tex, Vector2 map_offset, float map_scale, Vector2 global_scale) {
+		public void BeginDrawSprites(gv_texture tex, Vector2 map_offset, float map_scale, Vector2 global_scale) {
 			// 쉐이더 사용 시 설정
-			begin_draw_sprites_shader(tex, map_offset, map_scale, global_scale);
+			begin_draw_sprites_shader(tex.texture, map_offset, map_scale, global_scale);
 
 			if (m_effect == null) {
 				// 쉐이더 미사용 시 설정
-				m_texture = tex;
+				m_texture = tex.texture;
 				m_map_offset = map_offset;
 				m_map_scale = map_scale;
 				m_global_scale = global_scale;
@@ -234,7 +234,7 @@ namespace directx {
 		 같은 텍스쳐를 사용하는 스프라이트 그리기용
 		 글로벌 파라미터 지정
 		---------------------------------------------------------------------------*/
-		public void begin_draw_sprites_shader(Texture tex, Vector2 map_offset, float map_scale, Vector2 global_scale) {
+		private void begin_draw_sprites_shader(Texture tex, Vector2 map_offset, float map_scale, Vector2 global_scale) {
 			if (m_effect == null) return;
 
 			try {
@@ -567,17 +567,7 @@ namespace directx {
 		 쉐이더사용
 		---------------------------------------------------------------------------*/
 		private void add_sprite_to_vertex_buffer_shader(Vector3 pos, d3d_sprite_rects.rect _rect, float angle_rad, Vector2 scale, int color, Vector2 offset) {
-			int index = m_sprite_count * 4;
-
-			Vector3 param = new Vector3(scale.X, scale.Y, angle_rad);
-			for (int i = 0; i < 4; i++) {
-				m_vbo[index + i].color = color;
-				m_vbo[index + i].Position = pos;
-				m_vbo[index + i].offset1 = _rect.offset[i];
-				m_vbo[index + i].offset2 = offset;
-				m_vbo[index + i].param = param;
-				m_vbo[index + i].uv = _rect.uv[i];
-			}
+			set_vertices(m_vbo, m_sprite_count * 4, pos, _rect, angle_rad, scale, color, offset);
 
 			m_sprite_count++;
 			m_draw_sprites_in_frame++;
@@ -709,10 +699,59 @@ namespace directx {
 		}
 
 		/*-------------------------------------------------------------------------
+		 스프라이트 하나분의 정점 4개를 쓴다
+		---------------------------------------------------------------------------*/
+		static internal void set_vertices(sprite_vertex[] tbl, int index, Vector3 pos, d3d_sprite_rects.rect _rect, float angle_rad, Vector2 scale, int color, Vector2 offset) {
+			Vector3 param = new Vector3(scale.X, scale.Y, angle_rad);
+			for (int i = 0; i < 4; i++) {
+				tbl[index + i].color = color;
+				tbl[index + i].Position = pos;
+				tbl[index + i].offset1 = _rect.offset[i];
+				tbl[index + i].offset2 = offset;
+				tbl[index + i].param = param;
+				tbl[index + i].uv = _rect.uv[i];
+			}
+		}
+
+		/*-------------------------------------------------------------------------
+		 만들어 둔 스프라이트 묶음을 그린다
+		 map_offset, map_scale 은 지도의 위치와 배율, global_scale 은 스프라이트 크기의 배율
+		 count 가 0 보다 작으면 전부 그린다
+		---------------------------------------------------------------------------*/
+		public void DrawBatch(gv_texture tex, gv_sprite_batch batch, Vector2 map_offset, float map_scale, Vector2 global_scale, int count = -1) {
+			if (tex == null || batch == null) return;
+			if (count < 0) count = batch.count;
+
+			begin_draw_sprites_shader(tex.texture, map_offset, map_scale, global_scale);
+			if (m_effect == null) {
+				// 쉐이더 미사용. 하나씩 추가해서 그린다
+				BeginDrawSprites(tex, map_offset, map_scale, global_scale);
+				for (int i = 0; i < count; i++) {
+					gv_sprite_batch.sprite sp = batch.sprites[i];
+					if (sp.rect == null) continue;
+					AddDrawSpritesNC(sp.pos, sp.rect, sp.angle, new Vector2(1, 1), -1, sp.offset);
+				}
+				EndDrawSprites();
+				return;
+			}
+
+			d3d_writable_vb_with_index vb = batch.get_vertex_buffer(m_d3d_device);
+			m_effect.Begin(0);
+			m_effect.BeginPass(0);
+			m_d3d_device.VertexDeclaration = m_decl;
+			m_d3d_device.SetStreamSource(0, vb.vb, 0, sprite_vertex.SizeInBytes);
+			m_d3d_device.Indices = vb.ib;
+			m_d3d_device.DrawIndexedPrimitives(PrimitiveType.TriangleList,
+										0, 0, count * 4, 0, count * 2);
+			m_effect.EndPass();
+			m_effect.End();
+		}
+
+		/*-------------------------------------------------------------------------
 		 쉐이더용 정점
 		---------------------------------------------------------------------------*/
 		[StructLayout(LayoutKind.Sequential)]
-		protected struct sprite_vertex {
+		internal struct sprite_vertex {
 			public Vector3 Position;   // 좌표					12
 			public Vector2 uv;		  // uv					8
 			public Vector2 offset1; // x, y		offset1		8

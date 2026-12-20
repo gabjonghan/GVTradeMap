@@ -14,7 +14,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
-using Microsoft.DirectX.Direct3D;
 
 using directx;
 using Utility;
@@ -31,8 +30,7 @@ namespace gvtrademap_cs
 	class TextureUnit : IDisposable
 	{
 		private d3d_device m_device;				// 디바이스
-		private Texture m_texture;			  // 그릴 텍스쳐
-		private Texture m_texture_sysmem;	   // 시스템 메모리에 확보한 텍스쳐
+		private gv_texture m_texture;			  // 그릴 텍스쳐
 		private Vector2 m_offset;			   // 잘라내기 오프셋
 		private Size m_size;					// 잘라내기 크기
 		private Size m_texture_size;			// 텍스쳐사이즈
@@ -43,7 +41,7 @@ namespace gvtrademap_cs
 		---------------------------------------------------------------------------*/
 		public bool IsCreate { get { return (m_texture != null); } }
 
-		public Texture Texture { get { return m_texture; } }
+		public gv_texture Texture { get { return m_texture; } }
 		public Vector2 Offset { get { return m_offset; } }
 
 		/*-------------------------------------------------------------------------
@@ -53,7 +51,6 @@ namespace gvtrademap_cs
 		{
 			m_device = null;
 			m_texture = null;
-			m_texture_sysmem = null;
 		}
 
 		/*-------------------------------------------------------------------------
@@ -78,14 +75,10 @@ namespace gvtrademap_cs
 			}
 
 			// 텍스쳐 크기를 2 의 거듭제곱으로 만든다
-			m_texture_size = d3d_utility.TextureSizePow2(m_size);
+			m_texture_size = gv_texture.SizePow2(m_size);
 			//			m_texture_size	= m_size;
 
-			// 텍스쳐 작성과 잠금
-			if (m_texture_sysmem != null) m_texture_sysmem.Dispose();
-			m_texture_sysmem = new Texture(m_device.device, m_texture_size.Width, m_texture_size.Height,
-												1, Usage.Dynamic, Format.R5G6B5, Pool.SystemMemory);
-			UInt16[,] buf = (UInt16[,])m_texture_sysmem.LockRectangle(typeof(UInt16), 0, LockFlags.Discard, m_texture_size.Height, m_texture_size.Width);
+			UInt16[] buf = new UInt16[m_texture_size.Width * m_texture_size.Height];
 
 			// 텍스쳐 내용 생성
 			int index = (stride * rect.Y) + (rect.X * sizeof(UInt16));
@@ -96,24 +89,19 @@ namespace gvtrademap_cs
 				{
 					color = (UInt16)((image[index + x * sizeof(UInt16) + 1] << 8)
 										| (image[index + x * sizeof(UInt16) + 0] << 0));
-					buf[y, x] = color;
+					buf[y * m_texture_size.Width + x] = color;
 				}
 				// 크기 조정을 한 경우에는 1 도트 여분으로 복사한다
 				// 바이리니어 필터일 때의 참조 위치 대책
 				if (m_texture_size.Width > m_size.Width)
 				{
-					buf[y, m_size.Width] = color;
+					buf[y * m_texture_size.Width + m_size.Width] = color;
 				}
 				index += stride;
 			}
-			m_texture_sysmem.UnlockRectangle(0);
-
 			if (m_texture != null) m_texture.Dispose();
-
-			// Managed 텍스쳐로 전송한다
-			//			m_texture	= d3d_utility.CreateTextureFromTexture(m_device.Device, Texture);
-			// 렌더링 타겟 텍스쳐로 전송한다
-			RefreshTexture();
+			// 해역과 이름을 덧그리므로 렌더링 타겟으로 만든다
+			m_texture = m_device.CreateTexture(buf, m_texture_size.Width, m_texture_size.Height, gv_pixel_format.r5g6b5, true);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -139,39 +127,32 @@ namespace gvtrademap_cs
 
 			m_texture_size = m_size;
 
-			// 텍스쳐 작성과 잠금
-			using (Texture texture = new Texture(m_device.device, m_size.Width, m_size.Height,
-												1, Usage.Dynamic, Format.A1R5G5B5, Pool.SystemMemory))
+			UInt16[] buf = new UInt16[m_size.Width * m_size.Height];
+
+			// 텍스쳐 내용 생성
+			int index = (stride * rect.Y) + (rect.X * sizeof(UInt16));
+			for (int y = 0; y < m_size.Height; y++)
 			{
-				UInt16[,] buf = (UInt16[,])texture.LockRectangle(typeof(UInt16), 0, LockFlags.Discard, m_size.Height, m_size.Width);
-
-				// 텍스쳐 내용 생성
-				int index = (stride * rect.Y) + (rect.X * sizeof(UInt16));
-				for (int y = 0; y < m_size.Height; y++)
+				for (int x = 0; x < m_size.Width; x++)
 				{
-					for (int x = 0; x < m_size.Width; x++)
+					UInt16 color = (UInt16)((image[index + x * sizeof(UInt16) + 1] << 8)
+											| (image[index + x * sizeof(UInt16) + 0] << 0));
+
+					// jpg 이므로 어느 정도 오차를 허용한다
+					if ((((color >> 0) & 0x1f) < 0x10)
+						|| (((color >> 5) & 0x3f) < 0x30)
+						|| (((color >> 5 + 6) & 0x1f) < 0x10))
 					{
-						UInt16 color = (UInt16)((image[index + x * sizeof(UInt16) + 1] << 8)
-												| (image[index + x * sizeof(UInt16) + 0] << 0));
-
-						// jpg 이므로 어느 정도 오차를 허용한다
-						if ((((color >> 0) & 0x1f) < 0x10)
-							|| (((color >> 5) & 0x3f) < 0x30)
-							|| (((color >> 5 + 6) & 0x1f) < 0x10))
-						{
-							color = 0x7fff;	 // 투명 처리
-						}
-
-						buf[y, x] = color;
+						color = 0x7fff;	 // 투명 처리
 					}
-					index += stride;
-				}
-				texture.UnlockRectangle(0);
 
-				// Managed 텍스쳐로 전송한다
-				if (m_texture != null) m_texture.Dispose();
-				m_texture = d3d_utility.CreateTextureFromTexture(m_device.device, texture);
+					buf[y * m_size.Width + x] = color;
+				}
+				index += stride;
 			}
+
+			if (m_texture != null) m_texture.Dispose();
+			m_texture = m_device.CreateTexture(buf, m_size.Width, m_size.Height, gv_pixel_format.a1r5g5b5, false);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -184,11 +165,6 @@ namespace gvtrademap_cs
 				m_texture.Dispose();
 				m_texture = null;
 			}
-			if (m_texture_sysmem != null)
-			{
-				m_texture_sysmem.Dispose();
-				m_texture_sysmem = null;
-			}
 		}
 
 		/*-------------------------------------------------------------------------
@@ -197,15 +173,7 @@ namespace gvtrademap_cs
 		---------------------------------------------------------------------------*/
 		public void RefreshTexture()
 		{
-			// 특수한 사용은 하지 않는다
-			if (m_texture_sysmem == null) return;
-
-			// 이미 있으면 해제한다
-			if (m_texture != null) m_texture.Dispose();
-
-			// 렌더링 타겟으로 사용할 수 있는 텍스쳐를 작성해 전송한다
-			m_texture = d3d_utility.CreateRenderTargetTextureSameSize(m_device.device, m_texture_sysmem);
-			d3d_utility.CopyTexture(m_device.device, m_texture, m_texture_sysmem);
+			if (m_texture != null) m_texture.Restore();
 		}
 
 		/*-------------------------------------------------------------------------
@@ -390,10 +358,7 @@ namespace gvtrademap_cs
 			m_scale_shelter = 1;
 
 			m_device_lost = false;
-			if (m_device.device != null)
-			{
-				m_device.device.DeviceReset += new System.EventHandler(device_reset);
-			}
+			m_device.DeviceReset += new System.EventHandler(device_reset);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -550,47 +515,32 @@ namespace gvtrademap_cs
 			}
 
 			// 합성
-			// 렌더링 타겟을 지정
-			Surface depth = m_device.device.DepthStencilSurface;
-			Surface backbuffer = m_device.device.GetBackBuffer(0, 0, BackBufferType.Mono);
-			m_device.device.DepthStencilSurface = null;	 // z 버퍼 없음
-
-			try
+			foreach (TextureUnit tex in m_textures)
 			{
-				foreach (TextureUnit tex in m_textures)
+				if (tex.Texture == null) continue;	  // 텍스쳐를 만들지 못했다
+
+				// 그리기 위치와 스케일을 대피하고 텍스쳐에 그린다
+				PushDrawParams();
+				m_device.BeginRenderTo(tex.Texture, false);
+				try
 				{
-					// 렌더링 타겟을 설정
-
-					if (tex.Texture == null) continue;	  // 텍스쳐를 만들지 못했다
-
-					//					Surface	a	= ((Texture)null).GetSurfaceLevel(0);
-					m_device.device.SetRenderTarget(0, tex.Texture.GetSurfaceLevel(0));
-					m_device.UpdateClientSize();
-
-					// 그리기 위치와 스케일을 대피
-					PushDrawParams();
 					m_offset = -tex.Offset;
 					SetScale(1, new Point(0, 0), false);
 
 					// 렌더링
 					handler(m_offset, this);
-
+				}
+				catch (Exception ex)
+				{
+					// 합성하지 못해도 지도는 보여 준다
+					Console.WriteLine("지도 합성 중 예외를 캐치\n" + ex.ToString());
+				}
+				finally
+				{
+					m_device.EndRenderTo();
 					PopDrawParams();
 				}
 			}
-			catch
-			{
-				// 보험
-				PopDrawParams();
-			}
-
-			// 렌더링 타겟을 원래대로 되돌린다
-			m_device.device.DepthStencilSurface = depth;
-			m_device.device.SetRenderTarget(0, backbuffer);
-			m_device.UpdateClientSize();
-
-			backbuffer.Dispose();
-			depth.Dispose();
 
 			m_device_lost = false;
 			// 합성에 걸린 시간
@@ -610,9 +560,9 @@ namespace gvtrademap_cs
 			// 자유롭게 스크롤한다
 
 			// 그리기
-			m_device.device.RenderState.ZBufferEnable = false;
+			m_device.SetDepthTest(false);
 			EnumDrawCallBack(new DrawHandler(draw_proc), 0);
-			m_device.device.RenderState.ZBufferEnable = true;
+			m_device.SetDepthTest(true);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -699,7 +649,7 @@ namespace gvtrademap_cs
 		{
 			if (pos.X > 0)
 			{
-				while (pos.X >= m_device.device.Viewport.Width)
+				while (pos.X >= m_device.client_size.X)
 				{
 					pos.X -= m_image_size.X * ImageScale;
 				}

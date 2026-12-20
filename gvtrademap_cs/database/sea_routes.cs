@@ -20,7 +20,6 @@ using System.Collections.Generic;
 using System.Text;
 using System.Drawing;
 
-using Microsoft.DirectX.Direct3D;
 
 using Utility;
 using directx;
@@ -1436,7 +1435,7 @@ namespace gvtrademap_cs {
 			m_lib.device.line.Pattern = -1;
 			m_lib.device.line.PatternScale = 1.0f;
 
-			m_lib.device.device.RenderState.ZBufferEnable = false;
+			m_lib.device.SetDepthTest(false);
 			m_lib.device.line.Begin();
 			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_routes_proc), 8f);
 			m_lib.device.line.End();
@@ -1446,7 +1445,7 @@ namespace gvtrademap_cs {
 			// 바운딩 박스그리기
 			m_lib.loop_image.EnumDrawCallBack(new loop_x_image.DrawHandler(draw_routes_bb_proc), 8f); 
 #endif
-			m_lib.device.device.RenderState.ZBufferEnable = true;
+			m_lib.device.SetDepthTest(true);
 		}
 
 		/*-------------------------------------------------------------------------

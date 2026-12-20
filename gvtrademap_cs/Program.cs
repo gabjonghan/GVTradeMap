@@ -10,6 +10,23 @@ namespace gvtrademap_cs
 	static class Program
 	{
 		/// <summary>
+		/// 참조하는 어셈블리를 모두 읽을 수 있는지 확인한다
+		/// MDX 는 directx.dll 만 참조한다. ILMerge 로 합친 exe 에는 directx.dll 이 없고 exe 자신이 참조한다
+		/// </summary>
+		static bool load_mdx(out AssemblyName error_ass)
+		{
+			if(!Useful.LoadReferencedAssembly(Assembly.GetExecutingAssembly(), out error_ass))	return false;
+
+			Assembly	directx;
+			try{
+				directx	= Assembly.Load("directx");
+			}catch(System.IO.FileNotFoundException){
+				return true;
+			}
+			return Useful.LoadReferencedAssembly(directx, out error_ass);
+		}
+
+		/// <summary>
 		/// 애플리케이션의 메인 진입점입니다.
 		/// </summary>
 		[STAThread]
@@ -29,7 +46,7 @@ namespace gvtrademap_cs
 
 				// MDX1.1 확인
 				AssemblyName	error_ass	= null;
-				if(!Useful.LoadReferencedAssembly(Assembly.GetExecutingAssembly(), out error_ass)){
+				if(!load_mdx(out error_ass)){
 					// Assembly 읽기에 실패
 					// 주로 MDX1.1 이 설치되어 있지 않은 경우
 					using(assembly_load_error_form dlg = new assembly_load_error_form(error_ass)){

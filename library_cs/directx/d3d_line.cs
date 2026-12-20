@@ -33,7 +33,7 @@ namespace directx
 		/*-------------------------------------------------------------------------
 
 		---------------------------------------------------------------------------*/
-		public d3d_line(Device device)
+		internal d3d_line(Device device)
 		{
 			m_line	= new Line(device);
 		}

@@ -20,6 +20,9 @@ $SCENES = [ordered]@{
 	seam         = @{ x = 0;     y = 2900; scale = 2.0;  city = "" }
 	gameinfo     = @{ x = 13000; y = 3700; scale = 1.0;  city = ""; info = @("침몰선", "보물지도") }
 	routes       = @{ x = 14600; y = 3600; scale = 1.0;  city = ""; routes = $true }
+	screenshot   = @{ x = 14600; y = 3600; scale = 1.0;  city = ""; routes = $true; click = @(176, 878); file = $true }   # 항로 스크린샷 단추. 저장된 파일을 쓴다
+	mixed        = @{ x = 15784; y = 3205; scale = 1.5;  city = ""; mixed = $true }                # 이름을 지도 그림에 합성하는 설정
+	resize       = @{ x = 15784; y = 3205; scale = 1.5;  city = ""; resize = @(1300, 800) }        # 창 크기를 바꿔 그리기 장치를 다시 만든 뒤
 	ship         = @{ x = 15000; y = 3600; scale = 1.0;  city = ""; ship = $true }                # 가짜 게임 창을 캡처해 배 위치와 각도선을 그린다
 	spot         = @{ x = 15784; y = 3205; scale = 1.0;  city = "리스본"; click = @(19, 25); dim = $true }     # 국기를 누르면 동맹 도시를 밝힌다
 	zoomout      = @{ x = 8192;  y = 4096; scale = 0.25; city = "" }
@@ -36,6 +39,7 @@ Add-Type -Namespace Smoke -Name Native -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
 [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
 [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern IntPtr FindWindowA(string c, string t);
+[DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr h);
 [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int ht, uint f);
 [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
 public struct RECT { public int L, T, R, B; }
@@ -144,6 +148,7 @@ foreach ($name in $names) {
 		"[dialog]", "server=Helene", "map_index_new=0", "connect_network=0", "hook_mouse=0",
 		"enable_analize_log_chat=0", "is_share_routes=0", "connect_web_icon=0", "window_top_most=0",
 		"windows_vista_aero=0", "capture_interval=0", "draw_capture_info=$([int][bool]$s.ship)",
+		"ss_format=1", "is_mixed_info_names=$([int][bool]$s.mixed)",
 		"tude_interval=$(if ($s.routes) { 2 } else { 3 })",
 		"[icon]", "center_myship=0", "save_searoutes=$([int][bool]$s.ship)", "draw_sea_routes=1", "draw_popup_day_interval=1", "draw_accident=1", "draw_icons=1",
 		"[map]", "select_info=$($s.city)",
@@ -153,6 +158,7 @@ foreach ($name in $names) {
 	[IO.File]::WriteAllLines($visible, [string[]]@($s.info | Where-Object { $_ }), [Text.UTF8Encoding]::new($true))
 	foreach ($f in $perf, $route, $area, $mark) { if (Test-Path $f) { Remove-Item $f } }
 	if ($s.routes) { Write-RouteData }
+	if ($s.file) { Remove-Item (Join-Path $App "SS\searoute*") }
 
 	$p = Start-Process $exe -WorkingDirectory $App -PassThru -ArgumentList "--perf-log", "temp\smoke_perf.txt", "--fixed-time", "2026-01-01T12:00:00", "--ignore-mouse"
 	$game = $null
@@ -166,9 +172,19 @@ foreach ($name in $names) {
 			$l = [IntPtr](($s.click[1] -shl 16) -bor $s.click[0])
 			[Smoke.Native]::PostMessage($h, 0x201, [IntPtr]1, $l) | Out-Null
 			[Smoke.Native]::PostMessage($h, 0x202, [IntPtr]0, $l) | Out-Null
+			if ($s.file) {
+				# 저장 뒤 알림 창이 떠 있는 동안 파일만 가져간다. 알림을 닫으면 탐색기가 열리므로 닫지 않고 앱을 끝낸다
+				$png = Wait-Until $p "$name 파일 저장" { if ([Smoke.Native]::IsWindowEnabled($h)) { $null } else { Get-ChildItem (Join-Path $App "SS") -Filter "searoute*.png" } }
+				Copy-Item $png.FullName (Join-Path $Out "$name.png") -Force
+				"$name ok"; continue
+			}
 			$before = $shot
 			$shot = Get-StableShot $p $h "$name 클릭 뒤" $before.hash
 			if ($s.dim -and (Get-Brightness $shot.bytes) -gt 0.7 * (Get-Brightness $before.bytes)) { throw "$name : 지도가 어두워지지 않았습니다" }
+		}
+		if ($s.resize) {
+			[Smoke.Native]::SetWindowPos($h, [IntPtr]::Zero, 0, 0, $s.resize[0], $s.resize[1], 0x16) | Out-Null
+			$shot = Get-StableShot $p $h "$name 크기 변경 뒤" $shot.hash
 		}
 		if ($s.ship) {
 			$game = Start-Process pwsh -PassThru -WindowStyle Hidden -ArgumentList "-NoProfile", "-File", "`"$PSScriptRoot\fake_game.ps1`"", "-ParentId", $PID

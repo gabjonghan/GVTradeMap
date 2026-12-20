@@ -47,7 +47,7 @@ namespace directx
 		---------------------------------------------------------------------------*/
 		public System.Windows.Forms.Form form		{	get{	return m_form;				}}
 		public int adpter_index						{	get{	return m_adapter_index;		}}
-		public Device device						{	get{	return m_d3d_device;		}}
+		internal Device device						{	get{	return m_d3d_device;		}}
 		public Caps caps							{	get{	return m_caps;				}}
 		public CreateFlags create_flags				{	get{	return m_create_flags;		}}
 		public PresentParameters present_params		{	get{	return m_present_params;	}}

@@ -15,7 +15,6 @@ using System.Text;
 
 using directx;
 using gvo_base;
-using Microsoft.DirectX.Direct3D;
 using Utility;
 using win32;
 
@@ -459,7 +458,7 @@ namespace gvtrademap_cs {
 			// 표시용 속도를 구한다
 			speed = transform_speed(speed, image);
 
-			m_lib.device.device.RenderState.ZBufferEnable = false;
+			m_lib.device.SetDepthTest(false);
 
 			m_lib.device.line.Width = 1;
 			m_lib.device.line.Antialias = m_lib.setting.enable_line_antialias;
@@ -520,7 +519,7 @@ namespace gvtrademap_cs {
 			m_lib.device.line.End();
 			//
 
-			m_lib.device.device.RenderState.ZBufferEnable = true;
+			m_lib.device.SetDepthTest(true);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -573,7 +572,7 @@ namespace gvtrademap_cs {
 		private void draw_angle_line(Vector2 pos, LoopXImage image, float angle, Color color, float width = 1.0f) {
 			if (angle < 0) return;
 
-			m_lib.device.device.RenderState.ZBufferEnable = false;
+			m_lib.device.SetDepthTest(false);
 
 			m_lib.device.line.Width = width;
 			m_lib.device.line.Antialias = m_lib.setting.enable_line_antialias;
@@ -588,7 +587,7 @@ namespace gvtrademap_cs {
 			m_lib.device.line.Draw(points, color);
 
 			m_lib.device.line.End();
-			m_lib.device.device.RenderState.ZBufferEnable = true;
+			m_lib.device.SetDepthTest(true);
 		}
 
 		/*-------------------------------------------------------------------------

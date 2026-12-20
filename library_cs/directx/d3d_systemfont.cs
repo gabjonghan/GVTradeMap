@@ -49,7 +49,7 @@ namespace directx
 		public Vector3 locate			{	get{	return m_position;				}
 											set{	m_position	= value;
 													m_return_x	= m_position.X;		}}
-		public Texture texture			{	get{	return m_sprite_rects.texture;	}}
+		public gv_texture texture		{	get{	return m_sprite_rects.texture;	}}
 		public int sprite_count			{	get{	return m_sprite.draw_sprites_in_frame;	}}
 	
 		/*-------------------------------------------------------------------------

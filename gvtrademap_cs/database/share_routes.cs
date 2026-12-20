@@ -248,12 +248,12 @@ namespace gvtrademap_cs
 			if(!m_lib.setting.draw_share_routes)		return;
 
 			// 각도
-			m_lib.device.device.RenderState.ZBufferEnable	= false;
+			m_lib.device.SetDepthTest(false);
 			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_angle_proc), 64f);
 	
 			// 이름
 			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_name_proc), 256f);
-			m_lib.device.device.RenderState.ZBufferEnable	= true;
+			m_lib.device.SetDepthTest(true);
 
 			// 아이콘
 			m_lib.device.sprites.BeginDrawSprites(m_lib.icons.texture);

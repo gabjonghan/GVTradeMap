@@ -27,7 +27,7 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
 - 셰이더는 자동 빌드되지 않는다. `library_cs/directx/fx/sprite.fx`를 고치면 같은 폴더의 `fxc_cnv.bat`(fxc `/Tfx_2_0`)를 직접 돌려 `sprite.fxo`를 갱신해야 한다. `.fxo`는 directx 어셈블리에 `directx.fx.sprite.fxo`로 임베드된다.
 - Release로 빌드할 때는 `bin\Debug` 안의 데이터 폴더들을 `bin\Release`로 복사해야 한다(원본 `gvtrademap_cs/README.txt`).
 - 단위 테스트는 `tests/render_tests`(프레임워크 없음). `python tools/build_run.py <출력 폴더> --tests` 로 빌드·실행하며 종료 코드가 실패 수다. 나머지는 실제 실행과 아래 화면 비교로 확인한다.
-- 화면 비교: `pwsh tools/smoke/scenes.ps1 -App <build_run 출력> -Out <폴더>` 가 정해진 장면 9개와 프레임 시간을 찍고, `python tools/smoke/compare.py tools/smoke/baseline <폴더> --strict --check-seam --out <폴더>` 가 기준 화면과 비교한다(Pillow 필요). 마우스·키보드 입력을 쓰지 않으므로 사용자가 PC 를 쓰는 중에도 돌릴 수 있다. 화면 배율 150% 에서만 돌고, 교역MAP 이 이미 떠 있으면 중단한다. 앱의 `--perf-log`, `--fixed-time`, `--ignore-mouse` 인자(`Utility.smoke_option`)는 이 검증 전용이다. 장소·품목 데이터를 바꾸면 기준 화면도 다시 찍어 함께 커밋한다.
+- 화면 비교: `pwsh tools/smoke/scenes.ps1 -App <build_run 출력> -Out <폴더>` 가 정해진 장면 12개와 프레임 시간을 찍고, `python tools/smoke/compare.py tools/smoke/baseline <폴더> --strict --check-seam --out <폴더>` 가 기준 화면과 비교한다(Pillow 필요). 마우스·키보드 입력을 쓰지 않으므로 사용자가 PC 를 쓰는 중에도 돌릴 수 있다. 화면 배율 150% 에서만 돌고, 교역MAP 이 이미 떠 있으면 중단한다. 앱의 `--perf-log`, `--fixed-time`, `--ignore-mouse` 인자(`Utility.smoke_option`)는 이 검증 전용이다. 장소·품목 데이터를 바꾸면 기준 화면도 다시 찍어 함께 커밋한다.
 - 실행 확인 시 주의: 입력은 자체 루프로 처리되어 합성 클릭(`orca computer click`)은 메뉴를 띄우지 못한다. 실제 입력(`mouse_event`)을 쓴다. 지도 메뉴는 기본 설정에서 **Ctrl+우클릭**이다(`compatible_windows_rclick`). 게임 화면 캡처(좌표·일수·나침반 인식, 배 그리기)는 `tools/smoke/fake_game.ps1` 이 띄우는 가짜 게임 창으로 시험한다(scenes.ps1 의 `ship` 장면). 실제 게임의 글꼴·화면 배율과 맞는지는 게임이 있어야 확인된다. 실제 입력은 맨 앞 창으로 가므로 사용자가 PC 를 쓰는 중이면 다른 창에 들어갈 수 있다. 입력 전에 앱이 맨 앞인지 확인할 것.
 
 ## 아키텍처
@@ -97,7 +97,8 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
   - `library_cs/utility/useful.cs`, `library_cs/directx/d3d_device.cs` 의 `"メイリオ"` — Windows 폰트 이름(Meiryo)이라 바꾸면 폰트를 찾지 못한다.
   - `library_cs/utility/SFMT.cs`, `RandomBase.cs` — 제3자 라이브러리(Copyright © Rei HOBARA 2007), Shift-JIS 인코딩. 손대지 말 것.
 - **네이밍**: 필드는 `m_` 접두사, 메서드·지역변수는 snake_case가 다수(일본어 원본 스타일). 새 코드도 주변 파일 스타일을 따를 것.
-- **셰이더 미지원 폴백**: `d3d_sprite`의 `m_effect`가 `null`일 수 있고, `draw_infonames.cs` 등 여러 곳이 `if (effect == null) return;`로 우회한다. 렌더링 코드를 추가할 때 이 경로를 깨뜨리지 말 것.
+- **그리기는 `d3d_device` 를 거친다**: 앱(`gvtrademap_cs/`)에서 `Microsoft.DirectX` 를 직접 쓰지 않는다(SkiaSharp 교체 준비). 텍스쳐는 `gv_texture`(`CreateTexture`/`CreateRenderTexture`), 텍스쳐에 그리기는 `BeginRenderTo`/`EndRenderTo`(겹쳐 쓸 수 있다), 깊이·합성은 `SetDepthTest`/`SetAdditiveBlend`, 반복해서 그리는 아이콘·이름은 `gv_sprite_batch` + `sprites.DrawBatch` 를 쓴다.
+- **셰이더 미지원 폴백**: `d3d_sprite`의 `m_effect`가 `null`일 수 있다. 이 처리는 라이브러리 안(`d3d_sprite`)에만 둔다. `NOUSE_SHADER` 를 정의해 빌드하면 이 경로를 시험할 수 있다.
 - **버전 문자열**: 릴리스 시 `def.VERSION`(정수)과 `def.WINDOW_TITLE`, 저장소 루트 `version.dat`(1행째 = 새 VERSION, 2행째 이후 = 업데이트 내용)을 함께 갱신한다. `version.dat` 은 master 에 올라가야 사용자에게 보인다.
 - **알려진 quirk**: `gvtrademap_cs.csproj`의 `utility` ProjectReference GUID가 `{154900C4-...}`(= `useful_win32`의 GUID)로 잘못 적혀 있다. 실제 `utility.csproj`는 `{793B3A37-...}`다. 경로 기준으로는 정상 빌드되므로 굳이 손대지 말고, "고친다"며 `useful_win32`를 참조하게 만들지 말 것.
 - **데이터 커밋**: `database/` 갱신은 커뮤니티 기여자(백지훈, Seyren, 데이셔넬 등)가 제공한 자료를 반영하는 작업이다. 커밋 메시지에 출처를 남기는 관례가 있고, 스키마는 유지한 채 값만 갱신한다. 2026-10 의 일본어 잔재 정리는 인벤 대항해시대 DB(dho.inven.co.kr — robots 허용, 요청 간격을 둘 것), 직접 번역을 출처로 했다.

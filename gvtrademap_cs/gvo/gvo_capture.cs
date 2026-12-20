@@ -21,7 +21,6 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
-using Microsoft.DirectX.Direct3D;
 using directx;
 
 using win32;
@@ -53,30 +52,24 @@ namespace gvtrademap_cs {
 			 캡처한 내용을 텍스쳐로 만든다
 			 디버그용
 			---------------------------------------------------------------------------*/
-			public Texture CreateTexture(Device device) {
+			public gv_texture CreateTexture(d3d_device device) {
 				if (base.Image == null) return null;
 
 				try {
-					using (Texture tex = new Texture(device, base.Size.Width, base.Size.Height,
-														1, Usage.Dynamic, Format.X8R8G8B8, Pool.SystemMemory)) {
-						UInt32[,] buf = (UInt32[,])tex.LockRectangle(typeof(UInt32), 0, LockFlags.Discard, base.Size.Height, base.Size.Width);
+					UInt32[] buf = new UInt32[base.Size.Width * base.Size.Height];
 
-						// 텍스쳐 내용 생성
-						int index = 0;
-						for (int y = 0; y < base.Size.Height; y++) {
-							for (int x = 0; x < base.Size.Width; x++) {
-								buf[y, x] = (UInt32)((Image[index + x * 3 + 2] << 16)
-													| (Image[index + x * 3 + 1] << 8)
-													| (Image[index + x * 3 + 0] << 0)
-													| (255 << 24));
-							}
-							index += Stride;
+					// 텍스쳐 내용 생성
+					int index = 0;
+					for (int y = 0; y < base.Size.Height; y++) {
+						for (int x = 0; x < base.Size.Width; x++) {
+							buf[y * base.Size.Width + x] = (UInt32)((Image[index + x * 3 + 2] << 16)
+												| (Image[index + x * 3 + 1] << 8)
+												| (Image[index + x * 3 + 0] << 0)
+												| (255 << 24));
 						}
-						tex.UnlockRectangle(0);
-
-						// 사용 가능한 메모리로 전송
-						return d3d_utility.CreateTextureFromTexture(device, tex);
+						index += Stride;
 					}
+					return device.CreateTexture(buf, base.Size.Width, base.Size.Height);
 				} catch {
 					// 실패
 					return null;
@@ -90,8 +83,8 @@ namespace gvtrademap_cs {
 		private gvt_lib m_lib;
 
 		// 캡처 이미지 확인용
-		private Texture m_debug_texture;
-		private Texture m_debug_texture2;
+		private gv_texture m_debug_texture;
+		private gv_texture m_debug_texture2;
 
 #if DEBUG_COMPASS
 		public float				m_factor;
@@ -169,9 +162,9 @@ namespace gvtrademap_cs {
 				// 캡처한 이미지를 텍스쳐로 만듬
 				// 나침반 이미지를 텍스쳐로 만듬
 				release_debug_textures();
-				m_debug_texture = ((capture_image)capture2).CreateTexture(m_lib.device.device);
+				m_debug_texture = ((capture_image)capture2).CreateTexture(m_lib.device);
 				// 일수와 측량위치 이미지를 텍스쳐로 만듬
-				m_debug_texture2 = ((capture_image)capture1).CreateTexture(m_lib.device.device);
+				m_debug_texture2 = ((capture_image)capture1).CreateTexture(m_lib.device);
 			}
 			return true;
 		}
@@ -271,13 +264,13 @@ namespace gvtrademap_cs {
 			// 측량과 항해 일수
 			draw_debug_texture(m_debug_texture2, pos, 1f);
 			// 나침반
-			pos.Y += 8f + d3d_utility.GetTextureSize(m_debug_texture2).Y;
+			pos.Y += 8f + ((m_debug_texture2 != null) ? m_debug_texture2.size.Y : 0);
 			draw_debug_texture(m_debug_texture, pos, 1f);
 		}
-		private void draw_debug_texture(Texture tex, Vector3 pos, float scale) {
+		private void draw_debug_texture(gv_texture tex, Vector3 pos, float scale) {
 			if (tex == null) return;
 
-			Vector2 size = d3d_utility.GetTextureSize(tex);
+			Vector2 size = tex.size;
 			pos.X -= size.X;
 			m_lib.device.DrawTexture(tex, pos, size * scale);
 		}

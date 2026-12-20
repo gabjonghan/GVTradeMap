@@ -9,7 +9,6 @@
  using
 ---------------------------------------------------------------------------*/
 using System.Drawing;
-using Microsoft.DirectX.Direct3D;
 using System.Collections.Generic;
 using System;
 using System.Windows.Forms;

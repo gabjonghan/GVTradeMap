@@ -98,14 +98,14 @@ namespace directx {
 		/*-------------------------------------------------------------------------
 
 		---------------------------------------------------------------------------*/
-		private Texture m_texture;              // 스프라이트용텍스쳐
+		private gv_texture m_texture;              // 스프라이트용텍스쳐
 		private Vector2 m_texture_size;         // 텍스쳐사이즈
 		private List<rect> m_rects;             // 사각형 정보
 
 		/*-------------------------------------------------------------------------
 
 		---------------------------------------------------------------------------*/
-		public Texture texture { get { return m_texture; } }
+		public gv_texture texture { get { return m_texture; } }
 		public Vector2 texture_size { get { return m_texture_size; } }
 		public List<rect> rects { get { return m_rects; } }
 		public int rect_count { get { return m_rects.Count; } }
@@ -119,8 +119,8 @@ namespace directx {
 		---------------------------------------------------------------------------*/
 		public d3d_sprite_rects(d3d_device device, string fname) {
 			try {
-				m_texture = TextureLoader.FromFile(device.device, fname);
-				m_texture_size = d3d_utility.GetTextureSize(m_texture);
+				m_texture = new gv_texture(TextureLoader.FromFile(device.device, fname));
+				m_texture_size = m_texture.size;
 			} catch {
 				m_texture = null;
 				m_texture_size.X = 0;
@@ -139,8 +139,8 @@ namespace directx {
 		---------------------------------------------------------------------------*/
 		public d3d_sprite_rects(d3d_device device, Stream stream) {
 			try {
-				m_texture = TextureLoader.FromStream(device.device, stream);
-				m_texture_size = d3d_utility.GetTextureSize(m_texture);
+				m_texture = new gv_texture(TextureLoader.FromStream(device.device, stream));
+				m_texture_size = m_texture.size;
 			} catch {
 				m_texture = null;
 				m_texture_size.X = 0;

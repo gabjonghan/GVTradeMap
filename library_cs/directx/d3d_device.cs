@@ -17,6 +17,7 @@ using System.Drawing;
 using Utility;
 using Microsoft.DirectX.Direct3D;
 using System;
+using System.Collections.Generic;
 using System.Windows.Forms;
 
 /*-------------------------------------------------------------------------
@@ -39,6 +40,23 @@ namespace directx
 		---------------------------------------------------------------------------*/
 		private Microsoft.DirectX.Direct3D.Font		m_font;
 		private Microsoft.DirectX.Direct3D.Font		m_font_small;
+		// 그리는 곳을 바꾸기 전의 상태
+		private struct render_target
+		{
+			public Surface		color;
+			public Surface		depth;
+			public bool			next_has_depth;		// 바꾼 뒤의 대상에 깊이 버퍼가 있는지
+		}
+		private Stack<render_target>				m_render_targets;
+		private Format								m_alpha_target_format;
+
+		// 디바이스 로스트에서 돌아왔을 때. 렌더링 타겟의 내용을 다시 그려야 한다
+		public event EventHandler DeviceReset
+		{
+			add{	if(base.device != null)	base.device.DeviceReset	+= new System.EventHandler(value);	}
+			remove{	if(base.device != null)	base.device.DeviceReset	-= new System.EventHandler(value);	}
+		}
+
 		private d3d_line							m_line;
 		private Sprite								m_font_sprite;
 		private bool								m_is_use_font_sprite;
@@ -67,6 +85,7 @@ namespace directx
 		/*-------------------------------------------------------------------------
 
 		---------------------------------------------------------------------------*/
+		public bool is_created						{	get{	return base.device != null;	}}
 		public d3d_line line						{	get{	return m_line;				}}
 		public d3d_systemfont systemfont			{	get{	return m_systemfont;		}}
 		public d3d_textured_font textured_font		{	get{	return m_textured_font;		}}
@@ -84,7 +103,7 @@ namespace directx
 		public string deviec_info_string_short		{	get{	return m_device_info_string_short;	}}
 		public bool now_use_shader					{	get{
 																if(!is_use_ve1_1_ps1_1)		return false;
-																if(m_sprite.effect == null)	return false;
+																if(!m_sprite.is_use_effect)	return false;
 																return true;
 														}
 													}
@@ -141,6 +160,9 @@ namespace directx
 
 				// 그리기 지원
 				m_points			= new d3d_point(device);
+				m_render_targets	= new Stack<render_target>();
+				// 투명도가 있는 렌더링 타겟의 포맷. A1R5G5B5 는 드라이버에 따라 쓸 수 없다
+				m_alpha_target_format	= base.CheckDeviceFormat(Usage.RenderTarget, ResourceType.Textures, Format.A1R5G5B5)? Format.A1R5G5B5: Format.A8R8G8B8;
 				m_sprite			= new d3d_sprite(device, is_use_ve1_1_ps1_1);
 	
 				// 시스템 폰트
@@ -340,17 +362,169 @@ namespace directx
 		}
 
 		/*-------------------------------------------------------------------------
+		 깊이 판정을 켜고 끈다
+		 끄면 호출한 순서대로 겹쳐 그려진다. 평소에는 켜져 있다
+		---------------------------------------------------------------------------*/
+		public void SetDepthTest(bool enable)
+		{
+			base.device.RenderState.ZBufferEnable	= enable;
+		}
+
+		/*-------------------------------------------------------------------------
+		 더하기 합성을 켜고 끈다
+		 켜면 배경을 밝게 하고, 같은 깊이에는 한 번만 그려진다
+		---------------------------------------------------------------------------*/
+		public void SetAdditiveBlend(bool enable)
+		{
+			base.device.RenderState.ZBufferFunction		= enable? Compare.Less: Compare.LessEqual;
+			base.device.RenderState.SourceBlend			= Blend.SourceAlpha;
+			base.device.RenderState.DestinationBlend	= enable? Blend.One: Blend.InvSourceAlpha;
+		}
+
+		/*-------------------------------------------------------------------------
+		 16비트 픽셀로 텍스쳐를 만든다
+		 pixels 는 width * height 개
+		 is_render_target 이면 BeginRenderTo() 로 덧그리고 Restore() 로 되돌릴 수 있다
+		---------------------------------------------------------------------------*/
+		public gv_texture CreateTexture(UInt16[] pixels, int width, int height, gv_pixel_format format, bool is_render_target)
+		{
+			Texture		tex	= new Texture(base.device, width, height, 1, Usage.Dynamic,
+										(format == gv_pixel_format.r5g6b5)? Format.R5G6B5: Format.A1R5G5B5, Pool.SystemMemory);
+			UInt16[,]	buf	= (UInt16[,])tex.LockRectangle(typeof(UInt16), 0, LockFlags.Discard, height, width);
+			Buffer.BlockCopy(pixels, 0, buf, 0, width * height * sizeof(UInt16));
+			tex.UnlockRectangle(0);
+			return to_texture(tex, is_render_target);
+		}
+
+		/*-------------------------------------------------------------------------
+		 32비트 픽셀(0xAARRGGBB. 투명도는 무시한다)로 텍스쳐를 만든다
+		---------------------------------------------------------------------------*/
+		public gv_texture CreateTexture(UInt32[] pixels, int width, int height)
+		{
+			Texture		tex	= new Texture(base.device, width, height, 1, Usage.Dynamic, Format.X8R8G8B8, Pool.SystemMemory);
+			UInt32[,]	buf	= (UInt32[,])tex.LockRectangle(typeof(UInt32), 0, LockFlags.Discard, height, width);
+			Buffer.BlockCopy(pixels, 0, buf, 0, width * height * sizeof(UInt32));
+			tex.UnlockRectangle(0);
+			return to_texture(tex, false);
+		}
+
+		private gv_texture to_texture(Texture sysmem, bool is_render_target)
+		{
+			if(is_render_target)	return new gv_texture(base.device, sysmem);
+
+			// 사용 가능한 메모리로 전송한다
+			using(sysmem){
+				return new gv_texture(d3d_utility.CreateTextureFromTexture(base.device, sysmem));
+			}
+		}
+
+		/*-------------------------------------------------------------------------
+		 빈 렌더링 타겟을 만든다
+		 has_alpha 가 false 면 R5G6B5 이고 ReadPixels() 로 읽을 수 있다
+		---------------------------------------------------------------------------*/
+		public gv_texture CreateRenderTexture(int width, int height, bool has_alpha)
+		{
+			return new gv_texture(new Texture(base.device, width, height, 1, Usage.RenderTarget,
+											has_alpha? m_alpha_target_format: Format.R5G6B5, Pool.Default));
+		}
+
+		/*-------------------------------------------------------------------------
+		 그리는 곳을 텍스쳐로 바꾼다
+		 EndRenderTo() 로 되돌린다. 겹쳐서 쓸 수 있다
+		 use_depth 가 false 면 깊이 버퍼 없이 그린다
+		---------------------------------------------------------------------------*/
+		public void BeginRenderTo(gv_texture tex, bool use_depth)
+		{
+			render_target	old	= new render_target();
+			// 깊이 버퍼가 없을 때 DepthStencilSurface 를 읽으면 예외가 난다
+			bool	has_depth	= (m_render_targets.Count == 0) || m_render_targets.Peek().next_has_depth;
+			old.depth			= has_depth? base.device.DepthStencilSurface: null;
+			old.next_has_depth	= use_depth;
+			old.color			= base.device.GetRenderTarget(0);
+
+			Surface		depth	= null;
+			if(use_depth){
+				depth			= base.device.CreateDepthStencilSurface((int)tex.size.X, (int)tex.size.Y,
+																		DepthFormat.D16, MultiSampleType.None, 0, false);
+			}
+			m_render_targets.Push(old);
+
+			base.device.DepthStencilSurface	= depth;
+			using(Surface surface = tex.texture.GetSurfaceLevel(0)){
+				base.device.SetRenderTarget(0, surface);
+			}
+			// 디바이스가 참조를 갖고 있으므로 여기서 놓아도 된다
+			if(depth != null)	depth.Dispose();
+			UpdateClientSize();
+		}
+
+		/*-------------------------------------------------------------------------
+		 그리는 곳을 BeginRenderTo() 이전으로 되돌린다
+		---------------------------------------------------------------------------*/
+		public void EndRenderTo()
+		{
+			render_target	old	= m_render_targets.Pop();
+			base.device.DepthStencilSurface	= old.depth;
+			base.device.SetRenderTarget(0, old.color);
+			if(old.depth != null)	old.depth.Dispose();
+			old.color.Dispose();
+			UpdateClientSize();
+		}
+
+		/*-------------------------------------------------------------------------
+		 그리는 곳의 색만 지운다. 깊이 버퍼가 없을 때 쓴다
+		---------------------------------------------------------------------------*/
+		public void ClearTarget(Color color)
+		{
+			base.Clear(ClearFlags.Target, color);
+		}
+
+		/*-------------------------------------------------------------------------
+		 CreateRenderTexture(.., false) 로 만든 텍스쳐의 내용을 R5G6B5 로 읽는다
+		 그리기가 끝날 때까지 기다린다
+		---------------------------------------------------------------------------*/
+		public UInt16[] ReadPixels(gv_texture tex)
+		{
+			int			width	= (int)tex.size.X;
+			int			height	= (int)tex.size.Y;
+			UInt16[]	pixels	= new UInt16[width * height];
+			using(Surface mem = base.device.CreateOffscreenPlainSurface(width, height, Format.R5G6B5, Pool.SystemMemory))
+			using(Surface surface = tex.texture.GetSurfaceLevel(0)){
+				SurfaceLoader.FromSurface(mem, surface, Filter.None, 0);
+				int			pitch;
+				UInt16[,]	buf		= (UInt16[,])mem.LockRectangle(typeof(UInt16), LockFlags.ReadOnly, out pitch, height, width);
+				Buffer.BlockCopy(buf, 0, pixels, 0, pixels.Length * sizeof(UInt16));
+				mem.UnlockRectangle();
+			}
+			return pixels;
+		}
+
+		/*-------------------------------------------------------------------------
+		 스프라이트 묶음과 글꼴을 만든다
+		---------------------------------------------------------------------------*/
+		public gv_sprite_batch CreateSpriteBatch(int count)
+		{
+			return new gv_sprite_batch(count);
+		}
+		public gv_font CreateFont(string face_name, int height)
+		{
+			return new gv_font(base.device, face_name, height);
+		}
+
+		/*-------------------------------------------------------------------------
 		 텍스쳐 그리기
 		 텍스쳐를 size 크기로 그린다
 		 UV 는 지정할 수 없다
 		 size 와 텍스쳐 크기가 다르면 스케일링된다
 		---------------------------------------------------------------------------*/
-		public void DrawTexture(Texture tex, Vector3 pos, Vector2 size)
+		public void DrawTexture(gv_texture tex, Vector3 pos, Vector2 size)
 		{
 			DrawTexture(tex, pos, size, Color.White.ToArgb());
 		}
-		public void DrawTexture(Texture tex, Vector3 pos, Vector2 size, int color)
+		public void DrawTexture(gv_texture tex, Vector3 pos, Vector2 size, int color)
 		{
+			if((tex == null) || (tex.texture == null))	return;
+
 			CustomVertex.TransformedColoredTextured[]	vb	= new CustomVertex.TransformedColoredTextured[4];
 										
 			pos.X	-= 0.5f;
@@ -382,7 +556,7 @@ namespace directx
 			vb[3].Tv	= 1;
 
 			base.device.VertexFormat	= CustomVertex.TransformedColoredTextured.Format;
-			base.device.SetTexture(0, tex);
+			base.device.SetTexture(0, tex.texture);
 			base.device.DrawUserPrimitives(PrimitiveType.TriangleStrip, 2, vb);
 		}
 

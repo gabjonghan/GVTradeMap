@@ -9,7 +9,6 @@
 ---------------------------------------------------------------------------*/
 using System.Drawing;
 using Utility;
-using Microsoft.DirectX.Direct3D;
 using System.Collections.Generic;
 using System;
 
@@ -319,9 +318,7 @@ namespace gvtrademap_cs
 		{
 //			return;
 
-			m_device.device.RenderState.ZBufferFunction		= Compare.Less;
-			m_device.device.RenderState.SourceBlend			= Blend.SourceAlpha;
-			m_device.device.RenderState.DestinationBlend	= Blend.One;
+			m_device.SetAdditiveBlend(true);
 
 			float	size	= m_loop_image.ImageScale;
 			if(size < 0.5)		size	= 0.5f;
@@ -336,9 +333,7 @@ namespace gvtrademap_cs
 			}
 			m_device.sprites.EndDrawSprites();
 
-			m_device.device.RenderState.ZBufferFunction		= Compare.LessEqual;
-			m_device.device.RenderState.SourceBlend			= Blend.SourceAlpha;
-			m_device.device.RenderState.DestinationBlend	= Blend.InvSourceAlpha;
+			m_device.SetAdditiveBlend(false);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -347,9 +342,7 @@ namespace gvtrademap_cs
 		---------------------------------------------------------------------------*/
 		private void draw_spot_mycountry(Vector2 offset)
 		{
-			m_device.device.RenderState.ZBufferFunction		= Compare.Less;
-			m_device.device.RenderState.SourceBlend			= Blend.SourceAlpha;
-			m_device.device.RenderState.DestinationBlend	= Blend.One;
+			m_device.SetAdditiveBlend(true);
 
 			float	size	= m_loop_image.ImageScale;
 			if(size < 0.5)		size	= 0.5f;
@@ -366,9 +359,7 @@ namespace gvtrademap_cs
 			}
 			m_device.sprites.EndDrawSprites();
 
-			m_device.device.RenderState.ZBufferFunction		= Compare.LessEqual;
-			m_device.device.RenderState.SourceBlend			= Blend.SourceAlpha;
-			m_device.device.RenderState.DestinationBlend	= Blend.InvSourceAlpha;
+			m_device.SetAdditiveBlend(false);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -376,9 +367,7 @@ namespace gvtrademap_cs
 		---------------------------------------------------------------------------*/
 		private void draw_spot_for_lang(Vector2 offset)
 		{
-			m_device.device.RenderState.ZBufferFunction		= Compare.Less;
-			m_device.device.RenderState.SourceBlend			= Blend.SourceAlpha;
-			m_device.device.RenderState.DestinationBlend	= Blend.One;
+			m_device.SetAdditiveBlend(true);
 
 			float	size	= m_loop_image.ImageScale;
 			if(size < 0.5)		size	= 0.5f;
@@ -399,9 +388,7 @@ namespace gvtrademap_cs
 			}
 			m_device.sprites.EndDrawSprites();
 
-			m_device.device.RenderState.ZBufferFunction		= Compare.LessEqual;
-			m_device.device.RenderState.SourceBlend			= Blend.SourceAlpha;
-			m_device.device.RenderState.DestinationBlend	= Blend.InvSourceAlpha;
+			m_device.SetAdditiveBlend(false);
 		}
 
 		/*-------------------------------------------------------------------------
