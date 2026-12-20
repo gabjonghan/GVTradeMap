@@ -9,17 +9,18 @@ Cookie Zephyros의 일본어 원본 `gvtrademap_cs`(대항해시대Online 교역
 ## 빌드
 
 - 솔루션: `gvtrademap_cs/gvtrademap_cs.sln` (앱 1개 + `library_cs` 하위 6개 프로젝트)
-- 타깃: .NET Framework **v2.0**, PlatformTarget **x86**, WinExe. 솔루션 포맷은 VS14(2015) 기준이며 원본 README는 VS2008 기준이라고 적혀 있다.
-- 필수 의존: **Managed DirectX 1.1**(`C:\Windows\Microsoft.NET\DirectX for Managed Code\`). 없으면 실행 시 `assembly_load_error_form`이 뜬다.
+- 타깃: .NET Framework **v4.8**, PlatformTarget **x86**, WinExe. 솔루션 포맷은 VS14(2015) 기준이며 원본 README는 VS2008 기준이라고 적혀 있다.
+- 필수 의존: **Managed DirectX 1.1**(`C:\Windows\Microsoft.NET\DirectX for Managed Code\`). 없으면 실행 시 `assembly_load_error_form`이 뜬다. CLR 2.0 용 혼합 어셈블리라 `app.config` 의 `useLegacyV2RuntimeActivationPolicy="true"` 가 있어야 읽힌다. 즉 **exe 옆에 `.config` 가 반드시 있어야 한다**(SkiaSharp 로 바꾸면 없앤다. `docs/superpowers/plans/2026-11-09-skiasharp-migration.md`).
+- 외부 패키지(SkiaSharp 등, 아직 앱에서 쓰지 않음)는 `tools/deps.json` 에 버전과 SHA256 을 고정하고 `python tools/fetch_deps.py` 로 `tools/_deps`(git 제외)에 받는다. 버전을 바꾸면 `--print-hash` 로 얻은 값을 적는다.
 
 ```powershell
 # Visual Studio가 있을 때
 msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any CPU"
 ```
 
-현재 개발 머신 상태(확인함): Visual Studio·Windows SDK가 설치돼 있지 않아 `C:\Windows\Microsoft.NET\Framework\v4.0.30319\MSBuild.exe`로 빌드하면 `utility.csproj`에서 **MSB3091 (resgen.exe 없음)**으로 실패한다. 빌드하려면 VS 또는 Windows SDK 7.0A(NetFx35 Tools)가 필요하다. 대신 `python tools/build_run.py <출력 폴더>` 로 resx 까지 묶어 **실제로 실행되는 앱**을 만들 수 있다(dotnet SDK 의 Roslyn + CLR 2.0, ILMerge 없음). UI·데이터를 고쳤으면 이 앱을 띄워 확인할 것. 파서만 따로 돌린 결과나 컴파일 통과를 "앱에서 된다"로 보고하지 말 것.
+현재 개발 머신 상태(확인함): Visual Studio·Windows SDK가 설치돼 있지 않아 `C:\Windows\Microsoft.NET\Framework\v4.0.30319\MSBuild.exe`로 빌드하면 `utility.csproj`에서 **MSB3091 (resgen.exe 없음)**으로 실패한다. 빌드하려면 VS 또는 Windows SDK 7.0A(NetFx35 Tools)가 필요하다. 대신 `python tools/build_run.py <출력 폴더>` 로 resx 까지 묶어 **실제로 실행되는 앱**을 만들 수 있다(dotnet SDK 의 Roslyn + CLR 4, ILMerge 없음). UI·데이터를 고쳤으면 이 앱을 띄워 확인할 것. 파서만 따로 돌린 결과나 컴파일 통과를 "앱에서 된다"로 보고하지 말 것.
 
-대신 **컴파일 검사**는 가능하다: dotnet SDK 의 Roslyn(`C:\Program Files\dotnet\sdk\<ver>\Roslyn\bincore\csc.dll`)으로 각 csproj 의 `Compile` 목록을 의존 순서(utility → PanelManager → net → gvo_base → directx → gvo_net_base → 앱)대로 `-nostdlib+ -langversion:6 -platform:x86 -define:DEBUG;TRACE -unsafe+`, 참조는 `Framework\v2.0.50727\*.dll` 과 MDX 1.1 DLL(Direct3DX 만 1.0.2911.0, 나머지 1.0.2902.0)로 넘기면 된다. resx 는 처리되지 않으므로 "컴파일 확인"이지 "빌드 확인"이 아니다. 만든 `gvo_base.dll` 등은 CLR 2.0(`Framework\v2.0.50727`)이 있어 작은 콘솔 프로그램으로 DB 로딩·매칭을 실제 실행해 볼 수 있다. 소스의 C# 버전은 6(`using static` 등 사용)이다.
+대신 **컴파일 검사**는 가능하다: dotnet SDK 의 Roslyn(`C:\Program Files\dotnet\sdk\<ver>\Roslyn\bincore\csc.dll`)으로 각 csproj 의 `Compile` 목록을 의존 순서(utility → PanelManager → net → gvo_base → directx → gvo_net_base → 앱)대로 `-nostdlib+ -langversion:7.3 -platform:x86 -define:DEBUG;TRACE -unsafe+`, 참조는 `Framework\v4.0.30319\*.dll` 과 MDX 1.1 DLL(Direct3DX 만 1.0.2911.0, 나머지 1.0.2902.0)로 넘기면 된다. resx 는 처리되지 않으므로 "컴파일 확인"이지 "빌드 확인"이 아니다. 만든 `gvo_base.dll` 등은 작은 콘솔 프로그램(x86)으로 DB 로딩·매칭을 실제 실행해 볼 수 있다. 소스의 C# 버전은 7.3 까지 쓸 수 있다.
 
 그 밖의 빌드 관련 사실:
 - 포스트빌드에서 ILMerge(`c:\Program Files (x86)\Microsoft\ILMerge\ILMerge.exe`)로 `gvtrademap_cs_.exe` + 각 DLL을 `gvtrademap_cs.exe` 하나로 합친다. ILMerge가 없으면 이 단계만 실패하고 산출물은 `gvtrademap_cs_.exe` + DLL들로 남는다.

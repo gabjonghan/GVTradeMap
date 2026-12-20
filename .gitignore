@@ -431,3 +431,6 @@ $RECYCLE.BIN/
 
 ### VisualStudio Patch ###
 build/
+
+# tools/fetch_deps.py 가 받는 패키지
+/tools/_deps/

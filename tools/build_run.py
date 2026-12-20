@@ -5,10 +5,10 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/
 O = os.path.abspath(sys.argv[1]).replace("\\", "/")
 OBJ = O + "/obj"
 os.makedirs(OBJ, exist_ok=True)
-FW = "C:/Windows/Microsoft.NET/Framework/v2.0.50727/"
+FW = "C:/Windows/Microsoft.NET/Framework/v4.0.30319/"
 MDX = "C:/Windows/Microsoft.NET/DirectX for Managed Code/"
 CSC = glob.glob("C:/Program Files/dotnet/sdk/*/Roslyn/bincore/csc.dll")[0]
-BASE = ["-nologo", "-nostdlib+", "-noconfig", "-langversion:6", "-platform:x86"]
+BASE = ["-nologo", "-nostdlib+", "-noconfig", "-langversion:7.3", "-platform:x86"]
 
 
 def run(args):
@@ -30,7 +30,7 @@ class T{static int Main(string[] a){
 ''')
 rc, e = run(BASE + ["-target:exe", "-out:" + OBJ + "/resx.exe"] + ["-r:" + FW + x + ".dll" for x in ("mscorlib", "System", "System.Windows.Forms", "System.Drawing")] + [tool])
 assert rc == 0, e
-open(OBJ + "/resx.exe.config", "w").write('<configuration><startup><supportedRuntime version="v2.0.50727"/></startup></configuration>')
+open(OBJ + "/resx.exe.config", "w").write('<configuration><startup><supportedRuntime version="v4.0"/></startup></configuration>')
 
 
 def class_of(cs):

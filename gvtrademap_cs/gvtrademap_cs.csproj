@@ -10,7 +10,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>gvtrademap_cs</RootNamespace>
     <AssemblyName>gvtrademap_cs_</AssemblyName>
-    <TargetFrameworkVersion>v2.0</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <ApplicationIcon>gvicon.ico</ApplicationIcon>
     <IsWebBootstrapper>false</IsWebBootstrapper>
@@ -391,6 +391,7 @@
   </Target>
   -->
   <PropertyGroup>
-    <PostBuildEvent>"c:\Program Files (x86)\Microsoft\ILMerge\ILMerge.exe" /out:gvtrademap_cs.exe $(TargetFileName) utility.dll directx.dll gvo_base.dll net.dll gvo_net_base.dll PanelManager.dll</PostBuildEvent>
+    <PostBuildEvent>"c:\Program Files (x86)\Microsoft\ILMerge\ILMerge.exe" /targetplatform:v4,"$(MSBuildFrameworkToolsPath)" /out:gvtrademap_cs.exe $(TargetFileName) utility.dll directx.dll gvo_base.dll net.dll gvo_net_base.dll PanelManager.dll
+copy /y gvtrademap_cs_.exe.config gvtrademap_cs.exe.config</PostBuildEvent>
   </PropertyGroup>
 </Project>

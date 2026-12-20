@@ -6,15 +6,15 @@
 
 **Architecture:** `library_cs/directx` 의 공개 API 모양(`d3d_device`, `d3d_sprite`, `d3d_systemfont`, `d3d_sprite_rects`, `line`)을 유지한 채 속을 SkiaSharp로 다시 구현한다. 그 전에 앱 쪽에서 MDX 타입을 직접 만지는 6개 파일을 이 API 뒤로 옮겨, 교체 시점에 앱 코드가 거의 바뀌지 않게 한다. 각 단계 끝에 같은 장면을 찍어 기준 화면과 비교한다.
 
-**Tech Stack:** C# 6, WinForms, .NET Framework 4.8(x86), SkiaSharp + SkiaSharp.Views.WindowsForms(NuGet, net462 빌드), Python 3(빌드·검증 도구), Roslyn(dotnet SDK의 csc.dll).
+**Tech Stack:** C# 7.3, WinForms, .NET Framework 4.8(x86), SkiaSharp 4.159.0(NuGet, net48 빌드), Python 3(빌드·검증 도구), Roslyn(dotnet SDK의 csc.dll).
 
 **Spec:** 추천안 페이지 https://claude.ai/artifact/QmgRip8hoovoQaf4Hks2fG (2026-11-09 조사). 이 계획의 결정은 아래 Global Constraints에 옮겨 적었다.
 
 ## Global Constraints
 
 - 대상 프레임워크: .NET Framework **4.8**, PlatformTarget **x86** 유지(캡처·마우스 훅 등 기존 네이티브 호출 때문).
-- 그래픽: **SkiaSharp**만 쓴다. Direct3D, OpenGL, DirectX 런타임, D3DX에 의존하지 않는다. 처음엔 CPU 래스터(`SKControl`), 성능이 모자랄 때만 `SKGLControl`.
-- 버전 고정: SkiaSharp·SkiaSharp.Views.WindowsForms는 Task 2에서 NuGet 최신 **안정판**(2주 이상 지난 것)으로 정하고 `tools/deps.json`에 정확한 버전과 SHA256을 적는다. 이후 바꾸지 않는다.
+- 그래픽: **SkiaSharp**만 쓴다. Direct3D, OpenGL, DirectX 런타임, D3DX에 의존하지 않는다. 처음엔 CPU 래스터(`SKSurface`), 성능이 모자랄 때만 `SKGLControl`.
+- 버전 고정: SkiaSharp 4.159.0. `tools/deps.json`에 버전과 SHA256이 있다. 이 작업 동안 바꾸지 않는다.
 - 한글 글꼴: 기본 `Malgun Gothic`, 없으면 `SKFontManager.MatchCharacter`로 대체. 크기는 지금(MS UI Gothic 9pt/8pt)과 같은 픽셀 높이.
 - 공개 API 이름 유지: `d3d_device`, `d3d_sprite.BeginDrawSprites/AddDrawSprites/AddDrawSpritesNC/EndDrawSprites`, `DrawFillRect/DrawLineRect/DrawLine/DrawText/DrawTextR/DrawTextC/MeasureText`, `d3d_sprite_rects.rect`. 앱 호출부는 Task 4에서 고친 6개 파일 말고는 손대지 않는다.
 - 코드 서식: `.cs`는 UTF-8 BOM + CRLF + 탭, 주석 한국어, 필드 `m_`, 메서드 snake_case(주변 파일 스타일).
@@ -66,21 +66,21 @@
 
 - [x] 장면 캡처, 비교 도구, 재현성 확인, 기준 화면, 커밋
 
-### Task 2: .NET Framework 4.8로 올리기(MDX 유지)
+### Task 2: .NET Framework 4.8로 올리기(MDX 유지) (완료, 2026-12-20)
 
 **Files:**
-- Modify: 7개 `*.csproj`(`TargetFrameworkVersion` v4.8), `tools/build_run.py`(참조 경로 `Framework\v4.0.30319`, `-langversion:7.3` 허용), `gvtrademap_cs/Program.cs`(필요 시)
-- Modify: `gvtrademap_cs/app.config`(이미 있음, v2.0 지정을 `<startup useLegacyV2RuntimeActivationPolicy="true"><supportedRuntime version="v4.0" sku=".NETFramework,Version=v4.8"/></startup>` 로 바꿈)
+- Modify: 7개 `*.csproj`(v4.8), `gvtrademap_cs/app.config`(레거시 활성화), `tools/build_run.py`(CLR 4 참조, C# 7.3), `.gitignore`, `CLAUDE.md`
 - Create: `tools/deps.json`, `tools/fetch_deps.py`
 
 **Interfaces:**
-- Produces: `python tools/fetch_deps.py` → `tools/_deps/<패키지>/<버전>/...` 풀기, SHA256 불일치 시 종료 코드 1. `build_run.py`가 출력 폴더에 `gvtrademap_cs_.exe.config` 를 복사.
+- `python tools/fetch_deps.py` → `tools/_deps/*.dll`(관리 DLL 5개 + `libSkiaSharp.dll` x86). SHA256 이 다르면 종료 코드 1, 기존 폴더는 그대로 둔다.
+- Task 5 에서 `build_run.py` 가 `tools/_deps/*.dll` 을 참조하고 출력 폴더에 복사한다.
 
-- [ ] **Step 1:** `deps.json`에 SkiaSharp, SkiaSharp.NativeAssets.Win32, SkiaSharp.Views.WindowsForms, SkiaSharp.Views.Desktop.Common 의 버전·SHA256 기록(NuGet `https://api.nuget.org/v3-flatcontainer/<id>/<ver>/<id>.<ver>.nupkg`). net462 lib 폴더가 있는 버전만.
-- [ ] **Step 2:** `fetch_deps.py` 실행 → 4개 패키지가 풀리고 `lib/net462/*.dll`, `runtimes/win-x86/native/libSkiaSharp.dll` 이 있는지 확인.
-- [ ] **Step 3:** 프레임워크를 4.8로 바꾸고 빌드 → 오류 0. MDX는 레거시 활성화로 로드된다.
-- [ ] **Step 4:** `scenes.ps1` → `compare.py baseline` 모든 장면 0.01% 이하(`--strict`)(그리기 코드는 그대로이므로 같아야 함).
-- [ ] **Step 5: Commit** `git commit -m ".NET Framework 4.8 로 올림(MDX 는 레거시 활성화로 유지), SkiaSharp 패키지 내려받기 도구"`
+처음 계획과 달라진 점: `SkiaSharp.Views.WindowsForms` 는 OpenTK 를 함께 요구해 받지 않는다. Task 5 는 `SKSurface` 로 그린 결과를 직접 폼에 옮긴다. GPU 방식이 필요해지면 그때 추가한다.
+
+결과: 전 장면 0.000%, 프레임 시간 1.41ms. SkiaSharp 4.159.0 이 CLR 4 x86 에서 한글·기호·한자를 그리는 것을 확인했다. csproj 의 ILMerge 명령(`/targetplatform:v4`)은 VS 가 없어 실행해 보지 못했다.
+
+- [x] 패키지 고정, 4.8 전환, 장면 비교, 대화상자 비교, 커밋
 
 ### Task 3: 자체 수학 타입
 
@@ -128,7 +128,7 @@
 
 **Interfaces:**
 - Consumes: Task 4의 `d3d_device` API 전부(이름·인자 그대로).
-- Produces: `d3d_device(Control host)` 는 `SKControl` 을 호스트 폼에 채워 넣고, `Begin()`이 프레임용 `SKCanvas`를 연다. `Present()`는 `Invalidate()` 후 다음 `PaintSurface`에서 그린 내용을 화면에 낸다(그리기 명령은 프레임 동안 `SKPicture`로 기록). 테스트용 `d3d_device.CreateOffscreen(int w, int h)` 와 `SKBitmap Snapshot()`.
+- Produces: `d3d_device(Form form)` 은 클라이언트 크기의 32비트 비트맵 위에 `SKSurface`를 만들고, `Begin()`이 그 `SKCanvas`를 연다. `Present()`는 비트맵을 `form` 의 DC 로 바로 옮긴다(지금처럼 호출한 자리에서 화면에 나온다). 창이 다시 그려질 때(`Paint`)는 마지막 프레임을 옮긴다. 테스트용 `d3d_device.CreateOffscreen(int w, int h)` 와 `SKBitmap Snapshot()`.
 - 글자: `SKFont`(Malgun Gothic, 지금 픽셀 높이 12/11px), `DrawTextR/C`는 `SKFont.MeasureText` 로 정렬. `nameTexture`의 글자 캐시는 `SKImage` 아틀라스로.
 - 스프라이트 색 곱셈: `SKPaint.ColorFilter = SKColorFilter.CreateBlendMode(color, SKBlendMode.Modulate)`, 회전·확대는 `canvas.Save/RotateRadians/Scale/Restore`.
 - 선 점선: `SKPathEffect.CreateDash`.

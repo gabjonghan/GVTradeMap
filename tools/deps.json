@@ -1,0 +1,52 @@
+{
+  "packages": [
+    {
+      "id": "SkiaSharp",
+      "version": "4.159.0",
+      "sha256": "bed0bd0dcf5673419ba0b78777b1a882a067a3a7aead0ed9c6394b663f9e770a",
+      "files": [
+        "lib/net48/SkiaSharp.dll"
+      ]
+    },
+    {
+      "id": "SkiaSharp.NativeAssets.Win32",
+      "version": "4.159.0",
+      "sha256": "a0cdf3230afccac5200eb4a982c9dfb203b599606e07a307f5554f98cc876b74",
+      "files": [
+        "runtimes/win-x86/native/libSkiaSharp.dll"
+      ]
+    },
+    {
+      "id": "System.Memory",
+      "version": "4.6.3",
+      "sha256": "26078aeb758c9ae985e8bf851f973026061da6a5eb4837204d0c2d2204c72955",
+      "files": [
+        "lib/net462/System.Memory.dll"
+      ]
+    },
+    {
+      "id": "System.Buffers",
+      "version": "4.6.1",
+      "sha256": "b00451e91d016fbec091ad1e361f3a7015e1d91d4047f7e48a74455b2a673d79",
+      "files": [
+        "lib/net462/System.Buffers.dll"
+      ]
+    },
+    {
+      "id": "System.Numerics.Vectors",
+      "version": "4.6.1",
+      "sha256": "2bc500a86dcb02f2032d6d877f9e2d6e9e4a79080e57239b4198679d4031f2c7",
+      "files": [
+        "lib/net462/System.Numerics.Vectors.dll"
+      ]
+    },
+    {
+      "id": "System.Runtime.CompilerServices.Unsafe",
+      "version": "6.1.2",
+      "sha256": "5f6a7f53af3465f92beb6da873ebe0e496206c313313b98badee4355a6b25937",
+      "files": [
+        "lib/net462/System.Runtime.CompilerServices.Unsafe.dll"
+      ]
+    }
+  ]
+}
