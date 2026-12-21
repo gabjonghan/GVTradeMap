@@ -1,6 +1,8 @@
 ﻿/*-------------------------------------------------------------------------
 
  이름 관련 텍스쳐 작업
+ 도시, 상륙 지점, 해역의 이름을 텍스쳐에 그려 두고 잘라 쓴다
+ 늘여 그리면 글자가 흐려지므로, 화면에 나올 크기가 바뀌면 그 크기로 다시 만든다
 
 ---------------------------------------------------------------------------*/
 
@@ -11,7 +13,6 @@ using System.Drawing;
 
 using directx;
 using System;
-using System.Reflection;
 using System.IO;
 using System.Drawing.Text;
 using System.Collections.Generic;
@@ -22,36 +23,49 @@ using Utility;
 ---------------------------------------------------------------------------*/
 namespace gvtrademap_cs {
 	public class nameTexture : IDisposable {
-		private const int HEIGHT = 12;
-		private const int DEF_WIDTH = 8;
+		public const string FONT_DIR = "font";
+		public const string DEFAULT_FONT_FILE = "NanumGothicExtraBold.ttf";
+		public const int DEFAULT_SIZE = 16;		// 글자 높이의 기본값(픽셀)
+		public const int MIN_SIZE = 7;
+		public const int MAX_SIZE = 72;
+		public const int BUILD_MAX_SIZE = 48;	// 이보다 큰 글자는 이 크기로 만들어 늘여 그린다(만드는 시간과 메모리 때문)
+
+		private const int TEXTURE_WIDTH = 2048;
+		private const int NAME_SPACE = 2;		// 이웃한 이름이 번지지 않게 두는 간격
+		private const int DEFER_MS = 150;		// 지도를 확대, 축소하는 동안 다시 만들기를 미루는 시간
 
 		/*-------------------------------------------------------------------------
 
 		---------------------------------------------------------------------------*/
-		private d3d_device m_d3d_device;        // 
+		private d3d_device m_d3d_device;        //
 
-		private PrivateFontCollection m_private_fonts;	// 이름을 다 그릴 때까지 가지고 있어야 한다
-		private gv_font m_font;
+		private PrivateFontCollection m_private_fonts;	// 글꼴 파일. 끝낼 때까지 가지고 있어야 한다
+		private Dictionary<string, string> m_face_names;	// 설정값 → 글꼴 이름
 
 		private Dictionary<string, d3d_sprite_rects.rect> m_nameRect;
-
-		private GvoWorldInfo m_world;
 
 		private gv_texture m_cityTexture;
 		private gv_texture m_elseTexture;
 
-		private Vector2 m_textureSize;
-		private Vector2 m_offset;
+		// 지금 텍스쳐를 만든 조건
+		private string m_font;
+		private bool m_bold;
+		private int m_size;
 
-		private bool m_isInitialized;
+		// 다시 만들기를 미루는 중
+		private bool m_is_defer;
+		private int m_defer_tick;
 
-		private const int MAX_NAME_WIDTH = 170;
-		private const int MAX_NAME_HEIGHT = 16;
-		private const int MAX_NAME_LINE = 64;
-		
+		private class entry {
+			public GvoWorldInfo.Info info;
+			public string name;
+			public Rectangle rect;
+		}
+
 		public gv_texture cityTexture { get { return m_cityTexture; } }
 		public gv_texture elseTexture { get { return m_elseTexture; } }
-		
+		public int size { get { return m_size; } }		// 지금 텍스쳐의 글자 높이
+
 		/*-------------------------------------------------------------------------
 		 초기화
 		---------------------------------------------------------------------------*/
@@ -61,137 +75,194 @@ namespace gvtrademap_cs {
 			}
 
 			m_private_fonts = new PrivateFontCollection();
-			//m_private_fonts.AddFontFile("font/NanumBarunpenB.ttf");
-			m_private_fonts.AddFontFile("font/NanumGothicExtraBold.ttf");
-						
+			m_face_names = new Dictionary<string, string>();
 			m_nameRect = new Dictionary<string, d3d_sprite_rects.rect>(512);
-			
 			m_d3d_device = device;
-
-			m_font = m_d3d_device.CreateFont(m_private_fonts.Families[0].Name, 14);
-
-			m_textureSize = new Vector2(1024, 1024);
-			m_offset = new Vector2(0, 0);
-
-			m_isInitialized = false;
 		}
 
-		public void init(GvoWorldInfo world) {
-			if (m_isInitialized) {
-				return;
+		/*-------------------------------------------------------------------------
+		 설정값이 글꼴 파일 이름인지 얻는다
+		 아니면 설치된 글꼴의 이름이다
+		---------------------------------------------------------------------------*/
+		static public bool IsFontFile(string font) {
+			if (String.IsNullOrEmpty(font)) return false;
+			string ext = Path.GetExtension(font).ToLowerInvariant();
+			return (ext == ".ttf") || (ext == ".otf") || (ext == ".ttc");
+		}
+
+		/*-------------------------------------------------------------------------
+		 설정값에서 글꼴 이름을 얻는다
+		 비어 있으면 기본 글꼴, 파일 이름이면 font 폴더의 그 파일, 그 밖에는 설치된 글꼴 이름
+		 파일을 읽지 못하면 기본 글꼴을 쓴다
+		---------------------------------------------------------------------------*/
+		private string get_face_name(string font) {
+			if (font == null) font = "";
+
+			string face;
+			if (m_face_names.TryGetValue(font, out face)) return face;
+
+			if ((font != "") && !IsFontFile(font)) {
+				face = font;
 			} else {
-				m_isInitialized = true;
+				face = load_font_file((font == "") ? DEFAULT_FONT_FILE : font);
+				if ((face == null) && (font != "")) face = get_face_name("");
+				if (face == null) face = "";		// Windows 가 고르는 글꼴
 			}
+			m_face_names[font] = face;
+			return face;
+		}
 
-			int index = 0;
-			int xIndex = 0;
-			int yIndex = 0;
-			int xPos = 0;
-			int yPos = 0;
+		private string load_font_file(string file_name) {
+			try {
+				string path = Path.Combine(FONT_DIR, Path.GetFileName(file_name));
+				m_private_fonts.AddFontFile(path);
 
-			m_world = world;
-			
-			m_cityTexture = m_d3d_device.CreateRenderTexture(1024, 1024, true);
-			m_elseTexture = m_d3d_device.CreateRenderTexture(1024, 1024, true);
+				// 파일의 글꼴 이름을 얻는다
+				// 같은 글꼴의 보통, 굵은 파일을 차례로 고르면 이름이 늘지 않으므로 파일만 따로 읽어 조사한다
+				using (PrivateFontCollection one = new PrivateFontCollection()) {
+					one.AddFontFile(path);
+					if (one.Families.Length <= 0) return null;
+					return one.Families[0].Name;
+				}
+			} catch {
+				return null;
+			}
+		}
+
+		/*-------------------------------------------------------------------------
+		 다시 만들기를 잠시 미룬다
+		 지도를 이어서 확대, 축소하는 동안 단계마다 다시 만들면 끊기므로, 멈춘 뒤에 한 번만 만든다
+		 그동안은 만들어 둔 텍스쳐를 늘여 그린다
+		---------------------------------------------------------------------------*/
+		public void DeferBuild() {
+			m_is_defer = true;
+			m_defer_tick = Environment.TickCount;
+		}
+		private bool is_defer() {
+			return m_is_defer && (unchecked(Environment.TickCount - m_defer_tick) < DEFER_MS);
+		}
+		// 미루던 시간이 끝났으면 한 번만 true 를 반환한다. 이때 다시 그리게 할 것
+		public bool IsDeferEnd() {
+			if (!m_is_defer || is_defer()) return false;
+			m_is_defer = false;
+			return true;
+		}
+		static public int ClampSize(int size) {
+			return Math.Max(MIN_SIZE, Math.Min(MAX_SIZE, size));
+		}
+
+		/*-------------------------------------------------------------------------
+		 이름을 그려 둔다
+		 size 는 글자 높이(픽셀). 조건이 같으면 아무것도 하지 않는다
+		 다시 만들었으면 true 를 반환한다. 이때 NameRect 가 모두 바뀐다
+		 미루는 중이면 만들지 않으므로, 그릴 때는 size 를 보고 배율을 맞출 것
+		---------------------------------------------------------------------------*/
+		public bool Build(GvoWorldInfo world, string font, bool bold, int size) {
+			if (font == null) font = "";
+			size = ClampSize(size);
+			if ((m_cityTexture != null) && (font == m_font) && (bold == m_bold) && (size == m_size)) return false;
+			if ((m_cityTexture != null) && is_defer()) return false;
+
+			m_font = font;
+			m_bold = bold;
+			m_size = size;
 
 			// 지도에 합성하는 도중에 불릴 수도 있다
+			// 모아 둔 그리기를 끝낸 뒤에 이전 텍스쳐를 버린다
 			m_d3d_device.SetDepthTest(false);
-			m_d3d_device.BeginRenderTo(m_cityTexture, false);
-			m_d3d_device.Clear(Color.FromArgb(0, 0, 0, 0));
-			drawWorlds(ref index, ref xIndex, ref yIndex, ref xPos, ref yPos, m_world.Cities);
+			dispose_textures();
+			m_nameRect.Clear();
 
-			m_d3d_device.EndRenderTo();
+			// 테두리 두께
+			int outline = Math.Max(1, (int)(size / 14f + 0.25f));
 
-			m_d3d_device.BeginRenderTo(m_elseTexture, false);
-			m_d3d_device.Clear(Color.FromArgb(0, 0, 0, 0));
-
-			xIndex = 0;
-			yIndex = 0;
-			xPos = 0;
-			yPos = 0;
-
-			drawWorlds(ref index, ref xIndex, ref yIndex, ref xPos, ref yPos, m_world.Shores);
-
-			drawWorlds(ref index, ref xIndex, ref yIndex, ref xPos, ref yPos, m_world.NoSeas);
-
-			drawWorlds(ref index, ref xIndex, ref yIndex, ref xPos, ref yPos, m_world.Seas);
-
-			m_d3d_device.EndRenderTo();
+			using (gv_font gvfont = m_d3d_device.CreateFont(get_face_name(font), size, bold)) {
+				Dictionary<GvoWorldInfo.Info, bool> done = new Dictionary<GvoWorldInfo.Info, bool>();
+				m_cityTexture = draw_names(gvfont, outline, done, world.Cities);
+				m_elseTexture = draw_names(gvfont, outline, done, world.Shores, world.NoSeas, world.Seas);
+			}
 			m_d3d_device.SetDepthTest(true);
-
-			// 다시 그릴 일은 없다
-			m_font.Dispose();
-			m_font = null;
+			return true;
 		}
 
-		private void drawWorlds(ref int index, ref int xIndex, ref int yIndex, ref int xPos, ref int yPos, hittest_list list) {
-			foreach (GvoWorldInfo.Info i in list) {
-				String name = i.Name;				
-				if (i.InfoType == GvoWorldInfo.InfoType.GuildCity && i.CityInfo != null && i.CityInfo.HasNameImage == false) {
-					continue;
-				} else if (i.InfoType == GvoWorldInfo.InfoType.GuildCity && i.CityInfo != null) {
-					name = i.Name.Substring(0, i.Name.Length - 1);
-				}
+		/*-------------------------------------------------------------------------
+		 목록의 이름을 텍스쳐 하나에 줄지어 그린다
+		---------------------------------------------------------------------------*/
+		private gv_texture draw_names(gv_font font, int outline, Dictionary<GvoWorldInfo.Info, bool> done, params hittest_list[] lists) {
+			List<entry> entries = new List<entry>();
+			int x = 0;
+			int y = 0;
+			int line_height = 0;
 
-				Rectangle rect = m_font.MeasureText(name);
+			foreach (hittest_list list in lists) {
+				foreach (GvoWorldInfo.Info i in list) {
+					// 여러 목록에 들어 있어도 한 번만 그린다
+					if (done.ContainsKey(i)) continue;
+					done.Add(i, true);
 
-				xPos = (xIndex) * MAX_NAME_WIDTH + 1;
-				yPos = (yIndex) * 16 + 1;
-
-				Color color = Color.Black;
-				if (i.InfoType == GvoWorldInfo.InfoType.Sea) {
-					color = Color.RoyalBlue;
-				} else if (i.InfoType == GvoWorldInfo.InfoType.Shore) {
-					color = Color.SeaGreen;
-				} else if (i.InfoType == GvoWorldInfo.InfoType.Shore2) {
-					color = Color.Navy;
-				} else if (i.InfoType == GvoWorldInfo.InfoType.OutsideCity) {
-					color = Color.Chocolate;
-				} else if (i.InfoType == GvoWorldInfo.InfoType.PF) {
-					color = Color.SaddleBrown;
-				}
-
-				m_font.DrawText(name, xPos - 1, yPos - 1, Color.FromArgb(190, Color.White));
-				m_font.DrawText(name, xPos - 1, yPos + 1, Color.FromArgb(190, Color.White));
-				m_font.DrawText(name, xPos + 1, yPos - 1, Color.FromArgb(190, Color.White));
-				m_font.DrawText(name, xPos + 1, yPos + 1, Color.FromArgb(190, Color.White));
-				m_font.DrawText(name, xPos - 1, yPos, Color.FromArgb(230, Color.White));
-				m_font.DrawText(name, xPos + 1, yPos, Color.FromArgb(230, Color.White));
-				m_font.DrawText(name, xPos, yPos - 1, Color.FromArgb(230, Color.White));
-				m_font.DrawText(name, xPos, yPos + 1, Color.FromArgb(230, Color.White));
-				m_font.DrawText(name, xPos + 0, yPos + 0, color);
-				
-				rect.X = xPos - 1;
-				rect.Y = yPos - 1;
-
-				rect.Width += 3;
-				rect.Height += 2;
-
-				Vector2 leftTop = new Vector2(rect.X, rect.Y);
-				Vector2 size = new Vector2(rect.Width, rect.Height);
-				
-				if (i.NameRect != null) {
-					if (m_nameRect.ContainsKey(i.Name)) {
-						//i.NameRect = new d3d_sprite_rects.rect(m_textureSize, m_offset, rect);
-						//m_nameRect.Remove(i.Name);
-						//m_nameRect.Add(i.Name, i.NameRect);
-					} else {
-						i.NameRect = new d3d_sprite_rects.rect(m_textureSize, m_offset, rect);
-						m_nameRect.Add(i.Name, i.NameRect);
+					string name = i.Name;
+					if (i.InfoType == GvoWorldInfo.InfoType.GuildCity && i.CityInfo != null && i.CityInfo.HasNameImage == false) {
+						i.NameRect = null;
+						continue;
+					} else if (i.InfoType == GvoWorldInfo.InfoType.GuildCity && i.CityInfo != null) {
+						name = i.Name.Substring(0, i.Name.Length - 1);
 					}
-				} else {
-					i.NameRect = new d3d_sprite_rects.rect(m_textureSize, m_offset, rect);
-					// worldinfos.xml 에 같은 이름이 두 번 있어도 멈추지 않는다
-					m_nameRect[i.Name] = i.NameRect;
-				}
 
-				yIndex++;
-				if (yIndex >= MAX_NAME_LINE) {
-					xIndex++;
-					yIndex = 0;
+					Rectangle rect = font.MeasureText(name);
+					rect.Width += outline * 2 + 1;
+					rect.Height += outline * 2;
+					if (rect.Width > TEXTURE_WIDTH) rect.Width = TEXTURE_WIDTH;
+
+					if (x + rect.Width > TEXTURE_WIDTH) {
+						x = 0;
+						y += line_height + NAME_SPACE;
+						line_height = 0;
+					}
+					rect.X = x;
+					rect.Y = y;
+					x += rect.Width + NAME_SPACE;
+					line_height = Math.Max(line_height, rect.Height);
+
+					entry e = new entry();
+					e.info = i;
+					e.name = name;
+					e.rect = rect;
+					entries.Add(e);
 				}
-				index++;
 			}
+
+			Vector2 texture_size = new Vector2(TEXTURE_WIDTH, Math.Max(1, y + line_height));
+			gv_texture tex = m_d3d_device.CreateRenderTexture((int)texture_size.X, (int)texture_size.Y, true);
+			m_d3d_device.BeginRenderTo(tex, false);
+			m_d3d_device.Clear(Color.FromArgb(0, 0, 0, 0));
+
+			Vector2 offset = new Vector2(0, 0);
+			Color edge = Color.FromArgb(230, Color.White);
+			foreach (entry e in entries) {
+				int xPos = e.rect.X + outline;
+				int yPos = e.rect.Y + outline;
+
+				// 흰 테두리
+				font.DrawTextOutline(e.name, xPos, yPos, outline, edge);
+				font.DrawText(e.name, xPos, yPos, get_color(e.info));
+
+				e.info.NameRect = new d3d_sprite_rects.rect(texture_size, offset, e.rect);
+				// worldinfos.xml 에 같은 이름이 두 번 있어도 멈추지 않는다
+				m_nameRect[e.info.Name] = e.info.NameRect;
+			}
+			m_d3d_device.EndRenderTo();
+			return tex;
+		}
+
+		static private Color get_color(GvoWorldInfo.Info i) {
+			switch (i.InfoType) {
+				case GvoWorldInfo.InfoType.Sea: return Color.RoyalBlue;
+				case GvoWorldInfo.InfoType.Shore: return Color.SeaGreen;
+				case GvoWorldInfo.InfoType.Shore2: return Color.Navy;
+				case GvoWorldInfo.InfoType.OutsideCity: return Color.Chocolate;
+				case GvoWorldInfo.InfoType.PF: return Color.SaddleBrown;
+			}
+			return Color.Black;
 		}
 
 		public d3d_sprite_rects.rect getRect(string name) {
@@ -204,14 +275,20 @@ namespace gvtrademap_cs {
 			}
 		}
 
+		private void dispose_textures() {
+			if (m_cityTexture != null) m_cityTexture.Dispose();
+			if (m_elseTexture != null) m_elseTexture.Dispose();
+			m_cityTexture = null;
+			m_elseTexture = null;
+		}
+
 		public void Dispose() {
-			if (m_font != null) m_font.Dispose();
 			if (m_nameRect != null) {
 				m_nameRect.Clear();
 			}
-			if (m_cityTexture != null) m_cityTexture.Dispose();
-			if (m_elseTexture != null) m_elseTexture.Dispose();
-			m_font = null;
+			dispose_textures();
+			if (m_private_fonts != null) m_private_fonts.Dispose();
+			m_private_fonts = null;
 		}
 	}
 }

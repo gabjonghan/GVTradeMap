@@ -28,6 +28,7 @@ namespace directx
 	public enum font_type{
 		normal,
 		small,
+		ui,			// 단추, 정보 창용. 화면 배율을 따라 커진다
 	};
 
 	/*-------------------------------------------------------------------------
@@ -69,6 +70,7 @@ namespace directx
 
 		private gv_font								m_font;
 		private gv_font								m_font_small;
+		private gv_font								m_font_ui;
 		private d3d_line							m_line;
 		private d3d_sprite							m_sprite;
 		private d3d_systemfont						m_systemfont;
@@ -146,6 +148,7 @@ namespace directx
 				m_font			= new gv_font(this, normal);
 				m_font_small	= new gv_font(this, small);
 			}
+			m_font_ui		= new gv_font(this, "맑은 고딕", (int)Math.Round(14 * Useful.GetDpiRatio()), false);
 			m_textured_font	= new d3d_textured_font(m_font);
 			m_line			= new d3d_line(this);
 			m_sprite		= new d3d_sprite(this);
@@ -158,12 +161,14 @@ namespace directx
 		public void Dispose()
 		{
 			if(m_systemfont != null)		m_systemfont.Dispose();
+			if(m_font_ui != null)			m_font_ui.Dispose();
 			if(m_font_small != null)		m_font_small.Dispose();
 			if(m_font != null)				m_font.Dispose();
 			if(m_paint != null)				m_paint.Dispose();
 			dispose_screen();
 			m_systemfont	= null;
 			m_font_small	= null;
+			m_font_ui		= null;
 			m_font			= null;
 			m_paint			= null;
 		}
@@ -241,6 +246,7 @@ namespace directx
 			flush();
 			m_font.Trim();
 			m_font_small.Trim();
+			m_font_ui.Trim();
 			return true;
 		}
 
@@ -427,6 +433,10 @@ namespace directx
 		{
 			return new gv_font(this, face_name, height);
 		}
+		public gv_font CreateFont(string face_name, int height, bool is_bold)
+		{
+			return new gv_font(this, face_name, height, is_bold);
+		}
 
 		/*-------------------------------------------------------------------------
 		 텍스쳐 그리기
@@ -593,7 +603,11 @@ namespace directx
 		}
 		private gv_font get_font(font_type type)
 		{
-			return (type == font_type.normal)? m_font: m_font_small;
+			switch(type){
+			case font_type.normal:	return m_font;
+			case font_type.ui:		return m_font_ui;
+			}
+			return m_font_small;
 		}
 
 		/*-------------------------------------------------------------------------

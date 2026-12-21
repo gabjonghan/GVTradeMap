@@ -69,6 +69,58 @@ namespace gvtrademap_cs {
 		}
 
 		/*-------------------------------------------------------------------------
+		 도시, 해역 이름의 글꼴 설정
+		 목록은 기본 글꼴, font 폴더의 글꼴 파일, 설치된 글꼴 순서
+		 설정값은 기본 글꼴이면 빈 문자열, 글꼴 파일이면 파일 이름, 설치된 글꼴이면 글꼴 이름
+		---------------------------------------------------------------------------*/
+		private const string DEFAULT_NAME_FONT = "기본 글꼴 (나눔고딕 ExtraBold)";
+		private void init_name_font() {
+			toolTip1.SetToolTip(comboBoxNameFont, "지도에 그리는 도시, 상륙 지점, 해역 이름의 글꼴을 선택\n" + nameTexture.FONT_DIR + " 폴더에 글꼴 파일(ttf, otf, ttc)을 넣으면 목록에 나타납니다");
+			toolTip1.SetToolTip(numericNameSize, "지도 배율이 100% 일 때의 글자 높이(픽셀)\n초기값은 " + nameTexture.DEFAULT_SIZE.ToString());
+			toolTip1.SetToolTip(numericNameZoom, "지도를 확대, 축소할 때 이름이 따라 커지고 작아지는 정도\n0 이면 항상 같은 크기, 100 이면 지도와 같은 비율\n초기값은 50");
+			toolTip1.SetToolTip(checkBoxNameBold, "이름을 굵게 그리기\n기본 글꼴은 원래 굵은 글꼴이라 차이가 작습니다");
+
+			comboBoxNameFont.Items.Clear();
+			comboBoxNameFont.Items.Add(DEFAULT_NAME_FONT);
+			try {
+				foreach (string file in Directory.GetFiles(nameTexture.FONT_DIR)) {
+					string name = Path.GetFileName(file);
+					if (!nameTexture.IsFontFile(name)) continue;
+					if (String.Equals(name, nameTexture.DEFAULT_FONT_FILE, StringComparison.OrdinalIgnoreCase)) continue;
+					comboBoxNameFont.Items.Add(name);
+				}
+			} catch {
+				// 폴더가 없으면 설치된 글꼴만 보여 준다
+			}
+			using (System.Drawing.Text.InstalledFontCollection fonts = new System.Drawing.Text.InstalledFontCollection()) {
+				foreach (FontFamily f in fonts.Families) {
+					if (f.Name != "") comboBoxNameFont.Items.Add(f.Name);
+				}
+			}
+
+			string font = m_setting.map_name_font;
+			if (font == "") {
+				comboBoxNameFont.SelectedIndex = 0;
+			} else {
+				// 지금은 없는 글꼴이어도 설정을 잃지 않게 목록에 넣는다
+				if (!comboBoxNameFont.Items.Contains(font)) comboBoxNameFont.Items.Add(font);
+				comboBoxNameFont.SelectedItem = font;
+			}
+
+			numericNameSize.Minimum = GlobalSettings.MAP_NAME_SIZE_MIN;
+			numericNameSize.Maximum = GlobalSettings.MAP_NAME_SIZE_MAX;
+			numericNameSize.Value = m_setting.map_name_size;
+			numericNameZoom.Minimum = 0;
+			numericNameZoom.Maximum = 100;
+			numericNameZoom.Value = m_setting.map_name_zoom;
+			checkBoxNameBold.Checked = m_setting.map_name_bold;
+		}
+		private string get_name_font() {
+			if (comboBoxNameFont.SelectedIndex <= 0) return "";
+			return comboBoxNameFont.SelectedItem.ToString();
+		}
+
+		/*-------------------------------------------------------------------------
 		 초기화
 		---------------------------------------------------------------------------*/
 		private void init(GlobalSettings _setting, KeyAssignList assign_list, string device_info, tab_index index, DrawSettingPage page) {
@@ -117,6 +169,7 @@ namespace gvtrademap_cs {
 			str += "  Ctrl+우클릭으로 컨텍스트 메뉴를 열기\n";
 			str += "  우클릭으로 도시 선택 불가능\n";
 			str += "  장소 표시 해제는 ESC 키 또는 다른 도시 선택\n";
+			str += "초기값은 체크함";
 			toolTip1.SetToolTip(checkBox10, str);
 			toolTip1.SetToolTip(checkBox11, "즐겨찾기 항로도를 합성한 지도를 사용\n즐겨찾기 항로도 표시를 켜고 끌 때 사용합니다");
 			toolTip1.SetToolTip(checkBox12, "창을 항상 맨 위에 표시");
@@ -181,6 +234,7 @@ namespace gvtrademap_cs {
 			checkBox4.Checked = m_setting.force_show_build_ship;
 			checkBox7.Checked = m_setting.debug_flag_show_potision;
 			checkBox15.Checked = m_setting.enable_dpi_scaling;
+			init_name_font();
 
 			if (m_setting.capture_interval == CaptureIntervalIndex.Per250ms) {
 				comboBox4.SelectedIndex = 0;
@@ -355,6 +409,10 @@ namespace gvtrademap_cs {
 			m_setting.enable_sea_routes_aplha = checkBox14.Checked;
 			m_setting.remove_near_web_icons = checkBox16.Checked;
 			m_setting.is_mixed_info_names = !checkBox8.Checked;
+			m_setting.map_name_font = get_name_font();
+			m_setting.map_name_size = (int)numericNameSize.Value;
+			m_setting.map_name_zoom = (int)numericNameZoom.Value;
+			m_setting.map_name_bold = checkBoxNameBold.Checked;
 			m_setting.enable_favorite_sea_routes_alpha = checkBox18.Checked;
 			m_setting.draw_favorite_sea_routes_alpha_popup = checkBox19.Checked;
 			m_setting.force_show_build_ship = checkBox4.Checked;

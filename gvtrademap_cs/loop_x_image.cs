@@ -210,7 +210,7 @@ namespace gvtrademap_cs
 		private const int TEXSIZE_STEP = 512;	   // 분할사이즈
 		private const int HEIGHT_MARGIN = 200;	  // 상하 스크롤 마진
 		private const float SCALE_MIN = 0.25f;	   // 축소한계
-		private const float SCALE_MAX = 2;		// 확대한계
+		private const float SCALE_MAX = 4;		// 확대한계
 
 		private d3d_device m_device;					// 디바이스
 

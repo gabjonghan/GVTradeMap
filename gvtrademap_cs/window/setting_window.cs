@@ -1,7 +1,8 @@
 ﻿/*-------------------------------------------------------------------------
 
- 왼쪽 윈도우
- 설정 아이콘을 그린다
+ 왼쪽 아래 윈도우
+ 항로 기록 상태와 자주 쓰는 단추를 그린다
+ 켜 두고 쓰는 표시 항목은 "표시" 단추의 메뉴에 모았다
 
 ---------------------------------------------------------------------------*/
 
@@ -16,6 +17,7 @@ using System.Windows.Forms;
 using directx;
 using Utility;
 using System.Diagnostics;
+using gvo_base;
 
 /*-------------------------------------------------------------------------
 
@@ -25,284 +27,285 @@ namespace gvtrademap_cs {
 
 	---------------------------------------------------------------------------*/
 	class setting_window : d3d_windows.window {
+		// 화면 배율이 100% 일 때의 창 너비. 아이템 창도 이 너비에 맞춘다
+		public const int BASE_WIDTH = 254;
+
 		// 위치와 크기(크기는 자동으로 조정된다)
 		private const int WINDOW_POS_X = 3;
 		private const int WINDOW_POS_Y = 3;
 		private const float WINDOW_POS_Z = 0.2f;
-		private const int WINDOW_SIZE_X = 250;  // 초기 크기
-		private const int WINDOW_SIZE_Y = 200;  // 초기 크기
 
-		// 클라이언트 크기
-		// 세로는 윈도우 크기로부터 계산된다
-		private const int CLIENT_SIZE_X = (16 + 4) * (int)setting_icons_index.max + 6;
-
-		// 배치 간격
-		private const int SETTING_ICONS_STEP = def.ICON_SIZE_X + 0;
+		// 화면 배율이 100% 일 때의 크기
+		private const int BUTTON_HEIGHT = 24;	// 단추의 최소 높이
+		private const int BUTTON_SPACE = 2;		// 단추 사이
+		private const int BUTTON_PADDING = 4;	// 단추 안쪽 여백
 
 		/*-------------------------------------------------------------------------
 
 		---------------------------------------------------------------------------*/
 		private gvtrademap_cs_form m_form;
-		private gvt_lib m_lib;					  // 
+		private gvt_lib m_lib;					  //
 		private GvoDatabase m_db;					   // DB
+		private myship_info m_myship_info;
 
-		private hittest_list m_hittest_list;				// 사각형 관리
-
-		private enum item_index {
-			setting,			// 설정
-			setting_button,	 // 설정 버튼
+		private enum button_index {
+			find,			// 검색
+			sea_routes,		// 항로도 목록
+			my_ship,		// 현재 위치를 중심으로 표시
+			display,		// 표시 항목 메뉴
+			setting,		// 설정
 			max
 		};
+		static private readonly string[] m_button_names = new string[] { "검색", "항로", "내 배", "표시 ▾", "설정" };
 
-		private enum setting_icons_index {
-			save_searoutes,
-			share_routes,
-			web_icons,
-			memo_icons,
-			searoutes,
-			popup_day_interval,
-			accident,
-			center_my_ship,
-			myship_angle,
-			sea_area,
-			screen_shot,
-			show_searoutes_list,
-			max
-		};
+		private hittest[] m_buttons;				// 단추의 사각형
+		private hittest m_status;					// 항로 기록 상태
+		private d3d_sprite_rects.rect m_find_icon;	// 검색 단추의 돋보기
+
+		private float m_scale;						// 화면 배율
+		private int m_text_height;
+
+		private record_status m_record_status;		// 항로 기록 상태
+		private int m_status_tick;					// 상태를 마지막으로 조사한 때
+		private bool m_is_captured;					// 측량 좌표를 얻은 적이 있으면 true
+		private int m_capture_tick;					// 측량 좌표를 마지막으로 얻은 때
 
 		/*-------------------------------------------------------------------------
-		 
+
 		---------------------------------------------------------------------------*/
-		public setting_window(gvt_lib lib, GvoDatabase db, gvtrademap_cs_form form)
-			: base(lib.device, new Vector2(WINDOW_POS_X, WINDOW_POS_Y), new Vector2(WINDOW_SIZE_X, WINDOW_SIZE_Y), WINDOW_POS_Z) {
+		public setting_window(gvt_lib lib, GvoDatabase db, gvtrademap_cs_form form, myship_info myship)
+			: base(lib.device, new Vector2(WINDOW_POS_X, WINDOW_POS_Y), new Vector2(BASE_WIDTH, 60), WINDOW_POS_Z) {
 			base.title = "설정 창";
 
 			m_form = form;
 			m_lib = lib;
 			m_db = db;
+			m_myship_info = myship;
 
-			// 아이템추가
-			m_hittest_list = new hittest_list();
+			m_buttons = new hittest[(int)button_index.max];
+			for (int i = 0; i < m_buttons.Length; i++) m_buttons[i] = new hittest();
+			m_status = new hittest();
 
-			// 설정
-			m_hittest_list.Add(new hittest());
-			// 설정 버튼
-			m_hittest_list.Add(new hittest());
+			// 돋보기는 설정 단추 그림의 왼쪽 16 픽셀이다
+			Rectangle r = m_lib.icons.GetIcon(icons.icon_index.setting_button).rectangle;
+			m_find_icon = new d3d_sprite_rects.rect(m_lib.icons.texture.size, new Vector2(0, 0),
+													new Rectangle(r.X, r.Y, def.ICON_SIZE_X, def.ICON_SIZE_Y));
+			m_scale = 1;
+			m_record_status = record_status.off;
+			m_status_tick = Environment.TickCount - STATUS_INTERVAL;
+		}
+
+		/*-------------------------------------------------------------------------
+		 단추의 아이콘을 얻는다. 없으면 null
+		---------------------------------------------------------------------------*/
+		private d3d_sprite_rects.rect get_icon(button_index index) {
+			switch (index) {
+				case button_index.find: return m_find_icon;
+				case button_index.sea_routes: return m_lib.icons.GetIcon(icons.icon_index.setting_11_1);
+				case button_index.my_ship:
+					return m_lib.icons.GetIcon(m_lib.setting.center_myship ? icons.icon_index.setting_6 : icons.icon_index.setting_gray_6);
+				case button_index.display: return m_lib.icons.GetIcon(icons.icon_index.setting_3);
+			}
+			return null;
+		}
+		private int scaled(int size) {
+			return (int)Math.Round(size * m_scale);
 		}
 
 		/*-------------------------------------------------------------------------
 		 업데이트
+		 창과 단추의 크기는 화면 배율과 글자 크기를 따른다
 		---------------------------------------------------------------------------*/
 		override protected void OnUpdateClient() {
-			base.client_size = new Vector2(CLIENT_SIZE_X, def.ICON_SIZE_Y);
+			update_record_status();
+
+			m_scale = Useful.GetDpiRatio();
+			m_text_height = base.device.MeasureText(font_type.ui, "가", Color.Black).Height;
+
+			int width = scaled(BASE_WIDTH) - 4 * 2;
+			int status_height = m_text_height + scaled(4);
+			int button_height = Math.Max(scaled(BUTTON_HEIGHT), m_text_height + scaled(8));
+			base.client_size = new Vector2(width, status_height + scaled(BUTTON_SPACE) + button_height);
 
 			// 좌하단 고정
 			base.pos = new Vector2(WINDOW_POS_X, screen_size.Y - base.size.Y - 4);
 
 			Point offset = transform.ToPoint(base.client_pos);
+			m_status.position = offset;
+			m_status.rect = new Rectangle(0, 0, width, status_height);
 
-			// 오프셋 갱신
-			foreach (hittest h in m_hittest_list) {
-				h.position = offset;
+			// 단추는 내용에 맞춘 너비에 남는 너비를 고루 나눈다
+			int[] widths = new int[m_buttons.Length];
+			int space = scaled(BUTTON_SPACE);
+			int total = space * (m_buttons.Length - 1);
+			for (int i = 0; i < m_buttons.Length; i++) {
+				widths[i] = scaled(BUTTON_PADDING) * 2 + base.device.MeasureText(font_type.ui, m_button_names[i], Color.Black).Width;
+				if (get_icon((button_index)i) != null) widths[i] += scaled(def.ICON_SIZE_X) + scaled(2);
+				total += widths[i];
 			}
-
-			hittest ht;
-
-			// 설정
-			ht = m_hittest_list[(int)item_index.setting];
-			ht.rect = new Rectangle(1, 0, SETTING_ICONS_STEP * (int)setting_icons_index.max, def.ICON_SIZE_Y);
-
-			// 설정 버튼
-			ht = m_hittest_list[(int)item_index.setting_button];
-			ht.rect = new Rectangle((int)base.client_size.X - 48, 0, 48, def.ICON_SIZE_Y);
+			if (total > width) {
+				// 들어가지 않으면 창 밖으로 나가지 않게 고루 줄인다
+				int over = total - width;
+				for (int i = 0; i < m_buttons.Length; i++) {
+					int cut = over / (m_buttons.Length - i);
+					over -= cut;
+					widths[i] -= cut;
+				}
+				total = width;
+			}
+			int extra = Math.Max(0, width - total);
+			int x = 0;
+			for (int i = 0; i < m_buttons.Length; i++) {
+				int add = extra / (m_buttons.Length - i);
+				extra -= add;
+				m_buttons[i].position = offset;
+				m_buttons[i].rect = new Rectangle(x, status_height + space, widths[i] + add, button_height);
+				x += widths[i] + add + space;
+			}
 		}
 
 		/*-------------------------------------------------------------------------
 		 그리기
 		---------------------------------------------------------------------------*/
 		override protected void OnDrawClient() {
-			// 설정 목록의 배경
-			draw_seting_back();
+			draw_status();
 
-			// 현재 마우스가 있는 위치 설정
-			draw_current_setting_back();
+			Point mouse = base.device.GetClientMousePosition();
+			for (int i = 0; i < m_buttons.Length; i++) {
+				Rectangle rect = m_buttons[i].CalcRect();
+				Vector3 pos = new Vector3(rect.X, rect.Y, base.z);
+				Vector2 size = new Vector2(rect.Width, rect.Height);
 
-			base.device.sprites.BeginDrawSprites(m_lib.icons.texture);
-			{
-				// 설정
-				draw_setting();
+				// 켜져 있는 단추는 색을 바꾼다
+				bool is_on = ((button_index)i == button_index.my_ship) && m_lib.setting.center_myship;
+				base.device.DrawFillRect(pos, size, (is_on ? Color.FromArgb(255, 150, 205, 255) : Color.FromArgb(255, 236, 236, 236)).ToArgb());
+				base.device.DrawLineRect(pos, size, (is_on ? Color.FromArgb(255, 0, 80, 200) : Color.FromArgb(255, 110, 110, 110)).ToArgb());
+				if (m_buttons[i].HitTest(mouse)) base.DrawCurrentButtonBack(pos, size);
+			}
 
-				// 설정 버튼
-				draw_setting_button();
-
+			// 아이콘
+			base.device.sprites.BeginDrawSprites(m_lib.icons.texture, new Vector2(0, 0), 1, new Vector2(m_scale, m_scale));
+			for (int i = 0; i < m_buttons.Length; i++) {
+				d3d_sprite_rects.rect icon = get_icon((button_index)i);
+				if (icon == null) continue;
+				Rectangle rect = m_buttons[i].CalcRect();
+				Point p = get_content_pos(i, rect);
+				base.device.sprites.AddDrawSpritesNC(new Vector3(p.X, rect.Y + (rect.Height - scaled(def.ICON_SIZE_Y)) / 2, base.z), icon);
 			}
 			base.device.sprites.EndDrawSprites();
-		}
 
-		/*-------------------------------------------------------------------------
-		 설정 목록의 배경
-		---------------------------------------------------------------------------*/
-		private void draw_seting_back() {
-			hittest ht = m_hittest_list[(int)item_index.setting];
-			Rectangle rect = ht.CalcRect();
-
-			Vector3 pos = new Vector3(base.client_pos.X, rect.Y, base.z);
-			base.device.DrawFillRect(pos, new Vector2(base.client_size.X, rect.Height + 1), Color.FromArgb(255, 96, 96, 96).ToArgb());
-		}
-
-		/*-------------------------------------------------------------------------
-		 현재 마우스가 있는 위치 설정
-		---------------------------------------------------------------------------*/
-		private void draw_current_setting_back() {
-			Point pos = base.device.GetClientMousePosition();
-
-			hittest ht = m_hittest_list[(int)item_index.setting];
-			if (!ht.HitTest(pos)) return;
-			Rectangle rect = ht.CalcRect();
-
-			pos.X -= rect.X;
-			pos.X /= SETTING_ICONS_STEP;
-
-			base.DrawCurrentButtonBack(new Vector3(rect.X + SETTING_ICONS_STEP * pos.X, rect.Y, base.z),
-										new Vector2(def.ICON_SIZE_X, def.ICON_SIZE_Y));
-		}
-
-		/*-------------------------------------------------------------------------
-		 설정 버튼
-		---------------------------------------------------------------------------*/
-		private void draw_setting_button() {
-			hittest ht = m_hittest_list[(int)item_index.setting_button];
-			Rectangle rect = ht.CalcRect();
-
-			Vector3 pos = new Vector3(rect.X, rect.Y, base.z);
-			base.device.sprites.AddDrawSpritesNC(pos, m_lib.icons.GetIcon(icons.icon_index.setting_button));
-		}
-
-		/*-------------------------------------------------------------------------
-		 설정
-		---------------------------------------------------------------------------*/
-		private void draw_setting() {
-			hittest ht = m_hittest_list[(int)item_index.setting];
-			Rectangle rect = ht.CalcRect();
-
-			Vector3 pos = new Vector3(rect.X, rect.Y, base.z);
-
-			// 
-			base.device.sprites.AddDrawSpritesNC(pos, m_lib.icons.GetIcon((m_lib.setting.save_searoutes)
-											? icons.icon_index.setting_0
-											: icons.icon_index.setting_gray_0));
-			pos.X += SETTING_ICONS_STEP;
-			base.device.sprites.AddDrawSpritesNC(pos, m_lib.icons.GetIcon((m_lib.setting.draw_share_routes)
-											? icons.icon_index.setting_1
-											: icons.icon_index.setting_gray_1));
-			pos.X += SETTING_ICONS_STEP;
-			base.device.sprites.AddDrawSpritesNC(pos, m_lib.icons.GetIcon((m_lib.setting.draw_web_icons)
-											? icons.icon_index.setting_8
-											: icons.icon_index.setting_gray_8));
-			pos.X += SETTING_ICONS_STEP;
-			base.device.sprites.AddDrawSpritesNC(pos, m_lib.icons.GetIcon((m_lib.setting.draw_icons)
-											? icons.icon_index.setting_2
-											: icons.icon_index.setting_gray_2));
-
-			pos.X += SETTING_ICONS_STEP;
-			base.device.sprites.AddDrawSpritesNC(pos, m_lib.icons.GetIcon((m_lib.setting.draw_sea_routes)
-											? icons.icon_index.setting_3
-											: icons.icon_index.setting_gray_3));
-			pos.X += SETTING_ICONS_STEP;
-			base.device.sprites.AddDrawSpritesNC(pos, m_lib.icons.GetIcon((m_lib.setting.draw_popup_day_interval == 1)
-											? icons.icon_index.setting_4
-											: (m_lib.setting.draw_popup_day_interval == 5)
-											? icons.icon_index.setting_12
-											: icons.icon_index.setting_gray_4));
-			pos.X += SETTING_ICONS_STEP;
-			base.device.sprites.AddDrawSpritesNC(pos, m_lib.icons.GetIcon((m_lib.setting.draw_accident)
-											? icons.icon_index.setting_5
-											: icons.icon_index.setting_gray_5));
-			pos.X += SETTING_ICONS_STEP;
-			base.device.sprites.AddDrawSpritesNC(pos, m_lib.icons.GetIcon((m_lib.setting.center_myship)
-											? icons.icon_index.setting_6
-											: icons.icon_index.setting_gray_6));
-			pos.X += SETTING_ICONS_STEP;
-			base.device.sprites.AddDrawSpritesNC(pos, m_lib.icons.GetIcon((m_lib.setting.draw_myship_angle)
-											? icons.icon_index.setting_7
-											: icons.icon_index.setting_gray_7));
-			pos.X += SETTING_ICONS_STEP;
-
-			// 나머지 3 개는 회색 표시 없음
-			for (int i = 0; i < 3; i++) {
-				base.device.sprites.AddDrawSpritesNC(pos, m_lib.icons.GetIcon(icons.icon_index.setting_10 + i));
-				pos.X += SETTING_ICONS_STEP;
+			// 글자
+			for (int i = 0; i < m_buttons.Length; i++) {
+				Rectangle rect = m_buttons[i].CalcRect();
+				Point p = get_content_pos(i, rect);
+				if (get_icon((button_index)i) != null) p.X += scaled(def.ICON_SIZE_X) + scaled(2);
+				base.device.DrawText(font_type.ui, m_button_names[i], p.X, rect.Y + (rect.Height - m_text_height) / 2 - 1, Color.Black);
 			}
 		}
 
 		/*-------------------------------------------------------------------------
-		 마우스클릭
+		 단추 안의 내용(아이콘과 글자)을 가운데에 놓을 때의 왼쪽 위치
 		---------------------------------------------------------------------------*/
-		override protected void OnMouseClikClient(Point pos, MouseButtons button) {
-			if ((button & MouseButtons.Left) != 0) {
-				_window_on_mouse_l_click(pos);
-			} else if ((button & MouseButtons.Right) != 0) {
-				_window_on_mouse_r_click(pos);
-			}
+		private Point get_content_pos(int index, Rectangle rect) {
+			int width = base.device.MeasureText(font_type.ui, m_button_names[index], Color.Black).Width;
+			if (get_icon((button_index)index) != null) width += scaled(def.ICON_SIZE_X) + scaled(2);
+			return new Point(rect.X + (rect.Width - width) / 2, rect.Y);
 		}
 
 		/*-------------------------------------------------------------------------
-		 마우스 더블 클릭
+		 항로 기록 상태
+		 기록이 쌓이지 않을 때 이유를 알 수 있게 한다
 		---------------------------------------------------------------------------*/
-		override protected void OnMouseDClikClient(Point pos, MouseButtons button) {
-			if ((button & MouseButtons.Left) != 0) {
-				_window_on_mouse_l_click(pos);
-			}
+		private const int STATUS_INTERVAL = 500;	// 상태를 조사하는 간격(ms)
+		private enum record_status {
+			off,		// 기록하지 않는 설정
+			no_game,	// 게임 창이 없음
+			no_client,	// TCP 서버 모드에서 받은 것이 없음
+			wait,		// 게임 화면에서 좌표를 읽지 못함
+			recording,	// 기록 중
+		};
+		// 측량 좌표를 얻은 뒤 이 시간(ms) 동안은 기록 중으로 본다. 캡처 간격은 가장 길 때 2초다
+		private const int RECORDING_TIME = 5000;
+		private record_status get_record_status() {
+			// 기록을 끄면 서버 모드에서도 받은 것을 버린다
+			if (!m_lib.setting.save_searoutes) return record_status.off;
+			// 날짜만 읽히는 동안에는 항로가 쌓이지 않으므로, 좌표를 실제로 얻었는지로 판단한다
+			if (m_is_captured && (unchecked(Environment.TickCount - m_capture_tick) < RECORDING_TIME)) return record_status.recording;
+			if (m_lib.setting.is_server_mode) return record_status.no_client;
+			if (!gvo_capture_base.IsFoundGvoWindow()) return record_status.no_game;
+			return record_status.wait;
 		}
+		// 상태가 바뀌면 다시 그리게 한다
+		private void update_record_status() {
+			int tick = Environment.TickCount;
+			// 이 값은 좌표를 얻은 다음 갱신 때까지만 true 이므로 매번 본다
+			if (m_myship_info.capture_sucess) {
+				m_is_captured = true;
+				m_capture_tick = tick;
+			}
+			if (unchecked(tick - m_status_tick) < STATUS_INTERVAL) return;
+			m_status_tick = tick;
 
-		/*-------------------------------------------------------------------------
-		 마우스좌클릭
-		---------------------------------------------------------------------------*/
-		private void _window_on_mouse_l_click(Point pos) {
-			switch (m_hittest_list.HitTest_Index(pos)) {
-				case (int)item_index.setting:
-					on_mouse_l_click_setting(pos);
+			record_status status = get_record_status();
+			if (status == m_record_status) return;
+			m_record_status = status;
+			base.device.SetMustDrawFlag();
+		}
+		private void draw_status() {
+			Rectangle rect = m_status.CalcRect();
+			base.device.DrawFillRect(new Vector3(rect.X, rect.Y, base.z), new Vector2(rect.Width, rect.Height), Color.FromArgb(255, 70, 70, 70).ToArgb());
+
+			string str;
+			Color color;
+			switch (m_record_status) {
+				case record_status.recording:
+					str = "항로 기록 중";
+					color = Color.FromArgb(255, 90, 220, 90);
 					break;
-				case (int)item_index.setting_button:
-					on_mouse_l_click_setting_button(pos);
+				case record_status.wait:
+					str = "기록 대기 · 측량 좌표 없음";
+					color = Color.FromArgb(255, 255, 190, 60);
+					break;
+				case record_status.no_game:
+					str = "기록 대기 · 게임 창 없음";
+					color = Color.FromArgb(255, 255, 120, 90);
+					break;
+				case record_status.no_client:
+					str = "TCP 서버 · 수신 대기";
+					color = Color.FromArgb(255, 255, 190, 60);
 					break;
 				default:
+					str = "항로 기록 꺼짐 · 누르면 켬";
+					color = Color.FromArgb(255, 190, 190, 190);
 					break;
 			}
+
+			// 상태를 나타내는 점
+			int dot = Math.Max(6, m_text_height / 2);
+			int x = rect.X + scaled(4);
+			base.device.DrawFillRect(new Vector3(x, rect.Y + (rect.Height - dot) / 2, base.z), new Vector2(dot, dot), color.ToArgb());
+			base.device.DrawText(font_type.ui, str, x + dot + scaled(4), rect.Y + (rect.Height - m_text_height) / 2 - 1, Color.White);
 		}
 
 		/*-------------------------------------------------------------------------
-		 마우스좌클릭
-		 설정항목
+		 위치에 있는 단추를 얻는다. 없으면 max
 		---------------------------------------------------------------------------*/
-		private void on_mouse_l_click_setting(Point pos) {
-			hittest ht = m_hittest_list[(int)item_index.setting];
-			Rectangle rect = ht.CalcRect();
-
-			pos.X -= rect.X;
-			pos.X /= SETTING_ICONS_STEP;
-
-			setting_icons_index index = setting_icons_index.save_searoutes + pos.X;
-			m_form.ExecFunction(get_extc_function(index));
+		private button_index get_button(Point pos) {
+			for (int i = 0; i < m_buttons.Length; i++) {
+				if (m_buttons[i].HitTest(pos)) return (button_index)i;
+			}
+			return button_index.max;
 		}
 
 		/*-------------------------------------------------------------------------
 		 실행할 기능을 얻는다
 		---------------------------------------------------------------------------*/
-		private KeyFunction get_extc_function(setting_icons_index index) {
+		private KeyFunction get_extc_function(button_index index) {
 			switch (index) {
-				case setting_icons_index.save_searoutes: return KeyFunction.setting_window_button_00;
-				case setting_icons_index.share_routes: return KeyFunction.setting_window_button_01;
-				case setting_icons_index.web_icons: return KeyFunction.setting_window_button_02;
-				case setting_icons_index.memo_icons: return KeyFunction.setting_window_button_03;
-				case setting_icons_index.searoutes: return KeyFunction.setting_window_button_04;
-				case setting_icons_index.popup_day_interval: return KeyFunction.setting_window_button_05;
-				case setting_icons_index.accident: return KeyFunction.setting_window_button_06;
-				case setting_icons_index.center_my_ship: return KeyFunction.setting_window_button_07;
-				case setting_icons_index.myship_angle: return KeyFunction.setting_window_button_08;
-				case setting_icons_index.sea_area: return KeyFunction.setting_window_button_09;
-				case setting_icons_index.screen_shot: return KeyFunction.setting_window_button_10;
-				case setting_icons_index.show_searoutes_list: return KeyFunction.setting_window_button_11;
+				case button_index.find: return KeyFunction.setting_window_button_12;
+				case button_index.sea_routes: return KeyFunction.setting_window_button_11;
+				case button_index.my_ship: return KeyFunction.setting_window_button_07;
+				case button_index.setting: return KeyFunction.setting_window_button_13;
 			}
 
 			// 정의되지 않은 기능을 반환한다
@@ -310,20 +313,34 @@ namespace gvtrademap_cs {
 		}
 
 		/*-------------------------------------------------------------------------
-		 설정 버튼
+		 마우스클릭
 		---------------------------------------------------------------------------*/
-		private void on_mouse_l_click_setting_button(Point pos) {
-			hittest ht = m_hittest_list[(int)item_index.setting_button];
-			Rectangle rect = ht.CalcRect();
+		override protected void OnMouseClikClient(Point pos, MouseButtons button) {
+			button_index index = get_button(pos);
 
-			pos.X -= rect.X;
-
-			if (pos.X < 16) {
-				// 검색
-				m_form.ExecFunction(KeyFunction.setting_window_button_12);
-			} else {
-				// 설정
-				m_form.ExecFunction(KeyFunction.setting_window_button_13);
+			if ((button & MouseButtons.Left) != 0) {
+				if (index == button_index.display) {
+					// 단추 위쪽으로 메뉴를 연다
+					Rectangle rect = m_buttons[(int)index].CalcRect();
+					m_form.ShowDisplayMenu(new Point(rect.X, rect.Y));
+				} else if (index != button_index.max) {
+					m_form.ExecFunction(get_extc_function(index));
+				} else if (m_status.HitTest(pos) && (m_record_status == record_status.off) && !m_lib.setting.save_searoutes) {
+					// 꺼져 있을 때만 켠다. 실수로 끄지 않게 끄기는 표시 메뉴에 둔다
+					m_form.ExecFunction(KeyFunction.setting_window_button_00);
+					m_status_tick = Environment.TickCount - STATUS_INTERVAL;
+				}
+			} else if ((button & MouseButtons.Right) != 0) {
+				if (index == button_index.sea_routes) {
+					// 항로도 설정
+					string info = m_lib.device.deviec_info_string;
+					using (setting_form2 dlg = new setting_form2(m_lib.setting, m_lib.KeyAssignManager.List, info, setting_form2.tab_index.sea_routes)) {
+						if (dlg.ShowDialog(base.device.form) == DialogResult.OK) {
+							// 설정 항목을 반영시킨다
+							m_form.UpdateSettings(dlg);
+						}
+					}
+				}
 			}
 		}
 
@@ -332,44 +349,35 @@ namespace gvtrademap_cs {
 		 표시할 문자열이 없는 경우에는 null 을 반환한다
 		---------------------------------------------------------------------------*/
 		override protected string OnToolTipStringClient(Point pos) {
-			switch (m_hittest_list.HitTest_Index(pos)) {
-				case (int)item_index.setting: return get_tooltip_string_setting(pos);
-				case (int)item_index.setting_button: return get_tooltip_string_setting_button(pos);
+			button_index index = get_button(pos);
+			switch (index) {
+				case button_index.find:
+					return "전체 검색 창 열기" + get_assign_shortcut_text(get_extc_function(index));
+				case button_index.sea_routes:
+					return "항로도 목록 열기" + get_assign_shortcut_text(get_extc_function(index)) + "\n우클릭으로 항로도 설정";
+				case button_index.my_ship:
+					return "내 배를 따라 지도를 움직임" + get_assign_shortcut_text(get_extc_function(index)) + "\n다시 누르면 해제";
+				case button_index.display:
+					return "지도에 표시할 항목 선택\n항로선, 날짜 말풍선, 재해, 메모 아이콘, 각도선 등";
+				case button_index.setting:
+					return "설정 대화상자 열기" + get_assign_shortcut_text(get_extc_function(index));
+			}
+
+			if (m_status.HitTest(pos)) {
+				switch (m_record_status) {
+					case record_status.recording:
+						return "게임 화면에서 좌표를 읽어 항로를 기록하고 있습니다";
+					case record_status.wait:
+						return "게임 화면에서 좌표와 항해 일수를 읽으면 기록을 시작합니다\n바다에서 측량 스킬을 사용해 주십시오";
+					case record_status.no_game:
+						return "대항해시대 Online 창을 찾지 못했습니다\n게임을 실행하면 자동으로 찾습니다";
+					case record_status.no_client:
+						return "TCP 서버 모드입니다\n내비게이션 클라이언트의 데이터를 기다리고 있습니다";
+					default:
+						return "항로를 기록하지 않습니다\n누르면 기록을 켭니다";
+				}
 			}
 			return null;
-		}
-
-		/*-------------------------------------------------------------------------
-		 툴팁 표시용 문자열을 얻는다
-		 표시할 문자열이 없는 경우에는 null 을 반환한다
-		 설정아이콘
-		---------------------------------------------------------------------------*/
-		private string get_tooltip_string_setting(Point pos) {
-			hittest ht = m_hittest_list[(int)item_index.setting];
-			Rectangle rect = ht.CalcRect();
-
-			pos.X -= rect.X;
-			pos.X /= SETTING_ICONS_STEP;
-
-			setting_icons_index index = setting_icons_index.save_searoutes + pos.X;
-			string tip;
-			switch (index) {
-				case setting_icons_index.save_searoutes: tip = "항로 기록 (측량 필요)"; break;
-				case setting_icons_index.share_routes: tip = "공유 중인 배 표시 (설정 필요)"; break;
-				case setting_icons_index.web_icons: tip = "@Web 아이콘 표시\n우클릭으로 표시 항목 설정"; break;
-				case setting_icons_index.memo_icons: tip = "메모 아이콘 표시\n우클릭으로 표시 항목 설정"; break;
-				case setting_icons_index.searoutes: tip = "항로선 표시"; break;
-				case setting_icons_index.popup_day_interval: tip = "날짜 말풍선 표시"; break;
-				case setting_icons_index.accident: tip = "재해 표시\n우클릭으로 표시 항목 설정"; break;
-				case setting_icons_index.center_my_ship: tip = "현재 위치를 중심으로 표시"; break;
-				case setting_icons_index.myship_angle: tip = "나침반 각도선, 진로 예상선 표시\n우클릭으로 표시 항목 설정"; break;
-				case setting_icons_index.sea_area: tip = "위험해역 변동 시스템 설정"; break;
-				case setting_icons_index.screen_shot: tip = "항로도 스크린샷 저장"; break;
-				case setting_icons_index.show_searoutes_list: tip = "항로도 목록\n우클릭으로 항로도 설정"; break;
-				default:
-					return null;
-			}
-			return tip + get_assign_shortcut_text(get_extc_function(index));
 		}
 
 		/*-------------------------------------------------------------------------
@@ -381,103 +389,6 @@ namespace gvtrademap_cs {
 			if (String.IsNullOrEmpty(shortcut)) return "";
 
 			return "(" + shortcut + ")";
-		}
-
-		/*-------------------------------------------------------------------------
-		 툴팁 표시용 문자열을 얻는다
-		 표시할 문자열이 없는 경우에는 null 을 반환한다
-		 설정 버튼
-		---------------------------------------------------------------------------*/
-		private string get_tooltip_string_setting_button(Point pos) {
-			hittest ht = m_hittest_list[(int)item_index.setting_button];
-			Rectangle rect = ht.CalcRect();
-
-			pos.X -= rect.X;
-
-			if (pos.X < 16) {
-				return "전체 검색 창 열기" + get_assign_shortcut_text(KeyFunction.setting_window_button_12);
-			} else {
-				return "설정 대화상자 열기" + get_assign_shortcut_text(KeyFunction.setting_window_button_13);
-			}
-		}
-
-		/*-------------------------------------------------------------------------
-		 마우스우클릭
-		---------------------------------------------------------------------------*/
-		private void _window_on_mouse_r_click(Point pos) {
-			switch (m_hittest_list.HitTest_Index(pos)) {
-				case (int)item_index.setting:
-					on_mouse_r_click_setting(pos);
-					break;
-				default:
-					break;
-			}
-		}
-
-		/*-------------------------------------------------------------------------
-		 마우스우클릭
-		 설정항목
-		---------------------------------------------------------------------------*/
-		private void on_mouse_r_click_setting(Point pos) {
-			hittest ht = m_hittest_list[(int)item_index.setting];
-			Rectangle rect = ht.CalcRect();
-
-			pos.X -= rect.X;
-			pos.X /= SETTING_ICONS_STEP;
-
-			setting_icons_index index = setting_icons_index.save_searoutes + pos.X;
-			switch (index) {
-				case setting_icons_index.save_searoutes:
-					break;
-				case setting_icons_index.share_routes:
-					break;
-				case setting_icons_index.searoutes:
-					break;
-				case setting_icons_index.popup_day_interval:
-					break;
-				case setting_icons_index.center_my_ship:
-					break;
-				case setting_icons_index.sea_area:
-					break;
-				case setting_icons_index.screen_shot:
-					break;
-
-				case setting_icons_index.web_icons:
-					set_draw_setting(DrawSettingPage.WebIcons);
-					break;
-				case setting_icons_index.memo_icons:
-					set_draw_setting(DrawSettingPage.MemoIcons);
-					break;
-				case setting_icons_index.accident:
-					set_draw_setting(DrawSettingPage.Accidents);
-					break;
-				case setting_icons_index.myship_angle:
-					set_draw_setting(DrawSettingPage.MyShipAngle);
-					break;
-				case setting_icons_index.show_searoutes_list: {
-						string info = m_lib.device.deviec_info_string;
-						using (setting_form2 dlg = new setting_form2(m_lib.setting, m_lib.KeyAssignManager.List, info, setting_form2.tab_index.sea_routes)) {
-							if (dlg.ShowDialog(base.device.form) == DialogResult.OK) {
-								// 설정 항목을 반영시킨다
-								m_form.UpdateSettings(dlg);
-							}
-						}
-					}
-					break;
-			}
-		}
-
-		/*-------------------------------------------------------------------------
-		 표시항목설정
-		---------------------------------------------------------------------------*/
-		private void set_draw_setting(DrawSettingPage type) {
-			string info = m_lib.device.deviec_info_string;
-			using (setting_form2 dlg = new setting_form2(m_lib.setting, m_lib.KeyAssignManager.List, info, type)) {
-				if (dlg.ShowDialog(base.device.form) == DialogResult.OK) {
-					// 설정 항목을 반영시킨다
-					m_form.UpdateSettings(dlg);
-				}
-			}
 		}
 	}
 }

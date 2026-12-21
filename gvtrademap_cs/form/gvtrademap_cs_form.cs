@@ -280,12 +280,13 @@ namespace gvtrademap_cs {
 			// 윈도우관리
 			m_windows = new d3d_windows(m_lib.device);
 			m_item_window = new item_window(m_lib, m_db, m_spot, textBox1, listView1, this);
-			m_setting_window = new setting_window(m_lib, m_db, this);
+			m_setting_window = new setting_window(m_lib, m_db, this, m_myship_info);
 			// 아이템 윈도우를 먼저 등록한다
 			m_windows.Add(m_setting_window);
 			m_windows.Add(m_item_window);
 			// 서브윈도우
 			m_info_windows = new info_windows(m_lib, m_db, m_myship_info);
+			m_windows.Add(new zoom_window(m_lib, this, m_info_windows));
 
 			// 마우스훅
 			// 사용할 때만 훅한다
@@ -427,6 +428,9 @@ namespace gvtrademap_cs {
 
 			// 마우스 훅을 종료한다
 			dispose_mouse_hook();
+
+			if (m_display_menu != null) m_display_menu.Dispose();
+			m_display_menu = null;
 
 			// 메모를 갱신한다
 			m_item_window.UpdateMemo();
@@ -582,6 +586,9 @@ namespace gvtrademap_cs {
 			m_qpct.GetElapsedTime();
 #endif
 
+			// 확대, 축소가 멈췄으면 이름을 그 크기로 다시 만들어 그린다
+			if (m_lib.nameTexture.IsDeferEnd()) m_lib.device.SetMustDrawFlag();
+
 			//
 			// 리퀘스트 실행
 			//
@@ -609,6 +616,27 @@ namespace gvtrademap_cs {
 				check_update_result dlg = new check_update_result(update_notice);
 				dlg.ShowDialog(this);
 				dlg.Dispose();
+			}
+
+			// 첫 실행 안내
+			// 한 번만
+			if (!m_lib.setting.is_shown_first_guide) {
+				m_lib.setting.is_shown_first_guide = true;
+				MessageBox.Show(this,
+					"처음 쓰시는 분을 위한 안내입니다.\n\n"
+					+ "■ 내 배 위치와 항로 기록\n"
+					+ "게임에서 바다에 나가 측량 스킬을 쓰면 자동으로 잡힙니다.\n"
+					+ "왼쪽 아래 상태 줄이 초록색(항로 기록 중)이면 정상입니다.\n\n"
+					+ "■ 지도\n"
+					+ "끌어서 이동, 마우스 휠로 확대·축소합니다.\n"
+					+ "도시를 누르면 왼쪽 창에 파는 물건과 정보가 나옵니다.\n"
+					+ (m_lib.setting.compatible_windows_rclick
+						? "지도를 우클릭하면 메모 아이콘 등의 메뉴가 열립니다.\n\n"
+						: "지도를 Ctrl+우클릭하면 메모 아이콘 등의 메뉴가 열립니다.\n(설정에서 그냥 우클릭으로 바꿀 수 있습니다)\n\n")
+					+ "■ 왼쪽 아래 단추\n"
+					+ "검색, 항로 목록, 내 배 따라가기, 표시 항목, 설정\n\n"
+					+ "이 안내는 한 번만 나옵니다.",
+					def.WINDOW_TITLE, MessageBoxButtons.OK, MessageBoxIcon.Information);
 			}
 
 			// 본인 배의 위치 등 갱신
@@ -642,12 +670,13 @@ namespace gvtrademap_cs {
 			// 지도 오프셋 갱신
 			m_lib.loop_image.AddOffset(new Vector2(m_mouse_move.X, m_mouse_move.Y));
 
+			// 정보표시윈도우
+			// 확대, 축소 단추가 이 창들의 위치를 따르므로 먼저 갱신한다
+			m_info_windows.Update(m_select_pos, m_old_mouse_pos);
 			// 아이템윈도우
 			m_windows.Update();
 			// tooltip
 			update_tooltip();
-			// 정보표시윈도우
-			m_info_windows.Update(m_select_pos, m_old_mouse_pos);
 
 			// 드래그량을 0 으로 되돌린다
 			if ((m_mouse_move.X != 0) || (m_mouse_move.Y != 0)) {
@@ -1393,14 +1422,8 @@ namespace gvtrademap_cs {
 			if (tip == null) {
 				GvoWorldInfo.Info info = m_db.World.FindInfo(gpos);
 				if (info != null) {
+					// 이름을 그리는 설정이어도 자리가 없어 그리지 못한 것이 있으므로 항상 팝업한다
 					tip = info.TooltipString;
-					if (m_lib.setting.map_draw_names == MapDrawNames.Draw) {
-						// 도시명을 그리는 모드
-						// 상륙지 등은 팝업하지 않음
-						if (info.InfoType == GvoWorldInfo.InfoType.OutsideCity) return null;
-						if (info.InfoType == GvoWorldInfo.InfoType.Shore) return null;
-						if (info.InfoType == GvoWorldInfo.InfoType.Shore2) return null;
-					}
 				}
 			}
 
@@ -1586,6 +1609,77 @@ namespace gvtrademap_cs {
 				}
 				index += stride;
 			}
+		}
+		#endregion
+
+		#region 표시 항목 메뉴
+		/*-------------------------------------------------------------------------
+		 지도에 표시할 항목을 고르는 메뉴를 연다
+		 pos 의 위쪽으로 열린다
+		 체크 항목은 눌러도 메뉴가 닫히지 않으므로 여러 개를 이어서 바꿀 수 있다
+		---------------------------------------------------------------------------*/
+		private ContextMenuStrip m_display_menu;
+		private bool m_is_keep_display_menu;
+
+		public void ShowDisplayMenu(Point pos) {
+			if (m_display_menu != null) m_display_menu.Dispose();
+			m_display_menu = new ContextMenuStrip();
+			m_display_menu.Closing += delegate(object sender, ToolStripDropDownClosingEventArgs e) {
+				if (m_is_keep_display_menu && (e.CloseReason == ToolStripDropDownCloseReason.ItemClicked)) e.Cancel = true;
+				m_is_keep_display_menu = false;
+			};
+
+			GlobalSettings s = m_lib.setting;
+			ToolStripItemCollection items = m_display_menu.Items;
+			add_display_check(items, "항로선", KeyFunction.setting_window_button_04, delegate { return s.draw_sea_routes; });
+
+			// 날짜 말풍선은 세 가지 중 하나
+			ToolStripMenuItem popup = new ToolStripMenuItem("날짜 말풍선");
+			add_display_popup_interval(popup, "표시 안 함", 0);
+			add_display_popup_interval(popup, "매일", 1);
+			add_display_popup_interval(popup, "5일마다", 5);
+			items.Add(popup);
+
+			add_display_check(items, "재해", KeyFunction.setting_window_button_06, delegate { return s.draw_accident; });
+			add_display_check(items, "메모 아이콘", KeyFunction.setting_window_button_03, delegate { return s.draw_icons; });
+			add_display_check(items, "나침반 각도선, 진로 예상선", KeyFunction.setting_window_button_08, delegate { return s.draw_myship_angle; });
+			items.Add(new ToolStripSeparator());
+			add_display_check(items, "공유 중인 배 (설정 필요)", KeyFunction.setting_window_button_01, delegate { return s.draw_share_routes; });
+			add_display_check(items, "@Web 아이콘", KeyFunction.setting_window_button_02, delegate { return s.draw_web_icons; });
+			add_display_check(items, "항로 기록 (측량 필요)", KeyFunction.setting_window_button_00, delegate { return s.save_searoutes; });
+			items.Add(new ToolStripSeparator());
+			add_display_command(items, "표시 항목 자세히 설정...", delegate { do_setting_dlg(setting_form2.tab_index.draw_flags); });
+			add_display_command(items, "위험 해역 설정...", delegate { ExecFunction(KeyFunction.setting_window_button_09); });
+			add_display_command(items, "항로도 스크린샷 저장", delegate { ExecFunction(KeyFunction.setting_window_button_10); });
+
+			m_display_menu.Show(this, pos, ToolStripDropDownDirection.AboveRight);
+		}
+
+		private delegate bool GetFlagHandler();
+		private void add_display_check(ToolStripItemCollection items, string text, KeyFunction function, GetFlagHandler get_flag) {
+			ToolStripMenuItem item = new ToolStripMenuItem(text);
+			item.Checked = get_flag();
+			item.ShortcutKeyDisplayString = m_lib.KeyAssignManager.List.GetAssignShortcutText(function);
+			item.Click += delegate {
+				m_is_keep_display_menu = true;
+				ExecFunction(function);
+				item.Checked = get_flag();
+			};
+			items.Add(item);
+		}
+		private void add_display_popup_interval(ToolStripMenuItem parent, string text, int interval) {
+			ToolStripMenuItem item = new ToolStripMenuItem(text);
+			item.Checked = m_lib.setting.draw_popup_day_interval == interval;
+			item.Click += delegate {
+				m_lib.setting.draw_popup_day_interval = interval;
+				m_lib.device.SetMustDrawFlag();
+			};
+			parent.DropDownItems.Add(item);
+		}
+		private void add_display_command(ToolStripItemCollection items, string text, EventHandler handler) {
+			ToolStripMenuItem item = new ToolStripMenuItem(text);
+			item.Click += handler;
+			items.Add(item);
 		}
 		#endregion
 
@@ -2285,6 +2379,9 @@ namespace gvtrademap_cs {
 			scale = (float)Math.Round((double)scale / 5, 2) * 5;
 			m_lib.loop_image.SetScale(scale, center, true);
 
+			// 이어서 확대, 축소하는 동안에는 이름을 다시 만들지 않는다
+			m_lib.nameTexture.DeferBuild();
+
 			m_lib.device.SetMustDrawFlag();
 		}
 
@@ -2343,8 +2440,11 @@ namespace gvtrademap_cs {
 		 설정 대화상자를 연다
 		---------------------------------------------------------------------------*/
 		private void do_setting_dlg() {
+			do_setting_dlg(setting_form2.tab_index.general);
+		}
+		private void do_setting_dlg(setting_form2.tab_index page) {
 			string info = m_lib.device.deviec_info_string;
-			using (setting_form2 dlg = new setting_form2(m_lib.setting, m_lib.KeyAssignManager.List, info)) {
+			using (setting_form2 dlg = new setting_form2(m_lib.setting, m_lib.KeyAssignManager.List, info, page)) {
 				if (dlg.ShowDialog(this) == DialogResult.OK) {
 					// 설정 항목을 반영시킨다
 					UpdateSettings(dlg);

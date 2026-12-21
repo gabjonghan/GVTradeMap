@@ -133,6 +133,7 @@ namespace gvtrademap_cs {
 		public void Dispose() {
 			if (m_loop_x_image != null) m_loop_x_image.Dispose();
 			if (m_icons != null) m_icons.Dispose();
+			if (m_nameTexture != null) m_nameTexture.Dispose();
 			
 			// 마지막에 D3Ddevice 를 파기한다
 			if (m_d3d_device != null) m_d3d_device.Dispose();

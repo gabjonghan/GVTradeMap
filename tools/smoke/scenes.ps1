@@ -16,16 +16,17 @@ $ErrorActionPreference = "Stop"
 $SCENES = [ordered]@{
 	world        = @{ x = 2048;  y = 3000; scale = 1.0;  city = "" }
 	lisbon_trade = @{ x = 15784; y = 3205; scale = 1.0;  city = "리스본" }
-	lisbon_ships = @{ x = 15784; y = 3205; scale = 1.0;  city = "리스본"; click = @(109, 839) }
+	lisbon_ships = @{ x = 15784; y = 3205; scale = 1.0;  city = "리스본"; click = @(100, 792) }
 	seam         = @{ x = 0;     y = 2900; scale = 2.0;  city = "" }
 	gameinfo     = @{ x = 13000; y = 3700; scale = 1.0;  city = ""; info = @("침몰선", "보물지도") }
 	routes       = @{ x = 14600; y = 3600; scale = 1.0;  city = ""; routes = $true }
-	screenshot   = @{ x = 14600; y = 3600; scale = 1.0;  city = ""; routes = $true; click = @(176, 878); file = $true }   # 항로 스크린샷 단추. 저장된 파일을 쓴다
+	screenshot   = @{ x = 14600; y = 3600; scale = 1.0;  city = ""; routes = $true; key = 0x78; file = $true }   # 항로 스크린샷(F9 에 할당해 누른다). 저장된 파일을 쓴다
 	mixed        = @{ x = 15784; y = 3205; scale = 1.5;  city = ""; mixed = $true }                # 이름을 지도 그림에 합성하는 설정
 	resize       = @{ x = 15784; y = 3205; scale = 1.5;  city = ""; resize = @(1300, 800) }        # 창 크기를 바꿔 그리기 장치를 다시 만든 뒤
 	ship         = @{ x = 15000; y = 3600; scale = 1.0;  city = ""; ship = $true }                # 가짜 게임 창을 캡처해 배 위치와 각도선을 그린다
 	spot         = @{ x = 15784; y = 3205; scale = 1.0;  city = "리스본"; click = @(19, 25); dim = $true }     # 국기를 누르면 동맹 도시를 밝힌다
 	shipspot     = @{ x = 15000; y = 3600; scale = 1.0;  city = "리스본"; click = @(19, 25); dim = $true; ship = $true; bright = @(702, 516, 762, 556) }   # 장소를 강조해도 배는 어두워지지 않는다
+	zoomin       = @{ x = 15784; y = 3205; scale = 4.0;  city = "" }                                # 확대 한계
 	zoomout      = @{ x = 8192;  y = 4096; scale = 0.25; city = "" }
 }
 $WIN_W = 1500; $WIN_H = 950
@@ -159,12 +160,13 @@ foreach ($name in $names) {
 		"[smoke]", "scene=$name",
 		"[window]", "pos_x=10", "pos_y=10", "size_x=$WIN_W", "size_y=$WIN_H",
 		"[find_window]", "visible=0", "[sea_routes_window]", "visible=0",
-		"[dialog]", "server=Helene", "map_index_new=0", "connect_network=0", "hook_mouse=0",
+		"[dialog]", "server=Helene", "map_index_new=0", "connect_network=0", "is_shown_first_guide=1", "hook_mouse=0",
 		"enable_analize_log_chat=0", "is_share_routes=0", "connect_web_icon=0", "window_top_most=0",
 		"windows_vista_aero=0", "capture_interval=0", "draw_capture_info=$([int][bool]$s.ship)",
 		"ss_format=1", "is_mixed_info_names=$([int][bool]$s.mixed)",
 		"tude_interval=$(if ($s.routes) { 2 } else { 3 })",
 		"[icon]", "center_myship=0", "save_searoutes=$([int][bool]$s.ship)", "draw_sea_routes=1", "draw_popup_day_interval=1", "draw_accident=1", "draw_icons=1",
+		"[key_assign]", "setting_window_button_10=120",
 		"[map]", "select_info=$($s.city)",
 		"map_pos_x=$($ox.ToString($inv))", "map_pos_y=$($oy.ToString($inv))", "map_scale=$($s.scale.ToString($inv))"
 	)
@@ -180,12 +182,17 @@ foreach ($name in $names) {
 		Wait-Until $p "$name 로딩" { (Read-Perf) -contains "ready" } | Out-Null
 		$p.Refresh(); $h = $p.MainWindowHandle
 		$shot = Get-StableShot $p $h $name
-		if ($s.click) {
+		if ($s.click -or $s.key) {
 			# 클릭은 그 자리에 창이 보여야 처리된다. 활성화하지 않고 맨 위에 올린다
 			[Smoke.Native]::SetWindowPos($h, [IntPtr](-1), 0, 0, 0, 0, 0x13) | Out-Null
-			$l = [IntPtr](($s.click[1] -shl 16) -bor $s.click[0])
-			[Smoke.Native]::PostMessage($h, 0x201, [IntPtr]1, $l) | Out-Null
-			[Smoke.Native]::PostMessage($h, 0x202, [IntPtr]0, $l) | Out-Null
+			if ($s.key) {
+				# 단축키. 메시지로 보내므로 맨 앞 창이 아니어도 된다
+				[Smoke.Native]::PostMessage($h, 0x100, [IntPtr]$s.key, [IntPtr]1) | Out-Null
+			} else {
+				$l = [IntPtr](($s.click[1] -shl 16) -bor $s.click[0])
+				[Smoke.Native]::PostMessage($h, 0x201, [IntPtr]1, $l) | Out-Null
+				[Smoke.Native]::PostMessage($h, 0x202, [IntPtr]0, $l) | Out-Null
+			}
 			if ($s.file) {
 				# 저장 뒤 알림 창이 떠 있는 동안 파일만 가져간다. 알림을 닫으면 탐색기가 열리므로 닫지 않고 앱을 끝낸다
 				$png = Wait-Until $p "$name 파일 저장" { if ([Smoke.Native]::IsWindowEnabled($h)) { $null } else { Get-ChildItem (Join-Path $App "SS") -Filter "searoute*.png" } }

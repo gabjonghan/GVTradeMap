@@ -301,9 +301,8 @@ namespace gvtrademap_cs {
 			}
 
 			// 8dot 만큼의 갭을 가진다
-			d3d_windows.window iw = base.FindWindow("설정 창");
-			// WinForms 목록은 DPI 만큼 글자가 커지므로 너비도 함께 늘린다
-			float width = ((iw != null) ? iw.normal_size.X : WINDOW_SIZE_X) * Useful.GetDpiRatio();
+			// 너비는 설정 창과 같다. WinForms 목록은 DPI 만큼 글자가 커지므로 너비도 함께 늘린다
+			float width = (float)Math.Round(setting_window.BASE_WIDTH * Useful.GetDpiRatio());
 			base.size = new Vector2(width, base.screen_size.Y - 4 * 2);
 
 			// 사각형을 다시 설정한다

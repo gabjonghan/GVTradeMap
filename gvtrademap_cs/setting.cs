@@ -150,6 +150,9 @@ namespace gvtrademap_cs
 		// 항로도 보관 개수의 초기값
 		private const int				DEF_SEAROUTES_GROUP_MAX			= 20;
 		private const int				DEF_TRASH_SEAROUTES_GROUP_MAX	= 200;
+		// 지도 이름의 글자 높이 범위
+		public const int				MAP_NAME_SIZE_MIN				= 8;
+		public const int				MAP_NAME_SIZE_MAX				= 40;
 
 		/*-------------------------------------------------------------------------
 		 
@@ -196,6 +199,7 @@ namespace gvtrademap_cs
 		private bool					m_compatible_windows_rclick;	// 우클릭 동작을 windows 호환으로 한다
 		private TudeInterval			m_tude_interval;			// 위도, 경도그리기방법
 		private bool					m_use_mixed_map;			// 항로도 즐겨찾기와 합성된 지도를 사용한다
+		private bool					m_is_shown_first_guide;		// 첫 실행 안내를 보여 주었으면 true
 		private bool					m_window_top_most;			// 윈도우를 항상 맨 앞에 표시한다
 		private bool					m_enable_line_antialias;	// 선 그리기의 계단 현상을 줄인다
 		private bool					m_enable_sea_routes_aplha;	// 활성화된 항로도 이외를 반투명으로 그린다
@@ -210,6 +214,10 @@ namespace gvtrademap_cs
 		private bool					m_draw_favorite_sea_routes_alpha_popup;	// 즐겨찾기 항로도의 재해 팝업을 그린다
 		private	bool					m_debug_flag_show_potision;	// 정보 윈도우의 좌표를 지도 좌표계로 표시한다
 		private bool					m_enable_dpi_scaling;	   // DPI 스케일링에 대응하는 척한다
+		private string					m_map_name_font;			// 지도 이름의 글꼴. 빈 문자열은 기본 글꼴, 파일 이름이면 font 폴더의 파일
+		private int						m_map_name_size;			// 지도 이름의 글자 높이(픽셀, 지도 배율 100% 일 때)
+		private int						m_map_name_zoom;			// 지도를 확대할 때 이름이 따라 커지는 정도(0~100%)
+		private bool					m_map_name_bold;			// 지도 이름을 굵게
 
 		// 표시 관계
 		private string					m_select_info;				// 선택 중인 세계 정보
@@ -427,6 +435,8 @@ namespace gvtrademap_cs
 		public RequestCtrl req_spot_item{		get{	return m_req_spot_item;					}}
 		public RequestCtrl req_spot_item_changed{	get{	return m_req_spot_item_changed;		}}
 
+		public bool is_shown_first_guide{		get{	return m_is_shown_first_guide;			}
+												set{	m_is_shown_first_guide	= value;		}}
 		public bool window_top_most{			get{	return m_window_top_most;				}
 												set{	m_window_top_most	= value;			}}
 	
@@ -458,6 +468,14 @@ namespace gvtrademap_cs
 																set{	m_debug_flag_show_potision	= value;	}}
 		public bool enable_dpi_scaling					  {   get{	return m_enable_dpi_scaling;  }
 																set{	m_enable_dpi_scaling = value; }}
+		public string map_name_font{			get{	return m_map_name_font;					}
+												set{	m_map_name_font		= (value == null)? "": value;	}}
+		public int map_name_size{				get{	return m_map_name_size;					}
+												set{	m_map_name_size		= Math.Max(MAP_NAME_SIZE_MIN, Math.Min(MAP_NAME_SIZE_MAX, value));	}}
+		public int map_name_zoom{				get{	return m_map_name_zoom;					}
+												set{	m_map_name_zoom		= Math.Max(0, Math.Min(100, value));	}}
+		public bool map_name_bold{				get{	return m_map_name_bold;					}
+												set{	m_map_name_bold		= value;			}}
 
 		// 표시항목
 		public DrawSettingWebIcons draw_setting_web_icons{		get{	return m_draw_setting_web_icons;	}
@@ -545,7 +563,8 @@ namespace gvtrademap_cs
 			is_share_routes				= false;
 			capture_interval			= CaptureIntervalIndex.Per1000ms;
 			connect_web_icon			= false;
-			compatible_windows_rclick	= false;
+			compatible_windows_rclick	= true;
+			is_shown_first_guide		= false;
 			this.tude_interval			= TudeInterval.OnlyPoints;
 			use_mixed_map				= true;
 			window_top_most				= false;
@@ -562,6 +581,10 @@ namespace gvtrademap_cs
 			draw_favorite_sea_routes_alpha_popup	= false;
 			debug_flag_show_potision	= false;
 			enable_dpi_scaling		  = true;
+			map_name_font				= "";
+			map_name_size				= nameTexture.DEFAULT_SIZE;
+			map_name_zoom				= 50;
+			map_name_bold				= true;
 
 			// 표시 관계
 			select_info					= "";		// 선택없음
@@ -708,6 +731,7 @@ namespace gvtrademap_cs
 			s.draw_web_icons			= draw_web_icons;
 			s.use_mixed_map				= use_mixed_map;
 			s.window_top_most			= window_top_most;
+			s.is_shown_first_guide		= is_shown_first_guide;
 			s.enable_line_antialias		= enable_line_antialias;
 			s.enable_sea_routes_aplha	= enable_sea_routes_aplha;
 
@@ -728,6 +752,10 @@ namespace gvtrademap_cs
 			s.draw_favorite_sea_routes_alpha_popup	= draw_favorite_sea_routes_alpha_popup;
 			s.debug_flag_show_potision	= debug_flag_show_potision;
 			s.enable_dpi_scaling		= enable_dpi_scaling;
+			s.map_name_font				= map_name_font;
+			s.map_name_size				= map_name_size;
+			s.map_name_zoom				= map_name_zoom;
+			s.map_name_bold				= map_name_bold;
 
 			// 리퀘스트는 전부 취소
 			s.CancelAllRequests();
@@ -740,7 +768,10 @@ namespace gvtrademap_cs
 			if((this.map != s.map)
 				||(this.map_icon != s.map_icon)
 				||(this.map_draw_names != s.map_draw_names)
-				||(this.is_mixed_info_names != s.is_mixed_info_names) ){
+				||(this.is_mixed_info_names != s.is_mixed_info_names)
+				||(this.map_name_font != s.map_name_font)
+				||(this.map_name_size != s.map_name_size)
+				||(this.map_name_bold != s.map_name_bold) ){
 				// 다시 합성할 필요 있음
 				req		= true;
 			}
@@ -808,6 +839,7 @@ namespace gvtrademap_cs
 			draw_web_icons				= s.draw_web_icons;
 			use_mixed_map				= s.use_mixed_map;
 			window_top_most				= s.window_top_most;
+			is_shown_first_guide		= s.is_shown_first_guide;
 			enable_line_antialias		= s.enable_line_antialias;
 			enable_sea_routes_aplha		= s.enable_sea_routes_aplha;
 
@@ -828,6 +860,10 @@ namespace gvtrademap_cs
 			this.draw_favorite_sea_routes_alpha_popup	= s.draw_favorite_sea_routes_alpha_popup;
 			this.debug_flag_show_potision	= s.debug_flag_show_potision;
 			this.enable_dpi_scaling		 = s.enable_dpi_scaling;
+			this.map_name_font				= s.map_name_font;
+			this.map_name_size				= s.map_name_size;
+			this.map_name_zoom				= s.map_name_zoom;
+			this.map_name_bold				= s.map_name_bold;
 
 			// 리퀘스트는 전부 취소
 			CancelAllRequests();
@@ -895,6 +931,7 @@ namespace gvtrademap_cs
 			this.tude_interval		= TudeInterval.None + p.GetProfile("dialog", "tude_interval",	(int)this.tude_interval);
 			use_mixed_map			= p.GetProfile("dialog", "use_mixed_map",	use_mixed_map);
 			window_top_most			= p.GetProfile("dialog", "window_top_most",	window_top_most);
+			is_shown_first_guide	= p.GetProfile("dialog", "is_shown_first_guide",	is_shown_first_guide);
 			enable_line_antialias	= p.GetProfile("dialog", "enable_line_antialias",	enable_line_antialias);
 			enable_sea_routes_aplha	= p.GetProfile("dialog", "enable_sea_routes_aplha",	enable_sea_routes_aplha);
 			this.ss_format			= SSFormat.Bmp + p.GetProfile("dialog", "ss_format",	(int)this.ss_format);
@@ -908,6 +945,10 @@ namespace gvtrademap_cs
 			draw_favorite_sea_routes_alpha_popup	= p.GetProfile("dialog", "draw_favorite_sea_routes_alpha_popup",	draw_favorite_sea_routes_alpha_popup);
 			debug_flag_show_potision	= p.GetProfile("dialog", "debug_flag_show_potision",	debug_flag_show_potision);
 			enable_dpi_scaling		  = p.GetProfile("dialog", "enable_dpi_scaling", enable_dpi_scaling);
+			map_name_font			= p.GetProfile("dialog", "map_name_font",		map_name_font);
+			map_name_size			= p.GetProfile("dialog", "map_name_size",		map_name_size);
+			map_name_zoom			= p.GetProfile("dialog", "map_name_zoom",		map_name_zoom);
+			map_name_bold			= p.GetProfile("dialog", "map_name_bold",		map_name_bold);
 
 			// 표시 관계
 			m_select_info			= p.GetProfile("map", "select_info",		m_select_info);
@@ -1006,6 +1047,7 @@ namespace gvtrademap_cs
 			p.SetProfile("dialog", "tude_interval",			(int)this.tude_interval);
 			p.SetProfile("dialog", "use_mixed_map",			use_mixed_map);
 			p.SetProfile("dialog", "window_top_most",			window_top_most);
+			p.SetProfile("dialog", "is_shown_first_guide",		is_shown_first_guide);
 			p.SetProfile("dialog", "enable_line_antialias",	enable_line_antialias);
 			p.SetProfile("dialog", "enable_sea_routes_aplha",	enable_sea_routes_aplha);
 			p.SetProfile("dialog", "ss_format",				(int)this.ss_format);
@@ -1019,6 +1061,10 @@ namespace gvtrademap_cs
 			p.SetProfile("dialog", "draw_favorite_sea_routes_alpha_popup",	draw_favorite_sea_routes_alpha_popup);
 			p.SetProfile("dialog", "debug_flag_show_potision",	debug_flag_show_potision);
 			p.SetProfile("dialog", "enable_dpi_scaling", enable_dpi_scaling);
+			p.SetProfile("dialog", "map_name_font",				map_name_font);
+			p.SetProfile("dialog", "map_name_size",				map_name_size);
+			p.SetProfile("dialog", "map_name_zoom",				map_name_zoom);
+			p.SetProfile("dialog", "map_name_bold",				map_name_bold);
 
 			// 표시 관계
 			p.SetProfile("map", "select_info",				m_select_info);

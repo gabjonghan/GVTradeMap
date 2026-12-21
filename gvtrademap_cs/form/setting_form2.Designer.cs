@@ -40,6 +40,14 @@
 			this.comboBox5 = new System.Windows.Forms.ComboBox();
 			this.groupBox4 = new System.Windows.Forms.GroupBox();
 			this.checkBox8 = new System.Windows.Forms.CheckBox();
+			this.groupBoxName = new System.Windows.Forms.GroupBox();
+			this.labelNameFont = new System.Windows.Forms.Label();
+			this.comboBoxNameFont = new System.Windows.Forms.ComboBox();
+			this.labelNameSize = new System.Windows.Forms.Label();
+			this.numericNameSize = new System.Windows.Forms.NumericUpDown();
+			this.labelNameZoom = new System.Windows.Forms.Label();
+			this.numericNameZoom = new System.Windows.Forms.NumericUpDown();
+			this.checkBoxNameBold = new System.Windows.Forms.CheckBox();
 			this.comboBox7 = new System.Windows.Forms.ComboBox();
 			this.comboBox6 = new System.Windows.Forms.ComboBox();
 			this.comboBox1 = new System.Windows.Forms.ComboBox();
@@ -311,6 +319,7 @@
 			// 
 			// groupBox1
 			// 
+			this.groupBox1.Controls.Add(this.groupBoxName);
 			this.groupBox1.Controls.Add(this.groupBox8);
 			this.groupBox1.Controls.Add(this.groupBox7);
 			this.groupBox1.Controls.Add(this.groupBox4);
@@ -321,6 +330,90 @@
 			this.groupBox1.TabIndex = 0;
 			this.groupBox1.TabStop = false;
 			this.groupBox1.Text = "기본 설정";
+			// 
+			// groupBoxName
+			// 
+			this.groupBoxName.Controls.Add(this.checkBoxNameBold);
+			this.groupBoxName.Controls.Add(this.numericNameZoom);
+			this.groupBoxName.Controls.Add(this.labelNameZoom);
+			this.groupBoxName.Controls.Add(this.numericNameSize);
+			this.groupBoxName.Controls.Add(this.labelNameSize);
+			this.groupBoxName.Controls.Add(this.comboBoxNameFont);
+			this.groupBoxName.Controls.Add(this.labelNameFont);
+			this.groupBoxName.Location = new System.Drawing.Point(250, 132);
+			this.groupBoxName.Name = "groupBoxName";
+			this.groupBoxName.Size = new System.Drawing.Size(200, 122);
+			this.groupBoxName.TabIndex = 20;
+			this.groupBoxName.TabStop = false;
+			this.groupBoxName.Text = "도시, 해역 이름";
+			// 
+			// labelNameFont
+			// 
+			this.labelNameFont.AutoSize = true;
+			this.labelNameFont.Location = new System.Drawing.Point(7, 22);
+			this.labelNameFont.Name = "labelNameFont";
+			this.labelNameFont.Size = new System.Drawing.Size(29, 12);
+			this.labelNameFont.TabIndex = 0;
+			this.labelNameFont.Text = "글꼴";
+			// 
+			// comboBoxNameFont
+			// 
+			this.comboBoxNameFont.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+			this.comboBoxNameFont.DropDownWidth = 260;
+			this.comboBoxNameFont.FormattingEnabled = true;
+			this.comboBoxNameFont.Location = new System.Drawing.Point(48, 18);
+			this.comboBoxNameFont.Name = "comboBoxNameFont";
+			this.comboBoxNameFont.Size = new System.Drawing.Size(144, 20);
+			this.comboBoxNameFont.TabIndex = 1;
+			// 
+			// labelNameSize
+			// 
+			this.labelNameSize.AutoSize = true;
+			this.labelNameSize.Location = new System.Drawing.Point(7, 48);
+			this.labelNameSize.Name = "labelNameSize";
+			this.labelNameSize.Size = new System.Drawing.Size(57, 12);
+			this.labelNameSize.TabIndex = 2;
+			this.labelNameSize.Text = "글자 크기";
+			// 
+			// numericNameSize
+			// 
+			this.numericNameSize.Location = new System.Drawing.Point(132, 44);
+			this.numericNameSize.Name = "numericNameSize";
+			this.numericNameSize.Size = new System.Drawing.Size(60, 21);
+			this.numericNameSize.TabIndex = 3;
+			this.numericNameSize.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+			// 
+			// labelNameZoom
+			// 
+			this.labelNameZoom.AutoSize = true;
+			this.labelNameZoom.Location = new System.Drawing.Point(7, 74);
+			this.labelNameZoom.Name = "labelNameZoom";
+			this.labelNameZoom.Size = new System.Drawing.Size(109, 12);
+			this.labelNameZoom.TabIndex = 4;
+			this.labelNameZoom.Text = "확대 따라가기(%)";
+			// 
+			// numericNameZoom
+			// 
+			this.numericNameZoom.Increment = new decimal(new int[] {
+            10,
+            0,
+            0,
+            0});
+			this.numericNameZoom.Location = new System.Drawing.Point(132, 70);
+			this.numericNameZoom.Name = "numericNameZoom";
+			this.numericNameZoom.Size = new System.Drawing.Size(60, 21);
+			this.numericNameZoom.TabIndex = 5;
+			this.numericNameZoom.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+			// 
+			// checkBoxNameBold
+			// 
+			this.checkBoxNameBold.AutoSize = true;
+			this.checkBoxNameBold.Location = new System.Drawing.Point(7, 98);
+			this.checkBoxNameBold.Name = "checkBoxNameBold";
+			this.checkBoxNameBold.Size = new System.Drawing.Size(48, 16);
+			this.checkBoxNameBold.TabIndex = 6;
+			this.checkBoxNameBold.Text = "굵게";
+			this.checkBoxNameBold.UseVisualStyleBackColor = true;
 			// 
 			// groupBox8
 			// 
@@ -1990,6 +2083,14 @@
 		private System.Windows.Forms.CheckBox checkBox4;
 		private System.Windows.Forms.CheckBox checkBox7;
 		private System.Windows.Forms.CheckBox checkBox15;
+		private System.Windows.Forms.GroupBox groupBoxName;
+		private System.Windows.Forms.Label labelNameFont;
+		private System.Windows.Forms.ComboBox comboBoxNameFont;
+		private System.Windows.Forms.Label labelNameSize;
+		private System.Windows.Forms.NumericUpDown numericNameSize;
+		private System.Windows.Forms.Label labelNameZoom;
+		private System.Windows.Forms.NumericUpDown numericNameZoom;
+		private System.Windows.Forms.CheckBox checkBoxNameBold;
 		private System.Windows.Forms.CheckBox checkBox208;
 	}
 }

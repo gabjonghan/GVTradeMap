@@ -781,9 +781,14 @@ namespace Utility
 		/// <returns>배율</returns>
 		static public float GetDpiRatio()
 		{
-			using(Graphics g = Graphics.FromHwnd(IntPtr.Zero)){
-				return g.DpiX / 96.0f;
+			// 매 프레임 여러 번 불리므로 한 번만 조사한다. 이 값은 로그온 중에는 바뀌지 않는다
+			if(m_dpi_ratio <= 0){
+				using(Graphics g = Graphics.FromHwnd(IntPtr.Zero)){
+					m_dpi_ratio	= g.DpiX / 96.0f;
+				}
 			}
+			return m_dpi_ratio;
 		}
+		static private float	m_dpi_ratio	= 0;
 	}
 }
