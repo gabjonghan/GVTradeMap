@@ -596,6 +596,7 @@ namespace gvo_base
 			private TypeGroup2				m_type_group2;			// 所持품카테고리
 			private bool					m_is_combat_item;		// 육상전 아이템일 때 true
 			private bool					m_is_registered;		// dhoSQL 에 있는 아이템이면 true. false 는 임시 번역 등 미등록
+			private bool					m_has_status;			// 상태 열이 있는 형식이면 true. 옛 형식의 번호는 조이의 페이지 번호가 아니다
 
 			/*-------------------------------------------------------------------------
 			 
@@ -609,7 +610,7 @@ namespace gvo_base
 			public bool IsShip{				get{	return m_type_group == TypeGroup.Ship;	}}
 			// 대항해시대 조이에 이 아이템의 페이지가 있으면 true
 			// 등록 행의 번호는 dhoSQL 의 번호이고, 조이의 페이지 번호와 같다
-			public bool HasItemPage{		get{	return m_is_registered && (m_id > 0);	}}
+			public bool HasItemPage{		get{	return m_has_status && m_is_registered && (m_id > 0);	}}
 			public bool IsSkill{			get{
 													if(Type == "모험스킬")	return true;
 													if(Type == "교역스킬")	return true;
@@ -651,6 +652,7 @@ namespace gvo_base
 					if((status == "등록") || (status == "미등록")){
 						if(tmp.Length < 5)	return false;
 						m_is_registered	= (status == "등록");
+						m_has_status	= true;
 						col				= 2;
 					}
 					m_id			= Useful.ToInt32(tmp[0].Trim(), 0);

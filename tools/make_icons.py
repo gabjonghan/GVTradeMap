@@ -1083,7 +1083,7 @@ def build():
         put(str(n), n * 8, 232, t.done())
 
     # 메모
-    memo = [('상어', i_shark), ('화재', i_fire), ('해초', i_seaweed), ('자기장 이상', i_compass), ('사이렌', i_siren),
+    memo = [('상어', i_shark), ('화재', i_fire), ('해초', i_seaweed), ('사이렌', i_siren), ('자기장 이상', i_compass),
             ('어장', i_hook), ('개복치', i_sunfish),
             ('자유 선택 1', i_mappin((50, 50, 58, 255), WHITE)), ('자유 선택 2', i_mappin((250, 250, 250, 255), INK)),
             ('자유 선택 3', i_mappin(ORANGE, WHITE)), ('자유 선택 4', i_mappin(GREEN, WHITE))]

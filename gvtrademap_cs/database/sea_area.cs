@@ -276,6 +276,7 @@ namespace gvtrademap_cs {
 		// 늘 안전한 해역(유럽 근해). 변동하지 않으므로 설정 창과 저장 대상인 m_groups 에는 넣지 않고 그리기만 한다
 		// 범위는 tools/make_safe_mask.py 가 만든 마스크 그림에서 얻는다
 		private sea_area_once m_always_safe;
+		private bool m_is_always_safe_created;		// 마스크에서 텍스쳐를 만들었으면 true
 		private color_type m_color_type;
 
 		private int m_progress_max;
@@ -654,6 +655,7 @@ namespace gvtrademap_cs {
 					Marshal.Copy(bmpdata.Scan0, image, 0, image.Length);
 					bitmap.UnlockBits(bmpdata);
 					m_always_safe.CreateFromMask(m_lib.device, ref image, size, stride);
+					m_is_always_safe_created = true;
 				}
 			} catch {
 			}
@@ -690,7 +692,8 @@ namespace gvtrademap_cs {
 		 그리기
 		---------------------------------------------------------------------------*/
 		private void draw_proc(Vector2 offset, LoopXImage image) {
-			m_always_safe.Draw(offset, image, m_alpha, m_alpha2, m_color_type);
+			// 마스크를 읽지 못했으면 그리지 않는다. 그리면 범위 사각형 전체(육지와 흑해까지)가 칠해진다
+			if (m_is_always_safe_created) m_always_safe.Draw(offset, image, m_alpha, m_alpha2, m_color_type);
 			foreach (sea_area_once d in m_groups) {
 				// debug
 				//				d.Type	= sea_area_once.sea_type.lawless;

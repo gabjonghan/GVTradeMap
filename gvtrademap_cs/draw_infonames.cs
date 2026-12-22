@@ -527,6 +527,8 @@ namespace gvtrademap_cs {
 			info = null;
 			float scale = m_lib.loop_image.ImageScale;
 			if (!m_is_placed || (m_placed_scale != scale)) return false;
+			// 아이콘을 그리지 않는 설정에서는 이름이 빠진 도시를 누를 곳이 없다. 좌표로 찾게 한다
+			if (m_lib.setting.map_icon == MapIcon.Hide) return false;
 
 			float dpi = m_placed_dpi;
 			float loop_width = m_lib.loop_image.ImageSize.X * scale;
@@ -756,7 +758,9 @@ namespace gvtrademap_cs {
 		 아이콘의 오른쪽이나 왼쪽에서 비스듬히 뻗게 한다
 		 겹침은 기운 글자를 따라 늘어놓은 작은 사각형들로 판정한다
 		---------------------------------------------------------------------------*/
-		static private readonly float[] TILT_ANGLES = new float[] { -25, 25, -45, 45, -65, 65 };
+		// 25° 만 쓴다. 더 가파른 각도(45°, 65°)는 글자의 첫 칸이 제 기호와 겹친 것으로 판정돼 한 번도 쓰인 적이 없고,
+		// 지금의 배치는 그 상태에서 눈으로 맞춘 것이라 그대로 둔다(사용자 결정 2026-12). 가파른 이름은 읽기도 어렵다
+		static private readonly float[] TILT_ANGLES = new float[] { -25, 25 };
 		private bool place_tilted(placer p, gv_sprite_batch batch, int index, Vector2 pos, d3d_sprite_rects.rect name,
 									RectangleF icon, float x, float y, float w, float h, float gap_x, float space, int far) {
 			float cy = icon.Top + icon.Height / 2;

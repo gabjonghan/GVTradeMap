@@ -2472,14 +2472,20 @@ namespace gvtrademap_cs {
 		private Point m_find_offset;
 		private Point m_sea_routes_offset;
 
-		private Point get_dialog_offset(Point location) {
+		// 기준점. 기억할 때와 띄울 때 같은 점을 써야 한다(최대화 중에는 Location 과 RestoreBounds 가 다르다)
+		private Point get_dialog_origin() {
 			Point origin = (this.WindowState == FormWindowState.Normal) ? this.Location : this.RestoreBounds.Location;
 			// 설정을 읽은 직후에는 창이 아직 그 자리에 없을 수 있다
 			if (!this.Visible) origin = m_lib.setting.window_location;
+			return origin;
+		}
+		private Point get_dialog_offset(Point location) {
+			Point origin = get_dialog_origin();
 			return new Point(location.X - origin.X, location.Y - origin.Y);
 		}
 		private void place_dialog(Form dlg, Point offset) {
-			Point pos = new Point(this.Location.X + offset.X, this.Location.Y + offset.Y);
+			Point origin = get_dialog_origin();
+			Point pos = new Point(origin.X + offset.X, origin.Y + offset.Y);
 
 			// 메인 창이 있는 화면을 벗어나지 않게 한다
 			Rectangle area = Screen.FromControl(this).WorkingArea;
