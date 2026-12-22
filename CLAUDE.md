@@ -28,7 +28,7 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
 - 배포본은 exe 하나가 아니라 `gvtrademap_cs.exe` + DLL 폴더다(ILMerge 는 2026-12 에 없앴다). `python tools/build_run.py <빈 폴더> --release` 가 최적화 빌드와 zip 을 만든다. 이때 데이터 파일은 csproj 의 `CopyToOutputDirectory` 항목만 넣으므로, 런타임에 읽는 파일을 추가하면 csproj 에도 넣을 것(옵션 없는 빌드는 폴더째 복사해서 빠진 것이 드러나지 않는다).
 - 아이콘 그림은 png 다(`map/gv_pics20.png`, `library_cs/directx/image/systemfont_8x16_ui_gothic.png`). dds 를 받으면 `tools/dds_to_png.py` 로 바꾼다.
 - 단위 테스트는 `tests/render_tests`(프레임워크 없음). `python tools/build_run.py <출력 폴더> --tests` 로 빌드·실행하며 종료 코드가 실패 수다. 나머지는 실제 실행과 아래 화면 비교로 확인한다.
-- 화면 비교: `pwsh tools/smoke/scenes.ps1 -App <build_run 출력> -Out <폴더>` 가 정해진 장면 14개와 프레임 시간을 찍고, `python tools/smoke/compare.py tools/smoke/baseline <폴더> --strict --check-seam --out <폴더>` 가 기준 화면과 비교한다(Pillow 필요). 마우스·키보드 입력을 쓰지 않으므로 사용자가 PC 를 쓰는 중에도 돌릴 수 있다. 화면 배율 150% 에서만 돌고, 교역MAP 이 이미 떠 있으면 중단한다. 앱의 `--perf-log`, `--fixed-time`, `--ignore-mouse` 인자(`Utility.smoke_option`)는 이 검증 전용이다. 장소·품목 데이터를 바꾸면 기준 화면도 다시 찍어 함께 커밋한다.
+- 화면 비교: `pwsh tools/smoke/scenes.ps1 -App <build_run 출력> -Out <폴더>` 가 정해진 장면 16개와 프레임 시간을 찍고, `python tools/smoke/compare.py tools/smoke/baseline <폴더> --strict --check-seam --out <폴더>` 가 기준 화면과 비교한다(Pillow 필요). 마우스·키보드 입력을 쓰지 않으므로 사용자가 PC 를 쓰는 중에도 돌릴 수 있다. 화면 배율 150% 에서만 돌고, 교역MAP 이 이미 떠 있으면 중단한다. 앱의 `--perf-log`, `--fixed-time`, `--ignore-mouse` 인자(`Utility.smoke_option`)는 이 검증 전용이다. 장소·품목 데이터를 바꾸면 기준 화면도 다시 찍어 함께 커밋한다.
 - 실행 확인 시 주의: 입력은 자체 루프로 처리되어 합성 클릭(`orca computer click`)은 메뉴를 띄우지 못한다. 실제 입력(`mouse_event`)을 쓴다. 지도 메뉴는 기본 설정에서 **우클릭**이다(`compatible_windows_rclick`, 2026-12 에 기본값을 바꿨다. 끄면 Ctrl+우클릭). 게임 화면 캡처(좌표·일수·나침반 인식, 배 그리기)는 `tools/smoke/fake_game.ps1` 이 띄우는 가짜 게임 창으로 시험한다(scenes.ps1 의 `ship` 장면). 실제 게임의 글꼴·화면 배율과 맞는지는 게임이 있어야 확인된다. 실제 입력은 맨 앞 창으로 가므로 사용자가 PC 를 쓰는 중이면 다른 창에 들어갈 수 있다. 입력 전에 앱이 맨 앞인지 확인할 것.
 
 ## 아키텍처
@@ -69,6 +69,7 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
 ### 데이터 파일
 
 `gvtrademap_cs/database/`의 파일들은 출력 폴더로 복사되며 런타임에 읽힌다. 경로 상수는 전부 `def.cs`에 모여 있다.
+- `place_links.txt` — 장소 사이의 육로 연결(위 "장소 연결선" 참고)
 - `worldinfos.xml` — 도시/해역 마스터(좌표, 이름 오프셋, 각도, 국가, 주점 플래그 등)
 - `cityinfos.xml` — 도시별 교역품/가격, `item_db.txt` — CSV(`id,상태,분류,이름,설명`, UTF-8 BOM), `itemtype_db.xml`, `ShipParts.xml`, `webicons.txt`, `domaininfo.xml`
 - 데이터 간 이름 일치가 기능의 전제다: `cityinfos.xml`·`itemtype_db.xml`·`ShipParts.xml` 의 아이템명은 `item_db.txt` 의 이름으로 조회된다(`ItemDatabase.Find` — 정확 일치 → `m_ajust_name_list` → 띄어쓰기·괄호·♂♀ 무시 비교). 이름을 고칠 때는 `item_db.txt` 표기를 기준으로 할 것. `item_db.txt` 의 분류명(3열, 옛 형식은 2열)은 `gvo_item_database.cs` 의 switch 와 1:1이므로 바꾸면 카테고리 판정이 깨진다.
@@ -114,6 +115,7 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
 - **이름과 기호의 겹침**: 도시 이름은 아이콘 바로 옆에 바짝 붙여 둔다(간격은 화면 배율 픽셀). 빈 자리 가운데서도 다른 도시의 기호가 가까이에 없는 자리를 먼저 고른다(두 기호 사이에 낀 이름은 어느 쪽 것인지 알 수 없다). 작은 도시의 이름은 다른 도시의 기호를 덮지 않고 숨긴다. 바로 놓을 자리가 없으면 옆에서 기울이고(`place_tilted` 의 far 0), 그것도 안 되면 멀리 보내지 않고 다른 아이콘을 덮는다(상륙지의 점 먼저, 없으면 다른 도시 기호. 사용자 결정 2026-12: 이름이 멀어지는 것보다 겹치는 편이 낫다). 확대해도 글자는 설정 크기의 1.5 배까지만 커진다(`draw_infonames.NAME_ZOOM_MAX`).
 - **이름의 크기와 기울임**: 이름은 등급에 따라 작게 쓴다(`nameTexture.GetSizeRatio`: 해역·본거지·조합 도시 100%(셋은 같은 크기, 사용자 결정. 가장 큰 것이 설정 크기 그대로다) > 도시 88% > 보급항·상륙지 80%. 기본 글자 높이는 12). 도시 이름은 바로 놓을 자리가 없으면 아이콘 옆에서 기울여 놓는다(`place_tilted`, 25°·45°·65°). 아이콘 바로 옆에서만 기울이고 떨어뜨려 놓지 않는다(다른 도시의 이름으로 보인다). 기운 이름이 다른 도시의 기호 곁을 지나도 안 된다. 자리가 없으면 그리지 않는다. 본거지와 상륙지는 기울이지 않는다.
 - **지도에서 누르기·툴팁의 판정**: 화면에서 누른 자리는 `GvoWorldInfo.FindInfoAt` 으로 찾는다. 그려진 아이콘과 이름 위에서만 잡히고(`draw_infonames.HitTest`. 자리를 정할 때 범위를 기록한다), 겹치면 아이콘이 먼저, 가운데가 가까운 것이 잡힌다. 좌표만으로 찾는 `FindInfo(Point)`(지도 픽셀 ±10)는 도시가 모인 곳에서 사각형이 서로 겹치므로 화면 입력에는 쓰지 않는다(암스테르담이 로테르담·헤르데르를 가렸다). 숨겨진 이름은 누를 수 없지만 아이콘은 누를 수 있다.
+- **장소 연결선**: 도시 → 교외 → 2차 필드, 상륙지 → 2차 필드처럼 걸어서 들어가는 곳은 실선, 도시 사이의 육로(마르세이유-파리, 보스턴-오마하 등)는 점선으로 잇는다(`draw_infonames.draw_links_proc`. 아이콘 밑에 깔리게 먼저 그리고, 양쪽 아이콘이 모두 보이는 배율에서만 그린다). 자료는 `database/place_links.txt` 이고 `python tools/make_links.py <dhoDatabase.sqlite3>` 가 dhoSQL 의 `field.entrance` 와 `city."입구"` 에서 만든다(손으로 고치지 말 것. dhoSQL 에 없고 지도 그림에만 있는 길은 스크립트의 `EXTRA`). 표시 메뉴의 "장소 연결선"(`draw_place_links`)으로 켜고 끄며, 툴팁에 "들어가는 곳 / 이어진 곳"으로도 나온다. 대상(카라반)·운하는 자료가 없어 그리지 않는다. 점선은 `d3d_line.Dash`.
 - **스프라이트 배율**: 가로와 세로 배율이 다르면 `ArgumentException` 이 난다(`DrawAtlas` 가 지원하지 않음).
 - **창 배경을 지우지 않는다**: 메인 창의 `OnPaintBackground` 를 되살리면 다시 그릴 때마다 회색으로 깜빡인다.
 - **버전 문자열**: 릴리스 시 `def.VERSION`(정수)과 `def.WINDOW_TITLE`, 저장소 루트 `version.dat`(1행째 = 새 VERSION, 2행째 이후 = 업데이트 내용)을 함께 갱신한다. `version.dat` 은 master 에 올라가야 사용자에게 보인다.

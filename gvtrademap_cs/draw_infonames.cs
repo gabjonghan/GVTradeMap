@@ -196,6 +196,8 @@ namespace gvtrademap_cs {
 			update();
 
 			m_lib.device.SetDepthTest(false);
+			// 연결선은 아이콘 밑에 깔리게 먼저 그린다
+			if (m_lib.setting.draw_place_links) m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_links_proc), 256);
 			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_cityicon_proc), 64);
 			if (m_lib.setting.map_draw_names != MapDrawNames.Hide) {
 				m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_landname_proc), get_name_margin());
@@ -285,6 +287,63 @@ namespace gvtrademap_cs {
 			// 큰 아이콘은 모두 그리는 배율부터
 			bool is_big = (icon == MapIcon.Big) && (image.ImageScale >= SCALE_ALL);
 			draw_icons(is_big ? m_icons1 : m_icons2, offset, image, count);
+		}
+
+		/*-------------------------------------------------------------------------
+		 장소 사이의 연결선
+		 양쪽 아이콘이 모두 그려지는 배율에서만 그린다
+		 걸어서 들어가는 곳은 실선, 도시 사이의 육로는 점선. 다른 아이콘처럼 흰 테두리를 두른다
+		---------------------------------------------------------------------------*/
+		private const int LINK_COLOR = unchecked((int)0xFF9C5A1E);
+		private const int LINK_HALO_COLOR = unchecked((int)0xD0FFFFFF);
+		private Dictionary<GvoWorldInfo.Info, int> m_kinds;
+		private int get_kind(GvoWorldInfo.Info i) {
+			if (m_kinds == null) {
+				m_kinds = new Dictionary<GvoWorldInfo.Info, int>();
+				hittest_list[] lists = new hittest_list[] { m_world.Cities, m_world.Shores, m_world.NoSeas };
+				for (int kind = 0; kind < lists.Length; kind++) {
+					foreach (GvoWorldInfo.Info info in lists[kind]) m_kinds[info] = kind;
+				}
+			}
+			int result;
+			return m_kinds.TryGetValue(i, out result) ? result : 2;
+		}
+		private void draw_links_proc(Vector2 offset, LoopXImage image) {
+			float scale = image.ImageScale;
+			float dpi = GetDpiScaleRatio();
+			d3d_line line = m_lib.device.line;
+			float old_width = line.Width;
+			bool old_antialias = line.Antialias;
+			line.Antialias = true;
+
+			float width = (float)Math.Max(1.5, 1.5 * dpi);
+			float[] dash = new float[] { 4 * dpi, 3 * dpi };
+			// 흰 테두리를 모두 그린 뒤 선을 그린다. 선이 만나는 곳에서 테두리가 선을 끊지 않는다
+			for (int pass = 0; pass < 2; pass++) {
+				foreach (GvoWorldInfo.Link link in m_world.Links) {
+					if (get_draw_icon(link.from, get_kind(link.from), scale) == null) continue;
+					if (get_draw_icon(link.to, get_kind(link.to), scale) == null) continue;
+
+					Vector2 a = transform.ToVector2(link.from.position);
+					Vector2 b = transform.ToVector2(link.to.position);
+					// 지도 이음매를 건너는 연결은 가까운 쪽으로 잇는다
+					if (b.X - a.X > image.ImageSize.X / 2) b.X -= image.ImageSize.X;
+					if (a.X - b.X > image.ImageSize.X / 2) b.X += image.ImageSize.X;
+					Vector2[] points = new Vector2[] { image.GlobalPos2LocalPos(a, offset), image.GlobalPos2LocalPos(b, offset) };
+
+					line.Dash = link.is_road ? dash : null;
+					if (pass == 0) {
+						line.Width = width + 2 * dpi;
+						line.Draw(points, LINK_HALO_COLOR);
+					} else {
+						line.Width = width;
+						line.Draw(points, LINK_COLOR);
+					}
+				}
+			}
+			line.Dash = null;
+			line.Width = old_width;
+			line.Antialias = old_antialias;
 		}
 
 		// 도시의 것만 그린다. 묶음의 앞쪽이 도시다

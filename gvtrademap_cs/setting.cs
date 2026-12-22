@@ -175,6 +175,7 @@ namespace gvtrademap_cs
 		private bool					m_draw_sea_routes;			// 항로도그리기
 		private int						m_draw_popup_day_interval;	// 말풍선표시간격
 		private bool					m_draw_accident;			// 재해그리기
+		private bool					m_draw_place_links;			// 장소 사이의 연결선 그리기
 		private bool					m_center_myship;			// 본인 배 중심으로 그리기
 		private bool					m_draw_myship_angle;		// 예상선그리기
 		private bool					m_draw_web_icons;			// @Web아이콘그리기
@@ -307,6 +308,8 @@ namespace gvtrademap_cs
 													}
 												}
 											}
+		public bool	draw_place_links{			get{	return m_draw_place_links;				}
+												set{	m_draw_place_links	= value;			}}
 		public bool	draw_accident{				get{	return m_draw_accident;					}
 												set{	m_draw_accident		= value;			}}
 		public bool	center_myship{				get{	return m_center_myship;					}
@@ -546,6 +549,7 @@ namespace gvtrademap_cs
 			draw_sea_routes				= true;
 			draw_popup_day_interval		= 5;		// 5일
 			draw_accident				= false;
+			draw_place_links			= true;
 			center_myship				= false;
 			draw_myship_angle			= true;
 
@@ -686,6 +690,7 @@ namespace gvtrademap_cs
 			s.draw_sea_routes			= draw_sea_routes;
 			s.draw_popup_day_interval	= draw_popup_day_interval;
 			s.draw_accident				= draw_accident;
+			s.draw_place_links			= draw_place_links;
 			s.center_myship				= center_myship;
 			s.draw_myship_angle			= draw_myship_angle;
 
@@ -797,6 +802,7 @@ namespace gvtrademap_cs
 			draw_sea_routes				= s.draw_sea_routes;
 			draw_popup_day_interval		= s.draw_popup_day_interval;
 			draw_accident				= s.draw_accident;
+			draw_place_links			= s.draw_place_links;
 			center_myship				= s.center_myship;
 			draw_myship_angle			= s.draw_myship_angle;
 
@@ -911,6 +917,7 @@ namespace gvtrademap_cs
 			draw_sea_routes			= p.GetProfile("icon", "draw_sea_routes",			draw_sea_routes);
 			draw_popup_day_interval	= p.GetProfile("icon", "draw_popup_day_interval",	draw_popup_day_interval);
 			draw_accident			= p.GetProfile("icon", "draw_accident",				draw_accident);
+			draw_place_links		= p.GetProfile("icon", "draw_place_links",			draw_place_links);
 			center_myship			= p.GetProfile("icon", "center_myship",				center_myship);
 			draw_myship_angle		= p.GetProfile("icon", "draw_myship_angle",			draw_myship_angle);
 			draw_web_icons			= p.GetProfile("icon", "draw_web_icons",			draw_web_icons);
@@ -1030,6 +1037,7 @@ namespace gvtrademap_cs
 			p.SetProfile("icon", "draw_sea_routes",			draw_sea_routes);
 			p.SetProfile("icon", "draw_popup_day_interval",	draw_popup_day_interval);
 			p.SetProfile("icon", "draw_accident",				draw_accident);
+			p.SetProfile("icon", "draw_place_links",			draw_place_links);
 			p.SetProfile("icon", "center_myship",				center_myship);
 			p.SetProfile("icon", "draw_myship_angle",			draw_myship_angle);
 			p.SetProfile("icon", "draw_web_icons",			draw_web_icons);

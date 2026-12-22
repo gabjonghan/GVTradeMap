@@ -26,6 +26,7 @@ namespace directx
 
 		public float Width{			get;	set;	}
 		public bool Antialias{		get;	set;	}
+		public float[] Dash{		get;	set;	}		// 점선이면 선과 틈의 길이(픽셀). 실선이면 null
 
 		internal d3d_line(d3d_device device)
 		{
@@ -50,7 +51,7 @@ namespace directx
 				for(int i=1; i<points.Length; i++){
 					builder.LineTo(points[i].X + 0.5f, points[i].Y + 0.5f);
 				}
-				m_device.draw_path(builder.Detach(), Width, Antialias, color);
+				m_device.draw_path(builder.Detach(), Width, Antialias, color, Dash);
 			}
 		}
 	}

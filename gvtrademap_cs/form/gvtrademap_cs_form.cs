@@ -1648,6 +1648,10 @@ namespace gvtrademap_cs {
 
 			add_display_check(items, "재해", KeyFunction.setting_window_button_06, delegate { return s.draw_accident; });
 			add_display_check(items, "메모 아이콘", KeyFunction.setting_window_button_03, delegate { return s.draw_icons; });
+			add_display_toggle(items, "장소 연결선 (교외, 내륙)", delegate { return s.draw_place_links; }, delegate {
+				s.draw_place_links = !s.draw_place_links;
+				s.req_update_map.Request();		// 이름을 지도에 합성하는 설정이면 지도를 다시 만든다
+			});
 			add_display_check(items, "나침반 각도선, 진로 예상선", KeyFunction.setting_window_button_08, delegate { return s.draw_myship_angle; });
 			items.Add(new ToolStripSeparator());
 			add_display_check(items, "공유 중인 배 (설정 필요)", KeyFunction.setting_window_button_01, delegate { return s.draw_share_routes; });
@@ -1669,6 +1673,18 @@ namespace gvtrademap_cs {
 			item.Click += delegate {
 				m_is_keep_display_menu = true;
 				ExecFunction(function);
+				item.Checked = get_flag();
+			};
+			items.Add(item);
+		}
+		// 단축키 기능이 없는 표시 항목
+		private void add_display_toggle(ToolStripItemCollection items, string text, GetFlagHandler get_flag, MethodInvoker toggle) {
+			ToolStripMenuItem item = new ToolStripMenuItem(text);
+			item.Checked = get_flag();
+			item.Click += delegate {
+				m_is_keep_display_menu = true;
+				toggle();
+				m_lib.device.SetMustDrawFlag();
 				item.Checked = get_flag();
 			};
 			items.Add(item);

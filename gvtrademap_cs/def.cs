@@ -50,6 +50,7 @@ namespace gvtrademap_cs {
 		public const string INFO_FULLNAME = DB_PATH + "cityinfos.xml";
 		public const string ITEM_TYPE_DB = DB_PATH + "itemtype_db.xml";
 		public const string WORLDINFOS_FULLNAME = DB_PATH + "worldinfos.xml";
+		public const string PLACE_LINKS_FULLNAME = DB_PATH + "place_links.txt";		// 장소 사이의 육로 연결. tools/make_links.py 가 만든다
 		public const string SHIP_PARTS_FULLNAME = DB_PATH + "ShipParts.xml";
 		public const string NEW_DOMAINS_INDEX_FULLFNAME = DB_PATH + "domaininfo.xml";
 		public const string LOCAL_NEW_DOMAINS_INDEX_FULLFNAME = SEAROUTE_PATH + "domaininfo.xml";

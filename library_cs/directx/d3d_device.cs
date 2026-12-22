@@ -512,7 +512,7 @@ namespace directx
 		 굵기가 있는 선을 가장 앞에 그린다
 		 path 는 이 안에서 해제한다
 		---------------------------------------------------------------------------*/
-		internal void draw_path(SKPath path, float width, bool is_antialias, int color)
+		internal void draw_path(SKPath path, float width, bool is_antialias, int color, float[] dash = null)
 		{
 			add(0, canvas => {
 				m_paint.Reset();
@@ -520,7 +520,16 @@ namespace directx
 				m_paint.StrokeWidth	= width;
 				m_paint.IsAntialias	= is_antialias;
 				m_paint.Color		= new SKColor((uint)color);
-				canvas.DrawPath(path, m_paint);
+				if(dash != null){
+					// 점선. 선과 틈의 길이(픽셀)를 번갈아 적은 것
+					using(SKPathEffect effect = SKPathEffect.CreateDash(dash, 0)){
+						m_paint.PathEffect	= effect;
+						canvas.DrawPath(path, m_paint);
+						m_paint.PathEffect	= null;
+					}
+				}else{
+					canvas.DrawPath(path, m_paint);
+				}
 				path.Dispose();
 			});
 		}

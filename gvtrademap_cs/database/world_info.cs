@@ -461,6 +461,7 @@ namespace gvtrademap_cs {
 			// 아이템 분류 정보 읽기
 			m_item_type_db.Load();
 			load_items_xml(info_file_name);
+			load_links(def.PLACE_LINKS_FULLNAME);
 
 			// 서버와 국가를 반영함
 			SetServerAndCountry(GvoWorldInfo.Server.Polaris, GvoWorldInfo.Country.France);
@@ -555,6 +556,49 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		static public int GetTaxPrice(int price) {
 			return price + (int)(def.TAX * price);
+		}
+
+		/*-------------------------------------------------------------------------
+		 장소 사이의 육로 연결
+		 도시 → 교외 → 2차 필드처럼 걸어서 들어가는 곳과, 도시 사이의 육로
+		---------------------------------------------------------------------------*/
+		public class Link {
+			public Info from;
+			public Info to;
+			public bool is_road;		// 도시 사이의 육로면 true(점선으로 그린다)
+		}
+		private List<Link> m_links = new List<Link>();
+		public List<Link> Links { get { return m_links; } }
+
+		// 한 줄: 종류(path, road),들어가는 곳,장소
+		// 파일이 없거나 이름을 찾지 못하면 그 연결만 빠진다
+		private void load_links(string file_name) {
+			m_links.Clear();
+			foreach (Info i in m_world) i.ClearLinks();
+			try {
+				if (!File.Exists(file_name)) return;
+				foreach (string line in File.ReadAllLines(file_name, Encoding.UTF8)) {
+					if (line.StartsWith("//")) continue;
+					string[] split = line.Split(new char[] { ',' });
+					if (split.Length < 3) continue;
+					Link link = new Link();
+					link.from = FindInfo(split[1].Trim());
+					link.to = FindInfo(split[2].Trim());
+					link.is_road = split[0].Trim() == "road";
+					if ((link.from == null) || (link.to == null)) continue;
+					m_links.Add(link);
+					link.to.AddLinkFrom(link.from.Name);
+					link.from.AddLinkTo(link.to.Name);
+					if (link.is_road) {
+						// 도시 사이의 육로는 어느 쪽에서든 갈 수 있다
+						link.from.AddLinkFrom(link.to.Name);
+						link.to.AddLinkTo(link.from.Name);
+					}
+				}
+			} catch (Exception ex) {
+				Console.WriteLine("load_links()");
+				Console.WriteLine(ex.ToString());
+			}
 		}
 
 		private void load_info_xml(string file_name) {
@@ -871,6 +915,13 @@ namespace gvtrademap_cs {
 
 			// 툴팁
 			public string TooltipString { get { return __get_tool_tip_string(); } }
+
+			// 육로 연결(place_links.txt). 이름만 둔다. 툴팁에 쓴다
+			private List<string> m_link_from = new List<string>();	// 이곳으로 들어오는 곳
+			private List<string> m_link_to = new List<string>();	// 이곳에서 갈 수 있는 곳
+			internal void ClearLinks() { m_link_from.Clear(); m_link_to.Clear(); }
+			internal void AddLinkFrom(string name) { if (!m_link_from.Contains(name)) m_link_from.Add(name); }
+			internal void AddLinkTo(string name) { if (!m_link_to.Contains(name)) m_link_to.Add(name); }
 
 			/*-------------------------------------------------------------------------
 
@@ -1213,6 +1264,9 @@ namespace gvtrademap_cs {
 							tip += InfoTypeStr;
 							break;
 					}
+					// 육로 연결
+					if (m_link_from.Count > 0) tip += (tip.EndsWith("\n") ? "" : "\n") + "들어가는 곳:" + String.Join(", ", m_link_from.ToArray());
+					if (m_link_to.Count > 0) tip += (tip.EndsWith("\n") ? "" : "\n") + "이어진 곳:" + String.Join(", ", m_link_to.ToArray());
 					return tip;
 				}
 			}
