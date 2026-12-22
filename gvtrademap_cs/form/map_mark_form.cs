@@ -77,15 +77,15 @@ namespace gvtrademap_cs
 			toolTip1.SetToolTip(button9, "상어");
 			toolTip1.SetToolTip(button10, "화재");
 			toolTip1.SetToolTip(button11, "해초");
-			toolTip1.SetToolTip(button12, "사이렌");
-			toolTip1.SetToolTip(button13, "자기장 이상");
+			toolTip1.SetToolTip(button12, "자기장 이상");
+			toolTip1.SetToolTip(button13, "사이렌");
 			toolTip1.SetToolTip(button14, "어장");
 
 			toolTip1.SetToolTip(button15, "개복치");
-			toolTip1.SetToolTip(button16, "free");
-			toolTip1.SetToolTip(button17, "free");
-			toolTip1.SetToolTip(button18, "free");
-			toolTip1.SetToolTip(button19, "free");
+			toolTip1.SetToolTip(button16, "자유 선택 1");
+			toolTip1.SetToolTip(button17, "자유 선택 2");
+			toolTip1.SetToolTip(button18, "자유 선택 3");
+			toolTip1.SetToolTip(button19, "자유 선택 4");
 			toolTip1.SetToolTip(button20, "목적지");
 
 			toolTip1.SetToolTip(textBox1, "메모를 입력해 주십시오");

@@ -265,6 +265,16 @@ namespace gvtrademap_cs {
 		}
 
 		/*-------------------------------------------------------------------------
+		 그리기용 사각형을 다시 얻는다
+		 도시 기호의 크기를 바꾼 뒤에 부른다
+		---------------------------------------------------------------------------*/
+		public void RefreshDrawRects() {
+			foreach (Info i in m_world) {
+				if (i.InfoType != InfoType.Sea) i.UpdateDrawRects(m_lib, i.Name);
+			}
+		}
+
+		/*-------------------------------------------------------------------------
 		 GvoDomains, GvoItemTypeDatabase 등의 DB 와 링크
 		---------------------------------------------------------------------------*/
 		private void link_database() {
@@ -983,16 +993,17 @@ namespace gvtrademap_cs {
 							m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_capital);
 							break;
 						case GvoWorldInfo.CityType.City:
-							m_icon_rect = lib.icons.GetIcon((this.AllianceType == GvoWorldInfo.AllianceType.Territory) ? icons.icon_index.map_city_territory : icons.icon_index.map_city);
+							m_icon_rect = lib.icons.GetIcon(draw_infonames.is_big_city(this) ? icons.icon_index.map_city_territory : icons.icon_index.map_city);
 							break;
 						case GvoWorldInfo.CityType.CapitalIslam:
 							m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_capital_islam);
 							break;
 						case GvoWorldInfo.CityType.CityIslam:
-							m_icon_rect = lib.icons.GetIcon((this.AllianceType == GvoWorldInfo.AllianceType.Territory) ? icons.icon_index.map_city_islam_territory : icons.icon_index.map_city_islam);
+							m_icon_rect = lib.icons.GetIcon(draw_infonames.is_big_city(this) ? icons.icon_index.map_city_islam_territory : icons.icon_index.map_city_islam);
 							break;
 					}
-					m_small_icon_rect = lib.icons.GetIcon(icons.icon_index.map_red_rect);
+					// 지도를 줄였을 때도 같은 기호를 쓴다(등급을 어느 배율에서나 같은 모양으로 알아보게)
+					m_small_icon_rect = m_icon_rect;
 					//m_string_rect = lib.nameTexture.getRect(name);
 				} else {
 					switch (InfoType) {

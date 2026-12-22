@@ -41,6 +41,9 @@
 			this.groupBox4 = new System.Windows.Forms.GroupBox();
 			this.checkBox8 = new System.Windows.Forms.CheckBox();
 			this.groupBoxName = new System.Windows.Forms.GroupBox();
+			this.groupBoxCityIcon = new System.Windows.Forms.GroupBox();
+			this.labelCityIconSize = new System.Windows.Forms.Label();
+			this.numericCityIconSize = new System.Windows.Forms.NumericUpDown();
 			this.labelNameFont = new System.Windows.Forms.Label();
 			this.comboBoxNameFont = new System.Windows.Forms.ComboBox();
 			this.labelNameSize = new System.Windows.Forms.Label();
@@ -319,6 +322,7 @@
 			// 
 			// groupBox1
 			// 
+			this.groupBox1.Controls.Add(this.groupBoxCityIcon);
 			this.groupBox1.Controls.Add(this.groupBoxName);
 			this.groupBox1.Controls.Add(this.groupBox8);
 			this.groupBox1.Controls.Add(this.groupBox7);
@@ -346,6 +350,39 @@
 			this.groupBoxName.TabIndex = 20;
 			this.groupBoxName.TabStop = false;
 			this.groupBoxName.Text = "도시, 해역 이름";
+			// 
+			// groupBoxCityIcon
+			// 
+			this.groupBoxCityIcon.Controls.Add(this.numericCityIconSize);
+			this.groupBoxCityIcon.Controls.Add(this.labelCityIconSize);
+			this.groupBoxCityIcon.Location = new System.Drawing.Point(250, 257);
+			this.groupBoxCityIcon.Name = "groupBoxCityIcon";
+			this.groupBoxCityIcon.Size = new System.Drawing.Size(200, 46);
+			this.groupBoxCityIcon.TabIndex = 21;
+			this.groupBoxCityIcon.TabStop = false;
+			this.groupBoxCityIcon.Text = "도시 기호";
+			// 
+			// labelCityIconSize
+			// 
+			this.labelCityIconSize.AutoSize = true;
+			this.labelCityIconSize.Location = new System.Drawing.Point(7, 22);
+			this.labelCityIconSize.Name = "labelCityIconSize";
+			this.labelCityIconSize.Size = new System.Drawing.Size(51, 12);
+			this.labelCityIconSize.TabIndex = 0;
+			this.labelCityIconSize.Text = "크기(%)";
+			// 
+			// numericCityIconSize
+			// 
+			this.numericCityIconSize.Increment = new decimal(new int[] {
+            10,
+            0,
+            0,
+            0});
+			this.numericCityIconSize.Location = new System.Drawing.Point(132, 18);
+			this.numericCityIconSize.Name = "numericCityIconSize";
+			this.numericCityIconSize.Size = new System.Drawing.Size(60, 21);
+			this.numericCityIconSize.TabIndex = 1;
+			this.numericCityIconSize.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
 			// 
 			// labelNameFont
 			// 
@@ -2091,6 +2128,9 @@
 		private System.Windows.Forms.Label labelNameZoom;
 		private System.Windows.Forms.NumericUpDown numericNameZoom;
 		private System.Windows.Forms.CheckBox checkBoxNameBold;
+		private System.Windows.Forms.GroupBox groupBoxCityIcon;
+		private System.Windows.Forms.Label labelCityIconSize;
+		private System.Windows.Forms.NumericUpDown numericCityIconSize;
 		private System.Windows.Forms.CheckBox checkBox208;
 	}
 }

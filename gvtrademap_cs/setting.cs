@@ -216,6 +216,7 @@ namespace gvtrademap_cs
 		private bool					m_enable_dpi_scaling;	   // DPI 스케일링에 대응하는 척한다
 		private string					m_map_name_font;			// 지도 이름의 글꼴. 빈 문자열은 기본 글꼴, 파일 이름이면 font 폴더의 파일
 		private int						m_map_name_size;			// 지도 이름의 글자 높이(픽셀, 지도 배율 100% 일 때)
+		private int						m_map_city_icon_size;		// 도시 아이콘의 크기(%)
 		private int						m_map_name_zoom;			// 지도를 확대할 때 이름이 따라 커지는 정도(0~100%)
 		private bool					m_map_name_bold;			// 지도 이름을 굵게
 
@@ -472,6 +473,8 @@ namespace gvtrademap_cs
 												set{	m_map_name_font		= (value == null)? "": value;	}}
 		public int map_name_size{				get{	return m_map_name_size;					}
 												set{	m_map_name_size		= Math.Max(MAP_NAME_SIZE_MIN, Math.Min(MAP_NAME_SIZE_MAX, value));	}}
+		public int map_city_icon_size{			get{	return m_map_city_icon_size;			}
+												set{	m_map_city_icon_size	= Math.Max(icons.CITY_ICON_SIZE_MIN, Math.Min(icons.CITY_ICON_SIZE_MAX, value));	}}
 		public int map_name_zoom{				get{	return m_map_name_zoom;					}
 												set{	m_map_name_zoom		= Math.Max(0, Math.Min(100, value));	}}
 		public bool map_name_bold{				get{	return m_map_name_bold;					}
@@ -584,6 +587,7 @@ namespace gvtrademap_cs
 			map_name_font				= "";
 			map_name_size				= nameTexture.DEFAULT_SIZE;
 			map_name_zoom				= 50;
+			map_city_icon_size			= icons.DEFAULT_CITY_ICON_SIZE;
 			map_name_bold				= true;
 
 			// 표시 관계
@@ -755,6 +759,7 @@ namespace gvtrademap_cs
 			s.map_name_font				= map_name_font;
 			s.map_name_size				= map_name_size;
 			s.map_name_zoom				= map_name_zoom;
+			s.map_city_icon_size		= map_city_icon_size;
 			s.map_name_bold				= map_name_bold;
 
 			// 리퀘스트는 전부 취소
@@ -771,6 +776,7 @@ namespace gvtrademap_cs
 				||(this.is_mixed_info_names != s.is_mixed_info_names)
 				||(this.map_name_font != s.map_name_font)
 				||(this.map_name_size != s.map_name_size)
+				||(this.map_city_icon_size != s.map_city_icon_size)
 				||(this.map_name_bold != s.map_name_bold) ){
 				// 다시 합성할 필요 있음
 				req		= true;
@@ -863,6 +869,7 @@ namespace gvtrademap_cs
 			this.map_name_font				= s.map_name_font;
 			this.map_name_size				= s.map_name_size;
 			this.map_name_zoom				= s.map_name_zoom;
+			this.map_city_icon_size			= s.map_city_icon_size;
 			this.map_name_bold				= s.map_name_bold;
 
 			// 리퀘스트는 전부 취소
@@ -948,6 +955,7 @@ namespace gvtrademap_cs
 			map_name_font			= p.GetProfile("dialog", "map_name_font",		map_name_font);
 			map_name_size			= p.GetProfile("dialog", "map_name_size",		map_name_size);
 			map_name_zoom			= p.GetProfile("dialog", "map_name_zoom",		map_name_zoom);
+			map_city_icon_size		= p.GetProfile("dialog", "map_city_icon_size",	map_city_icon_size);
 			map_name_bold			= p.GetProfile("dialog", "map_name_bold",		map_name_bold);
 
 			// 표시 관계
@@ -1064,6 +1072,7 @@ namespace gvtrademap_cs
 			p.SetProfile("dialog", "map_name_font",				map_name_font);
 			p.SetProfile("dialog", "map_name_size",				map_name_size);
 			p.SetProfile("dialog", "map_name_zoom",				map_name_zoom);
+			p.SetProfile("dialog", "map_city_icon_size",		map_city_icon_size);
 			p.SetProfile("dialog", "map_name_bold",				map_name_bold);
 
 			// 표시 관계

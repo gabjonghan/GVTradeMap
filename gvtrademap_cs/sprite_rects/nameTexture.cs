@@ -25,7 +25,7 @@ namespace gvtrademap_cs {
 	public class nameTexture : IDisposable {
 		public const string FONT_DIR = "font";
 		public const string DEFAULT_FONT_FILE = "NanumGothicExtraBold.ttf";
-		public const int DEFAULT_SIZE = 16;		// 글자 높이의 기본값(픽셀)
+		public const int DEFAULT_SIZE = 12;		// 글자 높이의 기본값(픽셀)
 		public const int MIN_SIZE = 7;
 		public const int MAX_SIZE = 72;
 		public const int BUILD_MAX_SIZE = 48;	// 이보다 큰 글자는 이 크기로 만들어 늘여 그린다(만드는 시간과 메모리 때문)
@@ -60,6 +60,29 @@ namespace gvtrademap_cs {
 			public GvoWorldInfo.Info info;
 			public string name;
 			public Rectangle rect;
+			public gv_font font;
+			public int outline;
+		}
+
+		// 크기별 글꼴. 만드는 동안에만 쓴다
+		private Dictionary<int, gv_font> m_fonts = new Dictionary<int, gv_font>();
+
+		/*-------------------------------------------------------------------------
+		 이름의 글자 크기 비율
+		 중요한 곳일수록 크게 쓴다: 본거지 > 조합 도시 > 도시 > 보급항, 상륙지 등
+		---------------------------------------------------------------------------*/
+		static public float GetSizeRatio(GvoWorldInfo.Info i) {
+			switch (i.InfoType) {
+				case GvoWorldInfo.InfoType.Sea:
+					return 1;		// 해역, 본거지, 조합 도시는 같은 크기(설정한 크기 그대로)
+				case GvoWorldInfo.InfoType.City:
+				case GvoWorldInfo.InfoType.GuildCity:
+					if (draw_infonames.is_capital(i)) return 1;
+					if (draw_infonames.is_big_city(i)) return 1;
+					if (i.AllianceType == GvoWorldInfo.AllianceType.Unknown) return 0.8f;	// 보급항 등
+					return 0.88f;
+			}
+			return 0.8f;
 		}
 
 		public gv_texture cityTexture { get { return m_cityTexture; } }
@@ -173,13 +196,13 @@ namespace gvtrademap_cs {
 			dispose_textures();
 			m_nameRect.Clear();
 
-			// 테두리 두께
-			int outline = Math.Max(1, (int)(size / 14f + 0.25f));
-
-			using (gv_font gvfont = m_d3d_device.CreateFont(get_face_name(font), size, bold)) {
+			try {
 				Dictionary<GvoWorldInfo.Info, bool> done = new Dictionary<GvoWorldInfo.Info, bool>();
-				m_cityTexture = draw_names(gvfont, outline, done, world.Cities);
-				m_elseTexture = draw_names(gvfont, outline, done, world.Shores, world.NoSeas, world.Seas);
+				m_cityTexture = draw_names(done, world.Cities);
+				m_elseTexture = draw_names(done, world.Shores, world.NoSeas, world.Seas);
+			} finally {
+				foreach (gv_font i in m_fonts.Values) i.Dispose();
+				m_fonts.Clear();
 			}
 			m_d3d_device.SetDepthTest(true);
 			return true;
@@ -188,7 +211,16 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 목록의 이름을 텍스쳐 하나에 줄지어 그린다
 		---------------------------------------------------------------------------*/
-		private gv_texture draw_names(gv_font font, int outline, Dictionary<GvoWorldInfo.Info, bool> done, params hittest_list[] lists) {
+		private gv_font get_font(int size) {
+			gv_font font;
+			if (!m_fonts.TryGetValue(size, out font)) {
+				font = m_d3d_device.CreateFont(get_face_name(m_font), size, m_bold);
+				m_fonts.Add(size, font);
+			}
+			return font;
+		}
+
+		private gv_texture draw_names(Dictionary<GvoWorldInfo.Info, bool> done, params hittest_list[] lists) {
 			List<entry> entries = new List<entry>();
 			int x = 0;
 			int y = 0;
@@ -207,6 +239,11 @@ namespace gvtrademap_cs {
 					} else if (i.InfoType == GvoWorldInfo.InfoType.GuildCity && i.CityInfo != null) {
 						name = i.Name.Substring(0, i.Name.Length - 1);
 					}
+
+					// 장소의 등급에 따라 글자 크기를 줄인다
+					int size = Math.Max(MIN_SIZE, (int)Math.Round(m_size * GetSizeRatio(i)));
+					gv_font font = get_font(size);
+					int outline = Math.Max(1, (int)(size / 14f + 0.25f));		// 테두리 두께
 
 					Rectangle rect = font.MeasureText(name);
 					rect.Width += outline * 2 + 1;
@@ -227,6 +264,8 @@ namespace gvtrademap_cs {
 					e.info = i;
 					e.name = name;
 					e.rect = rect;
+					e.font = font;
+					e.outline = outline;
 					entries.Add(e);
 				}
 			}
@@ -239,12 +278,12 @@ namespace gvtrademap_cs {
 			Vector2 offset = new Vector2(0, 0);
 			Color edge = Color.FromArgb(230, Color.White);
 			foreach (entry e in entries) {
-				int xPos = e.rect.X + outline;
-				int yPos = e.rect.Y + outline;
+				int xPos = e.rect.X + e.outline;
+				int yPos = e.rect.Y + e.outline;
 
 				// 흰 테두리
-				font.DrawTextOutline(e.name, xPos, yPos, outline, edge);
-				font.DrawText(e.name, xPos, yPos, get_color(e.info));
+				e.font.DrawTextOutline(e.name, xPos, yPos, e.outline, edge);
+				e.font.DrawText(e.name, xPos, yPos, get_color(e.info));
 
 				e.info.NameRect = new d3d_sprite_rects.rect(texture_size, offset, e.rect);
 				// worldinfos.xml 에 같은 이름이 두 번 있어도 멈추지 않는다

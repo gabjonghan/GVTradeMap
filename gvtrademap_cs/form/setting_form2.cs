@@ -114,6 +114,11 @@ namespace gvtrademap_cs {
 			numericNameZoom.Maximum = 100;
 			numericNameZoom.Value = m_setting.map_name_zoom;
 			checkBoxNameBold.Checked = m_setting.map_name_bold;
+
+			numericCityIconSize.Minimum = icons.CITY_ICON_SIZE_MIN;
+			numericCityIconSize.Maximum = icons.CITY_ICON_SIZE_MAX;
+			numericCityIconSize.Value = m_setting.map_city_icon_size;
+			toolTip1.SetToolTip(numericCityIconSize, "지도 위 도시 기호의 크기(%)\n본거지는 원 안의 별, 조합이 있는 도시는 겹원, 그 밖의 도시는 네모이고 이슬람권은 파란색입니다");
 		}
 		private string get_name_font() {
 			if (comboBoxNameFont.SelectedIndex <= 0) return "";
@@ -413,6 +418,7 @@ namespace gvtrademap_cs {
 			m_setting.map_name_size = (int)numericNameSize.Value;
 			m_setting.map_name_zoom = (int)numericNameZoom.Value;
 			m_setting.map_name_bold = checkBoxNameBold.Checked;
+			m_setting.map_city_icon_size = (int)numericCityIconSize.Value;
 			m_setting.enable_favorite_sea_routes_alpha = checkBox18.Checked;
 			m_setting.draw_favorite_sea_routes_alpha_popup = checkBox19.Checked;
 			m_setting.force_show_build_ship = checkBox4.Checked;

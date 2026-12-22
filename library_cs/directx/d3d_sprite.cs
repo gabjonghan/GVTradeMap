@@ -39,6 +39,7 @@ namespace directx
 		private d3d_device		m_device;
 		private gv_texture		m_texture;
 		private List<sprite>	m_list;
+		private bool					m_is_minify;		// 크게 그려 둔 텍스쳐를 줄여 그리는 스프라이트가 있음
 
 		// 화면 좌표 = floor((좌표 + m_map_offset) * m_map_scale)
 		private Vector2			m_map_offset;
@@ -164,8 +165,12 @@ namespace directx
 			}
 			sprite	sp	= new sprite();
 			sp.z		= pos.Z;
-			sp.src		= SKRect.Create(_rect.rectangle.X, _rect.rectangle.Y, _rect.rectangle.Width, _rect.rectangle.Height);
-			sp.mat		= new SKRotationScaleMatrix(cs, sn,
+			// 크게 그려 둔 텍스쳐는 그 배율만큼 줄여 그린다
+			float	ss	= _rect.source_scale / _rect.draw_scale;
+			if(ss != 1)	m_is_minify	= true;
+			float	sr	= _rect.source_scale;
+			sp.src		= SKRect.Create(_rect.rectangle.X * sr, _rect.rectangle.Y * sr, _rect.rectangle.Width * sr, _rect.rectangle.Height * sr);
+			sp.mat		= new SKRotationScaleMatrix(cs / ss, sn / ss,
 									x + _rect.lefttop.X * cs - _rect.lefttop.Y * sn,
 									y + _rect.lefttop.X * sn + _rect.lefttop.Y * cs);
 			sp.color	= new SKColor((uint)color);
@@ -186,10 +191,11 @@ namespace directx
 					m_device.draw_atlas(m_texture.image, g.Key,
 										Array.ConvertAll(list, i => i.src),
 										Array.ConvertAll(list, i => i.mat),
-										is_white? null: Array.ConvertAll(list, i => i.color));
+										is_white? null: Array.ConvertAll(list, i => i.color), m_is_minify);
 				}
 			}
 			m_list.Clear();
+			m_is_minify	= false;
 		}
 
 		/*-------------------------------------------------------------------------

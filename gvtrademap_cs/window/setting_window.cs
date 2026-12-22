@@ -88,8 +88,7 @@ namespace gvtrademap_cs {
 
 			// 돋보기는 설정 단추 그림의 왼쪽 16 픽셀이다
 			Rectangle r = m_lib.icons.GetIcon(icons.icon_index.setting_button).rectangle;
-			m_find_icon = new d3d_sprite_rects.rect(m_lib.icons.texture.size, new Vector2(0, 0),
-													new Rectangle(r.X, r.Y, def.ICON_SIZE_X, def.ICON_SIZE_Y));
+			m_find_icon = m_lib.icons.CreateRect(new Vector2(0, 0), new Rectangle(r.X, r.Y, def.ICON_SIZE_X, def.ICON_SIZE_Y));
 			m_scale = 1;
 			m_record_status = record_status.off;
 			m_status_tick = Environment.TickCount - STATUS_INTERVAL;

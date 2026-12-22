@@ -58,6 +58,7 @@ namespace directx
 		}
 
 		private static readonly SKSamplingOptions	LINEAR	= new SKSamplingOptions(SKFilterMode.Linear);
+		private static readonly SKSamplingOptions	LINEAR_MIPMAP	= new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear);
 
 		private Form								m_form;				// 화면 없이 쓸 때는 null
 		private Size								m_offscreen_size;
@@ -470,9 +471,11 @@ namespace directx
 		 같은 텍스쳐에서 잘라낸 스프라이트들을 그린다
 		 colors 가 null 이면 흰색, 불투명
 		---------------------------------------------------------------------------*/
-		internal void draw_atlas(SKImage image, float z, SKRect[] src, SKRotationScaleMatrix[] mat, SKColor[] colors)
+		internal void draw_atlas(SKImage image, float z, SKRect[] src, SKRotationScaleMatrix[] mat, SKColor[] colors, bool is_minify = false)
 		{
 			bool	is_additive	= m_is_additive;
+			// 많이 줄여 그릴 때는 밉맵을 써야 거칠어지지 않는다
+			SKSamplingOptions	LINEAR	= is_minify? LINEAR_MIPMAP: d3d_device.LINEAR;
 			add(z, canvas => {
 				m_paint.Reset();
 				if(is_additive){

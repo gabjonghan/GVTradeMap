@@ -308,6 +308,8 @@ namespace gvtrademap_cs {
 			m_find_form = new find_form2(m_lib, m_db, m_spot, m_item_window);
 			m_find_form.Location = m_lib.setting.find_window_location;
 			m_find_form.Size = m_lib.setting.find_window_size;
+			m_find_offset = get_dialog_offset(m_lib.setting.find_window_location);
+			m_find_form.Move += delegate { if (m_find_form.Visible) m_find_offset = get_dialog_offset(m_find_form.Location); };
 			m_req_show_find_form = new RequestCtrl();
 			// 검색으로 좌표를 검색하고 있으면 시작 시에 그곳이 센터링되어 버린다
 			// 그래서 리퀘스트를 비워 읽어 건너뛴다
@@ -317,6 +319,8 @@ namespace gvtrademap_cs {
 			m_sea_routes_form = new sea_routes_form2(m_lib, m_db);
 			m_sea_routes_form.Location = m_lib.setting.sea_routes_window_location;
 			m_sea_routes_form.Size = m_lib.setting.sea_routes_window_size;
+			m_sea_routes_offset = get_dialog_offset(m_lib.setting.sea_routes_window_location);
+			m_sea_routes_form.Move += delegate { if (m_sea_routes_form.Visible) m_sea_routes_offset = get_dialog_offset(m_sea_routes_form.Location); };
 			m_req_sea_routes_form = new RequestCtrl();
 
 			// 지도읽기
@@ -436,12 +440,14 @@ namespace gvtrademap_cs {
 			m_item_window.UpdateMemo();
 
 			// 검색 대화상자의 위치와 크기
-			m_lib.setting.find_window_location = m_find_form.Location;
+			// 메인 창 기준으로 기억한 위치를 화면 좌표로 바꿔 저장한다
+			Point origin = (this.WindowState == FormWindowState.Normal) ? this.Location : this.RestoreBounds.Location;
+			m_lib.setting.find_window_location = new Point(origin.X + m_find_offset.X, origin.Y + m_find_offset.Y);
 			m_lib.setting.find_window_size = m_find_form.Size;
 			m_lib.setting.find_window_visible = m_find_form.Visible;
 
 			// 항로도 목록 대화상자의 위치와 크기
-			m_lib.setting.sea_routes_window_location = m_sea_routes_form.Location;
+			m_lib.setting.sea_routes_window_location = new Point(origin.X + m_sea_routes_offset.X, origin.Y + m_sea_routes_offset.Y);
 			m_lib.setting.sea_routes_window_size = m_sea_routes_form.Size;
 			m_lib.setting.sea_routes_window_visible = m_sea_routes_form.Visible;
 
@@ -1892,6 +1898,7 @@ namespace gvtrademap_cs {
 			Point pos = new Point(e.X, e.Y);
 
 			ItemDatabaseCustom.Data db = d.ItemDb;
+			get_item_page_menu().Enabled = (db != null) && db.HasItemPage;
 			if (db == null) {
 				// 아이템 DB 와 일치하지 않는다
 				open_recipe_wiki0_ToolStripMenuItem.Enabled = false;
@@ -1909,13 +1916,32 @@ namespace gvtrademap_cs {
 						open_recipe_wiki0_ToolStripMenuItem.Enabled = true;
 						open_recipe_wiki1_ToolStripMenuItem.Enabled = false;
 					} else {
-						// 레시피 이외
+						// 레시피 이외. 배는 레시피로 만들지 않는다
 						open_recipe_wiki0_ToolStripMenuItem.Enabled = false;
-						open_recipe_wiki1_ToolStripMenuItem.Enabled = true;
+						open_recipe_wiki1_ToolStripMenuItem.Enabled = !db.IsShip;
 					}
 				}
 			}
 			contextMenuStrip3.Show(listView1, pos);
+		}
+
+		/*-------------------------------------------------------------------------
+		 아이템의 페이지를 여는 메뉴 항목
+		 처음 쓸 때 레시피 검색 항목의 위에 넣는다
+		---------------------------------------------------------------------------*/
+		private ToolStripMenuItem m_item_page_menu;
+		private ToolStripMenuItem get_item_page_menu() {
+			if (m_item_page_menu != null) return m_item_page_menu;
+
+			m_item_page_menu = new ToolStripMenuItem(ItemDatabaseCustom.Data.ItemPageMenuText);
+			m_item_page_menu.Click += delegate {
+				GvoWorldInfo.Info.Group.Data item = get_selected_item();
+				if ((item == null) || (item.ItemDb == null)) return;
+				item.ItemDb.OpenItemPage();
+			};
+			int index = contextMenuStrip3.Items.IndexOf(open_recipe_wiki0_ToolStripMenuItem);
+			contextMenuStrip3.Items.Insert(Math.Max(0, index), m_item_page_menu);
+			return m_item_page_menu;
 		}
 
 		/*-------------------------------------------------------------------------
@@ -2369,14 +2395,22 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 지도 확대축소
 		---------------------------------------------------------------------------*/
+		// 지도 배율의 칸. 알아보기 쉬운 값만 쓴다
+		// 100% 까지는 10% 씩, 그 뒤는 약 1.2 배씩이며 5% 나 10% 단위로 맞춘다 (200%, 400% 를 지난다)
+		static private readonly float[] ZOOM_SCALES = new float[] {
+			0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f,
+			1.2f, 1.45f, 1.7f, 2.0f, 2.4f, 2.9f, 3.4f, 4.0f, 5.0f,
+		};
 		private void zoom_map(bool is_zoom_in, Point center) {
 			// 메인 윈도우의 스케일 변경
-			float scale;
-			if (is_zoom_in) scale = m_lib.loop_image.ImageScale * 1.189f;
-			else scale = m_lib.loop_image.ImageScale * 0.841f;
-
-			// 적당히 반올림해 둔다
-			scale = (float)Math.Round((double)scale / 5, 2) * 5;
+			// 지금 배율과 가장 가까운 칸에서 한 칸 옮긴다
+			float now = m_lib.loop_image.ImageScale;
+			int index = 0;
+			for (int i = 1; i < ZOOM_SCALES.Length; i++) {
+				if (Math.Abs(ZOOM_SCALES[i] - now) < Math.Abs(ZOOM_SCALES[index] - now)) index = i;
+			}
+			index = Math.Max(0, Math.Min(ZOOM_SCALES.Length - 1, index + (is_zoom_in ? 1 : -1)));
+			float scale = ZOOM_SCALES[index];
 			m_lib.loop_image.SetScale(scale, center, true);
 
 			// 이어서 확대, 축소하는 동안에는 이름을 다시 만들지 않는다
@@ -2404,6 +2438,7 @@ namespace gvtrademap_cs {
 
 			if (!m_find_form.Visible) {
 				// 표시되어 있지 않으므로 표시한다
+				place_dialog(m_find_form, m_find_offset);
 				m_find_form.Show(this);
 			} else {
 				// 표시되어 있으므로 활성화한다
@@ -2414,10 +2449,37 @@ namespace gvtrademap_cs {
 		}
 
 		/*-------------------------------------------------------------------------
+		 검색, 항로도 목록 대화상자의 위치
+		 화면의 고정된 자리가 아니라 메인 창을 기준으로 기억한다
+		 메인 창을 옮기거나 다른 모니터로 보내도 그 곁에 뜬다
+		---------------------------------------------------------------------------*/
+		private Point m_find_offset;
+		private Point m_sea_routes_offset;
+
+		private Point get_dialog_offset(Point location) {
+			Point origin = (this.WindowState == FormWindowState.Normal) ? this.Location : this.RestoreBounds.Location;
+			// 설정을 읽은 직후에는 창이 아직 그 자리에 없을 수 있다
+			if (!this.Visible) origin = m_lib.setting.window_location;
+			return new Point(location.X - origin.X, location.Y - origin.Y);
+		}
+		private void place_dialog(Form dlg, Point offset) {
+			Point pos = new Point(this.Location.X + offset.X, this.Location.Y + offset.Y);
+
+			// 메인 창이 있는 화면을 벗어나지 않게 한다
+			Rectangle area = Screen.FromControl(this).WorkingArea;
+			if (pos.X + dlg.Width > area.Right) pos.X = area.Right - dlg.Width;
+			if (pos.Y + dlg.Height > area.Bottom) pos.Y = area.Bottom - dlg.Height;
+			if (pos.X < area.Left) pos.X = area.Left;
+			if (pos.Y < area.Top) pos.Y = area.Top;
+			dlg.Location = pos;
+		}
+
+		/*-------------------------------------------------------------------------
 		 항로도 목록 대화상자를 표시한다
 		---------------------------------------------------------------------------*/
 		private void show_sea_routes_dialog() {
 			if (!m_sea_routes_form.Visible) {
+				place_dialog(m_sea_routes_form, m_sea_routes_offset);
 				m_sea_routes_form.Show(this);
 			} else {
 				m_sea_routes_form.Activate();

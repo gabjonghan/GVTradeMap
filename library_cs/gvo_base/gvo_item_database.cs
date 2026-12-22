@@ -606,6 +606,10 @@ namespace gvo_base
 			public string Type{				get{	return m_type;			}}
 			public string Document{			get{	return m_document;		}}
 			public bool IsRecipe{			get{	return (Type == "레시피")? true: false;	}}
+			public bool IsShip{				get{	return m_type_group == TypeGroup.Ship;	}}
+			// 대항해시대 조이에 이 아이템의 페이지가 있으면 true
+			// 등록 행의 번호는 dhoSQL 의 번호이고, 조이의 페이지 번호와 같다
+			public bool HasItemPage{		get{	return m_is_registered && (m_id > 0);	}}
 			public bool IsSkill{			get{
 													if(Type == "모험스킬")	return true;
 													if(Type == "교역스킬")	return true;
@@ -683,6 +687,17 @@ namespace gvo_base
 				if(!IsRegistered)	str	+= "상태:" + StatusString + "\n";
 				str				+= "설명:\n" + Document;
 				return str;
+			}
+
+			/*-------------------------------------------------------------------------
+			 아이템의 페이지를 연다
+			 검색이 아니라 그 아이템의 페이지를 바로 연다
+			---------------------------------------------------------------------------*/
+			public const string		ItemPageMenuText	= "아이템 정보를 대항해시대 조이에서 열기";
+			public void OpenItemPage()
+			{
+				if(!HasItemPage)	return;
+				Process.Start(gvo_def.URL_ITEM + m_id.ToString());
 			}
 
 			/*-------------------------------------------------------------------------

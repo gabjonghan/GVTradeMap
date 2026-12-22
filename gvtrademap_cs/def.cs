@@ -115,6 +115,7 @@ namespace gvtrademap_cs {
 
 		public const string FAVORITEROUTE_FULLFNAME = MAP_PATH + "favoriteroute.bmp";
 		public const string MAP_MASK_FULLFNAME = MAP_PATH + "worldmap_mask.png";
+		public const string MAP_SAFE_MASK_FNAME = "worldmap_safe_mask.png";		// 늘 안전한 해역. tools/make_safe_mask.py 가 만든다
 
 		public const string INFONAMEIMAGE_FULLNAME = MAP_PATH + "infonames.dds";
 		public const string SEAINFONAMEIMAGE_FULLNAME = MAP_PATH + "seainfonames.dds";

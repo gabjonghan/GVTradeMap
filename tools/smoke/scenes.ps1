@@ -26,8 +26,8 @@ $SCENES = [ordered]@{
 	ship         = @{ x = 15000; y = 3600; scale = 1.0;  city = ""; ship = $true }                # 가짜 게임 창을 캡처해 배 위치와 각도선을 그린다
 	spot         = @{ x = 15784; y = 3205; scale = 1.0;  city = "리스본"; click = @(19, 25); dim = $true }     # 국기를 누르면 동맹 도시를 밝힌다
 	shipspot     = @{ x = 15000; y = 3600; scale = 1.0;  city = "리스본"; click = @(19, 25); dim = $true; ship = $true; bright = @(702, 516, 762, 556) }   # 장소를 강조해도 배는 어두워지지 않는다
-	zoomin       = @{ x = 15784; y = 3205; scale = 4.0;  city = "" }                                # 확대 한계
-	zoomout      = @{ x = 8192;  y = 4096; scale = 0.25; city = "" }
+	zoomin       = @{ x = 15784; y = 3205; scale = 5.0;  city = "" }                                # 확대 한계
+	zoomout      = @{ x = 8192;  y = 4096; scale = 0.3;  city = "" }
 }
 $WIN_W = 1500; $WIN_H = 950
 $BASE_DPI = 144                  # 기준 화면을 찍은 배율(150%). 글자 크기와 창 배치가 달라져 다른 배율과는 비교할 수 없다
@@ -180,7 +180,8 @@ foreach ($name in $names) {
 	$game = $null
 	try {
 		Wait-Until $p "$name 로딩" { (Read-Perf) -contains "ready" } | Out-Null
-		$p.Refresh(); $h = $p.MainWindowHandle
+		# MainWindowHandle 이 잠깐 다른 작은 창(도움말 풍선 등)을 가리킬 때가 있다. 지도 창 크기가 될 때까지 기다린다
+		$h = Wait-Until $p "$name main window" { $p.Refresh(); $w = $p.MainWindowHandle; if ($w -ne [IntPtr]::Zero -and (Get-Client $w).R -ge 600) { $w } }
 		$shot = Get-StableShot $p $h $name
 		if ($s.click -or $s.key) {
 			# 클릭은 그 자리에 창이 보여야 처리된다. 활성화하지 않고 맨 위에 올린다

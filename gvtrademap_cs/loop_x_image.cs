@@ -171,11 +171,17 @@ namespace gvtrademap_cs
 		}
 		public void Draw(Vector3 pos, float scale, int color)
 		{
+			Draw(pos, scale, color, 1);
+		}
+		// unit_scale 은 이 텍스쳐를 잘라낸 그림과 지금 지도의 크기 비율
+		// 잘라낸 그림이 지도보다 크거나 작을 때 위치와 크기를 지도에 맞춘다
+		public void Draw(Vector3 pos, float scale, int color, float unit_scale)
+		{
 			if (m_texture == null) return;
 
-			Vector2 offset = m_offset * scale;
+			Vector2 offset = m_offset * (scale * unit_scale);
 			//			Vector2		ImageSize		= new Vector2(ImageScale * m_size.Width, ImageScale * m_size.Height);
-			Vector2 size = new Vector2(scale * m_size.Width, scale * m_size.Height);
+			Vector2 size = new Vector2(scale * unit_scale * m_size.Width, scale * unit_scale * m_size.Height);
 			Vector2 client_size = m_device.client_size;
 
 			// 오프셋을 고려
@@ -209,8 +215,8 @@ namespace gvtrademap_cs
 	{
 		private const int TEXSIZE_STEP = 512;	   // 분할사이즈
 		private const int HEIGHT_MARGIN = 200;	  // 상하 스크롤 마진
-		private const float SCALE_MIN = 0.25f;	   // 축소한계
-		private const float SCALE_MAX = 4;		// 확대한계
+		private const float SCALE_MIN = 0.3f;	   // 축소한계
+		private const float SCALE_MAX = 5;		// 확대한계
 
 		private d3d_device m_device;					// 디바이스
 

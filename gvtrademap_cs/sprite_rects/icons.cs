@@ -8,6 +8,7 @@
  using
 ---------------------------------------------------------------------------*/
 using Utility;
+using System;
 using System.Drawing;
 
 using directx;
@@ -267,10 +268,10 @@ namespace gvtrademap_cs {
 			// 지도용 본거지 항구 상륙지 2차필드 아이콘
 			map_capital,	// 185번째 인덱스
 			map_capital_islam,	// 186번째 인덱스
-			map_city_territory,	// 187번째 인덱스
-			map_city,	// 188번째 인덱스
-			map_city_islam_territory,	// 189번째 인덱스
-			map_city_islam,	// 190번째 인덱스
+			map_city_territory,	// 187번째 인덱스. 조합 도시
+			map_city,	// 188번째 인덱스. 그 밖의 도시
+			map_city_islam_territory,	// 189번째 인덱스. 조합 도시(이슬람)
+			map_city_islam,	// 190번째 인덱스. 그 밖의 도시(이슬람)
 			map_red_rect,	// 191번째 인덱스
 			map_cyan_rect,	// 192번째 인덱스
 			map_yellow_rect,	// 193번째 인덱스
@@ -304,9 +305,39 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 
 		---------------------------------------------------------------------------*/
+		public const int LOGICAL_WIDTH = 256;
+
+		/*-------------------------------------------------------------------------
+		 지도 위의 도시 아이콘
+		 기호로 그린다: 본거지(원 안의 별), 조합 도시(겹원), 도시(네모). 이슬람권은 파란색. 크기는 설정에서 정한다
+		 순서는 icon_index.map_capital 부터의 순서: 본거지, 본거지(이슬람), 조합 도시, 도시, 조합 도시(이슬람), 도시(이슬람)
+		---------------------------------------------------------------------------*/
+		public const int DEFAULT_CITY_ICON_SIZE = 70;	// 그림 크기에 대한 %
+		public const int CITY_ICON_SIZE_MIN = 30;
+		public const int CITY_ICON_SIZE_MAX = 200;
+		static private readonly Rectangle[] CITY_SYMBOLS = new Rectangle[] {
+			new Rectangle(232, 160, 20, 20), new Rectangle(232, 184, 20, 20),
+			new Rectangle(232, 208, 15, 15), new Rectangle(184, 96, 11, 11),
+			new Rectangle(232, 228, 15, 15), new Rectangle(200, 96, 11, 11),
+		};
+		// 사각형을 바꿔 넣으므로, 부른 뒤에는 이 사각형을 쓰는 쪽(GvoWorldInfo, 스프라이트 묶음)도 다시 만들 것
+		public void SetCityIcon(int size_percent) {
+			float scale = Math.Max(CITY_ICON_SIZE_MIN, Math.Min(CITY_ICON_SIZE_MAX, size_percent)) / 100f;
+			for (int k = 0; k < CITY_SYMBOLS.Length; k++) {
+				Rectangle r = CITY_SYMBOLS[k];
+				// 기호의 한가운데가 도시의 위치
+				// 본거지는 그림을 크게 그려 두었지만(별이 또렷하게) 화면에서는 조합 도시보다 조금만 크게 한다
+				float s = (k < 2) ? scale * 0.82f : scale;
+				rects[(int)icon_index.map_capital + k] = CreateRect(new Vector2(-r.Width / 2f, -r.Height / 2f), r, s);
+			}
+		}
+
 		public icons(d3d_device device, string fname)
 			: base(device, fname) {
 			if (!device.is_created) return;
+
+			// 사각형 좌표는 256 너비 기준이고, 그림은 그 4 배(1024)로 그려져 있다
+			SetLogicalWidth(LOGICAL_WIDTH);
 
 			// 사각형 등록
 			add_rects();
@@ -541,10 +572,11 @@ namespace gvtrademap_cs {
 			AddRect(new Vector2(-4, -4), new Rectangle(80, 160, 10, 10));
 
 			// 도시, 교외
-			AddRect(new Vector2(-11, -18), new Rectangle(232, 160, 24, 26));
-			AddRect(new Vector2(-6, -11), new Rectangle(232, 192, 14, 16));
-			AddRect(new Vector2(-10, -12), new Rectangle(232, 216, 22, 20));
-			AddRect(new Vector2(-6, -11), new Rectangle(232, 240, 14, 16));
+			// 장소 강조용. 수도, 도시, 수도(이슬람), 도시(이슬람)
+			AddRect(new Vector2(-10, -10), new Rectangle(232, 160, 20, 20));
+			AddRect(new Vector2(-7.5f, -7.5f), new Rectangle(232, 208, 15, 15));
+			AddRect(new Vector2(-10, -10), new Rectangle(232, 184, 20, 20));
+			AddRect(new Vector2(-7.5f, -7.5f), new Rectangle(232, 228, 15, 15));
 
 			AddRect(new Vector2(-5, -5), new Rectangle(240, 96, 10, 10));
 			AddRect(new Vector2(-5, -5), new Rectangle(240, 112, 10, 10));
@@ -570,13 +602,10 @@ namespace gvtrademap_cs {
 			AddRect(new Vector2(0, 0), new Rectangle(96, 216, 44, 12));
 
 			// 지도용 본거지 항구 상륙지 2차필드 아이콘
-			AddRect(new Vector2(-12, -22), new Rectangle(232, 160, 254 - 232, 185 - 160)); // 1 본거지, 184번째 사각형
-			AddRect(new Vector2(-11, -14), new Rectangle(232, 216, 254 - 232, 235 - 216)); // 2 본거지(이슬람)
-			AddRect(new Vector2(-7, -11), new Rectangle(232, 192, 245 - 232, 207 - 192)); // 3 도시 1
-			AddRect(new Vector2(-5, -9), new Rectangle(203, 242, 212 - 203, 253 - 242)); // 4 도시 2
-			AddRect(new Vector2(-7, -11), new Rectangle(232, 240, 245 - 232, 255 - 240)); // 5 도시 1 (이슬람)
-			AddRect(new Vector2(-5, -9), new Rectangle(215, 242, 224 - 215, 253 - 242)); // 6 도시 2 (이슬람)
-						
+			// 설정(SetCityIcon)에 따라 바꿔 넣는 자리. 처음에는 기본값으로 채운다
+			for (int k = 0; k < CITY_SYMBOLS.Length; k++) AddRect(new Vector2(0, 0), CITY_SYMBOLS[k]);
+			SetCityIcon(DEFAULT_CITY_ICON_SIZE);
+
 			// 도시 / 상륙지 등 아이콘
 			AddRect(new Vector2(-2, -2), new Rectangle(179, 208, 6, 6));  // 7,  빨간색 사각형 
 			AddRect(new Vector2(-2, -2), new Rectangle(179, 216, 6, 6));  // 8,  하늘색 사각형
