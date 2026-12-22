@@ -340,8 +340,25 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 맵 좌표로 검색
 		---------------------------------------------------------------------------*/
+		private const float CHECK_MARGIN_MAX = 10;		// Info 의 판정 사각형(CHECK_MARGIN)과 같다
+		private const float CHECK_MARGIN_MIN = 2;
+		private const float CHECK_SCREEN_MARGIN = 16;	// 화면에서의 판정 범위(픽셀)
 		public Info FindInfo(Point map_pos) {
-			return (Info)m_world.HitTest(map_pos);
+			return find_nearest(map_pos, false, CHECK_MARGIN_MAX);
+		}
+
+		/*-------------------------------------------------------------------------
+		 맵 좌표로 검색
+		 화면에서 누른 자리로 찾을 때 쓴다
+		 그려진 아이콘과 이름 위에서만 잡힌다 (draw_infonames.HitTest)
+		 좌표만으로 찾으면 도시가 모인 곳에서 먼저 등록된 도시가 둘레를 모두 차지한다
+		 자리를 정하지 않는 설정에서는 좌표로 찾되, 확대해도 범위가 화면에서 아이콘 크기 정도가 되게 한다
+		---------------------------------------------------------------------------*/
+		public Info FindInfoAt(Vector2 map_pos, float map_scale) {
+			Info info;
+			if (m_draw_infonames.HitTest(map_pos, out info)) return info;
+			float margin = CHECK_SCREEN_MARGIN / Math.Max(map_scale, 0.01f);
+			return find_nearest(transform.ToPoint(map_pos), false, Math.Max(CHECK_MARGIN_MIN, Math.Min(CHECK_MARGIN_MAX, margin)));
 		}
 
 		/*-------------------------------------------------------------------------
@@ -349,10 +366,30 @@ namespace gvtrademap_cs {
 		 해역을 포함하지 않는다
 		---------------------------------------------------------------------------*/
 		public Info FindInfo_WithoutSea(Point map_pos) {
-			Info i = (Info)m_world.HitTest(map_pos);
-			if (i == null) return null;
-			if (i.InfoType == InfoType.Sea) return null;
-			return (Info)m_world.HitTest(map_pos);
+			return find_nearest(map_pos, true, CHECK_MARGIN_MAX);
+		}
+
+		/*-------------------------------------------------------------------------
+		 판정 사각형에 든 것 가운데 가장 가까운 것을 얻는다
+		 도시가 모여 있으면 사각형이 서로 겹친다 (암스테르담, 로테르담, 헤르데르, 앤트워프)
+		 먼저 등록된 것을 돌려주면 나머지는 고를 수 없다
+		---------------------------------------------------------------------------*/
+		private Info find_nearest(Point map_pos, bool is_without_sea, float margin) {
+			Info best = null;
+			long best_length = long.MaxValue;
+			foreach (hittest h in m_world) {
+				if (!h.HitTest(map_pos)) continue;
+				Info i = (Info)h;
+				if (is_without_sea && (i.InfoType == InfoType.Sea)) continue;
+				long x = h.position.X - map_pos.X;
+				long y = h.position.Y - map_pos.Y;
+				if ((Math.Abs(x) > margin) || (Math.Abs(y) > margin)) continue;
+				long length = x * x + y * y;
+				if (length >= best_length) continue;
+				best = i;
+				best_length = length;
+			}
+			return best;
 		}
 
 		/*-------------------------------------------------------------------------

@@ -64,6 +64,16 @@ namespace gvtrademap_cs {
 		// 이름 텍스쳐는 화면에 나올 크기로 만들므로 보통 1 이다
 		// 지도를 확대, 축소하는 동안에만 만들어 둔 것을 늘여 그린다(늘이면 흐려진다)
 		private float m_name_scale = 1;
+
+		// 누를 수 있는 자리. 화면에 그린 아이콘과 이름의 범위(지도 픽셀 × 배율)
+		private struct hit_box {
+			public RectangleF box;
+			public GvoWorldInfo.Info info;
+			public hit_box(RectangleF _box, GvoWorldInfo.Info _info) { box = _box; info = _info; }
+		}
+		private List<hit_box> m_hit_icons = new List<hit_box>();
+		private List<hit_box> m_hit_names = new List<hit_box>();
+		private GvoWorldInfo.Info m_place_info;		// 지금 자리를 정하고 있는 것
 		private float m_max_name_width;		// 놓은 이름 가운데 가장 넓은 것(화면 픽셀)
 
 		/*-------------------------------------------------------------------------
@@ -450,6 +460,46 @@ namespace gvtrademap_cs {
 		}
 
 		/*-------------------------------------------------------------------------
+		 지도 좌표(지도 픽셀)에 그려진 것을 찾는다
+		 아이콘과 이름 위에서만 잡힌다. 겹친 곳에서는 아이콘이 먼저이고 가운데가 가까운 것을 고른다
+		 자리를 아직 정하지 않았으면(이름을 지도 그림에 합성하는 설정 등) false. 그때는 좌표만으로 찾아야 한다
+		---------------------------------------------------------------------------*/
+		public bool HitTest(Vector2 map_pos, out GvoWorldInfo.Info info) {
+			info = null;
+			float scale = m_lib.loop_image.ImageScale;
+			if (!m_is_placed || (m_placed_scale != scale)) return false;
+
+			float dpi = m_placed_dpi;
+			float loop_width = m_lib.loop_image.ImageSize.X * scale;
+			// 작은 점도 누를 수 있게 아이콘의 범위는 정해진 크기까지 넓힌다
+			float min_size = 14 * dpi;
+			info = find_hit(m_hit_icons, map_pos.X * scale, map_pos.Y * scale, loop_width, min_size, 2 * dpi);
+			if (info == null) info = find_hit(m_hit_names, map_pos.X * scale, map_pos.Y * scale, loop_width, 0, dpi);
+			return true;
+		}
+
+		static private GvoWorldInfo.Info find_hit(List<hit_box> list, float x, float y, float loop_width, float min_size, float margin) {
+			GvoWorldInfo.Info best = null;
+			float best_length = float.MaxValue;
+			foreach (hit_box h in list) {
+				float mx = Math.Max(margin, (min_size - h.box.Width) / 2);
+				float my = Math.Max(margin, (min_size - h.box.Height) / 2);
+				if ((y < h.box.Top - my) || (y >= h.box.Bottom + my)) continue;
+				for (int k = -1; k <= 1; k++) {
+					float px = x + k * loop_width;
+					if ((px < h.box.Left - mx) || (px >= h.box.Right + mx)) continue;
+					float dx = px - (h.box.Left + h.box.Width / 2);
+					float dy = y - (h.box.Top + h.box.Height / 2);
+					float length = dx * dx + dy * dy;
+					if (length >= best_length) continue;
+					best = h.info;
+					best_length = length;
+				}
+			}
+			return best;
+		}
+
+		/*-------------------------------------------------------------------------
 		 이름의 자리를 정한다
 		 아이콘을 먼저 놓고, 중요한 이름부터 아이콘 둘레의 빈 자리에 놓는다
 		 놓을 자리가 없는 이름은 그리지 않는다(확대하면 자리가 생긴다)
@@ -474,6 +524,8 @@ namespace gvtrademap_cs {
 			m_icon_placer = picon;
 			placer pcity = new placer(loop_width);
 			m_city_icon_placer = pcity;
+			m_hit_icons.Clear();
+			m_hit_names.Clear();
 
 			hittest_list[] lists = new hittest_list[] { m_world.Cities, m_world.Shores, m_world.NoSeas };
 			for (int kind = 0; kind < lists.Length; kind++) {
@@ -482,13 +534,16 @@ namespace gvtrademap_cs {
 					if (icon == null) continue;
 					RectangleF icon_box = move(get_box(icon, icon_scale, no_offset), transform.ToVector2(i.position), scale);
 					picon.Add(icon_box);
+					m_hit_icons.Add(new hit_box(icon_box, i));
 					if (kind == 0) pcity.Add(icon_box);
 				}
 			}
 			if (draw_sea) {
 				foreach (GvoWorldInfo.Info i in m_world.Seas) {
 					if (i.SeaInfo == null) continue;
-					picon.Add(move(get_wind_box(wind, icon_scale, wind_offset), get_wind_pos(i), scale));
+					RectangleF wind_box = move(get_wind_box(wind, icon_scale, wind_offset), get_wind_pos(i), scale);
+					picon.Add(wind_box);
+					m_hit_icons.Add(new hit_box(wind_box, i));
 				}
 			}
 
@@ -503,6 +558,7 @@ namespace gvtrademap_cs {
 					d3d_sprite_rects.rect name = (draw_city && (!only_big || is_big_city(i))) ? i.NameRect : null;
 					RectangleF icon = get_box(get_draw_icon(i, 0, scale), icon_scale, no_offset);
 					Point hint = is_big_icon ? i.StringOffset1 : i.StringOffset2;
+					m_place_info = i;
 					place(p, m_city_names, index, transform.ToVector2(i.position), name, icon, transform.ToVector2(hint), scale, dpi, pass == 0, true, false, pass <= 1);
 				}
 			}
@@ -516,6 +572,7 @@ namespace gvtrademap_cs {
 				d3d_sprite_rects.rect name = draw_sea ? m_lib.nameTexture.getRect(i.Name) : null;
 				RectangleF icon = (i.SeaInfo != null) ? move(get_wind_box(wind, icon_scale, wind_offset), new Vector2(-1, 1), scale)
 													: get_box(null, 1, no_offset);
+				m_place_info = i;
 				place(p, m_sea_names, sea++, transform.ToVector2(i.position), name, icon, new Vector2(-wind_offset.X, -wind_offset.Y), scale, dpi, false, false, true);
 			}
 		}
@@ -524,6 +581,7 @@ namespace gvtrademap_cs {
 			int index = 0;
 			foreach (GvoWorldInfo.Info i in list) {
 				RectangleF icon = get_box(get_draw_icon(i, kind, scale), get_icon_scale(), new Vector2(0, 0));
+				m_place_info = i;
 				place(p, batch, index++, transform.ToVector2(i.position), is_draw ? i.NameRect : null, icon,
 						transform.ToVector2(i.StringOffset2), scale, dpi, false, false, false);
 			}
@@ -630,6 +688,7 @@ namespace gvtrademap_cs {
 			float ox = (float)Math.Round(candidates[found].X);
 			float oy = (float)Math.Round(candidates[found].Y);
 			p.Add(new RectangleF(x + ox, y + oy + 1, w, h - 2));
+			m_hit_names.Add(new hit_box(new RectangleF(x + ox, y + oy, w, h), m_place_info));
 			batch.Set(index, pos, new Vector2(ox, oy), name, 0);
 		}
 
@@ -683,7 +742,10 @@ namespace gvtrademap_cs {
 					}
 					if (!is_free) continue;
 
-					foreach (RectangleF b in boxes) p.Add(b);
+					foreach (RectangleF b in boxes) {
+						p.Add(b);
+						m_hit_names.Add(new hit_box(new RectangleF(b.X + space, b.Y - 1, b.Width - space * 2, b.Height + 2), m_place_info));
+					}
 					// 기울면 가로로 차지하는 폭은 줄지만, 이음매 여유는 넉넉한 쪽으로 둔다
 					batch.Set(index, pos, new Vector2((float)Math.Round(px), (float)Math.Round(py)), name, rad);
 					return true;

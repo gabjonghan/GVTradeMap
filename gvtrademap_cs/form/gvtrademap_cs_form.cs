@@ -1132,7 +1132,7 @@ namespace gvtrademap_cs {
 
 					if (!m_spot.is_spot) {
 						// 무언가 있으면 선택한다
-						m_item_window.info = m_db.World.FindInfo(m_lib.loop_image.MousePos2GlobalPos(pos));
+						m_item_window.info = m_db.World.FindInfoAt(m_lib.loop_image.MousePos2GlobalPos(transform.ToVector2(pos)), m_lib.loop_image.ImageScale);
 					}
 				}
 			} else {
@@ -1143,7 +1143,7 @@ namespace gvtrademap_cs {
 					m_select_pos = transform.client_pos2_game_pos(pos, m_lib.loop_image);
 
 					// 무언가 있으면 선택한다
-					m_item_window.info = m_db.World.FindInfo(m_lib.loop_image.MousePos2GlobalPos(pos));
+					m_item_window.info = m_db.World.FindInfoAt(m_lib.loop_image.MousePos2GlobalPos(transform.ToVector2(pos)), m_lib.loop_image.ImageScale);
 				}
 			}
 
@@ -1426,7 +1426,7 @@ namespace gvtrademap_cs {
 						}
 			*/
 			if (tip == null) {
-				GvoWorldInfo.Info info = m_db.World.FindInfo(gpos);
+				GvoWorldInfo.Info info = m_db.World.FindInfoAt(m_lib.loop_image.MousePos2GlobalPos(transform.ToVector2(pos)), m_lib.loop_image.ImageScale);
 				if (info != null) {
 					// 이름을 그리는 설정이어도 자리가 없어 그리지 못한 것이 있으므로 항상 팝업한다
 					tip = info.TooltipString;
