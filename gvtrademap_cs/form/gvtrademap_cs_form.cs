@@ -90,6 +90,7 @@ namespace gvtrademap_cs {
 
 		// 검색 대화상자
 		private find_form2 m_find_form;	 // 검색 대화상자
+		private field_map_form m_field_map_form;	// 필드·던전 지도 보기(처음 열 때 만든다)
 		private RequestCtrl m_req_show_find_form;
 		// 항로도 목록 대화상자
 		private sea_routes_form2 m_sea_routes_form;
@@ -286,7 +287,7 @@ namespace gvtrademap_cs {
 			m_windows.Add(m_item_window);
 			// 서브윈도우
 			m_info_windows = new info_windows(m_lib, m_db, m_myship_info);
-			m_windows.Add(new zoom_window(m_lib, this, m_info_windows));
+			m_windows.Add(new zoom_window(m_lib, this, m_info_windows, m_spot));
 
 			// 마우스훅
 			// 사용할 때만 훅한다
@@ -626,6 +627,18 @@ namespace gvtrademap_cs {
 
 			// 첫 실행 안내
 			// 한 번만
+			if (smoke_option.show_linked != null) {
+				// 화면 검증용: 관리 창에 연결을 띄우고 첫 줄을 고른다
+				string linked = smoke_option.show_linked;
+				smoke_option.show_linked = null;
+				if (linked.StartsWith("지도:")) {
+					// "지도:장소" 는 그 장소의 필드·던전 지도 창
+					ShowFieldMaps(linked.Substring(3));
+				} else {
+					ShowLinked(linked);
+					m_game_info_form.SelectFirstRow();
+				}
+			}
 			if (!m_lib.setting.is_shown_first_guide) {
 				m_lib.setting.is_shown_first_guide = true;
 				MessageBox.Show(this,
@@ -1658,6 +1671,17 @@ namespace gvtrademap_cs {
 			add_display_check(items, "@Web 아이콘", KeyFunction.setting_window_button_02, delegate { return s.draw_web_icons; });
 			add_display_check(items, "항로 기록 (측량 필요)", KeyFunction.setting_window_button_00, delegate { return s.save_searoutes; });
 			items.Add(new ToolStripSeparator());
+			// 게임 자료(침몰선, 낚시, 발견물 …) 가운데 지도에 찍을 좌표가 있는 분류. 점의 색을 함께 보여 준다
+			foreach (game_info.category c in m_db.GameInfo.categories) {
+				if (c.map_count <= 0) continue;
+				add_display_game_info(items, c);
+			}
+			add_display_toggle(items, "끝낸 것은 숨기기 (" + m_db.GameInfo.DoneCount.ToString() + " 건 표시됨)", delegate { return m_db.GameInfo.HideDone; }, delegate {
+				m_db.GameInfo.HideDone = !m_db.GameInfo.HideDone;
+			});
+			add_display_command(items, "게임 자료 창 열기...", delegate { show_game_info_form(); });
+			items.Add(create_legend_menu());
+			items.Add(new ToolStripSeparator());
 			add_display_command(items, "표시 항목 자세히 설정...", delegate { do_setting_dlg(setting_form2.tab_index.draw_flags); });
 			add_display_command(items, "위험 해역 설정...", delegate { ExecFunction(KeyFunction.setting_window_button_09); });
 			add_display_command(items, "항로도 스크린샷 저장", delegate { ExecFunction(KeyFunction.setting_window_button_10); });
@@ -1688,6 +1712,93 @@ namespace gvtrademap_cs {
 				item.Checked = get_flag();
 			};
 			items.Add(item);
+		}
+		// 게임 자료의 분류 하나. 왼쪽에 점의 색, 오른쪽에 좌표 수를 보여 준다
+		private void add_display_game_info(ToolStripItemCollection items, game_info.category c) {
+			ToolStripMenuItem item = new ToolStripMenuItem(c.name);
+			item.ShortcutKeyDisplayString = c.map_count.ToString() + " 곳";
+			item.Checked = c.visible;
+			item.Image = create_legend_image(game_info.GetShapePoints(m_db.GameInfo.GetShape(c)), m_db.GameInfo.GetColor(c), 0);
+			item.Click += delegate {
+				m_is_keep_display_menu = true;
+				c.visible = !c.visible;
+				item.Checked = c.visible;
+				if ((m_game_info_form != null) && !m_game_info_form.IsDisposed) m_game_info_form.UpdateVisible();
+				m_lib.device.SetMustDrawFlag();
+			};
+			item.Disposed += delegate { if (item.Image != null) item.Image.Dispose(); };
+			items.Add(item);
+		}
+		// 지도의 점이 무엇인지 알려 주는 범례. 모양은 종류, 색은 세부 분류다
+		private ToolStripMenuItem create_legend_menu() {
+			ToolStripMenuItem legend = new ToolStripMenuItem("범례 (지도의 기호와 점)");
+			Color red = Color.FromArgb(255, 222, 50, 43);
+			Color blue = Color.FromArgb(255, 40, 110, 200);
+			add_legend(legend, "본거지 (원 안의 별)", null, red, 3);
+			add_legend(legend, "조합이 있는 도시 (겹원)", null, red, 2);
+			add_legend(legend, "도시 (네모)", RECT_POINTS, red, 0);
+			add_legend(legend, "이슬람권 도시 (파란색)", RECT_POINTS, blue, 0);
+			add_legend(legend, "항구가 없는 내륙 도시 (작은 네모)", SMALL_RECT_POINTS, Color.FromArgb(255, 240, 50, 220), 0);
+			add_legend(legend, "길드 개척도시 (작은 네모)", SMALL_RECT_POINTS, Color.FromArgb(255, 20, 140, 40), 0);
+			legend.DropDownItems.Add(new ToolStripSeparator());
+			add_legend(legend, "상륙지 (원)", null, Color.FromArgb(255, 0, 230, 240), 1);
+			add_legend(legend, "교외", null, Color.FromArgb(255, 255, 160, 20), 1);
+			add_legend(legend, "가상 도시 (아크로폴리스. 자리가 주마다 바뀐다)", SMALL_RECT_POINTS, Color.FromArgb(255, 245, 245, 245), 0);
+			add_legend(legend, "2차 필드 (내륙 도시와 같은 색)", null, Color.FromArgb(255, 240, 50, 220), 1);
+			add_legend(legend, "개인 농장 (개척도시와 같은 색)", null, Color.FromArgb(255, 20, 140, 40), 1);
+			legend.DropDownItems.Add(new ToolStripSeparator());
+			foreach (game_info.category c in m_db.GameInfo.categories) {
+				if (c.map_count <= 0) continue;
+				add_legend(legend, c.name + "  (확대하면 \"" + m_db.GameInfo.GetLetter(c) + "\")", game_info.GetShapePoints(m_db.GameInfo.GetShape(c)), m_db.GameInfo.GetColor(c), 0);
+			}
+			legend.DropDownItems.Add(new ToolStripSeparator());
+			add_legend(legend, "끝낸 것 (지도에서 우클릭해 표시)", CHECK_POINTS, Color.FromArgb(255, 24, 160, 60), 0);
+			return legend;
+		}
+		private static readonly PointF[] CHECK_POINTS = new PointF[] { new PointF(-1, .05f), new PointF(-.55f, -.35f), new PointF(-.2f, .15f), new PointF(.6f, -.85f), new PointF(1, -.45f), new PointF(-.15f, .9f) };
+		private static readonly PointF[] RECT_POINTS = new PointF[] { new PointF(-0.9f, -0.9f), new PointF(0.9f, -0.9f), new PointF(0.9f, 0.9f), new PointF(-0.9f, 0.9f) };
+		private static readonly PointF[] SMALL_RECT_POINTS = new PointF[] { new PointF(-0.65f, -0.65f), new PointF(0.65f, -0.65f), new PointF(0.65f, 0.65f), new PointF(-0.65f, 0.65f) };
+		private void add_legend(ToolStripMenuItem parent, string text, PointF[] shape, Color color, int circle_kind) {
+			ToolStripMenuItem item = new ToolStripMenuItem(text);
+			item.Image = create_legend_image(shape, color, circle_kind);
+			item.Disposed += delegate { if (item.Image != null) item.Image.Dispose(); };
+			parent.DropDownItems.Add(item);
+		}
+		// 메뉴에 넣는 기호 그림. 지도와 같은 방식: 흰 테두리 + 진한 띠 + 색
+		// shape 가 null 이면 원: circle_kind 1 점, 2 겹원, 3 원 안의 별
+		private static Bitmap create_legend_image(PointF[] shape, Color color, int circle_kind) {
+			const int SIZE = 32;		// 메뉴가 화면 배율에 맞춰 줄여 쓴다
+			Bitmap bmp = new Bitmap(SIZE, SIZE);
+			Color dark = Color.FromArgb(255, color.R * 55 / 100, color.G * 55 / 100, color.B * 55 / 100);
+			using (Graphics g = Graphics.FromImage(bmp)) {
+				g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+				float c = SIZE / 2f;
+				Color[] colors = new Color[] { Color.FromArgb(110, 0, 0, 0), Color.White, dark, color };
+				float[] radius = new float[] { 14f, 14f, 11.5f, 9f };
+				if (circle_kind == 1) radius = new float[] { 11f, 11f, 9f, 7f };
+				for (int i = 0; i < colors.Length; i++) {
+					float r = radius[i];
+					float dy = (i == 0) ? 1.5f : 0;
+					using (Brush b = new SolidBrush(colors[i])) {
+						if (shape == null) {
+							g.FillEllipse(b, c - r, c - r + dy, r * 2, r * 2);
+						} else {
+							PointF[] pts = new PointF[shape.Length];
+							for (int k = 0; k < shape.Length; k++) pts[k] = new PointF(c + shape[k].X * r, c + shape[k].Y * r + dy);
+							g.FillPolygon(b, pts);
+						}
+					}
+				}
+				if (circle_kind == 2) {
+					g.FillEllipse(Brushes.White, c - 5, c - 5, 10, 10);
+				} else if (circle_kind == 3) {
+					PointF[] star = game_info.GetShapePoints(3);
+					PointF[] pts = new PointF[star.Length];
+					for (int k = 0; k < star.Length; k++) pts[k] = new PointF(c + star[k].X * 8, c + star[k].Y * 8);
+					g.FillPolygon(Brushes.White, pts);
+				}
+			}
+			return bmp;
 		}
 		private void add_display_popup_interval(ToolStripMenuItem parent, string text, int interval) {
 			ToolStripMenuItem item = new ToolStripMenuItem(text);
@@ -1785,6 +1896,14 @@ namespace gvtrademap_cs {
 				safty_sea_area_ToolStripMenuItem.Enabled = true;
 				lawless_sea_area_ToolStripMenuItem.Text = name + "을 무법해역으로 설정";
 				lawless_sea_area_ToolStripMenuItem.Enabled = true;
+			}
+			// 게임 자료의 점
+			if (m_game_info_done_menu != null) {
+				bool is_done;
+				string marker = m_db.GameInfo.FindMarker(m_memo_icon_pos, out is_done);
+				m_game_info_done_menu.Enabled = marker != null;
+				if (marker == null) m_game_info_done_menu.Text = "게임 자료의 점을 끝낸 것으로 표시";
+				else m_game_info_done_menu.Text = "[" + marker + "] " + (is_done ? "끝낸 표시 지우기" : "끝낸 것으로 표시");
 			}
 			contextMenuStrip2.Show(this, p);
 		}
@@ -2020,7 +2139,8 @@ namespace gvtrademap_cs {
 
 			ListViewItem item = listView1.SelectedItems[0];
 			if (item.Tag == null) return null;
-			return (GvoWorldInfo.Info.Group.Data)item.Tag;
+			// 발견물 목록의 줄은 아이템이 아니다
+			return item.Tag as GvoWorldInfo.Info.Group.Data;
 		}
 
 		/*-------------------------------------------------------------------------
@@ -2058,6 +2178,7 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 채팅 로그 없이 쓰는 수동 조작 메뉴를 추가한다
 		---------------------------------------------------------------------------*/
+		private ToolStripMenuItem m_game_info_done_menu;
 		private void init_manual_menu() {
 			ToolStripItemCollection sea = setseaareastateToolStripMenuItem.DropDownItems;
 			sea.Add(new ToolStripSeparator());
@@ -2068,6 +2189,11 @@ namespace gvtrademap_cs {
 			contextMenuStrip2.Items.Insert(index, new ToolStripMenuItem("조선 카운터 시작/초기화...", null, new EventHandler(build_ship_menu_Click)));
 			contextMenuStrip2.Items.Insert(index + 1, new ToolStripMenuItem("이자 카운터 초기화...", null, new EventHandler(reset_interest_menu_Click)));
 			contextMenuStrip2.Items.Insert(index + 2, new ToolStripMenuItem("게임 자료...", null, new EventHandler(game_info_menu_Click)));
+			// 누른 자리에 게임 자료의 점이 있을 때만 켜진다(main_window_context_menu 가 글자를 바꾼다)
+			m_game_info_done_menu = new ToolStripMenuItem("게임 자료의 점을 끝낸 것으로 표시", null, delegate {
+				if (m_db.GameInfo.ToggleDone(m_memo_icon_pos) && (m_game_info_form != null) && !m_game_info_form.IsDisposed) m_game_info_form.UpdateDone();
+			});
+			contextMenuStrip2.Items.Insert(index + 3, m_game_info_done_menu);
 		}
 
 		private void open_sea_area_dlg_menu_Click(object sender, EventArgs e) {
@@ -2093,8 +2219,30 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 게임 자료 창을 연다
 		---------------------------------------------------------------------------*/
+		// 도시 창의 목록에서 더블클릭한 것을 자료 창에 이어 보인다
+		public void ShowLinked(string name) {
+			show_game_info_form();
+			m_game_info_form.ShowLinked(name);
+		}
+		public void ShowLinkedPoint(game_info.category c, game_info.point p) {
+			show_game_info_form();
+			m_game_info_form.ShowLinkedPoint(c, p);
+		}
+		public void UpdateGameInfoDone() {
+			if ((m_game_info_form != null) && !m_game_info_form.IsDisposed) m_game_info_form.UpdateDone();
+		}
 		private void show_game_info_form() {
-			if (m_game_info_form == null) m_game_info_form = new game_info_form(m_lib, m_db.GameInfo);
+			if (m_game_info_form == null) {
+				m_game_info_form = new game_info_form(m_lib, m_db);
+				// 자료 창에서 고른 장소를 도시 창에 열고 지도를 그리로 옮긴다
+				m_game_info_form.OnSelectPlace = delegate(string place) {
+					GvoWorldInfo.Info i = m_db.World.FindInfo(place);
+					if (i == null) return;
+					m_item_window.info = i;
+					m_lib.setting.centering_gpos = transform.map_pos2_game_pos(i.position, m_lib.loop_image);
+					m_lib.setting.req_centering_gpos.Request();
+				};
+			}
 			if (m_game_info_form.Visible) {
 				m_game_info_form.Activate();
 			} else {
@@ -2471,6 +2619,26 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		private Point m_find_offset;
 		private Point m_sea_routes_offset;
+
+		/*-------------------------------------------------------------------------
+		 장소의 필드·던전 지도 그림을 보여 준다
+		---------------------------------------------------------------------------*/
+		public void ShowFieldMaps(string place) {
+			if (m_db.FieldMaps.Get(place).Count <= 0) return;
+			bool is_first = (m_field_map_form == null) || m_field_map_form.IsDisposed;
+			if (is_first) m_field_map_form = new field_map_form(m_db.FieldMaps);
+			m_field_map_form.SetPlace(place);
+			if (!m_field_map_form.Visible) {
+				// 처음에는 도시 창 오른쪽에 띄운다. 그 뒤로는 사용자가 둔 자리를 따른다
+				if (is_first) {
+					Point p = this.PointToScreen(new Point((int)(setting_window.BASE_WIDTH * Useful.GetDpiRatio()) + 16, 16));
+					Point origin = get_dialog_origin();
+					place_dialog(m_field_map_form, new Point(p.X - origin.X, p.Y - origin.Y));
+				}
+				m_field_map_form.Show(this);
+			}
+			m_field_map_form.Activate();
+		}
 
 		// 기준점. 기억할 때와 띄울 때 같은 점을 써야 한다(최대화 중에는 Location 과 RestoreBounds 가 다르다)
 		private Point get_dialog_origin() {

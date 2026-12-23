@@ -15,6 +15,11 @@ DirectX(Managed DirectX) 는 설치하지 않아도 됩니다.
 ■ 게임 자료 출처
 dhoSQL(https://github.com/dhosql/dhoSQL), 대항해시대 인벤(https://dho.inven.co.kr)
 
+■ 필드·던전 지도 그림 출처
+대항해시대 조이(https://www.ssjoy.org/dho)의 필드·던전 페이지에 실린 그림입니다.
+그림마다 만든 분이 다르며(DKK_MAP, 락키 등), 지도 창 아래에 그림별 출처를 표시합니다.
+목록은 database\fieldmaps\index.txt 에 있습니다.
+
 ■ 함께 들어 있는 라이브러리
 SkiaSharp.dll, libSkiaSharp.dll
   SkiaSharp-LICENSE.txt, SkiaSharp-THIRD-PARTY-NOTICES.txt 를 보십시오.

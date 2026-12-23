@@ -36,6 +36,7 @@ namespace gvtrademap_cs {
 		private gvo_build_ship_counter m_build_ship_counter;	// 조선일수관리
 		private map_mark m_map_mark;			// 메모아이콘
 		private game_info m_game_info;			// 게임 자료
+		private field_maps m_field_maps;		// 필드·던전 지도 그림
 		private ItemDatabaseCustom m_item_database; // 아이템DB
 		private ShipPartsDataBase m_ship_parts_database;	// 배부품DB
 		private sea_area m_sea_area;			// 위험해역변동시스템
@@ -57,6 +58,7 @@ namespace gvtrademap_cs {
 		public gvo_build_ship_counter BuildShipCounter { get { return m_build_ship_counter; } }
 		public map_mark MapMark { get { return m_map_mark; } }
 		public game_info GameInfo { get { return m_game_info; } }
+		public field_maps FieldMaps { get { return m_field_maps; } }
 		public ItemDatabaseCustom ItemDatabase { get { return m_item_database; } }
 		public sea_area SeaArea { get { return m_sea_area; } }
 		public gvo_season GvoSeason { get { return m_season; } }
@@ -75,6 +77,7 @@ namespace gvtrademap_cs {
 
 			// 아이템DB
 			m_item_database = new ItemDatabaseCustom(def.ITEMDB_FULLNAME);
+			item_extra.Load(def.ITEM_EXTRA_FULLNAME);
 
 			// 선박 재료
 			m_ship_parts_database = new ShipPartsDataBase(def.SHIP_PARTS_FULLNAME);
@@ -91,6 +94,8 @@ namespace gvtrademap_cs {
 			// 메모아이콘
 			m_map_mark = new map_mark(lib, def.MEMO_ICONS_FULLFNAME);
 			m_game_info = new game_info(lib, def.GAME_INFO_PATH, def.GAME_INFO_SETTING_FULLFNAME);
+			m_game_info.World = m_world_info;
+			m_field_maps = new field_maps(def.FIELD_MAPS_PATH);
 			// 항로공유
 			m_share_routes = new ShareRoutes(lib);
 			// 화면캡처

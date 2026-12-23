@@ -224,7 +224,7 @@ def item_name(n):
 
 sales = {}
 skipped_city = set()
-for npc, city, cat, item, price, invest in q("select npc,city,item_category,item,price,invest from npcsale"):
+for npc, city, cat, item, price, invest, progress, era in q("select npc,city,item_category,item,price,invest,progress,era from npcsale"):
     # 조합 판매처는 그 도시의 행상인 칸에 넣는다
     m = re.match(r"(.+?) (모험가조합|상인조합|해양조합|종합 조합)$", city)
     if m:
@@ -246,6 +246,11 @@ for npc, city, cat, item, price, invest in q("select npc,city,item_category,item
     attrs.append(("price", str(pr) if pr is not None else "-1"))
     if invest:
         attrs.append(("investment", kfmt(invest)))
+    # 팔기 시작하는 조건: 도시 발전도(숫자가 없으면 "필요"), 시대
+    if progress:
+        attrs.append(("progress", str(progress).strip()))
+    if era:
+        attrs.append(("era", " / ".join(x.strip() for x in str(era).split("\n") if x.strip())))
     if cat:
         attrs.append(("kind", cat))
     if g == "[행상인]" or npc not in NPC_GROUP:
@@ -275,10 +280,7 @@ for name0, skill, cat, lib, dest, disc in tmap_rows:
     if cat != "서고" or not lib:
         continue
     dname = ad.get(str(dest), ("", ""))[1]
-    for city in [x.strip() for x in lib.split(",")]:
-        name, p = place(city)
-        if p:
-            todo.setdefault(name, []).append([("name", name0), ("option", "~"), ("price", "%s → %s" % (skill or "", dname)), ("kind", "서고")])
+    # 서고 지도는 placeinfos.xml 의 [서고 지도] 로 옮겼다(tools/make_place_info.py, 2026-12). 여기서는 넣지 않는다
 
 # 지금 파일에서 유지할 그룹과 장소 순서
 #   [인물]·[조선공]·[부관] 과, dhoSQL 에 판매 자료가 없는 장소(해역·상륙지의 채집 품목 등)의 그룹은 지금 파일 값을 그대로 둔다

@@ -823,17 +823,22 @@ def m_symbol(size, color, rank):
     t = T(size, size)
     c = size / 2.0
     r = (c - 0.4) * 0.9
-    SHADOW = (0, 0, 0, 70)
+    SHADOW = (0, 0, 0, 110)
+    # 색과 흰 테두리 사이에 같은 색의 진한 띠를 넣는다(m_dot 과 같다). 밝은 땅 위에서 윤곽이 선다
+    edge = tuple(int(v * 0.55) for v in color[:3]) + (255,)
     if rank == 0:
         t.rect(c - r, c - r + r * 0.12, c + r, c + r + r * 0.12, SHADOW, r * 0.2, ink=False)
         t.rect(c - r, c - r, c + r, c + r, WHITE, r * 0.18, ink=False)
-        q = r * 0.68
+        e = r * 0.84
+        t.rect(c - e, c - e, c + e, c + e, edge, e * 0.18, ink=False)
+        q = r * 0.7
         t.rect(c - q, c - q, c + q, c + q, color, q * 0.18, ink=False)
     else:
         t.ell(c, c + r * 0.11, r * 1.08, r * 1.08, SHADOW, ink=False)
         t.ell(c, c, r, r, WHITE, ink=False)
+        t.ell(c, c, r * 0.88, r * 0.88, edge, ink=False)
         if rank == 1:
-            t.ell(c, c, r * 0.78, r * 0.78, color, ink=False)
+            t.ell(c, c, r * 0.79, r * 0.79, color, ink=False)
             t.ell(c, c, r * 0.42, r * 0.42, WHITE, ink=False)
         else:
             t.ell(c, c, r * 0.8, r * 0.8, color, ink=False)
@@ -851,16 +856,93 @@ def m_dot(size, color, is_circle, ink_w=0.6):
     t = T(size, size)
     c = size / 2.0
     r = (c - 0.3) * 0.92
-    q = r * 0.7
-    SHADOW = (0, 0, 0, 70)
+    # 점은 작아서 색이 넓어야 눈에 띈다. 흰 테두리는 얇게 두고, 색과 흰 테두리 사이에 같은 색의 진한 띠를 넣는다
+    # (밝은 땅 위에서는 흰 테두리만으로 윤곽이 서지 않는다)
+    e = r * 0.84
+    q = r * 0.66
+    SHADOW = (0, 0, 0, 110)
+    edge = tuple(int(v * 0.55) for v in color[:3]) + (255,)
+    if max(color[:3]) - min(color[:3]) < 24:
+        edge = (110, 110, 110, 255)         # 흰 점은 회색 띠
     if is_circle:
-        t.ell(c, c + r * 0.1, r * 1.06, r * 1.06, SHADOW, ink=False)
+        t.ell(c, c + r * 0.1, r * 1.08, r * 1.08, SHADOW, ink=False)
         t.ell(c, c, r, r, WHITE, ink=False)
+        t.ell(c, c, e, e, edge, ink=False)
         t.ell(c, c, q, q, color, ink=False)
     else:
         t.rect(c - r, c - r + r * 0.1, c + r, c + r + r * 0.1, SHADOW, r * 0.2, ink=False)
         t.rect(c - r, c - r, c + r, c + r, WHITE, r * 0.18, ink=False)
+        t.rect(c - e, c - e, c + e, c + e, edge, e * 0.18, ink=False)
         t.rect(c - q, c - q, c + q, c + q, color, q * 0.18, ink=False)
+    return t.done()
+
+
+SHAPES = ('diamond', 'tri_down', 'tri_up', 'star', 'plus', 'x', 'flag', 'pin', 'arch')
+
+
+def shape_points(kind, c, r):
+    """게임 자료의 점 모양. 장소의 점(원)·도시(네모)와 겹치지 않는 모양만 쓴다"""
+    def ring(n, start, rr=None):
+        pts = []
+        for i in range(n):
+            a = math.radians(start + i * 360.0 / n)
+            k = r if rr is None or i % 2 == 0 else rr
+            pts.append((c + k * math.cos(a), c + k * math.sin(a)))
+        return pts
+    if kind == 'diamond':
+        return ring(4, -90)
+    if kind == 'tri_down':
+        return [(x, y - r * 0.18) for x, y in ring(3, 90)]
+    if kind == 'tri_up':
+        return [(x, y + r * 0.18) for x, y in ring(3, -90)]
+    if kind == 'star':
+        return ring(10, -90, r * 0.52)
+    if kind == 'x':
+        w = r * 0.38
+        k = r * 1.05
+        plus = [(-w, -k), (w, -k), (w, -w), (k, -w), (k, w), (w, w), (w, k), (-w, k), (-w, w), (-k, w), (-k, -w), (-w, -w)]
+        return [(c + (x - y) * 0.7071, c + (x + y) * 0.7071) for x, y in plus]
+    if kind == 'flag':
+        return [(c + x * r, c + y * r) for x, y in ((-.8, -1), (-.42, -1), (-.42, -.88), (.95, -.38), (-.42, .12), (-.42, 1), (-.8, 1))]
+    if kind == 'pin':
+        pts = [(c, c + r)]
+        for i in range(13):
+            a = math.radians(150 + i * 20)
+            pts.append((c + r * .82 * math.cos(a), c - r * .22 + r * .82 * math.sin(a)))
+        return pts
+    if kind == 'arch':
+        pts = [(c - r * .8, c + r * .92)]
+        for i in range(10):
+            a = math.radians(180 + i * 20)
+            pts.append((c + r * .8 * math.cos(a), c - r * .12 + r * .8 * math.sin(a)))
+        return pts + [(c + r * .8, c + r * .92)]
+    w = r * 0.42                                # plus
+    return [(c - w, c - r), (c + w, c - r), (c + w, c - w), (c + r, c - w), (c + r, c + w), (c + w, c + w),
+            (c + w, c + r), (c - w, c + r), (c - w, c + w), (c - r, c + w), (c - r, c - w), (c - w, c - w)]
+
+
+def m_shape(size, kind):
+    """게임 자료의 점. 흰 그림 하나만 두고 앱이 그 위에 색을 입힌 것을 겹쳐 그린다(game_info.cs)
+    흰 테두리 + 회색 띠 + 흰 속. 색을 입히면 띠가 진한 테두리가 된다"""
+    t = T(size, size)
+    c = size / 2.0
+    r = (c - 0.25) * (1.0 if kind in ('diamond', 'star', 'tri_down', 'tri_up', 'x') else 0.92)
+    for pts, fill in ((shape_points(kind, c, r), (0, 0, 0, 110)),):
+        t.poly([(x, y + r * 0.1) for x, y in pts], fill, ink=False)
+    t.poly(shape_points(kind, c, r), WHITE, ink=False)
+    t.poly(shape_points(kind, c, r * 0.8), (110, 110, 110, 255), ink=False)
+    t.poly(shape_points(kind, c, r * 0.58), WHITE, ink=False)
+    return t.done()
+
+
+def m_check(size):
+    """끝낸 것에 붙이는 초록 체크. 흰 테두리를 둘러 어느 바탕에서도 보이게 한다"""
+    t = T(size, size)
+    c = size / 2.0
+    pts = [(c - size * .30, c + size * .02), (c - size * .08, c + size * .24), (c + size * .32, c - size * .24)]
+    t.line([(x, y + size * .05) for x, y in pts], size * .36, (0, 0, 0, 90), ink=False)
+    t.line(pts, size * .36, WHITE, ink=False)
+    t.line(pts, size * .19, (24, 160, 60, 255), ink=False)
     return t.done()
 
 
@@ -1058,6 +1140,10 @@ def build():
         for i, c in enumerate(col):
             put('표시', cx, 208 + i * 8, m_dot(6, c + (255,), False))
             put('표시', cx, 232 + i * 8, m_dot(6, c + (255,), True))
+    # 게임 자료의 점 모양(흰색). icons.cs 의 map_shape_* 와 같은 순서
+    for i, kind in enumerate(SHAPES):
+        put('모양 ' + kind, 145 + (i % 4) * 8, 232 + (i // 4) * 8, m_shape(6, kind))
+    put('체크', 145 + (len(SHAPES) % 4) * 8, 232 + (len(SHAPES) // 4) * 8, m_check(6))
     put('내 배(지도)', 216, 32, m_myship())
     put('풍향', 210, 223, m_wind())
     put('공유 배(도시)', 80, 160, m_share_city())

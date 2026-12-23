@@ -299,6 +299,18 @@ namespace gvtrademap_cs {
 			tab_adjutant,
 			spot_tab_adjutant,
 
+			// 게임 자료의 점 모양(흰색. 색은 그릴 때 입힌다). make_icons.py 의 SHAPES 와 같은 순서
+			map_shape_diamond,
+			map_shape_tri_down,
+			map_shape_tri_up,
+			map_shape_star,
+			map_shape_plus,
+			map_shape_x,
+			map_shape_flag,
+			map_shape_pin,
+			map_shape_arch,
+			map_check,			// 끝낸 것 표시(초록 체크. 색을 입히지 않는다)
+
 			max
 		};
 
@@ -312,7 +324,7 @@ namespace gvtrademap_cs {
 		 기호로 그린다: 본거지(원 안의 별), 조합 도시(겹원), 도시(네모). 이슬람권은 파란색. 크기는 설정에서 정한다
 		 순서는 icon_index.map_capital 부터의 순서: 본거지, 본거지(이슬람), 조합 도시, 도시, 조합 도시(이슬람), 도시(이슬람)
 		---------------------------------------------------------------------------*/
-		public const int DEFAULT_CITY_ICON_SIZE = 70;	// 그림 크기에 대한 %
+		public const int DEFAULT_CITY_ICON_SIZE = 80;	// 그림 크기에 대한 %
 		public const int CITY_ICON_SIZE_MIN = 30;
 		public const int CITY_ICON_SIZE_MAX = 200;
 		static private readonly Rectangle[] CITY_SYMBOLS = new Rectangle[] {
@@ -320,6 +332,13 @@ namespace gvtrademap_cs {
 			new Rectangle(232, 208, 15, 15), new Rectangle(184, 96, 11, 11),
 			new Rectangle(232, 228, 15, 15), new Rectangle(200, 96, 11, 11),
 		};
+		private const float DOT_SCALE = 1.3f;
+		private const int DOT_COUNT = 18;		// map_red_rect 부터 map_lime_circle 까지
+		public const int SHAPE_COUNT = 9;		// map_shape_diamond 부터. 바로 뒤가 map_check
+		private const float SHAPE_SCALE = 1.25f;	// 모난 모양은 같은 크기의 원보다 작아 보여 조금 더 키운다
+		private static Rectangle shape_rect(int k) {
+			return new Rectangle(145 + (k % 4) * 8, 232 + (k / 4) * 8, 6, 6);
+		}
 		// 사각형을 바꿔 넣으므로, 부른 뒤에는 이 사각형을 쓰는 쪽(GvoWorldInfo, 스프라이트 묶음)도 다시 만들 것
 		public void SetCityIcon(int size_percent) {
 			float scale = Math.Max(CITY_ICON_SIZE_MIN, Math.Min(CITY_ICON_SIZE_MAX, size_percent)) / 100f;
@@ -329,6 +348,19 @@ namespace gvtrademap_cs {
 				// 본거지는 그림을 크게 그려 두었지만(별이 또렷하게) 화면에서는 조합 도시보다 조금만 크게 한다
 				float s = (k < 2) ? scale * 0.82f : scale;
 				rects[(int)icon_index.map_capital + k] = CreateRect(new Vector2(-r.Width / 2f, -r.Height / 2f), r, s);
+			}
+			// 장소의 점(상륙지, 교외, 2차 필드, 게임 자료)도 같은 설정을 따른다. 기본 크기에서 그림의 DOT_SCALE 배
+			// 도시의 네모(11 × 기본 80%)보다는 작게 둔다
+			float dot = DOT_SCALE * scale / (DEFAULT_CITY_ICON_SIZE / 100f);
+			for (int k = 0; k < DOT_COUNT; k++) {
+				Rectangle r = new Rectangle(179 + (k / 6) * 8, 208 + (k % 6) * 8, 6, 6);
+				rects[(int)icon_index.map_red_rect + k] = CreateRect(new Vector2(-r.Width / 2f, -r.Height / 2f), r, dot);
+			}
+			if (rects.Count > (int)icon_index.map_check) {
+				for (int k = 0; k <= SHAPE_COUNT; k++) {
+					Rectangle r = shape_rect(k);
+					rects[(int)icon_index.map_shape_diamond + k] = CreateRect(new Vector2(-r.Width / 2f, -r.Height / 2f), r, dot * SHAPE_SCALE);
+				}
 			}
 		}
 
@@ -604,7 +636,6 @@ namespace gvtrademap_cs {
 			// 지도용 본거지 항구 상륙지 2차필드 아이콘
 			// 설정(SetCityIcon)에 따라 바꿔 넣는 자리. 처음에는 기본값으로 채운다
 			for (int k = 0; k < CITY_SYMBOLS.Length; k++) AddRect(new Vector2(0, 0), CITY_SYMBOLS[k]);
-			SetCityIcon(DEFAULT_CITY_ICON_SIZE);
 
 			// 도시 / 상륙지 등 아이콘
 			AddRect(new Vector2(-2, -2), new Rectangle(179, 208, 6, 6));  // 7,  빨간색 사각형 
@@ -626,6 +657,9 @@ namespace gvtrademap_cs {
 			AddRect(new Vector2(-2, -2), new Rectangle(195, 240, 6, 6));  // 23, 녹색 원
 			AddRect(new Vector2(-2, -2), new Rectangle(195, 248, 6, 6));  // 24, 연두색 원
 
+			// 도시 기호와 점의 크기를 기본값으로 맞춘다(위에서 넣은 사각형을 바꿔 넣는다)
+			SetCityIcon(DEFAULT_CITY_ICON_SIZE);
+
 			AddRect(new Vector2(-4, -8), new Rectangle(210, 223, 10, 15)); // WindArrowIcon
 
 			// 주점 종업원 탭
@@ -633,6 +667,10 @@ namespace gvtrademap_cs {
 			AddRect(new Vector2(-8, -8), new Rectangle(144, 128, 16, 16));
 			AddRect(new Vector2(0, 0), new Rectangle(168, 128, 16, 16));
 			AddRect(new Vector2(-8, -8), new Rectangle(168, 128, 16, 16));
+
+			// 게임 자료의 점 모양. 크기는 SetCityIcon 이 맞춘다
+			for (int k = 0; k <= SHAPE_COUNT; k++) AddRect(new Vector2(-3, -3), shape_rect(k));
+			SetCityIcon(DEFAULT_CITY_ICON_SIZE);
 		}
 
 		/*-------------------------------------------------------------------------

@@ -247,6 +247,12 @@
     <Compile Include="setting.cs" />
     <Compile Include="database\web_icons.cs" />
     <Compile Include="database\game_info.cs" />
+    <Compile Include="database\field_maps.cs" />
+    <Compile Include="database\item_extra.cs" />
+    <Compile Include="database\game_details.cs" />
+    <Compile Include="form\field_map_form.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="form\game_info_form.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -292,6 +298,18 @@
     <Content Include="database\itemtype_db.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="database\sea_regions.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="database\extrainfos.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="database\item_extra.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="database\details.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="database\item_db.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -302,6 +320,12 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="database\webicons.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="database\placeinfos.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="database\fieldmaps\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="database\place_links.txt">
@@ -315,6 +339,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="map\worldmap_mask.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="map\worldmap_sea_regions.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="map\worldmap_safe_mask.png">

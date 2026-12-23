@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <info_root>
 
 	<!-- 도시정보 -->
@@ -3360,5 +3360,12 @@
 		<name_offset1 x="4" y="-7" />
 		<name_offset2 x="4" y="-7" />
 		<city_detail index="231" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="Portugal" lang1="포르투갈어" lang2="스페인어" bar_flags="0" />
+	</info>
+	<!-- 가상 도시. 자리가 주마다 바뀌어 지도 그림에는 없다. 좌표·내용은 dhoSQL -->
+	<info name="아크로폴리스" url_index="-1" info_type="VirtualCity" angle="0">
+		<position x="14112" y="3749" />
+		<name_offset1 x="0" y="0" />
+		<name_offset2 x="0" y="0" />
+		<city_detail index="232" city_type="City" alliance_type="Unknown" cultural_sphere="Atlantic" has_name_image="True" lang1="그리스어" bar_flags="0" />
 	</info>
 </info_root>

@@ -416,6 +416,7 @@ namespace gvtrademap_cs {
 				|| (m_placed_scale != scale) || (m_placed_dpi != dpi)
 				|| (m_placed_names != s.map_draw_names) || (m_placed_icon != s.map_icon)) {
 				m_is_placed = true;
+				m_place_serial++;
 				m_placed_scale = scale;
 				m_placed_dpi = dpi;
 				m_placed_names = s.map_draw_names;
@@ -523,6 +524,21 @@ namespace gvtrademap_cs {
 		 아이콘과 이름 위에서만 잡힌다. 겹친 곳에서는 아이콘이 먼저이고 가운데가 가까운 것을 고른다
 		 자리를 아직 정하지 않았으면(이름을 지도 그림에 합성하는 설정 등) false. 그때는 좌표만으로 찾아야 한다
 		---------------------------------------------------------------------------*/
+		private int m_place_serial;			// 자리를 다시 정할 때마다 늘어난다
+
+		/*-------------------------------------------------------------------------
+		 지금 그려져 있는 아이콘의 범위들(지도 픽셀 × 배율)
+		 게임 자료의 점이 아이콘을 덮지 않게 비켜 놓는 데 쓴다
+		 자리를 정하지 않았으면 false
+		---------------------------------------------------------------------------*/
+		public bool GetIconBoxes(List<RectangleF> boxes, out int serial) {
+			serial = m_place_serial;
+			if (!m_is_placed || (m_placed_scale != m_lib.loop_image.ImageScale)) return false;
+			if (m_lib.setting.map_icon == MapIcon.Hide) return false;
+			foreach (hit_box h in m_hit_icons) boxes.Add(h.box);
+			return true;
+		}
+
 		public bool HitTest(Vector2 map_pos, out GvoWorldInfo.Info info) {
 			info = null;
 			float scale = m_lib.loop_image.ImageScale;

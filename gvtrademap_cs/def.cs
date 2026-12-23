@@ -47,9 +47,16 @@ namespace gvtrademap_cs {
 		public const string GAME_INFO_PATH = DB_PATH + "gameinfo";
 		public const string GAME_INFO_SETTING_FULLFNAME = SEAROUTE_PATH + "game_info_visible.txt";
 		public const string ITEMDB_FULLNAME = DB_PATH + "item_db.txt";
+		public const string ITEM_EXTRA_FULLNAME = DB_PATH + "item_extra.txt";
 		public const string INFO_FULLNAME = DB_PATH + "cityinfos.xml";
 		public const string ITEM_TYPE_DB = DB_PATH + "itemtype_db.xml";
 		public const string WORLDINFOS_FULLNAME = DB_PATH + "worldinfos.xml";
+		public const string SEA_REGIONS_FULLNAME = DB_PATH + "sea_regions.txt";					// 해역 번호와 이름. tools/make_sea_regions.py 가 만든다
+		public const string DETAILS_FULLNAME = DB_PATH + "details.txt";						// 관리 창의 상세 정보. tools/make_details.py 가 만든다
+		public const string SEA_REGIONS_MAP_FULLNAME = "map\\worldmap_sea_regions.png";			// 해역의 범위(픽셀 값이 해역 번호)
+		public const string EXTRA_INFOS_FULLNAME = DB_PATH + "extrainfos.xml";		// 스크립트가 만들지 않는 장소의 자료(손으로 적는다)
+		public const string PLACE_INFOS_FULLNAME = DB_PATH + "placeinfos.xml";		// 던전·유적·진입 퀘스트·재조사 보상. tools/make_place_info.py 가 만든다
+		public const string FIELD_MAPS_PATH = DB_PATH + "fieldmaps";		// 필드·던전 지도 그림. tools/make_field_maps.py 가 만든다
 		public const string PLACE_LINKS_FULLNAME = DB_PATH + "place_links.txt";		// 장소 사이의 육로 연결. tools/make_links.py 가 만든다
 		public const string SHIP_PARTS_FULLNAME = DB_PATH + "ShipParts.xml";
 		public const string NEW_DOMAINS_INDEX_FULLFNAME = DB_PATH + "domaininfo.xml";

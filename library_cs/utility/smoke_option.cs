@@ -24,12 +24,17 @@ namespace Utility
 		static private string	m_perf_log		= null;
 		static private DateTime	m_fixed_time	= DateTime.MinValue;
 		static private bool		m_ignore_mouse	= false;
+		static private string	m_show_linked	= null;		// 시작한 뒤 관리 창에 이 이름의 연결을 띄운다(관리 창 확인용)
 		static private bool		m_is_ready		= false;
 		static private int		m_frames		= 0;
 		static private double	m_total_ms		= 0;
 
 		static public bool is_perf_log{		get{	return m_perf_log != null;	}}
 		static public bool ignore_mouse{	get{	return m_ignore_mouse;		}}
+		static public string show_linked{
+			get{	return m_show_linked;	}
+			set{	m_show_linked	= value;	}
+		}
 		static public DateTime now{			get{	return (m_fixed_time != DateTime.MinValue)? m_fixed_time: DateTime.Now;	}}
 
 		//-------------------------------------------------------------------------
@@ -40,6 +45,7 @@ namespace Utility
 		{
 			m_ignore_mouse	= Array.IndexOf(args, "--ignore-mouse") >= 0;
 			m_perf_log		= get_value(args, "--perf-log");
+			m_show_linked	= get_value(args, "--show-linked");
 			string	time	= get_value(args, "--fixed-time");
 			if(time != null){
 				m_fixed_time	= DateTime.Parse(time, CultureInfo.InvariantCulture);

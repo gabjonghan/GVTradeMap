@@ -32,11 +32,15 @@ namespace gvtrademap_cs {
 
 		private hittest m_zoom_out;
 		private hittest m_zoom_in;
+		// 장소 표시 중에만 나오는 해제 단추(Esc 나 우클릭 메뉴를 몰라도 끌 수 있게. 사용자 요청 2026-12)
+		private spot m_spot;
+		private hittest m_cancel_spot;
+		private const string CANCEL_SPOT_TEXT = "× 장소 표시 해제";
 
 		/*-------------------------------------------------------------------------
 
 		---------------------------------------------------------------------------*/
-		public zoom_window(gvt_lib lib, gvtrademap_cs_form form, info_windows info)
+		public zoom_window(gvt_lib lib, gvtrademap_cs_form form, info_windows info, spot _spot)
 			: base(lib.device, new Vector2(0, 0), new Vector2(BUTTON_SIZE * 2, BUTTON_SIZE), WINDOW_POS_Z) {
 			base.title = "확대 축소 창";
 			base.is_draw_header = false;
@@ -46,6 +50,8 @@ namespace gvtrademap_cs {
 			m_info_windows = info;
 			m_zoom_out = new hittest();
 			m_zoom_in = new hittest();
+			m_spot = _spot;
+			m_cancel_spot = new hittest();
 		}
 
 		/*-------------------------------------------------------------------------
@@ -53,7 +59,12 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		override protected void OnUpdateClient() {
 			int size = (int)Math.Round(BUTTON_SIZE * Useful.GetDpiRatio());
-			base.client_size = new Vector2(size * 2 + 2, size);
+			// 해제 단추는 확대·축소 단추의 왼쪽에 붙는다
+			int cancel = 0;
+			if (m_spot.is_spot) {
+				cancel = base.device.MeasureText(font_type.ui, cancel_spot_text, Color.Black).Width + size;
+			}
+			base.client_size = new Vector2(size * 2 + 2 + ((cancel > 0) ? cancel + 6 : 0), size);
 
 			// 우하단 고정. 위치 정보 창의 왼쪽
 			float x = screen_size.X - m_info_windows.position_width - 4 - base.size.X;
@@ -66,10 +77,16 @@ namespace gvtrademap_cs {
 			base.pos = new Vector2(x, y);
 
 			Point offset = transform.ToPoint(base.client_pos);
+			int left = (cancel > 0) ? cancel + 6 : 0;
+			m_cancel_spot.position = offset;
+			m_cancel_spot.rect = new Rectangle(0, 0, cancel, (cancel > 0) ? size : 0);
 			m_zoom_out.position = offset;
-			m_zoom_out.rect = new Rectangle(0, 0, size, size);
+			m_zoom_out.rect = new Rectangle(left, 0, size, size);
 			m_zoom_in.position = offset;
-			m_zoom_in.rect = new Rectangle(size + 2, 0, size, size);
+			m_zoom_in.rect = new Rectangle(left + size + 2, 0, size, size);
+		}
+		private string cancel_spot_text {
+			get { return CANCEL_SPOT_TEXT + " (" + m_spot.list.Count.ToString() + " 곳)"; }
 		}
 
 		/*-------------------------------------------------------------------------
@@ -78,6 +95,17 @@ namespace gvtrademap_cs {
 		override protected void OnDrawClient() {
 			draw_button(m_zoom_out, false);
 			draw_button(m_zoom_in, true);
+			if (m_spot.is_spot && (m_cancel_spot.rect.Width > 0)) {
+				// 눈에 띄게 노란 바탕
+				Rectangle rect = m_cancel_spot.CalcRect();
+				Vector3 pos = new Vector3(rect.X, rect.Y, base.z);
+				Vector2 size = new Vector2(rect.Width, rect.Height);
+				base.device.DrawFillRect(pos, size, Color.FromArgb(255, 255, 224, 110).ToArgb());
+				base.device.DrawLineRect(pos, size, Color.FromArgb(255, 150, 110, 0).ToArgb());
+				if (m_cancel_spot.HitTest(base.device.GetClientMousePosition())) base.DrawCurrentButtonBack(pos, size);
+				int height = base.device.MeasureText(font_type.ui, "가", Color.Black).Height;
+				base.device.DrawTextC(font_type.ui, cancel_spot_text, rect.X + rect.Width / 2, rect.Y + (rect.Height - height) / 2, Color.Black);
+			}
 		}
 
 		// 기호는 글꼴에 따라 가늘어 잘 보이지 않으므로 사각형으로 그린다
@@ -108,7 +136,8 @@ namespace gvtrademap_cs {
 		override protected void OnMouseClikClient(Point pos, MouseButtons button) {
 			if ((button & MouseButtons.Left) == 0) return;
 
-			if (m_zoom_in.HitTest(pos)) m_form.ExecFunction(KeyFunction.map_zoom_in);
+			if (m_spot.is_spot && m_cancel_spot.HitTest(pos)) m_form.ExecFunction(KeyFunction.cancel_spot);
+			else if (m_zoom_in.HitTest(pos)) m_form.ExecFunction(KeyFunction.map_zoom_in);
 			else if (m_zoom_out.HitTest(pos)) m_form.ExecFunction(KeyFunction.map_zoom_out);
 		}
 		override protected void OnMouseDClikClient(Point pos, MouseButtons button) {
@@ -120,6 +149,7 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		override protected string OnToolTipStringClient(Point pos) {
 			if (m_zoom_in.HitTest(pos)) return "지도 확대" + get_assign_shortcut_text(KeyFunction.map_zoom_in) + "\n마우스 휠로도 확대할 수 있습니다";
+			if (m_spot.is_spot && m_cancel_spot.HitTest(pos)) return "지도의 장소 표시를 끕니다" + get_assign_shortcut_text(KeyFunction.cancel_spot);
 			if (m_zoom_out.HitTest(pos)) return "지도 축소" + get_assign_shortcut_text(KeyFunction.map_zoom_out) + "\n마우스 휠로도 축소할 수 있습니다";
 			return null;
 		}

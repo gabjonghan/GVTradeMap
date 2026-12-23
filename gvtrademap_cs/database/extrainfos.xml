@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cityinfo_root>
+  <!-- 스크립트가 만들지 않는 장소의 자료를 손으로 적는 파일. cityinfos.xml·placeinfos.xml 뒤에 덧붙여 읽는다.
+       아크로폴리스(가상 도시): dhoSQL(오프라인 조이) https://github.com/dhosql/dhoSQL 의 city·npcsale 표, 대항해시대 조이 도시 페이지(2022-03-21 수정본) -->
+  <cityinfo name="아크로폴리스">
+	<group name="[도구]">
+	  <item name="프로토스 프루하(구입)" price="50000" kind="장비품 (몸)" />
+	  <item name="프루하(구입)" price="5000" kind="장비품 (몸)" />
+	  <item name="액세스 월(구입)" price="5000" kind="장비품 (머리)" />
+	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
+	  <item name="던지는 나이프" price="150" kind="소비품 (육상 전투)" />
+	  <item name="해독제" price="100" kind="소비품 (육상 전투)" />
+	  <item name="지옥의 횃불" price="300" kind="소비품 (육상 전투)" />
+	  <item name="상처용 약" price="150" kind="소비품 (육상 전투)" />
+	  <item name="재봉도구" price="10000" kind="소비품 (꾸미기)" />
+	</group>
+	<group name="[할 일]">
+	  <item name="가는 방법" option="~" price="밀칙 3종을 끝내고 자국 본거지 항구에서 '태양의 배'를 타면 자동 이동 / 또는 [잃어버린 고대의 천구의]를 쓰면 어느 도시에서나 이동 / 매주 월요일 오전 10시에 리셋되어 위치가 바뀌고, 다시 들어가려면 밀칙을 다시 해야 한다" kind="안내" />
+	  <item name="거래 250,000" option="~" price="행운권(NO.2)" kind="거래" />
+	  <item name="포세이돈 신전" option="~" price="도시 안의 건물 / 신관(포세이돈 신전): 레시피 책 '초문명의 기적'" kind="건물" />
+	  <item name="고정 레시피 책" option="~" price="고대 선박의 부품 설계도(조선공) / 초문명의 기적(신관) / 초문명의 봉제법(도구점 주인) / 초문명의 주조법(창고당번)" kind="생산" />
+	</group>
+  </cityinfo>
+</cityinfo_root>
