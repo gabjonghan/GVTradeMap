@@ -15,7 +15,8 @@ DB = sys.argv[1]
 WRITE = "--write" in sys.argv
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "gvtrademap_cs", "database")
-GI = os.path.join(D, "gameinfo")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dblayout
 SRC = "dhoSQL(오프라인 조이) 2025-10 https://github.com/dhosql/dhoSQL"
 
 c = sqlite3.connect("file:%s?mode=ro" % DB.replace("\\", "/"), uri=True)
@@ -24,7 +25,7 @@ q = lambda s, a=(): list(c.execute(s, a))
 # dhoSQL 표기 -> 앱 장소명
 ALIAS = {}
 
-wt = io.open(os.path.join(D, "worldinfos.xml"), encoding="utf-8-sig").read()
+wt = io.open(dblayout.WORLDINFOS, encoding="utf-8-sig").read()
 world = {}
 for m in re.finditer(r'<info name="([^"]+)" [^>]*info_type="(\w+)"[^>]*>\s*<position x="(-?\d+)" y="(-?\d+)"', wt):
     world[m.group(1)] = (m.group(2), int(m.group(3)), int(m.group(4)))
@@ -75,7 +76,7 @@ KEEP = {"[인물]", "[조선공]", "[부관]"}       # 지금 파일 값을 유�
 #   상태 등록   dhoSQL 에 있는 아이템. 이름·분류는 dhoSQL 기준. 설명은 dhoSQL 상세 표, 없으면 지금 파일의 같은 이름 행
 #   상태 미등록 dhoSQL 에 없는 이름(일본판 이름의 임시 번역 등). 지금 파일 값을 그대로 둔다
 # 상태 열이 없는 옛 형식(ID,분류,이름,설명)도 읽는다.
-ITEM_DB = os.path.join(D, "item_db.txt")
+ITEM_DB = dblayout.ITEMS
 STATUS = ("등록", "미등록")
 
 
@@ -88,7 +89,7 @@ def parse_item_line(l):
     return {"id": a[0], "status": "", "type": a[1], "name": a[2], "desc": ",".join(a[3:])}
 
 
-old_rows = [r for r in (parse_item_line(l) for l in io.open(ITEM_DB, encoding="utf-8-sig").read().split("\n")) if r]
+old_rows = dblayout.read_items()
 nkey = lambda s: re.sub(r"[\s()（）]", "", s)
 old_by_name = {}         # 이름 -> 행 목록. 단검(장비품·교역품)처럼 이름이 같고 분류가 다른 아이템이 있다
 for r in old_rows:
@@ -305,7 +306,7 @@ def rename_items(body):
     return re.sub(r'(<item name=")([^"]+)(")', lambda m: m.group(1) + ITEM_RENAME.get(m.group(2), m.group(2)) + m.group(3), body)
 
 
-cur_blocks = parse_blocks(io.open(os.path.join(D, "cityinfos.xml"), encoding="utf-8-sig").read())
+cur_blocks = parse_blocks(io.open(dblayout.CITY, encoding="utf-8-sig").read())
 cur_order = [b[0] for b in cur_blocks]
 kept = {}
 for name, gs in cur_blocks:
@@ -367,7 +368,7 @@ def gi(fname, head, groups):
                 np += 1
         lines.append("")
     if WRITE:
-        io.open(os.path.join(GI, fname), "w", encoding="utf-8-sig", newline="\n").write("\n".join(lines) + "\n")
+        dblayout.write_gameinfo_lines(fname, lines)
     return np
 
 
@@ -444,6 +445,5 @@ report.append("보물지도 %d" % nmap)
 
 print("\n".join(report))
 if WRITE:
-    io.open(os.path.join(D, "cityinfos.xml"), "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
-    io.open(ITEM_DB, "w", encoding="utf-8-sig", newline="\r\n").write(
-        "".join("%s,%s,%s,%s,%s\n" % (r["id"], r["status"], r["type"], r["name"], r["desc"]) for r in new_rows))
+    io.open(dblayout.CITY, "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
+    dblayout.write_items(new_rows)

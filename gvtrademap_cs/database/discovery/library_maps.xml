@@ -1,0 +1,1809 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cityinfo_root>
+  <!-- 장소의 던전·유적·진입 퀘스트·재조사 보상. tools/make_place_info.py 가 만든다(손으로 고치지 말 것). 출처: dhoSQL(오프라인 조이) https://github.com/dhosql/dhoSQL -->
+  <cityinfo name="암스테르담">
+	<group name="[서고 지도]">
+	  <item name="경기도구의 지도" option="~" price="탐색 7, 고고학 7, 자물쇠 따기 7 → 멕시코만 남서쪽 해안 (아챠)" kind="서고" id="14953" />
+	  <item name="고대 마을의 지도" option="~" price="탐색 1, 고고학 1 → 오슬로 북쪽 (고대목재)" kind="서고" id="14596" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 1, 고고학 1 → 보인 계곡 유적 내부 (석관)" kind="서고" id="14602" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 1, 고고학 1 → 아프리카 북서쪽 해안 (목관)" kind="서고" id="14599" />
+	  <item name="고대 서적의 지도" option="~" price="탐색 7, 고고학 7 → 알렉산드리아 서고 (전술서)" kind="서고" id="874345" />
+	  <item name="고대 서적의 지도" option="~" price="탐색 4, 종교학 4, 자물쇠 따기 4 → 야파 남동쪽 (에녹서)" kind="서고" id="15138" />
+	  <item name="고대 의복의 지도" option="~" price="탐색 1, 고고학 1 → 남 지중해 아프리카 북쪽 해안 (고대 의복)" kind="서고" id="14604" />
+	  <item name="고대 짐차의 지도" option="~" price="탐색 8, 고고학 8 → 홍해 동쪽 해안 (고대 짐차)" kind="서고" id="14646" />
+	  <item name="고대 화폐의 지도" option="~" price="탐색 1, 고고학 1 → 제노바 북서쪽 (고대 은화)" kind="서고" id="14606" />
+	  <item name="공예품모양의 꽃 지도" option="~" price="생태 조사 6, 생물학 6 → 남미 북동쪽 해안 (아이스 블루)" kind="서고" id="14965" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 2, 미술 2 → 제노바 교회 (실락원)" kind="서고" id="14694" />
+	  <item name="구멍을 파는 동물의 지도" option="~" price="생태 조사 1, 생물학 1 → 보스니아만 서쪽 해안 (오소리)" kind="서고" id="14721" />
+	  <item name="금세공 지도" option="~" price="탐색 5, 보물 감정 5, 자물쇠 따기 5 → 리마 북쪽 (금 그릇)" kind="서고" id="15149" />
+	  <item name="기묘한 도마뱀의 지도" option="~" price="생태 조사 7, 생물학 7 → 사하라 (사막가시도마뱀)" kind="서고" id="705391" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 5, 생물학 5 → 모로코 서쪽 해안 (반룡반어뼈)" kind="서고" id="14775" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 1, 생물학 1 → 아프리카 기니 만 북쪽 (고둥모양의 돌)" kind="서고" id="14724" />
+	  <item name="기분 나쁜 물고기의 지도" option="~" price="생태 조사 9, 생물학 9 → (풍선장어)" kind="서고" id="14783" />
+	  <item name="남성상의 지도" option="~" price="탐색 4, 미술 4, 자물쇠 따기 4 → 나폴리 교회 (모세)" kind="서고" id="14701" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (스카이 섬)" kind="서고" id="15371" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (아일레이 섬)" kind="서고" id="15372" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (트리니다드 섬)" kind="서고" id="795624" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 1, 지리학 1 → (로카곶)" kind="서고" id="14588" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (빙하)" kind="서고" id="15069" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (소코트라)" kind="서고" id="14712" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (페어웰 곶)" kind="서고" id="15351" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 8, 지리학 8 → 바이칼 호 주변 (샤먼 바위)" kind="서고" id="1528031" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → (추크치 산맥)" kind="서고" id="95842" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 1, 지리학 1 → (보니파시오 해협)" kind="서고" id="14707" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 8, 지리학 8 → (옥시덴탈 산맥)" kind="서고" id="15150" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (파인제도)" kind="서고" id="14715" />
+	  <item name="대리석상의 지도" option="~" price="탐색 6, 미술 6 → 살로니카 남서쪽 (사이클롭스 상의 머리)" kind="서고" id="874342" />
+	  <item name="대상의 기록" option="~" price="탐색 5, 자물쇠 따기 5 → 베이루트 북쪽" kind="서고" id="14847" />
+	  <item name="동 로마의 서적 지도" option="~" price="탐색 8, 고고학 8 → 베키오 궁전 (그리스 사화집)" kind="서고" id="2282161" />
+	  <item name="동물 서식지도" option="~" price="생태 조사 1 → 낭트 남쪽" kind="서고" id="14787" />
+	  <item name="동물 서식지도" option="~" price="생태 조사 5 → 보스니아만 서쪽 해안" kind="서고" id="14865" />
+	  <item name="들개의 지도" option="~" price="생태 조사 2, 생물학 2 → 아프리카 남남동쪽 해안 (하이에나)" kind="서고" id="14755" />
+	  <item name="들고양이의 지도" option="~" price="생태 조사 2, 생물학 2 → 보스니아만 서쪽 해안 (스라소니)" kind="서고" id="14756" />
+	  <item name="뛰어 오르는 물고기의 지도" option="~" price="생태 조사 2, 생물학 2 → (돌고래)" kind="서고" id="14757" />
+	  <item name="무지개색 벽돌의 지도" option="~" price="탐색 5, 고고학 5 → 홍해 동쪽 해안 (무지개색 벽돌)" kind="서고" id="14642" />
+	  <item name="미술품 납품기록" option="~" price="탐색 2, 자물쇠 따기 2 → 제노바 교회" kind="서고" id="14859" />
+	  <item name="미술품 납품기록" option="~" price="탐색 1, 자물쇠 따기 1 → 함부르크 교회" kind="서고" id="14796" />
+	  <item name="바위가 많은 곳의 동물 지도" option="~" price="생태 조사 1, 생물학 1 → 아프리카 남동쪽 해안 (바위너구리)" kind="서고" id="14727" />
+	  <item name="방어거점의 지도" option="~" price="인식 1, 고고학 1 → (벨렝가 요새)" kind="서고" id="2282089" />
+	  <item name="빨간색 보석의 광맥지도" option="~" price="탐색 12, 보물 감정 12 → 벵갈만 북동쪽 해안 (짙은 홍색)" kind="서고" id="14689" />
+	  <item name="뿔이 있는 동물의 지도" option="~" price="생태 조사 9, 생물학 9 → 사하라 (백오릭스)" kind="서고" id="705408" />
+	  <item name="사원지도 조각" option="~" price="탐색 6, 자물쇠 따기 6 → 나일강 중부" kind="서고" id="14924" />
+	  <item name="사원지도 조각" option="~" price="탐색 8, 자물쇠 따기 8 → 아프리카 기니 만 북쪽" kind="서고" id="14885" />
+	  <item name="선사시대 사적의 지도" option="~" price="탐색 2, 고고학 2 → 낭트 남쪽 (골각기)" kind="서고" id="14623" />
+	  <item name="섬에 사는 순록의 지도" option="~" price="생태 조사 9, 생물학 9 → (동그린란드 카리브)" kind="서고" id="139032" />
+	  <item name="성의 조감도의 지도" option="~" price="탐색 8, 고고학 8, 자물쇠 따기 8 → 대만 남동쪽 해안 (질란디아 요새 도면)" kind="서고" id="15263" />
+	  <item name="성직자의 문서" option="~" price="탐색 3, 자물쇠 따기 3 → 낭트 남쪽" kind="서고" id="14839" />
+	  <item name="성직자의 문서" option="~" price="탐색 1, 자물쇠 따기 1 → 아테네 서쪽" kind="서고" id="14835" />
+	  <item name="소형 육식동물의 지도" option="~" price="생태 조사 2, 생물학 2 → 프랑스 북서쪽 해안 (담비)" kind="서고" id="14760" />
+	  <item name="숨겨진 보물지도" option="~" price="탐색 8, 보물 감정 8, 자물쇠 따기 8 → 마다가스카르 서쪽 해안 (숨겨진 보물)" kind="서고" id="14791" />
+	  <item name="식물 서식지도" option="~" price="생태 조사 4, 생물학 4 → 브리튼 섬 동쪽 해안 (겨우살이)" kind="서고" id="2147076" />
+	  <item name="식물 서식지도" option="~" price="생태 조사 3 → 튀니스 서쪽" kind="서고" id="14811" />
+	  <item name="아름다운 항아리 지도" option="~" price="탐색 2, 보물 감정 2 → 발트해 남서쪽 (부조의 단지)" kind="서고" id="14665" />
+	  <item name="아프리카 장신구의 지도" option="~" price="탐색 4, 보물 감정 4 → 아프리카 남남서쪽 해안 (줄루 장신구)" kind="서고" id="14675" />
+	  <item name="얼룩나비의 지도" option="~" price="생태 조사 5, 생물학 5 → 남미 북동쪽 해안 (카스리타테하 나비)" kind="서고" id="14964" />
+	  <item name="작은 새의 지도" option="~" price="생태 조사 11, 생물학 11 → (아조레스 불핀치)" kind="서고" id="2282091" />
+	  <item name="장식된 책의 사본 지도" option="~" price="탐색 8, 보물 감정 8, 자물쇠 따기 8 → 더블린 교회 (더로우의 서)" kind="서고" id="15373" />
+	  <item name="중근동의 도자기 지도" option="~" price="탐색 7, 보물 감정 7 → 바스라 북서쪽 (가루스 도자기)" kind="서고" id="1801032" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (알나이르)" kind="서고" id="504401" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 4, 천문학 4 → (오리온 자리의 우산 모양 성운)" kind="서고" id="241295" />
+	  <item name="켈트 유물의 지도" option="~" price="탐색 3, 고고학 3, 자물쇠 따기 3 → 보인 계곡 유적 내부 (켈트 신상)" kind="서고" id="14632" />
+	  <item name="켈트 유물의 지도" option="~" price="탐색 1, 고고학 1 → 더블린 북쪽 (켈트장신구)" kind="서고" id="14612" />
+	  <item name="토성 관측기록" option="~" price="인식 7, 천문학 7 → (토성의 고리)" kind="서고" id="241288" />
+	  <item name="특이한 새 지도" option="~" price="생태 조사 7, 생물학 7 → 잠베지 강 중류 (장다리황새)" kind="서고" id="705416" />
+	  <item name="푸른색 보석의 광맥지도" option="~" price="탐색 11, 보물 감정 11 → 아라비아 해 북동쪽 해안 (콘플라워 블루)" kind="서고" id="14687" />
+	  <item name="풍경화의 지도" option="~" price="탐색 7, 미술 7 → 한양 저택 (안견의 풍경화)" kind="서고" id="15236" />
+	  <item name="핑크색 보석의 광맥지도" option="~" price="탐색 12, 보물 감정 12 → 아프리카 남쪽 해안 (핑크 다이아몬드)" kind="서고" id="14690" />
+	  <item name="호화로운 벽 지도" option="~" price="탐색 6, 미술 6 → 상트 페테르부르크 대성당 (이코노스타시스)" kind="서고" id="62151" />
+	  <item name="호화스런 보석세공의 지도" option="~" price="탐색 1, 보물 감정 1 → 더블린 북쪽 (부서진 브로치)" kind="서고" id="14664" />
+	  <item name="흰 새의 지도" option="~" price="생태 조사 1, 생물학 1 → 스칸디나비아 서쪽 해안 (백조)" kind="서고" id="14745" />
+	</group>
+  </cityinfo>
+  <cityinfo name="런던">
+	<group name="[서고 지도]">
+	  <item name="가지가 휘어진 나무의 지도" option="~" price="생태 조사 4, 생물학 4 → 테라 노바 북쪽 해안 (방크스 소나무)" kind="서고" id="15349" />
+	  <item name="고대 그리스 창의 지도" option="~" price="탐색 4, 고고학 4 → 아테네 서쪽 (팔랑크스의 창)" kind="서고" id="14634" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 1, 고고학 1 → 아프리카 북서쪽 해안 (목관)" kind="서고" id="14599" />
+	  <item name="고대 인도 유물의 지도" option="~" price="탐색 8, 고고학 8 → 신드 지방 (칼리반간의 인장)" kind="서고" id="2196303" />
+	  <item name="고대 인도 인장의 지도" option="~" price="탐색 5, 고고학 5 → 인도 서쪽 해안 (인더스식 인장)" kind="서고" id="14641" />
+	  <item name="고대 파이프의 지도" option="~" price="탐색 5, 고고학 5 → 북미 대륙 동쪽 연안 (아데나의 파이프)" kind="서고" id="15334" />
+	  <item name="고대 화폐의 지도" option="~" price="탐색 1, 고고학 1 → 제노바 북서쪽 (고대 은화)" kind="서고" id="14606" />
+	  <item name="고대 화폐의 지도" option="~" price="탐색 1, 고고학 1 → 칼레 남쪽 (조가비화폐)" kind="서고" id="14605" />
+	  <item name="교회 제기의 지도" option="~" price="탐색 5, 미술 5, 자물쇠 따기 5 → 보르도 교회 (상아의 성궤)" kind="서고" id="14702" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 3, 미술 3 → 제노바 교회 (성모의 제관)" kind="서고" id="14698" />
+	  <item name="구멍을 파는 동물의 지도" option="~" price="생태 조사 7, 생물학 7 → 아프리카 남서쪽 해안 (땅돼지)" kind="서고" id="14780" />
+	  <item name="기묘한 도마뱀의 지도" option="~" price="생태 조사 7, 생물학 7 → 사하라 (사막가시도마뱀)" kind="서고" id="705391" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 6, 생물학 6 → 북미 대륙 동쪽 연안 (턱이 긴 도마뱀 같은 돌)" kind="서고" id="15321" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 5, 생물학 5 → 북미 대륙 동쪽 연안 (식물 무늬가 있는 돌)" kind="서고" id="15322" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 3, 생물학 3 → 아프리카 남쪽 해안 (식물모양의 돌)" kind="서고" id="14761" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 2, 생물학 2 → 아프리카 북서쪽 해안 (두발달린 도마뱀뼈)" kind="서고" id="14751" />
+	  <item name="남성상의 지도" option="~" price="탐색 4, 미술 4, 자물쇠 따기 4 → 나폴리 교회 (모세)" kind="서고" id="14701" />
+	  <item name="노란색 보석의 광맥지도" option="~" price="탐색 12, 보물 감정 12 → 아프리카 남쪽 해안 (노랑색 다이아몬드)" kind="서고" id="14688" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 1, 지리학 1 → (로카곶)" kind="서고" id="14588" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → 벵갈만 북해안 (카트만두 분지)" kind="서고" id="1520576" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → (아우터 뱅크스)" kind="서고" id="15318" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (팜리코 사운드)" kind="서고" id="15319" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (포크해협)" kind="서고" id="14713" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (코스멜섬)" kind="서고" id="14716" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (아발론 반도)" kind="서고" id="15348" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (크리스마스 섬)" kind="서고" id="1016653" />
+	  <item name="대리석 남성상의 지도" option="~" price="탐색 6, 보물 감정 6 → 포키스 지방 (대리석 남성상)" kind="서고" id="14680" />
+	  <item name="대형 사슴의 지도" option="~" price="생태 조사 1, 생물학 1 → 스칸디나비아 서쪽 해안 (순록)" kind="서고" id="14726" />
+	  <item name="도마뱀뼈의 지도" option="~" price="탐색 6, 생물학 6 → 남미 남동쪽 해안 (목이 긴 도마뱀의 뼈)" kind="서고" id="14956" />
+	  <item name="도마뱀뼈의 지도" option="~" price="탐색 7, 생물학 7 → 남미 북동쪽 해안 (새같은 도마뱀의 뼈)" kind="서고" id="14957" />
+	  <item name="독어의 지도" option="~" price="생태 조사 2, 생물학 2 → (쏠배감펭)" kind="서고" id="14753" />
+	  <item name="독이 있는 곤충의 지도" option="~" price="생태 조사 2, 생물학 2 → 홍해 서쪽 해안 (독 전갈)" kind="서고" id="14754" />
+	  <item name="동 로마의 서적 지도" option="~" price="탐색 8, 고고학 8 → 베키오 궁전 (그리스 사화집)" kind="서고" id="2282161" />
+	  <item name="둥글게 보이는 생물의 지도" option="~" price="생태 조사 6, 생물학 6 → 북미 대륙 남동쪽 연안 (세발가락 상자거북)" kind="서고" id="15314" />
+	  <item name="메소아메리카 잔의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 메리다 남서쪽 (비취잔)" kind="서고" id="14948" />
+	  <item name="바위가 많은 곳의 동물 지도" option="~" price="생태 조사 1, 생물학 1 → 아프리카 남동쪽 해안 (바위너구리)" kind="서고" id="14727" />
+	  <item name="방어거점의 지도" option="~" price="인식 1, 고고학 1 → (벨렝가 요새)" kind="서고" id="2282089" />
+	  <item name="보물지도" option="~" price="탐색 1 → 모로코 서쪽 해안" kind="서고" id="14844" />
+	  <item name="보물지도" option="~" price="탐색 3, 자물쇠 따기 3 → 아프리카 남남서쪽 해안" kind="서고" id="14887" />
+	  <item name="보물지도" option="~" price="탐색 1, 자물쇠 따기 1 → 아프리카 북쪽 해안" kind="서고" id="14801" />
+	  <item name="보물지도" option="~" price="탐색 4, 자물쇠 따기 4 → 인도 서쪽 해안" kind="서고" id="14832" />
+	  <item name="북미의 바구니 지도" option="~" price="탐색 5, 미술 5 → (낸터컷 바스켓)" kind="서고" id="1852998" />
+	  <item name="사슴을 닮은 동물 지도" option="~" price="생태 조사 4, 생물학 4 → 아프리카 남동쪽 해안 (톰슨가젤)" kind="서고" id="14771" />
+	  <item name="사원지도 조각" option="~" price="탐색 6, 자물쇠 따기 6 → 나일강 중부" kind="서고" id="14924" />
+	  <item name="선사시대 사적의 지도" option="~" price="탐색 6, 고고학 6 → 비스케이만 남쪽 해안 (선사시대벽화)" kind="서고" id="14643" />
+	  <item name="성직자의 문서" option="~" price="탐색 1, 자물쇠 따기 1 → 아테네 서쪽" kind="서고" id="14835" />
+	  <item name="식물 서식지도" option="~" price="생태 조사 7 → 모로코 서쪽 해안" kind="서고" id="14872" />
+	  <item name="식물 서식지도" option="~" price="생태 조사 4, 생물학 4 → 브리튼 섬 동쪽 해안 (겨우살이)" kind="서고" id="2147076" />
+	  <item name="식물 서식지도" option="~" price="생태 조사 1 → 살로니카 남서쪽" kind="서고" id="14855" />
+	  <item name="아름다운 나무의 지도" option="~" price="생태 조사 1, 생물학 1 → 발트해 북쪽 (자작나무)" kind="서고" id="14732" />
+	  <item name="아프리카 신상의 지도" option="~" price="탐색 4, 종교학 4, 자물쇠 따기 4 → 아프리카 북서쪽 해안 (눈모상)" kind="서고" id="15127" />
+	  <item name="아프리카 장신구의 지도" option="~" price="탐색 4, 보물 감정 4 → 아프리카 남남서쪽 해안 (줄루 장신구)" kind="서고" id="14675" />
+	  <item name="야생 돼지의 지도" option="~" price="생태 조사 1, 생물학 1 → 발트해 북쪽 (멧돼지)" kind="서고" id="14734" />
+	  <item name="의식용구의 지도" option="~" price="탐색 5, 종교학 5, 자물쇠 따기 5 → 메리다 남서쪽 (의식용 원통잔)" kind="서고" id="14958" />
+	  <item name="이집트 여신상의 지도" option="~" price="탐색 7, 종교학 7 → 카이로 건너편 (네이트 상)" kind="서고" id="874238" />
+	  <item name="이집트의 벽화의 지도" option="~" price="탐색 5, 종교학 5 → 아부심벨 신전 내부 (라의 눈)" kind="서고" id="14656" />
+	  <item name="인도의 고문서 지도" option="~" price="탐색 10, 종교학 10, 자물쇠 따기 10 → 캘리컷 북쪽 (범자의 두루마리)" kind="서고" id="14661" />
+	  <item name="작은 생물의 지도" option="~" price="생태 조사 1, 생물학 1 → 스칸디나비아 서쪽 해안 (레밍)" kind="서고" id="14738" />
+	  <item name="진귀한 팔찌의 지도" option="~" price="탐색 4, 보물 감정 4, 자물쇠 따기 4 → 남미 북서해안 (은팔찌)" kind="서고" id="15153" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (궁수자리의 검은 줄무늬 성운)" kind="서고" id="504398" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (궁수 자리의 세갈래로 갈라진 성운)" kind="서고" id="241344" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 9, 천문학 9 → (외뿔소 자리의 장미 모양 성운)" kind="서고" id="243640" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (세페우스자리의 꽃 모양 성운)" kind="서고" id="504392" />
+	  <item name="침몰선의 항해도" option="~" price="인식 2, 자물쇠 따기 2 →" kind="서고" id="14825" />
+	  <item name="침몰선의 항해도" option="~" price="인식 4, 자물쇠 따기 4 →" kind="서고" id="14838" />
+	  <item name="침몰선의 항해도" option="~" price="인식 1, 자물쇠 따기 1 →" kind="서고" id="14891" />
+	  <item name="침몰선의 항해도" option="~" price="인식 1 →" kind="서고" id="14799" />
+	  <item name="켈트 유물의 지도" option="~" price="탐색 3, 고고학 3, 자물쇠 따기 3 → 보인 계곡 유적 내부 (켈트 신상)" kind="서고" id="14632" />
+	  <item name="켈트 유물의 지도" option="~" price="탐색 1, 고고학 1 → 더블린 북쪽 (켈트장신구)" kind="서고" id="14612" />
+	  <item name="큰 원숭이 지도" option="~" price="생태 조사 8, 생물학 8 → 마사와 서남쪽 (망토개코원숭이)" kind="서고" id="14782" />
+	  <item name="탐험가의 문서" option="~" price="탐색 1 → 비스케이만 남쪽 해안" kind="서고" id="14785" />
+	  <item name="탐험가의 문서" option="~" price="탐색 2, 자물쇠 따기 2 → 아테네 서쪽" kind="서고" id="14837" />
+	  <item name="튼튼한 나무의 지도" option="~" price="생태 조사 5, 생물학 5 → 테라 노바 북쪽 해안 (가문비나무)" kind="서고" id="15352" />
+	  <item name="푸른색 보석의 광맥지도" option="~" price="탐색 11, 보물 감정 11 → 아라비아 해 북동쪽 해안 (콘플라워 블루)" kind="서고" id="14687" />
+	  <item name="풍경화의 지도" option="~" price="탐색 7, 미술 7 → 사카이 저택 (셋슈의 풍경화)" kind="서고" id="15233" />
+	  <item name="호화스런 보석세공의 지도" option="~" price="탐색 1, 보물 감정 1 → 더블린 북쪽 (부서진 브로치)" kind="서고" id="14664" />
+	  <item name="호화스런 의복의 지도" option="~" price="탐색 6, 보물 감정 6, 자물쇠 따기 6 → 베네치아 교회 (귀부인의 드레스)" kind="서고" id="14683" />
+	  <item name="후각이 발달한 새의 지도" option="~" price="생태 조사 11, 생물학 11 → 남미 남동쪽 해안 (터키 콘도르)" kind="서고" id="1706644" />
+	  <item name="흰 새의 지도" option="~" price="생태 조사 1, 생물학 1 → 스칸디나비아 서쪽 해안 (백조)" kind="서고" id="14745" />
+	</group>
+  </cityinfo>
+  <cityinfo name="세비야">
+	<group name="[서고 지도]">
+	  <item name="거대한 거미의 지도" option="~" price="생태 조사 4, 생물학 4 → 남미 북해안 고지 (타란튤라)" kind="서고" id="14954" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 1, 고고학 1 → 비스케이만 남쪽 해안 (고대 돌절구)" kind="서고" id="14590" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 3, 고고학 3 → 페르시아만 북쪽 해안 (고대 농기구)" kind="서고" id="14626" />
+	  <item name="고대 마을의 지도" option="~" price="탐색 1, 고고학 1 → 오슬로 북쪽 (고대목재)" kind="서고" id="14596" />
+	  <item name="고대 문자 유물의 지도" option="~" price="탐색 2, 고고학 2 → 보스니아만 서쪽 해안 (룬문자석비)" kind="서고" id="14616" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 1, 고고학 1 → 보인 계곡 유적 내부 (석관)" kind="서고" id="14602" />
+	  <item name="고대 서적의 지도" option="~" price="탐색 5, 종교학 5 → 이스탄불 서고 (비블리오테케)" kind="서고" id="874757" />
+	  <item name="고대 식품의 지도" option="~" price="탐색 2, 고고학 2 → 인도양 아프리카 동쪽 해안 (고대커피)" kind="서고" id="14617" />
+	  <item name="고대 화폐의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 인도 서쪽 해안 (고대 인도 은화)" kind="서고" id="14644" />
+	  <item name="고대 화폐의 지도" option="~" price="탐색 1, 고고학 1 → 제노바 북서쪽 (고대 은화)" kind="서고" id="14606" />
+	  <item name="고대 화폐의 지도" option="~" price="탐색 1, 고고학 1 → 칼레 남쪽 (조가비화폐)" kind="서고" id="14605" />
+	  <item name="광택이 있는 조개의 지도" option="~" price="생태 조사 1, 생물학 1 → (보배고둥)" kind="서고" id="14720" />
+	  <item name="교역 거점의 지도" option="~" price="인식 12, 지리학 12 → (포르토 세그로)" kind="서고" id="2015068" />
+	  <item name="교회 제기의 지도" option="~" price="탐색 5, 미술 5, 자물쇠 따기 5 → 보르도 교회 (상아의 성궤)" kind="서고" id="14702" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 4, 미술 4 → 앤트워프 교회 (성녀 베로니카)" kind="서고" id="15044" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 7, 미술 7, 자물쇠 따기 7 → 제노바 교회 (수태고지)" kind="서고" id="14704" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 3, 미술 3 → 제노바 교회 (성모의 제관)" kind="서고" id="14698" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 2, 미술 2 → 제노바 교회 (실락원)" kind="서고" id="14694" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 1, 미술 1 → 제노바 교회 (수태고지)" kind="서고" id="14693" />
+	  <item name="구멍을 파는 동물의 지도" option="~" price="생태 조사 7, 생물학 7 → 아프리카 남서쪽 해안 (땅돼지)" kind="서고" id="14780" />
+	  <item name="금세공 지도" option="~" price="탐색 6, 보물 감정 6, 자물쇠 따기 6 → 베라크루스 남쪽 (미스테카의 귀걸이)" kind="서고" id="14952" />
+	  <item name="기묘한 덩어리의 지도" option="~" price="탐색 4, 고고학 4, 자물쇠 따기 4 → 멕시코만 남서쪽 해안 (고무 볼)" kind="서고" id="14946" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 5, 생물학 5 → 모로코 서쪽 해안 (반룡반어뼈)" kind="서고" id="14775" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 2, 생물학 2 → 모로코 서쪽 해안 (신발밑창처럼 생긴 벌레돌)" kind="서고" id="14749" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 1, 생물학 1 → 아프리카 기니 만 북쪽 (고둥모양의 돌)" kind="서고" id="14724" />
+	  <item name="날카로운 석기의 지도" option="~" price="탐색 4, 고고학 4 → 오호츠크 해 서해안 (세석날)" kind="서고" id="1524672" />
+	  <item name="노란색 보석의 광맥지도" option="~" price="탐색 12, 보물 감정 12 → 아프리카 남쪽 해안 (노랑색 다이아몬드)" kind="서고" id="14688" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 1, 지리학 1 → (로카곶)" kind="서고" id="14588" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 2, 지리학 2 → (상투메섬)" kind="서고" id="14709" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (벨라 섬)" kind="서고" id="586344" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (포크해협)" kind="서고" id="14713" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → (블루 마운틴 산맥)" kind="서고" id="95797" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (코스멜섬)" kind="서고" id="14716" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 1, 지리학 1 → (보니파시오 해협)" kind="서고" id="14707" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (롱레인지 산맥)" kind="서고" id="15350" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (코코강)" kind="서고" id="14950" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → (다마반드 산)" kind="서고" id="2546451" />
+	  <item name="대리석 남성상의 지도" option="~" price="탐색 6, 보물 감정 6 → 포키스 지방 (대리석 남성상)" kind="서고" id="14680" />
+	  <item name="대상의 기록" option="~" price="탐색 4, 자물쇠 따기 4 → 아테네 북서쪽" kind="서고" id="14871" />
+	  <item name="독어의 지도" option="~" price="생태 조사 2, 생물학 2 → (쏠배감펭)" kind="서고" id="14753" />
+	  <item name="동물 서식지도" option="~" price="생태 조사 1 → 아테네 서쪽" kind="서고" id="14857" />
+	  <item name="동물을 본뜬 금세공의 지도" option="~" price="탐색 9, 종교학 9 → (금색의 라마상)" kind="서고" id="2546643" />
+	  <item name="들개의 지도" option="~" price="생태 조사 3, 생물학 3 → 아프리카 북쪽 해안 (자칼)" kind="서고" id="14763" />
+	  <item name="들고양이의 지도" option="~" price="생태 조사 4, 생물학 4 → 멕시코만 남서쪽 해안 (살쾡이)" kind="서고" id="14961" />
+	  <item name="들고양이의 지도" option="~" price="생태 조사 2, 생물학 2 → 보스니아만 서쪽 해안 (스라소니)" kind="서고" id="14756" />
+	  <item name="메소아메리카 유물의 지도" option="~" price="탐색 6, 종교학 6, 자물쇠 따기 6 → 멕시코만 남서쪽 해안 (테오티와칸의 부장품)" kind="서고" id="15056" />
+	  <item name="메소아메리카 화분의 지도" option="~" price="탐색 5, 고고학 5 → 멕시코만 남서쪽 해안 (문양없는 화분)" kind="서고" id="14949" />
+	  <item name="무지개색 벽돌의 지도" option="~" price="탐색 5, 고고학 5 → 홍해 동쪽 해안 (무지개색 벽돌)" kind="서고" id="14642" />
+	  <item name="물 위에 피는 꽃의 지도" option="~" price="생태 조사 5, 생물학 5 → 북미 대륙 남동쪽 연안 (수련)" kind="서고" id="15312" />
+	  <item name="물가에 사는 소의 지도" option="~" price="생태 조사 2, 생물학 2 → 캘리컷 북쪽 (물소)" kind="서고" id="14747" />
+	  <item name="미술품 납품기록" option="~" price="탐색 2, 자물쇠 따기 2 → 베네치아 교회" kind="서고" id="14870" />
+	  <item name="미술품 납품기록" option="~" price="탐색 1 → 포르투 교회" kind="서고" id="14886" />
+	  <item name="민가의 지도" option="~" price="탐색 9, 고고학 9 → 캄파니아 지방 (폼페이의 빵)" kind="서고" id="15109" />
+	  <item name="바위가 많은 곳의 동물 지도" option="~" price="생태 조사 1, 생물학 1 → 아프리카 남동쪽 해안 (바위너구리)" kind="서고" id="14727" />
+	  <item name="발 달린 물고기의 지도" option="~" price="생태 조사 4, 생물학 4 → 북미 대륙 남동쪽 연안 (렛서 사이렌)" kind="서고" id="15313" />
+	  <item name="방어거점의 지도" option="~" price="인식 1, 고고학 1 → (벨렝가 요새)" kind="서고" id="2282089" />
+	  <item name="보물지도" option="~" price="탐색 1, 자물쇠 따기 1 → 카이로 건너편" kind="서고" id="14823" />
+	  <item name="보물지도" option="~" price="탐색 1 → 아테네 북서쪽" kind="서고" id="14842" />
+	  <item name="사슴을 닮은 동물 지도" option="~" price="생태 조사 3, 생물학 3 → 아프리카 남동쪽 해안 (임팔라)" kind="서고" id="14766" />
+	  <item name="사슴을 닮은 동물 지도" option="~" price="생태 조사 4, 생물학 4 → 아프리카 남동쪽 해안 (톰슨가젤)" kind="서고" id="14771" />
+	  <item name="사슴의 무리 지도" option="~" price="생태 조사 1, 생물학 1 → 브리튼 섬 동쪽 해안 (붉은사슴)" kind="서고" id="14729" />
+	  <item name="사원지도 조각" option="~" price="탐색 5, 자물쇠 따기 5 → 터키 서쪽 해안" kind="서고" id="14834" />
+	  <item name="성직자의 문서" option="~" price="탐색 1 → 나폴리 교회" kind="서고" id="14824" />
+	  <item name="성직자의 문서" option="~" price="탐색 3, 자물쇠 따기 3 → 뤼베크 교회" kind="서고" id="14913" />
+	  <item name="성직자의 문서" option="~" price="탐색 1, 자물쇠 따기 1 → 아테네 서쪽" kind="서고" id="14835" />
+	  <item name="소형 육식동물의 지도" option="~" price="생태 조사 1, 생물학 1 → 발트해 남동쪽 (페렛)" kind="서고" id="14731" />
+	  <item name="아름다운 항아리 지도" option="~" price="탐색 2, 보물 감정 2 → 발트해 남서쪽 (부조의 단지)" kind="서고" id="14665" />
+	  <item name="아프리카 신상의 지도" option="~" price="탐색 6, 종교학 6 → 아프리카 남서쪽 해안 (니아메상)" kind="서고" id="14659" />
+	  <item name="아프리카 장신구의 지도" option="~" price="탐색 4, 보물 감정 4 → 아프리카 남남서쪽 해안 (줄루 장신구)" kind="서고" id="14675" />
+	  <item name="악어모양의 뼈 지도" option="~" price="탐색 5, 생물학 5 → 아마존강 상류 (거대한 악어와 같은 뼈)" kind="서고" id="14942" />
+	  <item name="유리 세공의 지도" option="~" price="탐색 4, 고고학 4, 자물쇠 따기 4 → 튀니스 서쪽 (페니키아의 유리단지)" kind="서고" id="15129" />
+	  <item name="인도 종교자의 지도" option="~" price="탐색 5, 종교학 5 → 인도 서쪽 해안 (불교경전)" kind="서고" id="14657" />
+	  <item name="정취있는 수묵화의 지도" option="~" price="탐색 5, 미술 5 → 한양 저택 (강희안의 수묵화)" kind="서고" id="15237" />
+	  <item name="조각상의 지도" option="~" price="탐색 4, 종교학 4, 자물쇠 따기 4 → 남미 북서해안 (일라)" kind="서고" id="15155" />
+	  <item name="중형의 원숭이의 지도" option="~" price="생태 조사 6, 생물학 6 → 대서양중앙 서쪽 해안 (침팬지)" kind="서고" id="14779" />
+	  <item name="진귀한 팔찌의 지도" option="~" price="탐색 5, 보물 감정 5, 자물쇠 따기 5 → 남미 북서해안 (금팔찌)" kind="서고" id="15156" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 4, 천문학 4 → (소 마젤란 성운)" kind="서고" id="241290" />
+	  <item name="침몰선의 항해도" option="~" price="인식 1 →" kind="서고" id="14836" />
+	  <item name="침몰선의 항해도" option="~" price="인식 9, 자물쇠 따기 9 →" kind="서고" id="14914" />
+	  <item name="침몰선의 항해도" option="~" price="인식 4, 자물쇠 따기 4 →" kind="서고" id="14864" />
+	  <item name="칼라풀한 물고기의 지도" option="~" price="생태 조사 1, 생물학 1 → (나비고기)" kind="서고" id="14739" />
+	  <item name="학생의 관측기록" option="~" price="인식 1, 천문학 1 → (여름의 대삼각형)" kind="서고" id="240966" />
+	  <item name="흰 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 낭트 남쪽 (마돈나 백합)" kind="서고" id="14769" />
+	  <item name="흰 새의 지도" option="~" price="생태 조사 1, 생물학 1 → 스칸디나비아 서쪽 해안 (백조)" kind="서고" id="14745" />
+	  <item name="흰 새의 지도" option="~" price="생태 조사 1, 생물학 1 → 아프리카 서쪽 (펠리칸)" kind="서고" id="14746" />
+	</group>
+  </cityinfo>
+  <cityinfo name="리스본">
+	<group name="[서고 지도]">
+	  <item name="강에 사는 상어의 지도" option="~" price="생태 조사 8, 생물학 8 → (주걱철갑상어)" kind="서고" id="15315" />
+	  <item name="검은 물새의 지도" option="~" price="생태 조사 2, 생물학 2 → (자카스펭귄)" kind="서고" id="14748" />
+	  <item name="경기도구의 지도" option="~" price="탐색 7, 고고학 7, 자물쇠 따기 7 → 멕시코만 남서쪽 해안 (아챠)" kind="서고" id="14953" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 1, 고고학 1 → 비스케이만 남쪽 해안 (고대 돌절구)" kind="서고" id="14590" />
+	  <item name="고대 로마 방패의 지도" option="~" price="탐색 5, 고고학 5 → 제노바 북서쪽 (고대 로마 시민의 방패)" kind="서고" id="14640" />
+	  <item name="고대 마을의 지도" option="~" price="탐색 1, 고고학 1 → 낭트 남쪽 (가축뼈)" kind="서고" id="14594" />
+	  <item name="고대 문자 유물의 지도" option="~" price="탐색 2, 고고학 2 → 보스니아만 서쪽 해안 (룬문자석비)" kind="서고" id="14616" />
+	  <item name="고대 벽화의 지도" option="~" price="탐색 7, 고고학 7 → 잠베지 강 중류 (춍고니 바위그림)" kind="서고" id="710083" />
+	  <item name="고대 식품의 지도" option="~" price="탐색 2, 고고학 2 → 인도양 아프리카 동쪽 해안 (고대커피)" kind="서고" id="14617" />
+	  <item name="고대 신상의 지도" option="~" price="탐색 4, 종교학 4, 자물쇠 따기 4 → 코피아포 북서쪽 (란손상)" kind="서고" id="15154" />
+	  <item name="고대 은세공의 지도" option="~" price="탐색 2, 고고학 2 → 비스케이만 남쪽 해안 (고대 은그릇)" kind="서고" id="14618" />
+	  <item name="고대 페르시아 인장의 지도" option="~" price="탐색 4, 고고학 4 → 쿠헤라흐마트 (원통인장)" kind="서고" id="14636" />
+	  <item name="교회 제기의 지도" option="~" price="탐색 5, 미술 5, 자물쇠 따기 5 → 보르도 교회 (상아의 성궤)" kind="서고" id="14702" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 7, 미술 7, 자물쇠 따기 7 → 마르세이유 교회 (세례자 요한)" kind="서고" id="14703" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 4, 미술 4 → 앤트워프 교회 (성녀 베로니카)" kind="서고" id="15044" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 2, 미술 2 → 제노바 교회 (실락원)" kind="서고" id="14694" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 1, 미술 1 → 제노바 교회 (수태고지)" kind="서고" id="14693" />
+	  <item name="그리스 신상의 지도" option="~" price="탐색 1, 종교학 1 → 올림피아 지방 (헤르메스상)" kind="서고" id="14649" />
+	  <item name="금세공 지도" option="~" price="탐색 6, 보물 감정 6, 자물쇠 따기 6 → 남미 북서해안 (금 머리 장식)" kind="서고" id="15151" />
+	  <item name="금세공 지도" option="~" price="탐색 6, 보물 감정 6, 자물쇠 따기 6 → 베라크루스 남쪽 (미스테카의 귀걸이)" kind="서고" id="14952" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 2, 생물학 2 → 모로코 서쪽 해안 (신발밑창처럼 생긴 벌레돌)" kind="서고" id="14749" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 1, 생물학 1 → 아프리카 기니 만 북쪽 (고둥모양의 돌)" kind="서고" id="14724" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 2, 생물학 2 → 아프리카 북쪽 해안 (이상한 화석)" kind="서고" id="14750" />
+	  <item name="긴 다리 벌레의 지도" option="~" price="생태 조사 6, 생물학 6 → 남미 북해안 고지 (세로뿔 풍뎅이)" kind="서고" id="14978" />
+	  <item name="긴 다리의 동물 지도" option="~" price="생태 조사 3, 생물학 3 → 남미 남동쪽 해안 (레아)" kind="서고" id="14960" />
+	  <item name="남미의 악기 지도" option="~" price="탐색 6, 보물 감정 6 → (비린바우)" kind="서고" id="2147220" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (소코트라)" kind="서고" id="14712" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 1, 지리학 1 → (보니파시오 해협)" kind="서고" id="14707" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (캐벗 해협)" kind="서고" id="15353" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (모허 절벽)" kind="서고" id="15375" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (파인제도)" kind="서고" id="14715" />
+	  <item name="대상의 기록" option="~" price="탐색 4, 자물쇠 따기 4 → 낭트 남쪽" kind="서고" id="14807" />
+	  <item name="독어의 지도" option="~" price="생태 조사 1, 생물학 1 → (쓸종개)" kind="서고" id="14717" />
+	  <item name="독조개의 지도" option="~" price="생태 조사 3, 생물학 3 → (나사조개)" kind="서고" id="14762" />
+	  <item name="동물 그림의 지도" option="~" price="탐색 4, 미술 4 → 천주 저택 (모송의 회화)" kind="서고" id="15278" />
+	  <item name="동세공의 지도" option="~" price="탐색 5, 고고학 5 → 이집트 북쪽 해안 (병사의 군상)" kind="서고" id="15126" />
+	  <item name="물고기 돌의 지도" option="~" price="탐색 4, 생물학 4 → 남미 북동쪽 해안 (거대한 물고기와 같은 돌)" kind="서고" id="14951" />
+	  <item name="미술품 납품기록" option="~" price="탐색 1 → 마르세이유 교회" kind="서고" id="14794" />
+	  <item name="민가의 지도" option="~" price="탐색 9, 고고학 9 → 캄파니아 지방 (폼페이의 빵)" kind="서고" id="15109" />
+	  <item name="벽걸이 지도" option="~" price="탐색 2, 미술 2 → 낭트 교회 (스키피오전의 태피스트리)" kind="서고" id="14695" />
+	  <item name="보물지도" option="~" price="탐색 1 → 나폴리 근교" kind="서고" id="14841" />
+	  <item name="보물지도" option="~" price="탐색 1, 자물쇠 따기 1 → 프랑스 북서쪽 해안" kind="서고" id="14802" />
+	  <item name="북유럽에 관한 책의 지도" option="~" price="탐색 6, 보물 감정 6 → 로마 교회 (북방민족 문화지)" kind="서고" id="2196110" />
+	  <item name="빨간색 보석의 광맥지도" option="~" price="탐색 12, 보물 감정 12 → 벵갈만 북동쪽 해안 (짙은 홍색)" kind="서고" id="14689" />
+	  <item name="사나워 보이는 생물의 지도" option="~" price="생태 조사 6, 생물학 6 → 북미 대륙 남동쪽 연안 (늑대거북)" kind="서고" id="15316" />
+	  <item name="성직자의 문서" option="~" price="탐색 2, 자물쇠 따기 2 → 비스케이만 남쪽 해안" kind="서고" id="14803" />
+	  <item name="성직자의 문서" option="~" price="탐색 1 → 튀니스 모스크" kind="서고" id="14800" />
+	  <item name="소형 육식동물의 지도" option="~" price="생태 조사 1, 생물학 1 → 발트해 남동쪽 (페렛)" kind="서고" id="14731" />
+	  <item name="숨겨진 보물지도" option="~" price="탐색 8, 보물 감정 8, 자물쇠 따기 8 → 마다가스카르 서쪽 해안 (숨겨진 보물)" kind="서고" id="14791" />
+	  <item name="아라비아의 동물 지도" option="~" price="생태 조사 5, 생물학 5 → 홍해 동쪽 해안 (아라비아오릭스)" kind="서고" id="14777" />
+	  <item name="아름다운 나무의 지도" option="~" price="생태 조사 1, 생물학 1 → 발트해 북쪽 (자작나무)" kind="서고" id="14732" />
+	  <item name="야생양의 지도" option="~" price="생태 조사 1, 생물학 1 → 모로코 서쪽 해안 (바바리양)" kind="서고" id="14735" />
+	  <item name="이집트의 벽화의 지도" option="~" price="탐색 5, 종교학 5 → 아부심벨 신전 내부 (라의 눈)" kind="서고" id="14656" />
+	  <item name="인도 여신상의 지도" option="~" price="탐색 3, 종교학 3, 자물쇠 따기 3 → 캘리컷 북쪽 (우샤스상)" kind="서고" id="14655" />
+	  <item name="잊혀진 취락의 지도" option="~" price="탐색 5, 자물쇠 따기 5 → 간디아 서쪽" kind="서고" id="14813" />
+	  <item name="작은 꽃의 지도" option="~" price="생태 조사 5, 생물학 5 → 자바섬 북해안 (아이리데스)" kind="서고" id="15045" />
+	  <item name="작은 새의 지도" option="~" price="생태 조사 11, 생물학 11 → (아조레스 불핀치)" kind="서고" id="2282091" />
+	  <item name="작은 새의 지도" option="~" price="생태 조사 5, 생물학 5 → 북미 대륙 동쪽 연안 (검은머리박새)" kind="서고" id="15347" />
+	  <item name="작은 생물의 지도" option="~" price="생태 조사 1, 생물학 1 → 스칸디나비아 서쪽 해안 (레밍)" kind="서고" id="14738" />
+	  <item name="정교한 가공의 지도" option="~" price="탐색 5, 보물 감정 5, 자물쇠 따기 5 → 리마 북동쪽 (고정핀)" kind="서고" id="15139" />
+	  <item name="조개껍질로 만든 장신구 지도" option="~" price="탐색 4, 고고학 4 → 북미 대륙 남동쪽 연안 (조개껍데기 목 가리개)" kind="서고" id="15333" />
+	  <item name="쥐같은 동물의 지도" option="~" price="생태 조사 5, 생물학 5 → 아마존강 상류 (캐피바라)" kind="서고" id="14943" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 4, 천문학 4 → (소 마젤란 성운)" kind="서고" id="241290" />
+	  <item name="침몰선의 항해도" option="~" price="인식 2, 자물쇠 따기 2 →" kind="서고" id="14866" />
+	  <item name="침몰선의 항해도" option="~" price="인식 1 →" kind="서고" id="14836" />
+	  <item name="침몰선의 항해도" option="~" price="인식 1, 자물쇠 따기 1 →" kind="서고" id="14792" />
+	  <item name="커다란 섬의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 단수이 남동쪽 (대만 전도 지도)" kind="서고" id="15259" />
+	  <item name="켈트 유물의 지도" option="~" price="탐색 3, 고고학 3, 자물쇠 따기 3 → 보인 계곡 유적 내부 (켈트 신상)" kind="서고" id="14632" />
+	  <item name="켈트 유물의 지도" option="~" price="탐색 1, 고고학 1 → 더블린 북쪽 (켈트장신구)" kind="서고" id="14612" />
+	  <item name="큰 나무의 지도" option="~" price="생태 조사 4, 생물학 4 → 브리튼 섬 동쪽 해안 (마가목)" kind="서고" id="14772" />
+	  <item name="탐험가의 문서" option="~" price="탐색 1 → 나폴리 근교" kind="서고" id="14828" />
+	  <item name="학생의 관측기록" option="~" price="인식 1, 천문학 1 → (여름의 대삼각형)" kind="서고" id="240966" />
+	  <item name="호화스런 보석세공의 지도" option="~" price="탐색 5, 보물 감정 5, 자물쇠 따기 5 → 남 지중해 아프리카 북쪽 해안 (금으로 상감세공한 부적)" kind="서고" id="14679" />
+	  <item name="화려한 병풍화의 지도" option="~" price="탐색 6, 미술 6 → 에도 저택 (타와라야 소타츠의 병풍화)" kind="서고" id="15232" />
+	</group>
+  </cityinfo>
+  <cityinfo name="베네치아">
+	<group name="[서고 지도]">
+	  <item name="검은 새의 지도" option="~" price="생태 조사 6, 생물학 6 → (흑고니)" kind="서고" id="15136" />
+	  <item name="경기용구의 지도" option="~" price="탐색 4, 고고학 4, 자물쇠 따기 4 → 멕시코만 남서쪽 해안 (요크)" kind="서고" id="14945" />
+	  <item name="고대 그리스 유물의 지도" option="~" price="탐색 1, 고고학 1 → 아테네 북서쪽 (그리스 문자의 석판)" kind="서고" id="14589" />
+	  <item name="고대 금세공의 지도" option="~" price="탐색 3, 고고학 3, 자물쇠 따기 3 → 폼페이 유적 내부 (금장신구)" kind="서고" id="14629" />
+	  <item name="고대 금세공의 지도" option="~" price="탐색 2, 고고학 2 → 아테네 서쪽 (고대 금그릇)" kind="서고" id="14614" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 1, 고고학 1 → 신드 지방 (청동기파편)" kind="서고" id="14593" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 1, 고고학 1 → 이집트 북쪽 해안 (토기)" kind="서고" id="14591" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 5, 고고학 5 → 홍해 동쪽 해안 (상감청동기)" kind="서고" id="14639" />
+	  <item name="고대 마을의 지도" option="~" price="탐색 1, 고고학 1 → 아테네 서쪽 (유리조각)" kind="서고" id="14597" />
+	  <item name="고대 마을의 지도" option="~" price="탐색 1, 고고학 1 → 카이로 건너편 (고대석재)" kind="서고" id="14595" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 1, 고고학 1 → 이집트 북쪽 해안 (고대인의 뼈)" kind="서고" id="14601" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 7, 고고학 7, 자물쇠 따기 7 → 기자피라미드 유적 내부 (미라)" kind="서고" id="14645" />
+	  <item name="고대 이집트 유물의 지도" option="~" price="탐색 8, 보물 감정 8 → 기자지방 (뱀 모양 기장)" kind="서고" id="877658" />
+	  <item name="고대 장신구의 지도" option="~" price="탐색 2, 고고학 2 → 폼페이 유적 내부 (유리장신구)" kind="서고" id="14620" />
+	  <item name="고대문명의 지도" option="~" price="인식 6, 고고학 6 → 리마 북쪽 (와카 푸쿠야나)" kind="서고" id="2360880" />
+	  <item name="광택이 있는 조개의 지도" option="~" price="생태 조사 1, 생물학 1 → (보배고둥)" kind="서고" id="14720" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 8, 미술 8, 자물쇠 따기 8 → 나폴리 교회 (성모자와 아기성요한)" kind="서고" id="14706" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 2, 미술 2 → 제노바 교회 (실락원)" kind="서고" id="14694" />
+	  <item name="그리스 신상의 지도" option="~" price="탐색 2, 종교학 2 → 간디아 서쪽 (헤파이스토스상)" kind="서고" id="14651" />
+	  <item name="그리스 여신상의 지도" option="~" price="탐색 1, 종교학 1 → 올림피아 지방 (아테나상)" kind="서고" id="14650" />
+	  <item name="금색 동물의 지도" option="~" price="생태 조사 1, 생물학 1 → 아프리카 남쪽 해안 (금 두더지)" kind="서고" id="14722" />
+	  <item name="기묘한 덩어리의 지도" option="~" price="탐색 4, 고고학 4, 자물쇠 따기 4 → 멕시코만 남서쪽 해안 (고무 볼)" kind="서고" id="14946" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 2, 지리학 2 → 파라과이 강 상류 (판타날 습지)" kind="서고" id="945744" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (발데스 반도)" kind="서고" id="14959" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 1, 지리학 1 → (몰타섬)" kind="서고" id="14708" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → 아프리카 남남서쪽 해안 (마카디카디 염호)" kind="서고" id="707905" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 10, 지리학 10 → (트리스탄 다 쿠냐 제도)" kind="서고" id="795523" />
+	  <item name="대리석 남성상의 지도" option="~" price="탐색 3, 미술 3 → 시라쿠사 교회 (승리)" kind="서고" id="14699" />
+	  <item name="대상의 기록" option="~" price="탐색 3, 자물쇠 따기 3 → 모로코 서쪽 해안" kind="서고" id="14827" />
+	  <item name="대상의 기록" option="~" price="탐색 7, 자물쇠 따기 7 → 베이루트 북쪽" kind="서고" id="14820" />
+	  <item name="대상의 기록" option="~" price="탐색 5, 자물쇠 따기 5 → 벵갈만 북동쪽 해안" kind="서고" id="14869" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 6, 종교학 6, 자물쇠 따기 6 → 유카탄반도 내륙 (쿠크르칸상)" kind="서고" id="14966" />
+	  <item name="목성 관측 기록" option="~" price="인식 6, 천문학 6 → (갈릴레이 위성)" kind="서고" id="243224" />
+	  <item name="문자가 새겨진 돌의 지도" option="~" price="탐색 4, 종교학 4 → 벵갈만 북해안 (마니석)" kind="서고" id="1619553" />
+	  <item name="물가에 사는 소의 지도" option="~" price="생태 조사 2, 생물학 2 → 캘리컷 북쪽 (물소)" kind="서고" id="14747" />
+	  <item name="미술품 납품기록" option="~" price="탐색 2, 자물쇠 따기 2 → 나폴리 교회" kind="서고" id="14853" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 2, 천문학 2 → (데네브)" kind="서고" id="242495" />
+	  <item name="벌레의 서식지도" option="~" price="생태 조사 5, 생물학 5 → 사하라 (사하라사막 개미)" kind="서고" id="704912" />
+	  <item name="보물지도" option="~" price="탐색 4, 자물쇠 따기 4 → 간디아 서쪽" kind="서고" id="14929" />
+	  <item name="보물지도" option="~" price="탐색 2, 자물쇠 따기 2 → 아테네 북서쪽" kind="서고" id="14890" />
+	  <item name="보물지도" option="~" price="탐색 1, 자물쇠 따기 1 → 아프리카 기니 만 북쪽" kind="서고" id="14901" />
+	  <item name="보물지도" option="~" price="탐색 6, 자물쇠 따기 6 → 아프리카 남동쪽 해안" kind="서고" id="14927" />
+	  <item name="북유럽에 관한 책의 지도" option="~" price="탐색 6, 보물 감정 6 → 로마 교회 (북방민족 문화지)" kind="서고" id="2196110" />
+	  <item name="사슴을 닮은 동물 지도" option="~" price="생태 조사 3, 생물학 3 → 아프리카 남동쪽 해안 (임팔라)" kind="서고" id="14766" />
+	  <item name="선사시대 사적의 지도" option="~" price="탐색 1, 고고학 1 → 아테네 북서쪽 (선사시대 모닥불의 흔적)" kind="서고" id="14610" />
+	  <item name="성직자의 문서" option="~" price="탐색 6, 종교학 6 → 낭트 교회 (가난한 자들의 성경)" kind="서고" id="2072327" />
+	  <item name="성직자의 문서" option="~" price="탐색 1, 자물쇠 따기 1 → 더블린 북쪽" kind="서고" id="14875" />
+	  <item name="성직자의 문서" option="~" price="탐색 3, 자물쇠 따기 3 → 마르세이유 광장앞 교회" kind="서고" id="14849" />
+	  <item name="소녀상 기둥의 지도" option="~" price="탐색 4, 미술 4 → 올림피아 지방 (엘렉티온의 소녀상)" kind="서고" id="14700" />
+	  <item name="숨겨진 보물의 지도" option="~" price="탐색 9, 자물쇠 따기 9 → 터키 서쪽 해안" kind="서고" id="14899" />
+	  <item name="시계모양의 꽃 지도" option="~" price="생태 조사 6, 생물학 6 → 남미 북동쪽 해안 (시계풀)" kind="서고" id="14975" />
+	  <item name="아름다운 항아리 지도" option="~" price="탐색 2, 보물 감정 2 → 터키 서쪽 해안 (금색물병)" kind="서고" id="14666" />
+	  <item name="아프리카 식물의 지도" option="~" price="생태 조사 4, 생물학 4 → 아프리카 서쪽 (기니아 생강)" kind="서고" id="1802170" />
+	  <item name="이집트의 고문서 지도" option="~" price="탐색 2, 고고학 2 → 기자지방 (사자의 서)" kind="서고" id="14624" />
+	  <item name="인물화의 지도" option="~" price="탐색 6, 미술 6 → 암스테르담 모험가조합 (방탕한 아들의 주연)" kind="서고" id="15111" />
+	  <item name="잊혀진 취락의 지도" option="~" price="탐색 3, 자물쇠 따기 3 → 아테네 북서쪽" kind="서고" id="14797" />
+	  <item name="작은 종교화의 지도" option="~" price="탐색 2, 미술 2 → 파마구스타 교회 (이콘)" kind="서고" id="14697" />
+	  <item name="정교한 금세공의 지도" option="~" price="탐색 6, 보물 감정 6, 자물쇠 따기 6 → 리마 북동쪽 (금으로 만든 팔)" kind="서고" id="15161" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 9, 천문학 9 → (켄타우로스자리의 구상성단)" kind="서고" id="587872" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (황새치자리)" kind="서고" id="795707" />
+	  <item name="초록색 보석의 광맥지도" option="~" price="탐색 10, 보물 감정 10, 자물쇠 따기 10 → 벵갈만 북동쪽 해안 (경옥)" kind="서고" id="14686" />
+	  <item name="칠색조의 지도" option="~" price="생태 조사 5, 생물학 5 → 남미 북동쪽 해안 (오색청해 잉꼬)" kind="서고" id="14973" />
+	  <item name="특이한 새 지도" option="~" price="생태 조사 7, 생물학 7 → 잠베지 강 중류 (볼망태두루미)" kind="서고" id="706117" />
+	  <item name="호화스런 보석세공의 지도" option="~" price="탐색 7, 보물 감정 7 → 나일강 상류 (터키석부적)" kind="서고" id="14684" />
+	  <item name="호화스런 보석세공의 지도" option="~" price="탐색 2, 보물 감정 2 → 이집트 북쪽 해안 (작은 보석상자)" kind="서고" id="14667" />
+	  <item name="흰 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 살로니카 남서쪽 (아이리스)" kind="서고" id="14768" />
+	  <item name="흰 꽃의 지도" option="~" price="생태 조사 1, 생물학 1 → 아테네 서쪽 (수선화)" kind="서고" id="14744" />
+	  <item name="흰 꽃의 지도" option="~" price="생태 조사 4, 생물학 4 → 제노바 북서쪽 (스노드롭)" kind="서고" id="14774" />
+	</group>
+  </cityinfo>
+  <cityinfo name="제노바">
+	<group name="[서고 지도]">
+	  <item name="경기도구의 지도" option="~" price="탐색 7, 고고학 7, 자물쇠 따기 7 → 멕시코만 남서쪽 해안 (아챠)" kind="서고" id="14953" />
+	  <item name="고대 그리스 유물의 지도" option="~" price="탐색 1, 고고학 1 → 아테네 북서쪽 (그리스 문자의 석판)" kind="서고" id="14589" />
+	  <item name="고대 마을의 지도" option="~" price="탐색 1, 고고학 1 → 낭트 남쪽 (가축뼈)" kind="서고" id="14594" />
+	  <item name="고대 마을의 지도" option="~" price="탐색 1, 고고학 1 → 카이로 건너편 (고대석재)" kind="서고" id="14595" />
+	  <item name="고대 페르시아 인장의 지도" option="~" price="탐색 4, 고고학 4 → 쿠헤라흐마트 (원통인장)" kind="서고" id="14636" />
+	  <item name="고대 화폐의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 인도 서쪽 해안 (고대 인도 은화)" kind="서고" id="14644" />
+	  <item name="고대의 보석세공의 지도" option="~" price="탐색 3, 고고학 3, 자물쇠 따기 3 → 히살리크 언덕 (보석세공 장신구)" kind="서고" id="14631" />
+	  <item name="고문서 지도" option="~" price="탐색 1, 고고학 1 → 기자지방 (파피루스의 두루마리본)" kind="서고" id="14609" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 1, 미술 1 → 나폴리 교회 (성모의 제관)" kind="서고" id="14692" />
+	  <item name="그리스 신상의 지도" option="~" price="탐색 2, 종교학 2 → 간디아 서쪽 (헤파이스토스상)" kind="서고" id="14651" />
+	  <item name="금색 동물의 지도" option="~" price="생태 조사 1, 생물학 1 → 아프리카 남쪽 해안 (금 두더지)" kind="서고" id="14722" />
+	  <item name="금성 관측기록" option="~" price="인식 4, 천문학 4 → (금성의 영휴)" kind="서고" id="243500" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 7, 생물학 7 → 남미 남서해안 (두 발 달린 작은 도마뱀의 뼈)" kind="서고" id="15147" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 2, 생물학 2 → 아프리카 북쪽 해안 (이상한 화석)" kind="서고" id="14750" />
+	  <item name="기묘한 모양의 동물 지도" option="~" price="생태 조사 2, 생물학 2 → 아프리카 남동쪽 해안 (얼룩말)" kind="서고" id="14752" />
+	  <item name="노란색 꽃의 지도" option="~" price="생태 조사 4, 생물학 4 → 메리다 남서쪽 (매리골드)" kind="서고" id="14977" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 10, 지리학 10 → (도버의 하얀 절벽)" kind="서고" id="2656092" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (루이스 섬)" kind="서고" id="15377" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → (프레리)" kind="서고" id="15370" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (낸터컷 섬)" kind="서고" id="15320" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 8, 지리학 8 → 아프리카 남남서쪽 해안 (오카방고 강)" kind="서고" id="709507" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 2, 지리학 2 → (나일강)" kind="서고" id="14710" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 9, 지리학 9 → 북미 대륙 서해안 (배드랜드스)" kind="서고" id="2360947" />
+	  <item name="대리석 부조의 지도" option="~" price="탐색 3, 보물 감정 3 → 아테네 서쪽 (대리석 조각타일)" kind="서고" id="14668" />
+	  <item name="대리석 여성상의 지도" option="~" price="탐색 6, 보물 감정 6 → 포키스 지방 (대리석 여성상)" kind="서고" id="14681" />
+	  <item name="대상의 기록" option="~" price="탐색 3, 자물쇠 따기 3 → 프랑스 북서쪽 해안" kind="서고" id="14795" />
+	  <item name="대상의 기록" option="~" price="탐색 6, 자물쇠 따기 6 → 프랑스 북서쪽 해안" kind="서고" id="14878" />
+	  <item name="독어의 지도" option="~" price="생태 조사 1, 생물학 1 → (쓸종개)" kind="서고" id="14717" />
+	  <item name="독조개의 지도" option="~" price="생태 조사 3, 생물학 3 → (나사조개)" kind="서고" id="14762" />
+	  <item name="동물 서식지도" option="~" price="생태 조사 4 → 루안다 북쪽" kind="서고" id="14858" />
+	  <item name="들개의 지도" option="~" price="생태 조사 3, 생물학 3 → 아프리카 북쪽 해안 (자칼)" kind="서고" id="14763" />
+	  <item name="목성 관측 기록" option="~" price="인식 6, 천문학 6 → (갈릴레이 위성)" kind="서고" id="243224" />
+	  <item name="무시무시한 벌레의 지도" option="~" price="생태 조사 6, 생물학 6 → 아마존 오지 (페루지네)" kind="서고" id="2195930" />
+	  <item name="무지개색 벽돌의 지도" option="~" price="탐색 5, 고고학 5 → 홍해 동쪽 해안 (무지개색 벽돌)" kind="서고" id="14642" />
+	  <item name="벌레의 서식지도" option="~" price="생태 조사 5, 생물학 5 → 사하라 (사하라사막 개미)" kind="서고" id="704912" />
+	  <item name="벽걸이 지도" option="~" price="탐색 3, 보물 감정 3 → 터키 서쪽 해안 (금실로 수놓은 태피스트리)" kind="서고" id="14669" />
+	  <item name="보물지도" option="~" price="탐색 5, 자물쇠 따기 5 → 아프리카 기니 만 북쪽" kind="서고" id="14905" />
+	  <item name="보물지도" option="~" price="탐색 2, 자물쇠 따기 2 → 이집트 북쪽 해안" kind="서고" id="14845" />
+	  <item name="빨간 꽃의 지도" option="~" price="생태 조사 2, 생물학 2 → 터키 서쪽 해안 (시클라멘)" kind="서고" id="14758" />
+	  <item name="사원지도 조각" option="~" price="탐색 4, 자물쇠 따기 4 → 베이루트 북쪽" kind="서고" id="14882" />
+	  <item name="사원지도 조각" option="~" price="탐색 7, 자물쇠 따기 7 → 카이로 건너편" kind="서고" id="14897" />
+	  <item name="상아의 여신상의 지도" option="~" price="탐색 7, 보물 감정 7, 자물쇠 따기 7 → 이집트 북쪽 해안 (상아의 여신상)" kind="서고" id="14685" />
+	  <item name="선사시대 사적의 지도" option="~" price="탐색 1, 고고학 1 → 아테네 북서쪽 (선사시대 모닥불의 흔적)" kind="서고" id="14610" />
+	  <item name="설형문자 유물의 지도" option="~" price="탐색 4, 고고학 4 → 야파 남동쪽 (설형문자점토판)" kind="서고" id="14637" />
+	  <item name="성직자의 문서" option="~" price="탐색 1, 자물쇠 따기 1 → 더블린 북쪽" kind="서고" id="14875" />
+	  <item name="성직자의 문서" option="~" price="탐색 2, 자물쇠 따기 2 → 칼레 남쪽" kind="서고" id="14852" />
+	  <item name="소녀상 기둥의 지도" option="~" price="탐색 4, 미술 4 → 올림피아 지방 (엘렉티온의 소녀상)" kind="서고" id="14700" />
+	  <item name="숨겨진 보물의 지도" option="~" price="탐색 8, 자물쇠 따기 8 → 홍해 동쪽 해안" kind="서고" id="14918" />
+	  <item name="아름다운 항아리 지도" option="~" price="탐색 4, 보물 감정 4 → 홍해 동쪽 해안 (페르시아풍의 단지)" kind="서고" id="14674" />
+	  <item name="야생양의 지도" option="~" price="생태 조사 1, 생물학 1 → 파마구스타 서쪽 (무플롱양)" kind="서고" id="14736" />
+	  <item name="어느 민족 동상의 지도" option="~" price="탐색 7, 종교학 7, 자물쇠 따기 7 → 하바나 동쪽 (세미 상)" kind="서고" id="188054" />
+	  <item name="얼룩 무늬 가오리의 지도" option="~" price="생태 조사 6, 생물학 6 → (노랑 홍어)" kind="서고" id="188939" />
+	  <item name="원주민의 토기 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 북미 대륙 남동쪽 연안 (바다표범의 물그릇)" kind="서고" id="15330" />
+	  <item name="의식용구의 지도" option="~" price="탐색 5, 종교학 5, 자물쇠 따기 5 → 메리다 남서쪽 (의식용 원통잔)" kind="서고" id="14958" />
+	  <item name="인도 신상의 지도" option="~" price="탐색 8, 종교학 8, 자물쇠 따기 8 → 인도 서쪽 해안 (하누만상)" kind="서고" id="14660" />
+	  <item name="인도 종교자의 지도" option="~" price="탐색 5, 종교학 5 → 인도 서쪽 해안 (불교경전)" kind="서고" id="14657" />
+	  <item name="잉카 제국 역사서의 지도" option="~" price="탐색 8, 고고학 8 → (인디오의 편지)" kind="서고" id="2546653" />
+	  <item name="잊혀진 취락의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 리마 북쪽" kind="서고" id="15164" />
+	  <item name="정교한 가공의 지도" option="~" price="탐색 4, 고고학 4 → 리마 북쪽 (조개껍데기)" kind="서고" id="15146" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 11, 천문학 11 → (조각가자리의 나선 성운)" kind="서고" id="587812" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (황새치자리)" kind="서고" id="795707" />
+	  <item name="침몰선의 항해도" option="~" price="인식 3, 자물쇠 따기 3 →" kind="서고" id="14798" />
+	  <item name="큰코 동물 지도" option="~" price="생태 조사 5, 생물학 5 → 코카서스 (사이가)" kind="서고" id="586788" />
+	  <item name="탐험가의 문서" option="~" price="탐색 1, 자물쇠 따기 1 → 아테네 서쪽" kind="서고" id="14829" />
+	  <item name="흰 꽃의 지도" option="~" price="생태 조사 1, 생물학 1 → 제노바 북서쪽 (안개꽃)" kind="서고" id="14742" />
+	</group>
+  </cityinfo>
+  <cityinfo name="나폴리">
+	<group name="[서고 지도]">
+	  <item name="고대 그리스 유물의 지도" option="~" price="탐색 1, 고고학 1 → 아테네 북서쪽 (그리스 문자의 석판)" kind="서고" id="14589" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 3, 고고학 3 → 간디아 서쪽 (고대 도기)" kind="서고" id="14625" />
+	  <item name="고대 마을의 지도" option="~" price="탐색 3, 고고학 3 → 히살리크 언덕 (고대 깔개)" kind="서고" id="14627" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 1, 고고학 1 → 이집트 북쪽 해안 (황금부장품)" kind="서고" id="14600" />
+	  <item name="고대 은세공의 지도" option="~" price="탐색 3, 고고학 3, 자물쇠 따기 3 → 간디아 서쪽 (은장신구)" kind="서고" id="14630" />
+	  <item name="고대 화폐의 지도" option="~" price="탐색 1, 고고학 1 → 제노바 북서쪽 (고대 은화)" kind="서고" id="14606" />
+	  <item name="고대의 보석세공의 지도" option="~" price="탐색 3, 고고학 3, 자물쇠 따기 3 → 히살리크 언덕 (보석세공 장신구)" kind="서고" id="14631" />
+	  <item name="고문서 지도" option="~" price="탐색 1, 고고학 1 → 올림피아 지방 (양피지 고문서)" kind="서고" id="14608" />
+	  <item name="고원의 하얀꽃의 지도" option="~" price="생태 조사 5, 생물학 5 → 제노바 북서쪽 (에델바이스)" kind="서고" id="15135" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 3, 미술 3 → 제노바 교회 (성모의 제관)" kind="서고" id="14698" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 1, 미술 1 → 제노바 교회 (수태고지)" kind="서고" id="14693" />
+	  <item name="그리스 여신상의 지도" option="~" price="탐색 1, 종교학 1 → 올림피아 지방 (아테나상)" kind="서고" id="14650" />
+	  <item name="금성 관측기록" option="~" price="인식 4, 천문학 4 → (금성의 영휴)" kind="서고" id="243500" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 3, 생물학 3 → 아프리카 남쪽 해안 (식물모양의 돌)" kind="서고" id="14761" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 1, 생물학 1 → 튀니스 서쪽 (거대한 알 모양의 돌)" kind="서고" id="14723" />
+	  <item name="기묘한 무늬의 나비 지도" option="~" price="생태 조사 5, 생물학 5 → 멕시코만 남서쪽 해안 (우즈마키타테하 나비)" kind="서고" id="14962" />
+	  <item name="긴 팔다리의 원숭이 지도" option="~" price="생태 조사 4, 생물학 4 → 남미 북동쪽 해안 (거미원숭이)" kind="서고" id="14971" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 1, 지리학 1 → (몰타섬)" kind="서고" id="14708" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 2, 지리학 2 → (나일강)" kind="서고" id="14710" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 1, 지리학 1 → (보니파시오 해협)" kind="서고" id="14707" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 10, 지리학 10 → (트리스탄 다 쿠냐 제도)" kind="서고" id="795523" />
+	  <item name="대리석 남성상의 지도" option="~" price="탐색 3, 미술 3 → 시라쿠사 교회 (승리)" kind="서고" id="14699" />
+	  <item name="대리석 부조의 지도" option="~" price="탐색 3, 보물 감정 3 → 아테네 서쪽 (대리석 조각타일)" kind="서고" id="14668" />
+	  <item name="돼지 같은 동물의 지도" option="~" price="생태 조사 4, 생물학 4 → 아프리카 서쪽 (혹멧돼지)" kind="서고" id="705145" />
+	  <item name="로마 제국의 요새 지도" option="~" price="탐색 8, 고고학 8 → 브리튼 섬 북쪽 (안토니누스의 장성)" kind="서고" id="15378" />
+	  <item name="메소아메리카 잔의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 메리다 남서쪽 (비취잔)" kind="서고" id="14948" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 6, 종교학 6, 자물쇠 따기 6 → 유카탄반도 내륙 (쿠크르칸상)" kind="서고" id="14966" />
+	  <item name="물가에 사는 소의 지도" option="~" price="생태 조사 2, 생물학 2 → 캘리컷 북쪽 (물소)" kind="서고" id="14747" />
+	  <item name="미술품 납품기록" option="~" price="탐색 1 → 마르세이유 교회" kind="서고" id="14794" />
+	  <item name="벽걸이 지도" option="~" price="탐색 3, 보물 감정 3 → 터키 서쪽 해안 (금실로 수놓은 태피스트리)" kind="서고" id="14669" />
+	  <item name="보물지도" option="~" price="탐색 3, 자물쇠 따기 3 → 베이루트 북쪽" kind="서고" id="14877" />
+	  <item name="보물지도" option="~" price="탐색 7, 자물쇠 따기 7 → 베이루트 북쪽" kind="서고" id="14904" />
+	  <item name="빨간 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 터키 서쪽 해안 (튤립)" kind="서고" id="14764" />
+	  <item name="빨간색 보석의 광맥지도" option="~" price="탐색 12, 보물 감정 12 → 벵갈만 북동쪽 해안 (짙은 홍색)" kind="서고" id="14689" />
+	  <item name="사원지도 조각" option="~" price="탐색 5, 자물쇠 따기 5 → 터키 서쪽 해안" kind="서고" id="14834" />
+	  <item name="산호가 잡히는 해역 지도" option="~" price="생태 조사 1, 생물학 1 → (산호)" kind="서고" id="14730" />
+	  <item name="선사시대 사적의 지도" option="~" price="탐색 1, 고고학 1 → 아테네 북서쪽 (선사시대 모닥불의 흔적)" kind="서고" id="14610" />
+	  <item name="설형문자 유물의 지도" option="~" price="탐색 4, 고고학 4 → 야파 남동쪽 (설형문자 석판)" kind="서고" id="14638" />
+	  <item name="소녀상 기둥의 지도" option="~" price="탐색 4, 미술 4 → 올림피아 지방 (엘렉티온의 소녀상)" kind="서고" id="14700" />
+	  <item name="수묵화의 지도" option="~" price="탐색 5, 미술 5 → 항주 저택 (황공망의 수묵화)" kind="서고" id="15292" />
+	  <item name="수위계측기의 지도" option="~" price="탐색 6, 고고학 6 → 아스완 남부 (나이로미터)" kind="서고" id="15110" />
+	  <item name="아름다운 항아리 지도" option="~" price="탐색 2, 보물 감정 2 → 터키 서쪽 해안 (금색물병)" kind="서고" id="14666" />
+	  <item name="아프리카 신상의 지도" option="~" price="탐색 6, 종교학 6 → 아프리카 남서쪽 해안 (니아메상)" kind="서고" id="14659" />
+	  <item name="예쁜 바구니의 지도" option="~" price="탐색 5, 미술 5 → 발트해 북쪽 (벨레스타)" kind="서고" id="1706628" />
+	  <item name="왠지 섬뜩한 동물의 지도" option="~" price="생태 조사 1, 생물학 1 → 튀니스 서쪽 (거대한 두꺼비)" kind="서고" id="14737" />
+	  <item name="이집트 여신상의 지도" option="~" price="탐색 2, 종교학 2 → 카이로 건너편 (바스테트상)" kind="서고" id="14653" />
+	  <item name="인도 보살상의 지도" option="~" price="탐색 5, 종교학 5, 자물쇠 따기 5 → 캘리컷 북쪽 (보살상)" kind="서고" id="14658" />
+	  <item name="잊혀진 취락의 지도" option="~" price="탐색 3, 자물쇠 따기 3 → 아테네 북서쪽" kind="서고" id="14797" />
+	  <item name="작은 종교화의 지도" option="~" price="탐색 2, 미술 2 → 파마구스타 교회 (이콘)" kind="서고" id="14697" />
+	  <item name="짐승뼈의 지도" option="~" price="탐색 6, 생물학 6 → 남미 남동쪽 해안 (발톱달린 거대한 짐승의 뼈)" kind="서고" id="14972" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 7, 천문학 7 → (삼각형 자리의 소용돌이성운)" kind="서고" id="243238" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 9, 천문학 9 → (남쪽삼각형자리)" kind="서고" id="875519" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 12, 천문학 12 → (오리온자리 유성우)" kind="서고" id="587868" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 11, 천문학 11 → (날치자리)" kind="서고" id="875507" />
+	  <item name="청동 남성상의 지도" option="~" price="탐색 3, 보물 감정 3 → 간디아 서쪽 (청동남성상)" kind="서고" id="14670" />
+	  <item name="침몰선의 항해도" option="~" price="인식 5, 자물쇠 따기 5 →" kind="서고" id="14831" />
+	  <item name="침몰선의 항해도" option="~" price="인식 4, 자물쇠 따기 4 →" kind="서고" id="14789" />
+	  <item name="침몰선의 항해도" option="~" price="인식 7, 자물쇠 따기 7 →" kind="서고" id="14911" />
+	  <item name="침몰선의 항해도" option="~" price="인식 6, 자물쇠 따기 6 →" kind="서고" id="14912" />
+	  <item name="침몰선의 항해도" option="~" price="인식 1, 자물쇠 따기 1 →" kind="서고" id="14792" />
+	  <item name="침몰선의 항해도" option="~" price="인식 3, 자물쇠 따기 3 →" kind="서고" id="14810" />
+	  <item name="침몰선의 항해도" option="~" price="인식 9, 자물쇠 따기 9 →" kind="서고" id="14910" />
+	  <item name="칼라풀한 물고기의 지도" option="~" price="생태 조사 3, 생물학 3 → 잠베지 강 중류 (부나)" kind="서고" id="705245" />
+	  <item name="커다란 토기의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 포항 서쪽 (노형토기)" kind="서고" id="15229" />
+	  <item name="큰 조개의 지도" option="~" price="생태 조사 4, 생물학 4 → (소라고둥)" kind="서고" id="14773" />
+	  <item name="판판한 악기의 지도" option="~" price="탐색 6, 보물 감정 6, 자물쇠 따기 6 → 세비야 저택 (푸사르테리움)" kind="서고" id="2016207" />
+	  <item name="화려한 갑옷의 지도" option="~" price="탐색 4, 보물 감정 4, 자물쇠 따기 4 → 브리튼 섬 남쪽 해안 (보석 장식의 갑주)" kind="서고" id="15137" />
+	  <item name="황금의 땅의 지도" option="~" price="탐색 14, 자물쇠 따기 14 → 남미 북서해안" kind="서고" id="15165" />
+	  <item name="황금의 땅의 지도" option="~" price="탐색 13, 자물쇠 따기 13 → 코피아포 북서쪽" kind="서고" id="15166" />
+	  <item name="흰 꽃의 지도" option="~" price="생태 조사 1, 생물학 1 → 살로니카 남서쪽 (데이지)" kind="서고" id="14743" />
+	  <item name="흰 새의 지도" option="~" price="생태 조사 1, 생물학 1 → 아프리카 서쪽 (펠리칸)" kind="서고" id="14746" />
+	</group>
+  </cityinfo>
+  <cityinfo name="마르세이유">
+	<group name="[서고 지도]">
+	  <item name="거대한 벌레의 지도" option="~" price="생태 조사 7, 생물학 7 → 남미 북해안 고지 (타이탄 하늘소)" kind="서고" id="15128" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 3, 고고학 3 → 간디아 서쪽 (고대 도기)" kind="서고" id="14625" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 2, 고고학 2 → 터키 서쪽 해안 (채문토기)" kind="서고" id="14615" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 3, 고고학 3 → 페르시아만 북쪽 해안 (고대 농기구)" kind="서고" id="14626" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 1, 고고학 1 → 아프리카 북서쪽 해안 (목관)" kind="서고" id="14599" />
+	  <item name="고대 이집트 유물의 지도" option="~" price="탐색 6, 보물 감정 6 → 기자피라미드 유적 내부 (고대 이집트의 의식용 검)" kind="서고" id="874265" />
+	  <item name="고대 철기의 지도" option="~" price="탐색 4, 고고학 4 → 아라비아 해 북동쪽 해안 (철무기류)" kind="서고" id="14635" />
+	  <item name="고대 청동구의 지도" option="~" price="탐색 2, 고고학 2 → 간디아 서쪽 (청동무기류)" kind="서고" id="14621" />
+	  <item name="고대 화폐의 지도" option="~" price="탐색 1, 고고학 1 → 간디아 서쪽 (고대 금화)" kind="서고" id="14607" />
+	  <item name="고대 화폐의 지도" option="~" price="탐색 1, 고고학 1 → 칼레 남쪽 (조가비화폐)" kind="서고" id="14605" />
+	  <item name="고문서 지도" option="~" price="탐색 1, 고고학 1 → 올림피아 지방 (양피지 고문서)" kind="서고" id="14608" />
+	  <item name="고문서 지도" option="~" price="탐색 1, 고고학 1 → 기자지방 (파피루스의 두루마리본)" kind="서고" id="14609" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 2, 미술 2 → 제노바 교회 (실락원)" kind="서고" id="14694" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 1, 미술 1 → 제노바 교회 (수태고지)" kind="서고" id="14693" />
+	  <item name="그리스 신상의 지도" option="~" price="탐색 1, 종교학 1 → 올림피아 지방 (헤르메스상)" kind="서고" id="14649" />
+	  <item name="그리스 여신상의 지도" option="~" price="탐색 1, 종교학 1 → 올림피아 지방 (아테나상)" kind="서고" id="14650" />
+	  <item name="그리스 여신상의 지도" option="~" price="탐색 2, 종교학 2 → 올림피아 지방 (헤스티아상)" kind="서고" id="14652" />
+	  <item name="금세공 지도" option="~" price="탐색 5, 보물 감정 5, 자물쇠 따기 5 → 리마 북쪽 (금잔)" kind="서고" id="15162" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 2, 생물학 2 → 아프리카 북서쪽 해안 (두발달린 도마뱀뼈)" kind="서고" id="14751" />
+	  <item name="기묘한 모양의 동물 지도" option="~" price="생태 조사 2, 생물학 2 → 아프리카 남동쪽 해안 (얼룩말)" kind="서고" id="14752" />
+	  <item name="기분 나쁜 물고기의 지도" option="~" price="생태 조사 5, 생물학 5 → (아귀)" kind="서고" id="14776" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 1, 지리학 1 → (로카곶)" kind="서고" id="14588" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (갈리나스 곶)" kind="서고" id="14955" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 2, 지리학 2 → (상투메섬)" kind="서고" id="14709" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 1, 지리학 1 → (보니파시오 해협)" kind="서고" id="14707" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (오렌지강)" kind="서고" id="14786" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (스피어 곶)" kind="서고" id="15356" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (루이스 힐즈)" kind="서고" id="15354" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (가스페 반도)" kind="서고" id="15355" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (파인제도)" kind="서고" id="14715" />
+	  <item name="대리석 남성상의 지도" option="~" price="탐색 6, 보물 감정 6 → 포키스 지방 (대리석 남성상)" kind="서고" id="14680" />
+	  <item name="대리석 부조의 지도" option="~" price="탐색 3, 보물 감정 3 → 아테네 서쪽 (대리석 조각타일)" kind="서고" id="14668" />
+	  <item name="대리석 여성상의 지도" option="~" price="탐색 6, 보물 감정 6 → 포키스 지방 (대리석 여성상)" kind="서고" id="14681" />
+	  <item name="대상의 기록" option="~" price="탐색 4, 자물쇠 따기 4 → 낭트 남쪽" kind="서고" id="14807" />
+	  <item name="대상의 기록" option="~" price="탐색 5, 자물쇠 따기 5 → 이집트 북쪽 해안" kind="서고" id="14922" />
+	  <item name="독거미 지도" option="~" price="생태 조사 6, 생물학 6 → 콜로라도 고원 (갈색은둔거미)" kind="서고" id="95694" />
+	  <item name="독이 있는 곤충의 지도" option="~" price="생태 조사 2, 생물학 2 → 홍해 서쪽 해안 (독 전갈)" kind="서고" id="14754" />
+	  <item name="동물 서식지도" option="~" price="생태 조사 4 → 스칸디나비아 서쪽 해안" kind="서고" id="14868" />
+	  <item name="뛰어 오르는 물고기의 지도" option="~" price="생태 조사 2, 생물학 2 → (돌고래)" kind="서고" id="14757" />
+	  <item name="메소아메리카 화분의 지도" option="~" price="탐색 4, 고고학 4, 자물쇠 따기 4 → 남미 북동쪽 해안 (부조장식의 화분)" kind="서고" id="14968" />
+	  <item name="묘지의 지도" option="~" price="탐색 9, 자물쇠 따기 9 → 보르도 교회" kind="서고" id="14840" />
+	  <item name="미술품 납품기록" option="~" price="탐색 1, 자물쇠 따기 1 → 베이루트 모스크" kind="서고" id="14919" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 7, 천문학 7 → (리길 켄타우로스)" kind="서고" id="587874" />
+	  <item name="방어거점의 지도" option="~" price="인식 1, 고고학 1 → (벨렝가 요새)" kind="서고" id="2282089" />
+	  <item name="벽걸이 지도" option="~" price="탐색 2, 미술 2 → 베네치아 교회 (구약성서 태피스트리)" kind="서고" id="14696" />
+	  <item name="보물지도" option="~" price="탐색 4, 자물쇠 따기 4 → 간디아 서쪽" kind="서고" id="14848" />
+	  <item name="보물지도" option="~" price="탐색 3, 자물쇠 따기 3 → 베이루트 북쪽" kind="서고" id="14804" />
+	  <item name="붉은 거북이의 지도" option="~" price="생태 조사 4, 생물학 4 → 남미 북동쪽 해안 (빨간다리거북)" kind="서고" id="14976" />
+	  <item name="빨간 꽃의 지도" option="~" price="생태 조사 1, 생물학 1 → 트리폴리 동쪽 (카네이션)" kind="서고" id="14728" />
+	  <item name="뿔이 있는 대형동물의 지도" option="~" price="생태 조사 3, 생물학 3 → 아프리카 남남동쪽 해안 (코뿔소)" kind="서고" id="14765" />
+	  <item name="사슴을 닮은 동물 지도" option="~" price="생태 조사 3, 생물학 3 → 아프리카 남동쪽 해안 (임팔라)" kind="서고" id="14766" />
+	  <item name="섬세한 병풍화의 지도" option="~" price="탐색 6, 미술 6 → 포항 저택 (신사임당의 병풍화)" kind="서고" id="15239" />
+	  <item name="식물 서식지도" option="~" price="생태 조사 1 → 나폴리 근교" kind="서고" id="14814" />
+	  <item name="식물 서식지도" option="~" price="생태 조사 2 → 발트해 북쪽" kind="서고" id="14867" />
+	  <item name="식물 서식지도" option="~" price="생태 조사 4, 생물학 4 → 브리튼 섬 동쪽 해안 (겨우살이)" kind="서고" id="2147076" />
+	  <item name="식물 서식지도" option="~" price="생태 조사 7 → 파마구스타 서쪽" kind="서고" id="14883" />
+	  <item name="아름다운 나무의 지도" option="~" price="생태 조사 1, 생물학 1 → 나폴리 근교 (유럽 단풍나무)" kind="서고" id="14733" />
+	  <item name="이집트 여신상의 지도" option="~" price="탐색 2, 종교학 2 → 카이로 건너편 (바스테트상)" kind="서고" id="14653" />
+	  <item name="인도 신상의 지도" option="~" price="탐색 8, 종교학 8, 자물쇠 따기 8 → 인도 서쪽 해안 (하누만상)" kind="서고" id="14660" />
+	  <item name="장식된 책의 사본 지도" option="~" price="탐색 8, 보물 감정 8, 자물쇠 따기 8 → 더블린 교회 (린디스판 복음서)" kind="서고" id="15376" />
+	  <item name="지하로 가는 입구의 지도" option="~" price="탐색 9, 고고학 9, 자물쇠 따기 9 → 카이로 건너편 (죽음의 도시)" kind="서고" id="14648" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 9, 천문학 9 → (바다뱀자리의 나선 성운)" kind="서고" id="505141" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (처녀자리의 나선 성운)" kind="서고" id="504446" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 9, 천문학 9 → (여우자리의 아령 모양 성운)" kind="서고" id="504515" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (거문고 자리의 고리 모양 성운)" kind="서고" id="244437" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (뱀주인자리의 새 모양의 성운)" kind="서고" id="504502" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (세페우스자리의 꽃 모양 성운)" kind="서고" id="504392" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 11, 천문학 11 → (용골자리의 꽃과 같은 성운)" kind="서고" id="876636" />
+	  <item name="침몰선의 항해도" option="~" price="인식 3, 자물쇠 따기 3 →" kind="서고" id="14895" />
+	  <item name="커다란 빨간 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 메리다 남서쪽 (달리아)" kind="서고" id="14944" />
+	  <item name="큰 꽃의 지도" option="~" price="생태 조사 7, 생물학 7 → 북미 대륙 동쪽 연안 (미국부용)" kind="서고" id="15331" />
+	  <item name="큰 원숭이 지도" option="~" price="생태 조사 8, 생물학 8 → 마사와 서남쪽 (망토개코원숭이)" kind="서고" id="14782" />
+	  <item name="큰 조개의 지도" option="~" price="생태 조사 4, 생물학 4 → (소라고둥)" kind="서고" id="14773" />
+	  <item name="토성 관측기록" option="~" price="인식 7, 천문학 7 → (토성의 고리)" kind="서고" id="241288" />
+	  <item name="특이한 새 지도" option="~" price="생태 조사 7, 생물학 7 → 잠베지 강 중류 (볼망태두루미)" kind="서고" id="706117" />
+	  <item name="핑크색 보석의 광맥지도" option="~" price="탐색 12, 보물 감정 12 → 아프리카 남쪽 해안 (핑크 다이아몬드)" kind="서고" id="14690" />
+	  <item name="흰 꽃의 지도" option="~" price="생태 조사 1, 생물학 1 → 제노바 북서쪽 (안개꽃)" kind="서고" id="14742" />
+	  <item name="힘센 새의 지도" option="~" price="생태 조사 8, 생물학 8 → 북미 대륙 동쪽 연안 (물수리)" kind="서고" id="15346" />
+	</group>
+  </cityinfo>
+  <cityinfo name="아테네">
+	<group name="[서고 지도]">
+	  <item name="가시가 있는 물고기의 지도" option="~" price="생태 조사 1, 생물학 1 → (가시복)" kind="서고" id="14718" />
+	  <item name="고대 그림의 지도" option="~" price="탐색 7, 미술 7, 자물쇠 따기 7 → 운대산 저택 (모익의 회화)" kind="서고" id="15279" />
+	  <item name="고대 금세공의 지도" option="~" price="탐색 3, 고고학 3, 자물쇠 따기 3 → 폼페이 유적 내부 (금장신구)" kind="서고" id="14629" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 1, 고고학 1 → 신드 지방 (청동기파편)" kind="서고" id="14593" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 9, 고고학 9 → 터키 서쪽 해안 (고대 마구)" kind="서고" id="14647" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 1, 고고학 1 → 터키 서쪽 해안 (청동기)" kind="서고" id="14592" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 2, 고고학 2 → 터키 서쪽 해안 (채문토기)" kind="서고" id="14615" />
+	  <item name="고대 마을의 지도" option="~" price="탐색 3, 고고학 3 → 히살리크 언덕 (고대 깔개)" kind="서고" id="14627" />
+	  <item name="고대 인도 유물의 지도" option="~" price="탐색 8, 고고학 8 → 신드 지방 (칼리반간의 인장)" kind="서고" id="2196303" />
+	  <item name="고대 철기의 지도" option="~" price="탐색 4, 고고학 4 → 아라비아 해 북동쪽 해안 (철무기류)" kind="서고" id="14635" />
+	  <item name="고대 화폐의 지도" option="~" price="탐색 1, 고고학 1 → 제노바 북서쪽 (고대 은화)" kind="서고" id="14606" />
+	  <item name="고문서 지도" option="~" price="탐색 1, 고고학 1 → 기자지방 (파피루스의 두루마리본)" kind="서고" id="14609" />
+	  <item name="공작 모양 물고기의 지도" option="~" price="생태 조사 4, 생물학 4 → (투크날레)" kind="서고" id="945916" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 2, 미술 2 → 제노바 교회 (실락원)" kind="서고" id="14694" />
+	  <item name="굴에서 사는 다람쥐 지도" option="~" price="생태 조사 5, 생물학 5 → 아프리카 남쪽 해안 (케이프땅다람쥐)" kind="서고" id="705121" />
+	  <item name="그리스 신상의 지도" option="~" price="탐색 2, 종교학 2 → 간디아 서쪽 (헤파이스토스상)" kind="서고" id="14651" />
+	  <item name="기묘한 덩어리의 지도" option="~" price="탐색 4, 고고학 4, 자물쇠 따기 4 → 멕시코만 남서쪽 해안 (고무 볼)" kind="서고" id="14946" />
+	  <item name="날지 못하는 새 지도" option="~" price="생태 조사 8, 생물학 8 → (흰눈썹 뜸부기)" kind="서고" id="15231" />
+	  <item name="노란색 보석의 광맥지도" option="~" price="탐색 12, 보물 감정 12 → 아프리카 남쪽 해안 (노랑색 다이아몬드)" kind="서고" id="14688" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (포크해협)" kind="서고" id="14713" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 9, 지리학 9 → (우각호)" kind="서고" id="945925" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 9, 지리학 9 → (팽호 섬)" kind="서고" id="15254" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 1, 지리학 1 → (보니파시오 해협)" kind="서고" id="14707" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (오렌지강)" kind="서고" id="14786" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (아수에로 반도)" kind="서고" id="15143" />
+	  <item name="덩굴꽃의 지도" option="~" price="생태 조사 5, 생물학 5 → 남미 남서해안 (추파추파)" kind="서고" id="15160" />
+	  <item name="독어의 지도" option="~" price="생태 조사 1, 생물학 1 → (쓸종개)" kind="서고" id="14717" />
+	  <item name="동 로마의 서적 지도" option="~" price="탐색 5, 보물 감정 5 → 베키오 궁전 (헤르메스 문서)" kind="서고" id="15345" />
+	  <item name="돼지 같은 동물의 지도" option="~" price="생태 조사 4, 생물학 4 → 아프리카 서쪽 (혹멧돼지)" kind="서고" id="705145" />
+	  <item name="뛰어 오르는 물고기의 지도" option="~" price="생태 조사 2, 생물학 2 → (날치)" kind="서고" id="2147480" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 6, 종교학 6, 자물쇠 따기 6 → 멕시코만 남서쪽 해안 (시우코아틀상)" kind="서고" id="14970" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 2, 천문학 2 → (데네브)" kind="서고" id="242495" />
+	  <item name="벌레를 잡는 식물의 지도" option="~" price="생태 조사 3, 생물학 3 → 흑해 동쪽 해안 (끈끈이주걱)" kind="서고" id="15112" />
+	  <item name="벽걸이 지도" option="~" price="탐색 2, 미술 2 → 베네치아 교회 (구약성서 태피스트리)" kind="서고" id="14696" />
+	  <item name="보물지도" option="~" price="탐색 12, 자물쇠 따기 12 → 칼레 남쪽" kind="서고" id="15336" />
+	  <item name="보물지도" option="~" price="탐색 5, 자물쇠 따기 5 → 프랑스 북서쪽 해안" kind="서고" id="14818" />
+	  <item name="뿔이 있는 대형동물의 지도" option="~" price="생태 조사 3, 생물학 3 → 아프리카 남남동쪽 해안 (코뿔소)" kind="서고" id="14765" />
+	  <item name="사원지도 조각" option="~" price="탐색 7, 자물쇠 따기 7 → 인도 서쪽 해안" kind="서고" id="14888" />
+	  <item name="상아의 여신상의 지도" option="~" price="탐색 7, 보물 감정 7, 자물쇠 따기 7 → 이집트 북쪽 해안 (상아의 여신상)" kind="서고" id="14685" />
+	  <item name="성직자의 문서" option="~" price="탐색 3, 자물쇠 따기 3 → 터키 서쪽 해안" kind="서고" id="14805" />
+	  <item name="숨겨진 보물의 지도" option="~" price="탐색 13, 자물쇠 따기 13 → 리마 북동쪽" kind="서고" id="15177" />
+	  <item name="십자가의 지도" option="~" price="탐색 10, 종교학 10, 자물쇠 따기 10 → 발트해 북쪽 (은 십자가)" kind="서고" id="95996" />
+	  <item name="아라비아의 동물 지도" option="~" price="생태 조사 5, 생물학 5 → 홍해 동쪽 해안 (아라비아오릭스)" kind="서고" id="14777" />
+	  <item name="아름다운 항아리 지도" option="~" price="탐색 1, 보물 감정 1 → 카이로 건너편 (설화석고의 꽃병)" kind="서고" id="14662" />
+	  <item name="아프리카 신상의 지도" option="~" price="탐색 6, 종교학 6 → 아프리카 남서쪽 해안 (니아메상)" kind="서고" id="14659" />
+	  <item name="영웅상의 지도" option="~" price="탐색 4, 미술 4 → 제노바 빈집 (가타멜라타 장군의 기마상)" kind="서고" id="15131" />
+	  <item name="위험한 바다뱀의 지도" option="~" price="생태 조사 3, 생물학 3 → (맹독의 바다뱀)" kind="서고" id="14767" />
+	  <item name="은장갑옷의 지도" option="~" price="탐색 4, 보물 감정 4, 자물쇠 따기 4 → 브리튼 섬 동쪽 해안 (은장갑옷)" kind="서고" id="14677" />
+	  <item name="이집트 여신상의 지도" option="~" price="탐색 2, 종교학 2 → 카이로 건너편 (바스테트상)" kind="서고" id="14653" />
+	  <item name="인도의 고문서 지도" option="~" price="탐색 10, 종교학 10, 자물쇠 따기 10 → 캘리컷 북쪽 (범자의 두루마리)" kind="서고" id="14661" />
+	  <item name="인도의 동물 지도" option="~" price="생태 조사 5, 생물학 5 → 인도 서쪽 해안 (인도영양)" kind="서고" id="14778" />
+	  <item name="인물화의 지도" option="~" price="탐색 6, 미술 6 → 암스테르담 모험가조합 (방탕한 아들의 주연)" kind="서고" id="15111" />
+	  <item name="잊혀진 취락의 지도" option="~" price="탐색 6, 자물쇠 따기 6 → 베이루트 북쪽" kind="서고" id="14793" />
+	  <item name="잊혀진 취락의 지도" option="~" price="탐색 7, 자물쇠 따기 7 → 브리튼 섬 북쪽" kind="서고" id="14861" />
+	  <item name="잊혀진 취락의 지도" option="~" price="탐색 4, 자물쇠 따기 4 → 오슬로 북쪽" kind="서고" id="14850" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (안드로메다 자리의 소용돌이 성운)" kind="서고" id="243346" />
+	  <item name="청동 여성상의 지도" option="~" price="탐색 3, 보물 감정 3 → 간디아 서쪽 (청동여성상)" kind="서고" id="14671" />
+	  <item name="침몰선의 항해도" option="~" price="인식 8, 자물쇠 따기 8 →" kind="서고" id="14862" />
+	  <item name="칼라풀한 물고기의 지도" option="~" price="생태 조사 1, 생물학 1 → (나비고기)" kind="서고" id="14739" />
+	  <item name="큰 나무의 지도" option="~" price="생태 조사 1, 생물학 1 → 캘리컷 북쪽 (보리자나무)" kind="서고" id="14740" />
+	  <item name="풍경화의 지도" option="~" price="탐색 7, 미술 7, 자물쇠 따기 7 → 히혼 주점 (톨레도 풍경)" kind="서고" id="14705" />
+	  <item name="호수에 사는 물고기의 지도" option="~" price="생태 조사 6, 생물학 6 → 바이칼 호 주변 (오믈)" kind="서고" id="1525879" />
+	  <item name="호화스런 무기의 지도" option="~" price="탐색 3, 보물 감정 3, 자물쇠 따기 3 → 프랑스 북서쪽 해안 (녹슨 보검)" kind="서고" id="14672" />
+	  <item name="흰 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 살로니카 남서쪽 (아이리스)" kind="서고" id="14768" />
+	  <item name="흰 꽃의 지도" option="~" price="생태 조사 1, 생물학 1 → 제노바 북서쪽 (안개꽃)" kind="서고" id="14742" />
+	</group>
+  </cityinfo>
+  <cityinfo name="알렉산드리아">
+	<group name="[서고 지도]">
+	  <item name="고대 거석 신전의 지도" option="~" price="인식 7, 종교학 7 → (주간티아)" kind="서고" id="2601275" />
+	  <item name="고대 그리스 유물의 지도" option="~" price="탐색 2, 고고학 2 → 포키스 지방 (고대 그리스의 단지)" kind="서고" id="14613" />
+	  <item name="고대 그리스 유물의 지도" option="~" price="탐색 1, 고고학 1 → 아테네 북서쪽 (그리스 문자의 석판)" kind="서고" id="14589" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 3, 고고학 3 → 간디아 서쪽 (고대 도기)" kind="서고" id="14625" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 9, 보물 감정 9 → 대만 남동쪽 해안 (백보뱀 단지)" kind="서고" id="15243" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 9, 고고학 9 → 터키 서쪽 해안 (고대 마구)" kind="서고" id="14647" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 1, 고고학 1 → 터키 서쪽 해안 (청동기)" kind="서고" id="14592" />
+	  <item name="고대 마을의 지도" option="~" price="탐색 3, 고고학 3 → 히살리크 언덕 (고대 깔개)" kind="서고" id="14627" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 1, 고고학 1 → 기자피라미드 유적 내부 (고대 부장품)" kind="서고" id="14598" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 1, 고고학 1 → 기자피라미드 유적 내부 (황금관)" kind="서고" id="14603" />
+	  <item name="고대 유적군의 지도" option="~" price="인식 6, 고고학 6 → 나일강 상류 (게벨 바르칼)" kind="서고" id="2601666" />
+	  <item name="고대 은세공의 지도" option="~" price="탐색 3, 고고학 3, 자물쇠 따기 3 → 간디아 서쪽 (은장신구)" kind="서고" id="14630" />
+	  <item name="고대 이집트 유물의 지도" option="~" price="탐색 2, 고고학 2 → 아부심벨 신전 내부 (이집트문자의 석판)" kind="서고" id="14619" />
+	  <item name="고대 장식품의 지도" option="~" price="탐색 10, 보물 감정 10, 자물쇠 따기 10 → 대만 남동쪽 해안 (인수형 귀걸이)" kind="서고" id="15245" />
+	  <item name="고대 제사장의 지도" option="~" price="탐색 3, 종교학 3 → 히살리크 언덕 (고대 제단)" kind="서고" id="14654" />
+	  <item name="고대 화폐의 지도" option="~" price="탐색 1, 고고학 1 → 제노바 북서쪽 (고대 은화)" kind="서고" id="14606" />
+	  <item name="고래의 서식지도" option="~" price="생태 조사 8 →" kind="서고" id="14819" />
+	  <item name="광택이 있는 조개의 지도" option="~" price="생태 조사 1, 생물학 1 → (보배고둥)" kind="서고" id="14720" />
+	  <item name="교역 거점의 지도" option="~" price="인식 5, 지리학 5 → (테르세이라섬)" kind="서고" id="2282292" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 3, 미술 3 → 제노바 교회 (성모의 제관)" kind="서고" id="14698" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 1, 미술 1 → 제노바 교회 (수태고지)" kind="서고" id="14693" />
+	  <item name="구멍을 파는 동물의 지도" option="~" price="생태 조사 7, 생물학 7 → 아프리카 남서쪽 해안 (땅돼지)" kind="서고" id="14780" />
+	  <item name="그리스 신상의 지도" option="~" price="탐색 1, 종교학 1 → 올림피아 지방 (헤르메스상)" kind="서고" id="14649" />
+	  <item name="그리스 여신상의 지도" option="~" price="탐색 2, 종교학 2 → 올림피아 지방 (헤스티아상)" kind="서고" id="14652" />
+	  <item name="금장갑옷의 지도" option="~" price="탐색 4, 보물 감정 4, 자물쇠 따기 4 → 프랑스 북서쪽 해안 (금장갑옷)" kind="서고" id="14676" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 1, 생물학 1 → 튀니스 서쪽 (거대한 알 모양의 돌)" kind="서고" id="14723" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (트리니다드 섬)" kind="서고" id="795624" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 2, 지리학 2 → (상투메섬)" kind="서고" id="14709" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 1, 지리학 1 → (몰타섬)" kind="서고" id="14708" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (키프로스)" kind="서고" id="14711" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (코코강)" kind="서고" id="14950" />
+	  <item name="대리석 여성상의 지도" option="~" price="탐색 6, 보물 감정 6 → 포키스 지방 (대리석 여성상)" kind="서고" id="14681" />
+	  <item name="대리석 조도의 지도" option="~" price="탐색 4, 보물 감정 4 → 포키스 지방 (대리석 테이블)" kind="서고" id="14673" />
+	  <item name="들개의 지도" option="~" price="생태 조사 2, 생물학 2 → 아프리카 남남동쪽 해안 (하이에나)" kind="서고" id="14755" />
+	  <item name="뛰어 오르는 쥐의 지도" option="~" price="생태 조사 4, 생물학 4 → 아라비아 해 북서쪽 해안 (날쥐)" kind="서고" id="14770" />
+	  <item name="메소아메리카 제기의 지도" option="~" price="탐색 4, 종교학 4, 자물쇠 따기 4 → 베라크루스 남쪽 (메소아메리카 제기)" kind="서고" id="14967" />
+	  <item name="보물지도" option="~" price="탐색 12, 자물쇠 따기 12 → 더블린 북쪽" kind="서고" id="15337" />
+	  <item name="보물지도" option="~" price="탐색 6, 자물쇠 따기 6 → 보스니아만 서쪽 해안" kind="서고" id="14896" />
+	  <item name="보물지도" option="~" price="탐색 3, 자물쇠 따기 3 → 아프리카 남남서쪽 해안" kind="서고" id="14887" />
+	  <item name="비경 지도" option="~" price="탐색 9, 자물쇠 따기 9 → 아프리카 남남서쪽 해안" kind="서고" id="14809" />
+	  <item name="뾰족한 돌기둥의 지도" option="~" price="탐색 2, 고고학 2 → 이집트 북쪽 해안 (오벨리스크)" kind="서고" id="14622" />
+	  <item name="뿔이 있는 대형동물의 지도" option="~" price="생태 조사 3, 생물학 3 → 아프리카 남남동쪽 해안 (코뿔소)" kind="서고" id="14765" />
+	  <item name="사원지도 조각" option="~" price="탐색 4, 자물쇠 따기 4 → 간디아 서쪽" kind="서고" id="14816" />
+	  <item name="사원지도 조각" option="~" price="탐색 8, 자물쇠 따기 8 → 인도 서쪽 해안" kind="서고" id="14884" />
+	  <item name="사원지도 조각" option="~" price="탐색 11, 자물쇠 따기 11 → 제노바 북서쪽" kind="서고" id="14909" />
+	  <item name="사원지도 조각" option="~" price="탐색 5, 자물쇠 따기 5 → 터키 서쪽 해안" kind="서고" id="14834" />
+	  <item name="설형문자 유물의 지도" option="~" price="탐색 4, 고고학 4 → 야파 남동쪽 (설형문자 석판)" kind="서고" id="14638" />
+	  <item name="아름다운 항아리 지도" option="~" price="탐색 4, 보물 감정 4 → 홍해 동쪽 해안 (페르시아풍의 단지)" kind="서고" id="14674" />
+	  <item name="이집트 여신상의 지도" option="~" price="탐색 2, 종교학 2 → 카이로 건너편 (바스테트상)" kind="서고" id="14653" />
+	  <item name="인도의 고문서 지도" option="~" price="탐색 10, 종교학 10, 자물쇠 따기 10 → 캘리컷 북쪽 (범자의 두루마리)" kind="서고" id="14661" />
+	  <item name="잊혀진 취락의 지도" option="~" price="탐색 4, 자물쇠 따기 4 → 나일강 중부" kind="서고" id="14808" />
+	  <item name="잊혀진 취락의 지도" option="~" price="탐색 5, 자물쇠 따기 5 → 아프리카 남동쪽 해안" kind="서고" id="14854" />
+	  <item name="잊혀진 취락의 지도" option="~" price="탐색 7, 자물쇠 따기 7 → 흑해 동쪽 해안" kind="서고" id="14806" />
+	  <item name="작은 매미 지도" option="~" price="생태 조사 9, 생물학 9 → 대만 남동쪽 해안 (북포매미)" kind="서고" id="15262" />
+	  <item name="제사장의 지도" option="~" price="탐색 13, 자물쇠 따기 13 → 리마 북동쪽" kind="서고" id="15176" />
+	  <item name="조선 유물의 지도" option="~" price="탐색 4, 종교학 4, 자물쇠 따기 4 → 조선 반도 서쪽 해안 (백제의 사리 용기)" kind="서고" id="15238" />
+	  <item name="종교서 지도" option="~" price="탐색 9, 종교학 9 → 황하 하류 (태평청령서)" kind="서고" id="15280" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 9, 천문학 9 → (외뿔소 자리의 장미 모양 성운)" kind="서고" id="243640" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (안드로메다 자리의 소용돌이 성운)" kind="서고" id="243346" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (알나이르)" kind="서고" id="504401" />
+	  <item name="초록색 보석의 광맥지도" option="~" price="탐색 10, 보물 감정 10, 자물쇠 따기 10 → 벵갈만 북동쪽 해안 (경옥)" kind="서고" id="14686" />
+	  <item name="큰 나무의 지도" option="~" price="생태 조사 1, 생물학 1 → 캘리컷 북쪽 (보리자나무)" kind="서고" id="14740" />
+	  <item name="탐험가의 문서" option="~" price="탐색 2, 자물쇠 따기 2 → 제노바 북서쪽" kind="서고" id="14788" />
+	  <item name="투명한 물고기의 지도" option="~" price="생태 조사 9, 생물학 9 → 바이칼 호 주변 (글로먄카)" kind="서고" id="1522415" />
+	  <item name="푸른색 보석의 광맥지도" option="~" price="탐색 13, 보물 감정 13 → 아프리카 남남동쪽 해안 (블루 다이아몬드)" kind="서고" id="14691" />
+	  <item name="호화스런 무기의 지도" option="~" price="탐색 4, 보물 감정 4, 자물쇠 따기 4 → 더블린 북쪽 (제사용 단검)" kind="서고" id="14678" />
+	  <item name="호화스런 보석세공의 지도" option="~" price="탐색 7, 보물 감정 7 → 나일강 상류 (터키석부적)" kind="서고" id="14684" />
+	  <item name="호화스런 보석세공의 지도" option="~" price="탐색 2, 보물 감정 2 → 이집트 북쪽 해안 (작은 보석상자)" kind="서고" id="14667" />
+	  <item name="호화스런 보석세공의 지도" option="~" price="탐색 1, 보물 감정 1 → 이집트 북쪽 해안 (도금이 벗겨진 목걸이)" kind="서고" id="14663" />
+	  <item name="흰 꽃의 지도" option="~" price="생태 조사 1, 생물학 1 → 제노바 북서쪽 (안개꽃)" kind="서고" id="14742" />
+	</group>
+  </cityinfo>
+  <cityinfo name="이스탄불">
+	<group name="[서고 지도]">
+	  <item name="고대 그리스 유물의 지도" option="~" price="탐색 2, 고고학 2 → 포키스 지방 (고대 그리스의 단지)" kind="서고" id="14613" />
+	  <item name="고대 금세공의 지도" option="~" price="탐색 2, 고고학 2 → 아테네 서쪽 (고대 금그릇)" kind="서고" id="14614" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 1, 고고학 1 → 이집트 북쪽 해안 (토기)" kind="서고" id="14591" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 1, 고고학 1 → 터키 서쪽 해안 (청동기)" kind="서고" id="14592" />
+	  <item name="고대 마을의 지도" option="~" price="탐색 1, 고고학 1 → 카이로 건너편 (고대석재)" kind="서고" id="14595" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 1, 고고학 1 → 기자피라미드 유적 내부 (고대 부장품)" kind="서고" id="14598" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 1, 고고학 1 → 이집트 북쪽 해안 (고대인의 뼈)" kind="서고" id="14601" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 1, 고고학 1 → 이집트 북쪽 해안 (황금부장품)" kind="서고" id="14600" />
+	  <item name="고대 서적의 지도" option="~" price="탐색 9, 종교학 9 → 세비야 서고 (아르고나우티카)" kind="서고" id="874769" />
+	  <item name="고대 서적의 지도" option="~" price="탐색 5, 종교학 5, 자물쇠 따기 5 → 운대산 서쪽 (아미타경 두루마리)" kind="서고" id="15285" />
+	  <item name="고대 은세공의 지도" option="~" price="탐색 3, 고고학 3, 자물쇠 따기 3 → 간디아 서쪽 (은장신구)" kind="서고" id="14630" />
+	  <item name="고대 이집트 유물의 지도" option="~" price="탐색 2, 고고학 2 → 아부심벨 신전 내부 (이집트문자의 석판)" kind="서고" id="14619" />
+	  <item name="고대 제사장의 지도" option="~" price="탐색 3, 종교학 3 → 히살리크 언덕 (고대 제단)" kind="서고" id="14654" />
+	  <item name="고대 짐차의 지도" option="~" price="탐색 8, 고고학 8 → 홍해 동쪽 해안 (고대 짐차)" kind="서고" id="14646" />
+	  <item name="고래의 서식지도" option="~" price="생태 조사 8 →" kind="서고" id="14819" />
+	  <item name="고문서 지도" option="~" price="탐색 1, 고고학 1 → 올림피아 지방 (양피지 고문서)" kind="서고" id="14608" />
+	  <item name="과실목 지도" option="~" price="생태 조사 1, 생물학 1 → 터키 서쪽 해안 (벚나무)" kind="서고" id="14719" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 3, 미술 3 → 제노바 교회 (성모의 제관)" kind="서고" id="14698" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 1, 미술 1 → 제노바 교회 (수태고지)" kind="서고" id="14693" />
+	  <item name="그리스 신상의 지도" option="~" price="탐색 2, 종교학 2 → 간디아 서쪽 (헤파이스토스상)" kind="서고" id="14651" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 9, 생물학 9 → 운대산 서쪽 (거북을 닮은 동물의 화석)" kind="서고" id="15282" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 4, 생물학 4 → 튀니스 서쪽 (말 같은 코끼리 뼈)" kind="서고" id="586823" />
+	  <item name="꼬리가 없는 쥐의 지도" option="~" price="생태 조사 1, 생물학 1 → 베이루트 북쪽 (골든햄스터)" kind="서고" id="14725" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 10, 지리학 10 → (운남석림 카르스트)" kind="서고" id="15283" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (산마티아스 만)" kind="서고" id="14969" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 1, 지리학 1 → (몰타섬)" kind="서고" id="14708" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (테우안테펙 만)" kind="서고" id="15152" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 9, 지리학 9 → (팽호 섬)" kind="서고" id="15254" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 1, 지리학 1 → (보니파시오 해협)" kind="서고" id="14707" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (오렌지강)" kind="서고" id="14786" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (키프로스)" kind="서고" id="14711" />
+	  <item name="대리석 부조의 지도" option="~" price="탐색 3, 보물 감정 3 → 아테네 서쪽 (대리석 조각타일)" kind="서고" id="14668" />
+	  <item name="대리석 조도의 지도" option="~" price="탐색 4, 보물 감정 4 → 포키스 지방 (대리석 테이블)" kind="서고" id="14673" />
+	  <item name="메소아메리카 용기의 지도" option="~" price="탐색 4, 고고학 4, 자물쇠 따기 4 → 베라크루스 남쪽 (삼각용기)" kind="서고" id="14963" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 4, 천문학 4 → (아케르나르)" kind="서고" id="439895" />
+	  <item name="벌레의 서식지도" option="~" price="생태 조사 5 → 베이루트 북쪽" kind="서고" id="14790" />
+	  <item name="보물지도" option="~" price="탐색 14, 자물쇠 따기 14 → 나폴리 근교" kind="서고" id="15339" />
+	  <item name="보물지도" option="~" price="탐색 4, 자물쇠 따기 4 → 인도 서쪽 해안" kind="서고" id="14832" />
+	  <item name="보물지도" option="~" price="탐색 5, 자물쇠 따기 5 → 프랑스 북서쪽 해안" kind="서고" id="14818" />
+	  <item name="보물지도" option="~" price="탐색 6, 자물쇠 따기 6 → 홍해 동쪽 해안" kind="서고" id="14900" />
+	  <item name="뿔이 있는 동물의 지도" option="~" price="생태 조사 9, 생물학 9 → 사하라 (백오릭스)" kind="서고" id="705408" />
+	  <item name="사원지도 조각" option="~" price="탐색 8, 자물쇠 따기 8 → 보스니아만 서쪽 해안" kind="서고" id="14830" />
+	  <item name="상아의 여신상의 지도" option="~" price="탐색 7, 보물 감정 7, 자물쇠 따기 7 → 이집트 북쪽 해안 (상아의 여신상)" kind="서고" id="14685" />
+	  <item name="선명한 색의 새의 지도" option="~" price="생태 조사 9, 생물학 9 → 아미산 동쪽 (금계)" kind="서고" id="15294" />
+	  <item name="선사시대 사적의 지도" option="~" price="인식 9, 고고학 9 → 베이루트 북쪽 (교베크리 · 테페의 석주군)" kind="서고" id="2146270" />
+	  <item name="설형문자 유물의 지도" option="~" price="탐색 4, 고고학 4 → 야파 남동쪽 (설형문자 석판)" kind="서고" id="14638" />
+	  <item name="소의 무리 지도" option="~" price="생태 조사 2, 생물학 2 → 아프리카 남동쪽 해안 (누)" kind="서고" id="14759" />
+	  <item name="아름다운 항아리 지도" option="~" price="탐색 4, 보물 감정 4 → 홍해 동쪽 해안 (페르시아풍의 단지)" kind="서고" id="14674" />
+	  <item name="열매를 맺는 나무의 지도" option="~" price="생태 조사 6, 생물학 6 → 아프리카 서쪽 (시어 나무)" kind="서고" id="707812" />
+	  <item name="이집트의 벽화의 지도" option="~" price="탐색 5, 종교학 5 → 아부심벨 신전 내부 (라의 눈)" kind="서고" id="14656" />
+	  <item name="이집트의 벽화의 지도" option="~" price="탐색 3, 고고학 3 → 기자피라미드 유적 내부 (이집트의 벽화)" kind="서고" id="14628" />
+	  <item name="인도 새의 지도" option="~" price="생태 조사 15, 생물학 15 → (큰군함조)" kind="서고" id="2015316" />
+	  <item name="인도의 동물 지도" option="~" price="생태 조사 5, 생물학 5 → 인도 서쪽 해안 (인도영양)" kind="서고" id="14778" />
+	  <item name="잊혀진 취락의 지도" option="~" price="탐색 4, 자물쇠 따기 4 → 나일강 중부" kind="서고" id="14808" />
+	  <item name="잊혀진 취락의 지도" option="~" price="탐색 11, 자물쇠 따기 11 → 리마 북쪽" kind="서고" id="15167" />
+	  <item name="작은 멧돼지의 지도" option="~" price="생태 조사 4, 생물학 4 → 캘커타 남서쪽 (애기멧돼지)" kind="서고" id="2196435" />
+	  <item name="작은 종교화의 지도" option="~" price="탐색 2, 미술 2 → 파마구스타 교회 (이콘)" kind="서고" id="14697" />
+	  <item name="조개의 서식지도" option="~" price="생태 조사 11 →" kind="서고" id="14921" />
+	  <item name="지하로 가는 입구의 지도" option="~" price="탐색 9, 고고학 9, 자물쇠 따기 9 → 카이로 건너편 (죽음의 도시)" kind="서고" id="14648" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (사냥개 자리의 소용돌이 성운)" kind="서고" id="244462" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (용골자리)" kind="서고" id="876582" />
+	  <item name="침몰선의 항해도" option="~" price="인식 8, 자물쇠 따기 8 →" kind="서고" id="14925" />
+	  <item name="침몰선의 항해도" option="~" price="인식 11, 자물쇠 따기 11 →" kind="서고" id="14937" />
+	  <item name="침몰선의 항해도" option="~" price="인식 9, 자물쇠 따기 9 →" kind="서고" id="14940" />
+	  <item name="침몰선의 항해도" option="~" price="인식 3, 자물쇠 따기 3 →" kind="서고" id="14893" />
+	  <item name="큰 나무의 지도" option="~" price="생태 조사 1, 생물학 1 → 캘리컷 북쪽 (보리자나무)" kind="서고" id="14740" />
+	  <item name="푸른색 보석의 광맥지도" option="~" price="탐색 13, 보물 감정 13 → 아프리카 남남동쪽 해안 (블루 다이아몬드)" kind="서고" id="14691" />
+	  <item name="학생의 관측기록" option="~" price="인식 1, 천문학 1 → (여름의 대삼각형)" kind="서고" id="240966" />
+	  <item name="호화로운 하사품의 지도" option="~" price="탐색 12, 보물 감정 12, 자물쇠 따기 12 → 안평 저택 (곤룡포)" kind="서고" id="1910736" />
+	  <item name="호화스런 갑옷의 지도" option="~" price="탐색 6, 보물 감정 6, 자물쇠 따기 6 → 낭트 남쪽 (상감세공갑옷)" kind="서고" id="14682" />
+	  <item name="호화스런 보석세공의 지도" option="~" price="탐색 2, 보물 감정 2 → 이집트 북쪽 해안 (작은 보석상자)" kind="서고" id="14667" />
+	  <item name="호화스런 보석세공의 지도" option="~" price="탐색 1, 보물 감정 1 → 이집트 북쪽 해안 (도금이 벗겨진 목걸이)" kind="서고" id="14663" />
+	  <item name="흰 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 살로니카 남서쪽 (아이리스)" kind="서고" id="14768" />
+	  <item name="흰 꽃의 지도" option="~" price="생태 조사 4, 생물학 4 → 제노바 북서쪽 (스노드롭)" kind="서고" id="14774" />
+	</group>
+  </cityinfo>
+  <cityinfo name="튀니스">
+	<group name="[서고 지도]">
+	  <item name="검은 물새의 지도" option="~" price="생태 조사 2, 생물학 2 → (자카스펭귄)" kind="서고" id="14748" />
+	  <item name="경기용구의 지도" option="~" price="탐색 4, 고고학 4, 자물쇠 따기 4 → 멕시코만 남서쪽 해안 (요크)" kind="서고" id="14945" />
+	  <item name="고대 그리스 유물의 지도" option="~" price="탐색 2, 고고학 2 → 포키스 지방 (고대 그리스의 단지)" kind="서고" id="14613" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 1, 고고학 1 → 기자피라미드 유적 내부 (고대 부장품)" kind="서고" id="14598" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 1, 고고학 1 → 기자피라미드 유적 내부 (황금관)" kind="서고" id="14603" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 1, 고고학 1 → 이집트 북쪽 해안 (황금부장품)" kind="서고" id="14600" />
+	  <item name="고대 술잔 지도" option="~" price="탐색 8, 고고학 8, 자물쇠 따기 8 → 중국 남동쪽 해안 (작)" kind="서고" id="15281" />
+	  <item name="고대 이집트 유물의 지도" option="~" price="탐색 5, 고고학 5 → 카이로 남동쪽 (아마르나 문서)" kind="서고" id="1956738" />
+	  <item name="고대 이집트 유물의 지도" option="~" price="탐색 2, 고고학 2 → 아부심벨 신전 내부 (이집트문자의 석판)" kind="서고" id="14619" />
+	  <item name="고대 짐차의 지도" option="~" price="탐색 8, 고고학 8 → 홍해 동쪽 해안 (고대 짐차)" kind="서고" id="14646" />
+	  <item name="고대 페르시아 유물의 지도" option="~" price="탐색 4, 고고학 4 → 베이루트 북쪽 (고대 레바논의 삼나무)" kind="서고" id="14633" />
+	  <item name="고대 화폐의 지도" option="~" price="탐색 1, 고고학 1 → 간디아 서쪽 (고대 금화)" kind="서고" id="14607" />
+	  <item name="고대의 보석세공의 지도" option="~" price="탐색 3, 고고학 3, 자물쇠 따기 3 → 히살리크 언덕 (보석세공 장신구)" kind="서고" id="14631" />
+	  <item name="고래의 서식지도" option="~" price="생태 조사 9 →" kind="서고" id="14826" />
+	  <item name="과실목 지도" option="~" price="생태 조사 1, 생물학 1 → 터키 서쪽 해안 (벚나무)" kind="서고" id="14719" />
+	  <item name="그리스 여신상의 지도" option="~" price="탐색 2, 종교학 2 → 올림피아 지방 (헤스티아상)" kind="서고" id="14652" />
+	  <item name="금색 동물의 지도" option="~" price="생태 조사 1, 생물학 1 → 아프리카 남쪽 해안 (금 두더지)" kind="서고" id="14722" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 3, 생물학 3 → 아프리카 남쪽 해안 (식물모양의 돌)" kind="서고" id="14761" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 2, 생물학 2 → 아프리카 북서쪽 해안 (두발달린 도마뱀뼈)" kind="서고" id="14751" />
+	  <item name="꼬리가 없는 쥐의 지도" option="~" price="생태 조사 1, 생물학 1 → 베이루트 북쪽 (골든햄스터)" kind="서고" id="14725" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 8, 지리학 8 → 대만 남동쪽 해안 (태로각 협곡)" kind="서고" id="15264" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (갈리나스 곶)" kind="서고" id="14955" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 8, 지리학 8 → (사모스 섬)" kind="서고" id="874709" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 8, 지리학 8 → 아프리카 남남서쪽 해안 (오카방고 강)" kind="서고" id="709507" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 9, 지리학 9 → (반산)" kind="서고" id="15284" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (다리엔 산맥)" kind="서고" id="15145" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (키프로스)" kind="서고" id="14711" />
+	  <item name="대리석 남성상의 지도" option="~" price="탐색 6, 보물 감정 6 → 포키스 지방 (대리석 남성상)" kind="서고" id="14680" />
+	  <item name="대리석 조도의 지도" option="~" price="탐색 4, 보물 감정 4 → 포키스 지방 (대리석 테이블)" kind="서고" id="14673" />
+	  <item name="대형 사슴의 지도" option="~" price="생태 조사 9, 생물학 9 → 대만 남동쪽 해안 (삼바)" kind="서고" id="15260" />
+	  <item name="동물 서식지도" option="~" price="생태 조사 4 → 베이루트 북쪽" kind="서고" id="14863" />
+	  <item name="들개의 지도" option="~" price="생태 조사 2, 생물학 2 → 아프리카 남남동쪽 해안 (하이에나)" kind="서고" id="14755" />
+	  <item name="뛰어 오르는 쥐의 지도" option="~" price="생태 조사 4, 생물학 4 → 아라비아 해 북서쪽 해안 (날쥐)" kind="서고" id="14770" />
+	  <item name="메소아메리카 토기의 지도" option="~" price="탐색 4, 고고학 4, 자물쇠 따기 4 → 남미 북동쪽 해안 (흰색 문양의 토기)" kind="서고" id="14947" />
+	  <item name="목이 긴 동물의 지도" option="~" price="생태 조사 9, 생물학 9 → 아프리카 기니 만 북쪽 (기린)" kind="서고" id="14784" />
+	  <item name="몽골 역사서의 지도" option="~" price="탐색 4, 보물 감정 4 → 흑해 동쪽 해안 (집사)" kind="서고" id="1617319" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 7, 천문학 7 → (하다르)" kind="서고" id="587876" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 2, 천문학 2 → (데네브)" kind="서고" id="242495" />
+	  <item name="빨간 꽃의 지도" option="~" price="생태 조사 1, 생물학 1 → 트리폴리 동쪽 (카네이션)" kind="서고" id="14728" />
+	  <item name="뾰족한 돌기둥의 지도" option="~" price="탐색 2, 고고학 2 → 이집트 북쪽 해안 (오벨리스크)" kind="서고" id="14622" />
+	  <item name="사냥터 메모" option="~" price="인식 11, 지리학 11, 자물쇠 따기 11 → 콜로라도 고원" kind="서고" id="15380" />
+	  <item name="삼각 무늬 개구리 지도" option="~" price="생태 조사 7, 생물학 7 → 대만 남동쪽 해안 (무쿠카지카개구리)" kind="서고" id="15261" />
+	  <item name="선명한 꽃의 지도" option="~" price="생태 조사 4, 생물학 4 → 남미 남동쪽 해안 (자카란다)" kind="서고" id="15130" />
+	  <item name="선사시대 사적의 지도" option="~" price="탐색 1, 고고학 1 → 나일강 중부 (석기)" kind="서고" id="14611" />
+	  <item name="선사시대 사적의 지도" option="~" price="인식 9, 고고학 9 → 베이루트 북쪽 (교베크리 · 테페의 석주군)" kind="서고" id="2146270" />
+	  <item name="설형문자 유물의 지도" option="~" price="탐색 4, 고고학 4 → 야파 남동쪽 (설형문자 석판)" kind="서고" id="14638" />
+	  <item name="소의 무리 지도" option="~" price="생태 조사 2, 생물학 2 → 아프리카 남동쪽 해안 (누)" kind="서고" id="14759" />
+	  <item name="수위계측기의 지도" option="~" price="탐색 6, 고고학 6 → 아스완 남부 (나이로미터)" kind="서고" id="15110" />
+	  <item name="식물 서식지도" option="~" price="생태 조사 3 → 발트해 남동쪽" kind="서고" id="14860" />
+	  <item name="식물 서식지도" option="~" price="생태 조사 2 → 살로니카 남서쪽" kind="서고" id="14856" />
+	  <item name="야생양의 지도" option="~" price="생태 조사 1, 생물학 1 → 파마구스타 서쪽 (무플롱양)" kind="서고" id="14736" />
+	  <item name="위험한 바다뱀의 지도" option="~" price="생태 조사 3, 생물학 3 → (맹독의 바다뱀)" kind="서고" id="14767" />
+	  <item name="이집트의 벽화의 지도" option="~" price="탐색 5, 종교학 5 → 아부심벨 신전 내부 (라의 눈)" kind="서고" id="14656" />
+	  <item name="이집트의 벽화의 지도" option="~" price="탐색 3, 고고학 3 → 기자피라미드 유적 내부 (이집트의 벽화)" kind="서고" id="14628" />
+	  <item name="인도의 동물 지도" option="~" price="생태 조사 5, 생물학 5 → 인도 서쪽 해안 (인도영양)" kind="서고" id="14778" />
+	  <item name="작은 멧돼지의 지도" option="~" price="생태 조사 4, 생물학 4 → 캘커타 남서쪽 (애기멧돼지)" kind="서고" id="2196435" />
+	  <item name="조개의 서식지도" option="~" price="생태 조사 7 →" kind="서고" id="14873" />
+	  <item name="주머니 모양의 식물의 지도" option="~" price="생태 조사 5, 생물학 5 → 남미 남서해안 (노랑 제비꽃)" kind="서고" id="15144" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 7, 천문학 7 → (삼각형 자리의 소용돌이성운)" kind="서고" id="243238" />
+	  <item name="침몰선의 항해도" option="~" price="인식 3, 자물쇠 따기 3 →" kind="서고" id="14821" />
+	  <item name="침몰선의 항해도" option="~" price="인식 9, 자물쇠 따기 9 →" kind="서고" id="14914" />
+	  <item name="침몰선의 항해도" option="~" price="인식 4, 자물쇠 따기 4 →" kind="서고" id="14894" />
+	  <item name="침몰선의 항해도" option="~" price="인식 2, 자물쇠 따기 2 →" kind="서고" id="14812" />
+	  <item name="침몰선의 항해도" option="~" price="인식 7, 자물쇠 따기 7 →" kind="서고" id="14898" />
+	  <item name="푸른색 보석의 광맥지도" option="~" price="탐색 13, 보물 감정 13 → 아프리카 남남동쪽 해안 (블루 다이아몬드)" kind="서고" id="14691" />
+	  <item name="호화스런 보석세공의 지도" option="~" price="탐색 5, 보물 감정 5, 자물쇠 따기 5 → 남 지중해 아프리카 북쪽 해안 (금으로 상감세공한 부적)" kind="서고" id="14679" />
+	  <item name="혹이 있는 동물의 지도" option="~" price="생태 조사 1, 생물학 1 → 이집트 북쪽 해안 (단봉낙타)" kind="서고" id="14741" />
+	  <item name="황금의 땅의 지도" option="~" price="탐색 14, 자물쇠 따기 14 → 남미 북서해안" kind="서고" id="15165" />
+	  <item name="흰 꽃의 지도" option="~" price="생태 조사 4, 생물학 4 → 제노바 북서쪽 (스노드롭)" kind="서고" id="14774" />
+	  <item name="흰 새의 지도" option="~" price="생태 조사 1, 생물학 1 → 아프리카 서쪽 (펠리칸)" kind="서고" id="14746" />
+	</group>
+  </cityinfo>
+  <cityinfo name="윌렘스타트">
+	<group name="[서고 지도]">
+	  <item name="갑옷으로 뒤덮인 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 파라과이 강 상류 (왕아르마딜로)" kind="서고" id="946074" />
+	  <item name="강에 사는 돌고래의 지도" option="~" price="생태 조사 8, 생물학 8 → (아마존강 돌고래)" kind="서고" id="15039" />
+	  <item name="갸름한 얼굴의 동물의 지도" option="~" price="생태 조사 4, 생물학 4 → 파라과이 강 상류 (파카)" kind="서고" id="946070" />
+	  <item name="귀족 모자의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 페구 북쪽" kind="서고" id="15035" />
+	  <item name="귀족 의상의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 지아딘 북서쪽" kind="서고" id="15037" />
+	  <item name="기묘한 두개골의 지도" option="~" price="탐색 8, 고고학 8, 자물쇠 따기 8 → 남미 북동쪽 해안 (구멍뚫린 두개골)" kind="서고" id="15075" />
+	  <item name="기묘한 두개골의 지도" option="~" price="탐색 9, 종교학 9, 자물쇠 따기 9 → 유카탄반도 내륙 (장식된 두개골)" kind="서고" id="15040" />
+	  <item name="노란 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 동쪽 연안 (루드베키아)" kind="서고" id="15328" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (코드 곶)" kind="서고" id="15311" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (마르산맥)" kind="서고" id="15032" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (칸페체 만)" kind="서고" id="15030" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (산호르헤 만)" kind="서고" id="14989" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (나바지오 해안)" kind="서고" id="1129561" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → 코피아포 북서쪽 (타티오 간헐천군)" kind="서고" id="15142" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → 코피아포 북서쪽 (달의 계곡)" kind="서고" id="15140" />
+	  <item name="대상의 기록" option="~" price="탐색 11, 자물쇠 따기 11 → 뤼베크 남동쪽" kind="서고" id="15360" />
+	  <item name="대상의 기록" option="~" price="탐색 11, 자물쇠 따기 11 → 칼레 남쪽" kind="서고" id="15359" />
+	  <item name="뛰어 오르는 쥐의 지도" option="~" price="생태 조사 3, 생물학 3 → 메리다 남서쪽 (캥거루쥐)" kind="서고" id="14987" />
+	  <item name="메소아메리카 용기의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 베라크루스 남쪽 (사각용기)" kind="서고" id="15026" />
+	  <item name="메소아메리카 유물의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 멕시코만 남서쪽 해안 (향로)" kind="서고" id="14984" />
+	  <item name="메소아메리카 제기의 지도" option="~" price="탐색 11, 고고학 11, 자물쇠 따기 11 → 유카탄반도 내륙 (제사용의 가면)" kind="서고" id="15097" />
+	  <item name="메소아메리카 제기의 지도" option="~" price="탐색 8, 종교학 8, 자물쇠 따기 8 → 베라크루스 남쪽 (모자이크 원반)" kind="서고" id="15034" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 남미 북동쪽 해안 (점토세공의 조각상)" kind="서고" id="15029" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 7, 종교학 7, 자물쇠 따기 7 → 멕시코만 남서쪽 해안 (우이칠로포치틀리상)" kind="서고" id="14983" />
+	  <item name="메소아메리카 토기의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 멕시코만 남서쪽 해안 (채색된 토기)" kind="서고" id="15031" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 8, 천문학 8 → (알파드)" kind="서고" id="440125" />
+	  <item name="보라색 꽃 지도" option="~" price="생태 조사 4, 생물학 4 → 베라크루스 남쪽 (카틀레야)" kind="서고" id="14991" />
+	  <item name="보물지도" option="~" price="탐색 14, 자물쇠 따기 14 → 낭트 남쪽" kind="서고" id="15335" />
+	  <item name="부채달린 새의 지도" option="~" price="생태 조사 5, 생물학 5 → 아마존강 상류 (매머리잉꼬)" kind="서고" id="15001" />
+	  <item name="북미개척기록" option="~" price="탐색 15, 자물쇠 따기 15 → 북미 대륙 서해안" kind="서고" id="241026" />
+	  <item name="북미개척기록" option="~" price="탐색 15, 자물쇠 따기 15 → 타코마 근교" kind="서고" id="241195" />
+	  <item name="분홍 새의 지도" option="~" price="생태 조사 6, 생물학 6 → 북미 대륙 남동쪽 연안 (진홍저어새)" kind="서고" id="15327" />
+	  <item name="붉은잎의 식물지도" option="~" price="생태 조사 2, 생물학 2 → 멕시코만 남서쪽 해안 (포인세티아)" kind="서고" id="14982" />
+	  <item name="빨간눈 개구리의 지도" option="~" price="생태 조사 3, 생물학 3 → 베라크루스 남동쪽 (붉은눈 청개구리)" kind="서고" id="14992" />
+	  <item name="뿔 달린 개구리의 지도" option="~" price="생태 조사 4, 생물학 4 → 아마존강 상류 (뿔개구리)" kind="서고" id="14993" />
+	  <item name="뿔 달린 벌레의 지도" option="~" price="생태 조사 5, 생물학 5 → 메리다 남서쪽 (뿔매미)" kind="서고" id="14988" />
+	  <item name="선명한 꽃의 지도" option="~" price="생태 조사 5, 생물학 5 → 파나마 북동쪽 (칼세올라리아)" kind="서고" id="15141" />
+	  <item name="성직자의 문서" option="~" price="탐색 10, 자물쇠 따기 10 → 간디아 교회 (템플기사단장의 갑옷)" kind="서고" id="15361" />
+	  <item name="안데스 악기 지도" option="~" price="탐색 7, 보물 감정 7, 자물쇠 따기 7 → 리마 북쪽 (챠후챠스)" kind="서고" id="1129566" />
+	  <item name="야생동물의 서식지도" option="~" price="생태 조사 1 → 아프리카 남남서쪽 해안" kind="서고" id="14997" />
+	  <item name="여투사 의상의 지도" option="~" price="탐색 13, 자물쇠 따기 13 → 지아딘 북서쪽" kind="서고" id="15038" />
+	  <item name="원주민의 기록" option="~" price="탐색 12, 자물쇠 따기 12 → 북미 대륙 남동쪽 연안" kind="서고" id="15340" />
+	  <item name="원주민의 기록" option="~" price="탐색 12, 자물쇠 따기 12 → 북미 대륙 동쪽 연안" kind="서고" id="15326" />
+	  <item name="주머니 달린 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 베라크루스 남동쪽 (주머니쥐)" kind="서고" id="15033" />
+	  <item name="주머니 형태로 핀 꽃의 지도" option="~" price="생태 조사 4, 생물학 4 → 북미 대륙 남동쪽 연안 (미국 등나무)" kind="서고" id="15329" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (큰곰자리의 둥근 성운)" kind="서고" id="243472" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (사분의자리 유성군)" kind="서고" id="1130464" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (용자리의 고양이 눈모양 성운)" kind="서고" id="440119" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (방패자리)" kind="서고" id="795659" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (오리온 자리의 말머리 모양 성운)" kind="서고" id="243486" />
+	  <item name="침몰선의 항해도" option="~" price="인식 1, 자물쇠 따기 1 →" kind="서고" id="14985" />
+	  <item name="큰 족제비의 지도" option="~" price="생태 조사 4, 생물학 4 → 아마존강 상류 (왕수달)" kind="서고" id="14994" />
+	  <item name="탐험가의 문서" option="~" price="탐색 14, 자물쇠 따기 14 → 제노바 북서쪽" kind="서고" id="15358" />
+	  <item name="파란 작은 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 남동쪽 연안 (블루보닛)" kind="서고" id="15332" />
+	  <item name="화려한 나무의 지도" option="~" price="생태 조사 4, 생물학 4 → 북미 대륙 남동쪽 연안 (미국산딸나무)" kind="서고" id="15374" />
+	  <item name="흔히 보이는 조개의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 동쪽 연안 (민무늬백합)" kind="서고" id="15325" />
+	  <item name="흰 나비의 지도" option="~" price="생태 조사 3, 생물학 3 → 메리다 남서쪽 (코로린데시로 나비)" kind="서고" id="14981" />
+	</group>
+  </cityinfo>
+  <cityinfo name="카라카스">
+	<group name="[서고 지도]">
+	  <item name="갑옷으로 뒤덮인 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 파라과이 강 상류 (왕아르마딜로)" kind="서고" id="946074" />
+	  <item name="강에 사는 돌고래의 지도" option="~" price="생태 조사 8, 생물학 8 → (아마존강 돌고래)" kind="서고" id="15039" />
+	  <item name="갸름한 얼굴의 동물의 지도" option="~" price="생태 조사 4, 생물학 4 → 파라과이 강 상류 (파카)" kind="서고" id="946070" />
+	  <item name="귀족 모자의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 페구 북쪽" kind="서고" id="15035" />
+	  <item name="귀족 의상의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 지아딘 북서쪽" kind="서고" id="15037" />
+	  <item name="기묘한 두개골의 지도" option="~" price="탐색 8, 고고학 8, 자물쇠 따기 8 → 남미 북동쪽 해안 (구멍뚫린 두개골)" kind="서고" id="15075" />
+	  <item name="기묘한 두개골의 지도" option="~" price="탐색 9, 종교학 9, 자물쇠 따기 9 → 유카탄반도 내륙 (장식된 두개골)" kind="서고" id="15040" />
+	  <item name="노란 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 동쪽 연안 (루드베키아)" kind="서고" id="15328" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (코드 곶)" kind="서고" id="15311" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (마르산맥)" kind="서고" id="15032" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (칸페체 만)" kind="서고" id="15030" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (산호르헤 만)" kind="서고" id="14989" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (나바지오 해안)" kind="서고" id="1129561" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → 코피아포 북서쪽 (타티오 간헐천군)" kind="서고" id="15142" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → 코피아포 북서쪽 (달의 계곡)" kind="서고" id="15140" />
+	  <item name="대상의 기록" option="~" price="탐색 11, 자물쇠 따기 11 → 뤼베크 남동쪽" kind="서고" id="15360" />
+	  <item name="대상의 기록" option="~" price="탐색 11, 자물쇠 따기 11 → 칼레 남쪽" kind="서고" id="15359" />
+	  <item name="뛰어 오르는 쥐의 지도" option="~" price="생태 조사 3, 생물학 3 → 메리다 남서쪽 (캥거루쥐)" kind="서고" id="14987" />
+	  <item name="메소아메리카 용기의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 베라크루스 남쪽 (사각용기)" kind="서고" id="15026" />
+	  <item name="메소아메리카 유물의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 멕시코만 남서쪽 해안 (향로)" kind="서고" id="14984" />
+	  <item name="메소아메리카 제기의 지도" option="~" price="탐색 11, 고고학 11, 자물쇠 따기 11 → 유카탄반도 내륙 (제사용의 가면)" kind="서고" id="15097" />
+	  <item name="메소아메리카 제기의 지도" option="~" price="탐색 8, 종교학 8, 자물쇠 따기 8 → 베라크루스 남쪽 (모자이크 원반)" kind="서고" id="15034" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 남미 북동쪽 해안 (점토세공의 조각상)" kind="서고" id="15029" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 7, 종교학 7, 자물쇠 따기 7 → 멕시코만 남서쪽 해안 (우이칠로포치틀리상)" kind="서고" id="14983" />
+	  <item name="메소아메리카 토기의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 멕시코만 남서쪽 해안 (채색된 토기)" kind="서고" id="15031" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 8, 천문학 8 → (알파드)" kind="서고" id="440125" />
+	  <item name="보라색 꽃 지도" option="~" price="생태 조사 4, 생물학 4 → 베라크루스 남쪽 (카틀레야)" kind="서고" id="14991" />
+	  <item name="보물지도" option="~" price="탐색 14, 자물쇠 따기 14 → 낭트 남쪽" kind="서고" id="15335" />
+	  <item name="부채달린 새의 지도" option="~" price="생태 조사 5, 생물학 5 → 아마존강 상류 (매머리잉꼬)" kind="서고" id="15001" />
+	  <item name="북미개척기록" option="~" price="탐색 15, 자물쇠 따기 15 → 북미 대륙 서해안" kind="서고" id="241026" />
+	  <item name="북미개척기록" option="~" price="탐색 15, 자물쇠 따기 15 → 타코마 근교" kind="서고" id="241195" />
+	  <item name="분홍 새의 지도" option="~" price="생태 조사 6, 생물학 6 → 북미 대륙 남동쪽 연안 (진홍저어새)" kind="서고" id="15327" />
+	  <item name="붉은잎의 식물지도" option="~" price="생태 조사 2, 생물학 2 → 멕시코만 남서쪽 해안 (포인세티아)" kind="서고" id="14982" />
+	  <item name="빨간눈 개구리의 지도" option="~" price="생태 조사 3, 생물학 3 → 베라크루스 남동쪽 (붉은눈 청개구리)" kind="서고" id="14992" />
+	  <item name="뿔 달린 개구리의 지도" option="~" price="생태 조사 4, 생물학 4 → 아마존강 상류 (뿔개구리)" kind="서고" id="14993" />
+	  <item name="뿔 달린 벌레의 지도" option="~" price="생태 조사 5, 생물학 5 → 메리다 남서쪽 (뿔매미)" kind="서고" id="14988" />
+	  <item name="선명한 꽃의 지도" option="~" price="생태 조사 5, 생물학 5 → 파나마 북동쪽 (칼세올라리아)" kind="서고" id="15141" />
+	  <item name="성직자의 문서" option="~" price="탐색 10, 자물쇠 따기 10 → 간디아 교회 (템플기사단장의 갑옷)" kind="서고" id="15361" />
+	  <item name="안데스 악기 지도" option="~" price="탐색 7, 보물 감정 7, 자물쇠 따기 7 → 리마 북쪽 (챠후챠스)" kind="서고" id="1129566" />
+	  <item name="야생동물의 서식지도" option="~" price="생태 조사 1 → 아프리카 남남서쪽 해안" kind="서고" id="14997" />
+	  <item name="여투사 의상의 지도" option="~" price="탐색 13, 자물쇠 따기 13 → 지아딘 북서쪽" kind="서고" id="15038" />
+	  <item name="원주민의 기록" option="~" price="탐색 12, 자물쇠 따기 12 → 북미 대륙 남동쪽 연안" kind="서고" id="15340" />
+	  <item name="원주민의 기록" option="~" price="탐색 12, 자물쇠 따기 12 → 북미 대륙 동쪽 연안" kind="서고" id="15326" />
+	  <item name="주머니 달린 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 베라크루스 남동쪽 (주머니쥐)" kind="서고" id="15033" />
+	  <item name="주머니 형태로 핀 꽃의 지도" option="~" price="생태 조사 4, 생물학 4 → 북미 대륙 남동쪽 연안 (미국 등나무)" kind="서고" id="15329" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (큰곰자리의 둥근 성운)" kind="서고" id="243472" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (사분의자리 유성군)" kind="서고" id="1130464" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (용자리의 고양이 눈모양 성운)" kind="서고" id="440119" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (방패자리)" kind="서고" id="795659" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (오리온 자리의 말머리 모양 성운)" kind="서고" id="243486" />
+	  <item name="침몰선의 항해도" option="~" price="인식 1, 자물쇠 따기 1 →" kind="서고" id="14985" />
+	  <item name="큰 족제비의 지도" option="~" price="생태 조사 4, 생물학 4 → 아마존강 상류 (왕수달)" kind="서고" id="14994" />
+	  <item name="탐험가의 문서" option="~" price="탐색 14, 자물쇠 따기 14 → 제노바 북서쪽" kind="서고" id="15358" />
+	  <item name="파란 작은 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 남동쪽 연안 (블루보닛)" kind="서고" id="15332" />
+	  <item name="화려한 나무의 지도" option="~" price="생태 조사 4, 생물학 4 → 북미 대륙 남동쪽 연안 (미국산딸나무)" kind="서고" id="15374" />
+	  <item name="흔히 보이는 조개의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 동쪽 연안 (민무늬백합)" kind="서고" id="15325" />
+	  <item name="흰 나비의 지도" option="~" price="생태 조사 3, 생물학 3 → 메리다 남서쪽 (코로린데시로 나비)" kind="서고" id="14981" />
+	</group>
+  </cityinfo>
+  <cityinfo name="트루히요">
+	<group name="[서고 지도]">
+	  <item name="갑옷으로 뒤덮인 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 파라과이 강 상류 (왕아르마딜로)" kind="서고" id="946074" />
+	  <item name="강에 사는 돌고래의 지도" option="~" price="생태 조사 8, 생물학 8 → (아마존강 돌고래)" kind="서고" id="15039" />
+	  <item name="갸름한 얼굴의 동물의 지도" option="~" price="생태 조사 4, 생물학 4 → 파라과이 강 상류 (파카)" kind="서고" id="946070" />
+	  <item name="귀족 모자의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 페구 북쪽" kind="서고" id="15035" />
+	  <item name="귀족 의상의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 지아딘 북서쪽" kind="서고" id="15037" />
+	  <item name="기묘한 두개골의 지도" option="~" price="탐색 8, 고고학 8, 자물쇠 따기 8 → 남미 북동쪽 해안 (구멍뚫린 두개골)" kind="서고" id="15075" />
+	  <item name="기묘한 두개골의 지도" option="~" price="탐색 9, 종교학 9, 자물쇠 따기 9 → 유카탄반도 내륙 (장식된 두개골)" kind="서고" id="15040" />
+	  <item name="노란 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 동쪽 연안 (루드베키아)" kind="서고" id="15328" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (코드 곶)" kind="서고" id="15311" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (마르산맥)" kind="서고" id="15032" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (칸페체 만)" kind="서고" id="15030" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (산호르헤 만)" kind="서고" id="14989" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (나바지오 해안)" kind="서고" id="1129561" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → 코피아포 북서쪽 (타티오 간헐천군)" kind="서고" id="15142" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → 코피아포 북서쪽 (달의 계곡)" kind="서고" id="15140" />
+	  <item name="대상의 기록" option="~" price="탐색 11, 자물쇠 따기 11 → 뤼베크 남동쪽" kind="서고" id="15360" />
+	  <item name="대상의 기록" option="~" price="탐색 11, 자물쇠 따기 11 → 칼레 남쪽" kind="서고" id="15359" />
+	  <item name="뛰어 오르는 쥐의 지도" option="~" price="생태 조사 3, 생물학 3 → 메리다 남서쪽 (캥거루쥐)" kind="서고" id="14987" />
+	  <item name="메소아메리카 용기의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 베라크루스 남쪽 (사각용기)" kind="서고" id="15026" />
+	  <item name="메소아메리카 유물의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 멕시코만 남서쪽 해안 (향로)" kind="서고" id="14984" />
+	  <item name="메소아메리카 제기의 지도" option="~" price="탐색 11, 고고학 11, 자물쇠 따기 11 → 유카탄반도 내륙 (제사용의 가면)" kind="서고" id="15097" />
+	  <item name="메소아메리카 제기의 지도" option="~" price="탐색 8, 종교학 8, 자물쇠 따기 8 → 베라크루스 남쪽 (모자이크 원반)" kind="서고" id="15034" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 남미 북동쪽 해안 (점토세공의 조각상)" kind="서고" id="15029" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 7, 종교학 7, 자물쇠 따기 7 → 멕시코만 남서쪽 해안 (우이칠로포치틀리상)" kind="서고" id="14983" />
+	  <item name="메소아메리카 토기의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 멕시코만 남서쪽 해안 (채색된 토기)" kind="서고" id="15031" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 8, 천문학 8 → (알파드)" kind="서고" id="440125" />
+	  <item name="보라색 꽃 지도" option="~" price="생태 조사 4, 생물학 4 → 베라크루스 남쪽 (카틀레야)" kind="서고" id="14991" />
+	  <item name="보물지도" option="~" price="탐색 14, 자물쇠 따기 14 → 낭트 남쪽" kind="서고" id="15335" />
+	  <item name="부채달린 새의 지도" option="~" price="생태 조사 5, 생물학 5 → 아마존강 상류 (매머리잉꼬)" kind="서고" id="15001" />
+	  <item name="북미개척기록" option="~" price="탐색 15, 자물쇠 따기 15 → 북미 대륙 서해안" kind="서고" id="241026" />
+	  <item name="북미개척기록" option="~" price="탐색 15, 자물쇠 따기 15 → 타코마 근교" kind="서고" id="241195" />
+	  <item name="분홍 새의 지도" option="~" price="생태 조사 6, 생물학 6 → 북미 대륙 남동쪽 연안 (진홍저어새)" kind="서고" id="15327" />
+	  <item name="붉은잎의 식물지도" option="~" price="생태 조사 2, 생물학 2 → 멕시코만 남서쪽 해안 (포인세티아)" kind="서고" id="14982" />
+	  <item name="빨간눈 개구리의 지도" option="~" price="생태 조사 3, 생물학 3 → 베라크루스 남동쪽 (붉은눈 청개구리)" kind="서고" id="14992" />
+	  <item name="뿔 달린 개구리의 지도" option="~" price="생태 조사 4, 생물학 4 → 아마존강 상류 (뿔개구리)" kind="서고" id="14993" />
+	  <item name="뿔 달린 벌레의 지도" option="~" price="생태 조사 5, 생물학 5 → 메리다 남서쪽 (뿔매미)" kind="서고" id="14988" />
+	  <item name="선명한 꽃의 지도" option="~" price="생태 조사 5, 생물학 5 → 파나마 북동쪽 (칼세올라리아)" kind="서고" id="15141" />
+	  <item name="성직자의 문서" option="~" price="탐색 10, 자물쇠 따기 10 → 간디아 교회 (템플기사단장의 갑옷)" kind="서고" id="15361" />
+	  <item name="안데스 악기 지도" option="~" price="탐색 7, 보물 감정 7, 자물쇠 따기 7 → 리마 북쪽 (챠후챠스)" kind="서고" id="1129566" />
+	  <item name="야생동물의 서식지도" option="~" price="생태 조사 1 → 아프리카 남남서쪽 해안" kind="서고" id="14997" />
+	  <item name="여투사 의상의 지도" option="~" price="탐색 13, 자물쇠 따기 13 → 지아딘 북서쪽" kind="서고" id="15038" />
+	  <item name="원주민의 기록" option="~" price="탐색 12, 자물쇠 따기 12 → 북미 대륙 남동쪽 연안" kind="서고" id="15340" />
+	  <item name="원주민의 기록" option="~" price="탐색 12, 자물쇠 따기 12 → 북미 대륙 동쪽 연안" kind="서고" id="15326" />
+	  <item name="주머니 달린 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 베라크루스 남동쪽 (주머니쥐)" kind="서고" id="15033" />
+	  <item name="주머니 형태로 핀 꽃의 지도" option="~" price="생태 조사 4, 생물학 4 → 북미 대륙 남동쪽 연안 (미국 등나무)" kind="서고" id="15329" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (큰곰자리의 둥근 성운)" kind="서고" id="243472" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (사분의자리 유성군)" kind="서고" id="1130464" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (용자리의 고양이 눈모양 성운)" kind="서고" id="440119" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (방패자리)" kind="서고" id="795659" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (오리온 자리의 말머리 모양 성운)" kind="서고" id="243486" />
+	  <item name="침몰선의 항해도" option="~" price="인식 1, 자물쇠 따기 1 →" kind="서고" id="14985" />
+	  <item name="큰 족제비의 지도" option="~" price="생태 조사 4, 생물학 4 → 아마존강 상류 (왕수달)" kind="서고" id="14994" />
+	  <item name="탐험가의 문서" option="~" price="탐색 14, 자물쇠 따기 14 → 제노바 북서쪽" kind="서고" id="15358" />
+	  <item name="파란 작은 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 남동쪽 연안 (블루보닛)" kind="서고" id="15332" />
+	  <item name="화려한 나무의 지도" option="~" price="생태 조사 4, 생물학 4 → 북미 대륙 남동쪽 연안 (미국산딸나무)" kind="서고" id="15374" />
+	  <item name="흔히 보이는 조개의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 동쪽 연안 (민무늬백합)" kind="서고" id="15325" />
+	  <item name="흰 나비의 지도" option="~" price="생태 조사 3, 생물학 3 → 메리다 남서쪽 (코로린데시로 나비)" kind="서고" id="14981" />
+	</group>
+  </cityinfo>
+  <cityinfo name="그랜드케이맨">
+	<group name="[서고 지도]">
+	  <item name="갑옷으로 뒤덮인 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 파라과이 강 상류 (왕아르마딜로)" kind="서고" id="946074" />
+	  <item name="강에 사는 돌고래의 지도" option="~" price="생태 조사 8, 생물학 8 → (아마존강 돌고래)" kind="서고" id="15039" />
+	  <item name="갸름한 얼굴의 동물의 지도" option="~" price="생태 조사 4, 생물학 4 → 파라과이 강 상류 (파카)" kind="서고" id="946070" />
+	  <item name="귀족 모자의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 페구 북쪽" kind="서고" id="15035" />
+	  <item name="귀족 의상의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 지아딘 북서쪽" kind="서고" id="15037" />
+	  <item name="기묘한 두개골의 지도" option="~" price="탐색 8, 고고학 8, 자물쇠 따기 8 → 남미 북동쪽 해안 (구멍뚫린 두개골)" kind="서고" id="15075" />
+	  <item name="기묘한 두개골의 지도" option="~" price="탐색 9, 종교학 9, 자물쇠 따기 9 → 유카탄반도 내륙 (장식된 두개골)" kind="서고" id="15040" />
+	  <item name="노란 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 동쪽 연안 (루드베키아)" kind="서고" id="15328" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (코드 곶)" kind="서고" id="15311" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (마르산맥)" kind="서고" id="15032" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (칸페체 만)" kind="서고" id="15030" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (산호르헤 만)" kind="서고" id="14989" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (나바지오 해안)" kind="서고" id="1129561" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → 코피아포 북서쪽 (타티오 간헐천군)" kind="서고" id="15142" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → 코피아포 북서쪽 (달의 계곡)" kind="서고" id="15140" />
+	  <item name="대상의 기록" option="~" price="탐색 11, 자물쇠 따기 11 → 뤼베크 남동쪽" kind="서고" id="15360" />
+	  <item name="대상의 기록" option="~" price="탐색 11, 자물쇠 따기 11 → 칼레 남쪽" kind="서고" id="15359" />
+	  <item name="뛰어 오르는 쥐의 지도" option="~" price="생태 조사 3, 생물학 3 → 메리다 남서쪽 (캥거루쥐)" kind="서고" id="14987" />
+	  <item name="메소아메리카 용기의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 베라크루스 남쪽 (사각용기)" kind="서고" id="15026" />
+	  <item name="메소아메리카 유물의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 멕시코만 남서쪽 해안 (향로)" kind="서고" id="14984" />
+	  <item name="메소아메리카 제기의 지도" option="~" price="탐색 11, 고고학 11, 자물쇠 따기 11 → 유카탄반도 내륙 (제사용의 가면)" kind="서고" id="15097" />
+	  <item name="메소아메리카 제기의 지도" option="~" price="탐색 8, 종교학 8, 자물쇠 따기 8 → 베라크루스 남쪽 (모자이크 원반)" kind="서고" id="15034" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 남미 북동쪽 해안 (점토세공의 조각상)" kind="서고" id="15029" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 7, 종교학 7, 자물쇠 따기 7 → 멕시코만 남서쪽 해안 (우이칠로포치틀리상)" kind="서고" id="14983" />
+	  <item name="메소아메리카 토기의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 멕시코만 남서쪽 해안 (채색된 토기)" kind="서고" id="15031" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 8, 천문학 8 → (알파드)" kind="서고" id="440125" />
+	  <item name="보라색 꽃 지도" option="~" price="생태 조사 4, 생물학 4 → 베라크루스 남쪽 (카틀레야)" kind="서고" id="14991" />
+	  <item name="보물지도" option="~" price="탐색 14, 자물쇠 따기 14 → 낭트 남쪽" kind="서고" id="15335" />
+	  <item name="부채달린 새의 지도" option="~" price="생태 조사 5, 생물학 5 → 아마존강 상류 (매머리잉꼬)" kind="서고" id="15001" />
+	  <item name="북미개척기록" option="~" price="탐색 15, 자물쇠 따기 15 → 북미 대륙 서해안" kind="서고" id="241026" />
+	  <item name="북미개척기록" option="~" price="탐색 15, 자물쇠 따기 15 → 타코마 근교" kind="서고" id="241195" />
+	  <item name="분홍 새의 지도" option="~" price="생태 조사 6, 생물학 6 → 북미 대륙 남동쪽 연안 (진홍저어새)" kind="서고" id="15327" />
+	  <item name="붉은잎의 식물지도" option="~" price="생태 조사 2, 생물학 2 → 멕시코만 남서쪽 해안 (포인세티아)" kind="서고" id="14982" />
+	  <item name="빨간눈 개구리의 지도" option="~" price="생태 조사 3, 생물학 3 → 베라크루스 남동쪽 (붉은눈 청개구리)" kind="서고" id="14992" />
+	  <item name="뿔 달린 개구리의 지도" option="~" price="생태 조사 4, 생물학 4 → 아마존강 상류 (뿔개구리)" kind="서고" id="14993" />
+	  <item name="뿔 달린 벌레의 지도" option="~" price="생태 조사 5, 생물학 5 → 메리다 남서쪽 (뿔매미)" kind="서고" id="14988" />
+	  <item name="선명한 꽃의 지도" option="~" price="생태 조사 5, 생물학 5 → 파나마 북동쪽 (칼세올라리아)" kind="서고" id="15141" />
+	  <item name="성직자의 문서" option="~" price="탐색 10, 자물쇠 따기 10 → 간디아 교회 (템플기사단장의 갑옷)" kind="서고" id="15361" />
+	  <item name="안데스 악기 지도" option="~" price="탐색 7, 보물 감정 7, 자물쇠 따기 7 → 리마 북쪽 (챠후챠스)" kind="서고" id="1129566" />
+	  <item name="야생동물의 서식지도" option="~" price="생태 조사 1 → 아프리카 남남서쪽 해안" kind="서고" id="14997" />
+	  <item name="여투사 의상의 지도" option="~" price="탐색 13, 자물쇠 따기 13 → 지아딘 북서쪽" kind="서고" id="15038" />
+	  <item name="원주민의 기록" option="~" price="탐색 12, 자물쇠 따기 12 → 북미 대륙 남동쪽 연안" kind="서고" id="15340" />
+	  <item name="원주민의 기록" option="~" price="탐색 12, 자물쇠 따기 12 → 북미 대륙 동쪽 연안" kind="서고" id="15326" />
+	  <item name="주머니 달린 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 베라크루스 남동쪽 (주머니쥐)" kind="서고" id="15033" />
+	  <item name="주머니 형태로 핀 꽃의 지도" option="~" price="생태 조사 4, 생물학 4 → 북미 대륙 남동쪽 연안 (미국 등나무)" kind="서고" id="15329" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (큰곰자리의 둥근 성운)" kind="서고" id="243472" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (사분의자리 유성군)" kind="서고" id="1130464" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (용자리의 고양이 눈모양 성운)" kind="서고" id="440119" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (방패자리)" kind="서고" id="795659" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (오리온 자리의 말머리 모양 성운)" kind="서고" id="243486" />
+	  <item name="침몰선의 항해도" option="~" price="인식 1, 자물쇠 따기 1 →" kind="서고" id="14985" />
+	  <item name="큰 족제비의 지도" option="~" price="생태 조사 4, 생물학 4 → 아마존강 상류 (왕수달)" kind="서고" id="14994" />
+	  <item name="탐험가의 문서" option="~" price="탐색 14, 자물쇠 따기 14 → 제노바 북서쪽" kind="서고" id="15358" />
+	  <item name="파란 작은 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 남동쪽 연안 (블루보닛)" kind="서고" id="15332" />
+	  <item name="화려한 나무의 지도" option="~" price="생태 조사 4, 생물학 4 → 북미 대륙 남동쪽 연안 (미국산딸나무)" kind="서고" id="15374" />
+	  <item name="흔히 보이는 조개의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 동쪽 연안 (민무늬백합)" kind="서고" id="15325" />
+	  <item name="흰 나비의 지도" option="~" price="생태 조사 3, 생물학 3 → 메리다 남서쪽 (코로린데시로 나비)" kind="서고" id="14981" />
+	</group>
+  </cityinfo>
+  <cityinfo name="카옌">
+	<group name="[서고 지도]">
+	  <item name="갑옷으로 뒤덮인 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 파라과이 강 상류 (왕아르마딜로)" kind="서고" id="946074" />
+	  <item name="강에 사는 돌고래의 지도" option="~" price="생태 조사 8, 생물학 8 → (아마존강 돌고래)" kind="서고" id="15039" />
+	  <item name="갸름한 얼굴의 동물의 지도" option="~" price="생태 조사 4, 생물학 4 → 파라과이 강 상류 (파카)" kind="서고" id="946070" />
+	  <item name="귀족 모자의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 페구 북쪽" kind="서고" id="15035" />
+	  <item name="귀족 의상의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 지아딘 북서쪽" kind="서고" id="15037" />
+	  <item name="기묘한 두개골의 지도" option="~" price="탐색 8, 고고학 8, 자물쇠 따기 8 → 남미 북동쪽 해안 (구멍뚫린 두개골)" kind="서고" id="15075" />
+	  <item name="기묘한 두개골의 지도" option="~" price="탐색 9, 종교학 9, 자물쇠 따기 9 → 유카탄반도 내륙 (장식된 두개골)" kind="서고" id="15040" />
+	  <item name="노란 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 동쪽 연안 (루드베키아)" kind="서고" id="15328" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (코드 곶)" kind="서고" id="15311" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (마르산맥)" kind="서고" id="15032" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (칸페체 만)" kind="서고" id="15030" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (산호르헤 만)" kind="서고" id="14989" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (나바지오 해안)" kind="서고" id="1129561" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → 코피아포 북서쪽 (타티오 간헐천군)" kind="서고" id="15142" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → 코피아포 북서쪽 (달의 계곡)" kind="서고" id="15140" />
+	  <item name="대상의 기록" option="~" price="탐색 11, 자물쇠 따기 11 → 뤼베크 남동쪽" kind="서고" id="15360" />
+	  <item name="대상의 기록" option="~" price="탐색 11, 자물쇠 따기 11 → 칼레 남쪽" kind="서고" id="15359" />
+	  <item name="뛰어 오르는 쥐의 지도" option="~" price="생태 조사 3, 생물학 3 → 메리다 남서쪽 (캥거루쥐)" kind="서고" id="14987" />
+	  <item name="메소아메리카 용기의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 베라크루스 남쪽 (사각용기)" kind="서고" id="15026" />
+	  <item name="메소아메리카 유물의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 멕시코만 남서쪽 해안 (향로)" kind="서고" id="14984" />
+	  <item name="메소아메리카 제기의 지도" option="~" price="탐색 11, 고고학 11, 자물쇠 따기 11 → 유카탄반도 내륙 (제사용의 가면)" kind="서고" id="15097" />
+	  <item name="메소아메리카 제기의 지도" option="~" price="탐색 8, 종교학 8, 자물쇠 따기 8 → 베라크루스 남쪽 (모자이크 원반)" kind="서고" id="15034" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 남미 북동쪽 해안 (점토세공의 조각상)" kind="서고" id="15029" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 7, 종교학 7, 자물쇠 따기 7 → 멕시코만 남서쪽 해안 (우이칠로포치틀리상)" kind="서고" id="14983" />
+	  <item name="메소아메리카 토기의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 멕시코만 남서쪽 해안 (채색된 토기)" kind="서고" id="15031" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 8, 천문학 8 → (알파드)" kind="서고" id="440125" />
+	  <item name="보라색 꽃 지도" option="~" price="생태 조사 4, 생물학 4 → 베라크루스 남쪽 (카틀레야)" kind="서고" id="14991" />
+	  <item name="보물지도" option="~" price="탐색 14, 자물쇠 따기 14 → 낭트 남쪽" kind="서고" id="15335" />
+	  <item name="부채달린 새의 지도" option="~" price="생태 조사 5, 생물학 5 → 아마존강 상류 (매머리잉꼬)" kind="서고" id="15001" />
+	  <item name="북미개척기록" option="~" price="탐색 15, 자물쇠 따기 15 → 북미 대륙 서해안" kind="서고" id="241026" />
+	  <item name="북미개척기록" option="~" price="탐색 15, 자물쇠 따기 15 → 타코마 근교" kind="서고" id="241195" />
+	  <item name="분홍 새의 지도" option="~" price="생태 조사 6, 생물학 6 → 북미 대륙 남동쪽 연안 (진홍저어새)" kind="서고" id="15327" />
+	  <item name="붉은잎의 식물지도" option="~" price="생태 조사 2, 생물학 2 → 멕시코만 남서쪽 해안 (포인세티아)" kind="서고" id="14982" />
+	  <item name="빨간눈 개구리의 지도" option="~" price="생태 조사 3, 생물학 3 → 베라크루스 남동쪽 (붉은눈 청개구리)" kind="서고" id="14992" />
+	  <item name="뿔 달린 개구리의 지도" option="~" price="생태 조사 4, 생물학 4 → 아마존강 상류 (뿔개구리)" kind="서고" id="14993" />
+	  <item name="뿔 달린 벌레의 지도" option="~" price="생태 조사 5, 생물학 5 → 메리다 남서쪽 (뿔매미)" kind="서고" id="14988" />
+	  <item name="선명한 꽃의 지도" option="~" price="생태 조사 5, 생물학 5 → 파나마 북동쪽 (칼세올라리아)" kind="서고" id="15141" />
+	  <item name="성직자의 문서" option="~" price="탐색 10, 자물쇠 따기 10 → 간디아 교회 (템플기사단장의 갑옷)" kind="서고" id="15361" />
+	  <item name="안데스 악기 지도" option="~" price="탐색 7, 보물 감정 7, 자물쇠 따기 7 → 리마 북쪽 (챠후챠스)" kind="서고" id="1129566" />
+	  <item name="야생동물의 서식지도" option="~" price="생태 조사 1 → 아프리카 남남서쪽 해안" kind="서고" id="14997" />
+	  <item name="여투사 의상의 지도" option="~" price="탐색 13, 자물쇠 따기 13 → 지아딘 북서쪽" kind="서고" id="15038" />
+	  <item name="원주민의 기록" option="~" price="탐색 12, 자물쇠 따기 12 → 북미 대륙 남동쪽 연안" kind="서고" id="15340" />
+	  <item name="원주민의 기록" option="~" price="탐색 12, 자물쇠 따기 12 → 북미 대륙 동쪽 연안" kind="서고" id="15326" />
+	  <item name="주머니 달린 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 베라크루스 남동쪽 (주머니쥐)" kind="서고" id="15033" />
+	  <item name="주머니 형태로 핀 꽃의 지도" option="~" price="생태 조사 4, 생물학 4 → 북미 대륙 남동쪽 연안 (미국 등나무)" kind="서고" id="15329" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (큰곰자리의 둥근 성운)" kind="서고" id="243472" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (사분의자리 유성군)" kind="서고" id="1130464" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (용자리의 고양이 눈모양 성운)" kind="서고" id="440119" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (방패자리)" kind="서고" id="795659" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (오리온 자리의 말머리 모양 성운)" kind="서고" id="243486" />
+	  <item name="침몰선의 항해도" option="~" price="인식 1, 자물쇠 따기 1 →" kind="서고" id="14985" />
+	  <item name="큰 족제비의 지도" option="~" price="생태 조사 4, 생물학 4 → 아마존강 상류 (왕수달)" kind="서고" id="14994" />
+	  <item name="탐험가의 문서" option="~" price="탐색 14, 자물쇠 따기 14 → 제노바 북서쪽" kind="서고" id="15358" />
+	  <item name="파란 작은 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 남동쪽 연안 (블루보닛)" kind="서고" id="15332" />
+	  <item name="화려한 나무의 지도" option="~" price="생태 조사 4, 생물학 4 → 북미 대륙 남동쪽 연안 (미국산딸나무)" kind="서고" id="15374" />
+	  <item name="흔히 보이는 조개의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 동쪽 연안 (민무늬백합)" kind="서고" id="15325" />
+	  <item name="흰 나비의 지도" option="~" price="생태 조사 3, 생물학 3 → 메리다 남서쪽 (코로린데시로 나비)" kind="서고" id="14981" />
+	</group>
+  </cityinfo>
+  <cityinfo name="페르남부쿠">
+	<group name="[서고 지도]">
+	  <item name="갑옷으로 뒤덮인 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 파라과이 강 상류 (왕아르마딜로)" kind="서고" id="946074" />
+	  <item name="강에 사는 돌고래의 지도" option="~" price="생태 조사 8, 생물학 8 → (아마존강 돌고래)" kind="서고" id="15039" />
+	  <item name="갸름한 얼굴의 동물의 지도" option="~" price="생태 조사 4, 생물학 4 → 파라과이 강 상류 (파카)" kind="서고" id="946070" />
+	  <item name="귀족 모자의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 페구 북쪽" kind="서고" id="15035" />
+	  <item name="귀족 의상의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 지아딘 북서쪽" kind="서고" id="15037" />
+	  <item name="기묘한 두개골의 지도" option="~" price="탐색 8, 고고학 8, 자물쇠 따기 8 → 남미 북동쪽 해안 (구멍뚫린 두개골)" kind="서고" id="15075" />
+	  <item name="기묘한 두개골의 지도" option="~" price="탐색 9, 종교학 9, 자물쇠 따기 9 → 유카탄반도 내륙 (장식된 두개골)" kind="서고" id="15040" />
+	  <item name="노란 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 동쪽 연안 (루드베키아)" kind="서고" id="15328" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (코드 곶)" kind="서고" id="15311" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (마르산맥)" kind="서고" id="15032" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (칸페체 만)" kind="서고" id="15030" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (산호르헤 만)" kind="서고" id="14989" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (나바지오 해안)" kind="서고" id="1129561" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → 코피아포 북서쪽 (타티오 간헐천군)" kind="서고" id="15142" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → 코피아포 북서쪽 (달의 계곡)" kind="서고" id="15140" />
+	  <item name="대상의 기록" option="~" price="탐색 11, 자물쇠 따기 11 → 뤼베크 남동쪽" kind="서고" id="15360" />
+	  <item name="대상의 기록" option="~" price="탐색 11, 자물쇠 따기 11 → 칼레 남쪽" kind="서고" id="15359" />
+	  <item name="뛰어 오르는 쥐의 지도" option="~" price="생태 조사 3, 생물학 3 → 메리다 남서쪽 (캥거루쥐)" kind="서고" id="14987" />
+	  <item name="메소아메리카 용기의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 베라크루스 남쪽 (사각용기)" kind="서고" id="15026" />
+	  <item name="메소아메리카 유물의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 멕시코만 남서쪽 해안 (향로)" kind="서고" id="14984" />
+	  <item name="메소아메리카 제기의 지도" option="~" price="탐색 11, 고고학 11, 자물쇠 따기 11 → 유카탄반도 내륙 (제사용의 가면)" kind="서고" id="15097" />
+	  <item name="메소아메리카 제기의 지도" option="~" price="탐색 8, 종교학 8, 자물쇠 따기 8 → 베라크루스 남쪽 (모자이크 원반)" kind="서고" id="15034" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 남미 북동쪽 해안 (점토세공의 조각상)" kind="서고" id="15029" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 7, 종교학 7, 자물쇠 따기 7 → 멕시코만 남서쪽 해안 (우이칠로포치틀리상)" kind="서고" id="14983" />
+	  <item name="메소아메리카 토기의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 멕시코만 남서쪽 해안 (채색된 토기)" kind="서고" id="15031" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 8, 천문학 8 → (알파드)" kind="서고" id="440125" />
+	  <item name="보라색 꽃 지도" option="~" price="생태 조사 4, 생물학 4 → 베라크루스 남쪽 (카틀레야)" kind="서고" id="14991" />
+	  <item name="보물지도" option="~" price="탐색 14, 자물쇠 따기 14 → 낭트 남쪽" kind="서고" id="15335" />
+	  <item name="부채달린 새의 지도" option="~" price="생태 조사 5, 생물학 5 → 아마존강 상류 (매머리잉꼬)" kind="서고" id="15001" />
+	  <item name="북미개척기록" option="~" price="탐색 15, 자물쇠 따기 15 → 북미 대륙 서해안" kind="서고" id="241026" />
+	  <item name="북미개척기록" option="~" price="탐색 15, 자물쇠 따기 15 → 타코마 근교" kind="서고" id="241195" />
+	  <item name="분홍 새의 지도" option="~" price="생태 조사 6, 생물학 6 → 북미 대륙 남동쪽 연안 (진홍저어새)" kind="서고" id="15327" />
+	  <item name="붉은잎의 식물지도" option="~" price="생태 조사 2, 생물학 2 → 멕시코만 남서쪽 해안 (포인세티아)" kind="서고" id="14982" />
+	  <item name="빨간눈 개구리의 지도" option="~" price="생태 조사 3, 생물학 3 → 베라크루스 남동쪽 (붉은눈 청개구리)" kind="서고" id="14992" />
+	  <item name="뿔 달린 개구리의 지도" option="~" price="생태 조사 4, 생물학 4 → 아마존강 상류 (뿔개구리)" kind="서고" id="14993" />
+	  <item name="뿔 달린 벌레의 지도" option="~" price="생태 조사 5, 생물학 5 → 메리다 남서쪽 (뿔매미)" kind="서고" id="14988" />
+	  <item name="선명한 꽃의 지도" option="~" price="생태 조사 5, 생물학 5 → 파나마 북동쪽 (칼세올라리아)" kind="서고" id="15141" />
+	  <item name="성직자의 문서" option="~" price="탐색 10, 자물쇠 따기 10 → 간디아 교회 (템플기사단장의 갑옷)" kind="서고" id="15361" />
+	  <item name="안데스 악기 지도" option="~" price="탐색 7, 보물 감정 7, 자물쇠 따기 7 → 리마 북쪽 (챠후챠스)" kind="서고" id="1129566" />
+	  <item name="야생동물의 서식지도" option="~" price="생태 조사 1 → 아프리카 남남서쪽 해안" kind="서고" id="14997" />
+	  <item name="여투사 의상의 지도" option="~" price="탐색 13, 자물쇠 따기 13 → 지아딘 북서쪽" kind="서고" id="15038" />
+	  <item name="원주민의 기록" option="~" price="탐색 12, 자물쇠 따기 12 → 북미 대륙 남동쪽 연안" kind="서고" id="15340" />
+	  <item name="원주민의 기록" option="~" price="탐색 12, 자물쇠 따기 12 → 북미 대륙 동쪽 연안" kind="서고" id="15326" />
+	  <item name="주머니 달린 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 베라크루스 남동쪽 (주머니쥐)" kind="서고" id="15033" />
+	  <item name="주머니 형태로 핀 꽃의 지도" option="~" price="생태 조사 4, 생물학 4 → 북미 대륙 남동쪽 연안 (미국 등나무)" kind="서고" id="15329" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (큰곰자리의 둥근 성운)" kind="서고" id="243472" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (사분의자리 유성군)" kind="서고" id="1130464" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (용자리의 고양이 눈모양 성운)" kind="서고" id="440119" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (방패자리)" kind="서고" id="795659" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (오리온 자리의 말머리 모양 성운)" kind="서고" id="243486" />
+	  <item name="침몰선의 항해도" option="~" price="인식 1, 자물쇠 따기 1 →" kind="서고" id="14985" />
+	  <item name="큰 족제비의 지도" option="~" price="생태 조사 4, 생물학 4 → 아마존강 상류 (왕수달)" kind="서고" id="14994" />
+	  <item name="탐험가의 문서" option="~" price="탐색 14, 자물쇠 따기 14 → 제노바 북서쪽" kind="서고" id="15358" />
+	  <item name="파란 작은 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 남동쪽 연안 (블루보닛)" kind="서고" id="15332" />
+	  <item name="화려한 나무의 지도" option="~" price="생태 조사 4, 생물학 4 → 북미 대륙 남동쪽 연안 (미국산딸나무)" kind="서고" id="15374" />
+	  <item name="흔히 보이는 조개의 지도" option="~" price="생태 조사 3, 생물학 3 → 북미 대륙 동쪽 연안 (민무늬백합)" kind="서고" id="15325" />
+	  <item name="흰 나비의 지도" option="~" price="생태 조사 3, 생물학 3 → 메리다 남서쪽 (코로린데시로 나비)" kind="서고" id="14981" />
+	</group>
+  </cityinfo>
+  <cityinfo name="캘리컷">
+	<group name="[서고 지도]">
+	  <item name="가위달린 곤충의 지도" option="~" price="생태 조사 5, 생물학 5 → 자바섬 북해안 (기라파)" kind="서고" id="15022" />
+	  <item name="검은 물새의 지도" option="~" price="생태 조사 2, 생물학 2 → (자카스펭귄)" kind="서고" id="14748" />
+	  <item name="검은 새의 지도" option="~" price="생태 조사 5, 생물학 5 → 셀레베스 섬 동쪽해안 (야자앵무)" kind="서고" id="15047" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 1, 고고학 1 → 신드 지방 (청동기파편)" kind="서고" id="14593" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 3, 고고학 3 → 페르시아만 북쪽 해안 (고대 농기구)" kind="서고" id="14626" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 5, 고고학 5 → 홍해 동쪽 해안 (상감청동기)" kind="서고" id="14639" />
+	  <item name="고대 마을의 지도" option="~" price="탐색 5, 고고학 5 → 지아딘 북서쪽 (고대 논의 흔적)" kind="서고" id="15018" />
+	  <item name="고대 법전의 지도" option="~" price="탐색 9, 보물 감정 9, 자물쇠 따기 9 → 페구 북쪽 (와레루 단마타)" kind="서고" id="15016" />
+	  <item name="고대 식품의 지도" option="~" price="탐색 2, 고고학 2 → 인도양 아프리카 동쪽 해안 (고대커피)" kind="서고" id="14617" />
+	  <item name="고대 이집트 유물의 지도" option="~" price="탐색 10, 보물 감정 10 → 룩소르지방 (세네트)" kind="서고" id="875145" />
+	  <item name="고대 인도 인장의 지도" option="~" price="탐색 5, 고고학 5 → 인도 서쪽 해안 (인더스식 인장)" kind="서고" id="14641" />
+	  <item name="고대 철기의 지도" option="~" price="탐색 4, 고고학 4 → 아라비아 해 북동쪽 해안 (철무기류)" kind="서고" id="14635" />
+	  <item name="고대 토기의 지도" option="~" price="탐색 4, 고고학 4, 자물쇠 따기 4 → 지아딘 북서쪽 (채문물항아리)" kind="서고" id="15017" />
+	  <item name="고대 페르시아 인장의 지도" option="~" price="탐색 4, 고고학 4 → 쿠헤라흐마트 (원통인장)" kind="서고" id="14636" />
+	  <item name="고대 화폐의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 인도 서쪽 해안 (고대 인도 은화)" kind="서고" id="14644" />
+	  <item name="교역거점인 섬의 지도" option="~" price="인식 5, 지리학 5 → (성 안드레 섬)" kind="서고" id="1804893" />
+	  <item name="구부러진 무기의 지도" option="~" price="탐색 3, 보물 감정 3, 자물쇠 따기 3 → 베이루트 북쪽 (맘루크의 커틀러스)" kind="서고" id="15132" />
+	  <item name="기묘한 도마뱀의 지도" option="~" price="생태 조사 5, 생물학 5 → 페구 북쪽 (도마뱀부치)" kind="서고" id="15007" />
+	  <item name="낡은 법전의 지도" option="~" price="탐색 8, 종교학 8, 자물쇠 따기 8 → (중론)" kind="서고" id="15054" />
+	  <item name="낡은 법전의 지도" option="~" price="탐색 7, 종교학 7, 자물쇠 따기 7 → 페구 북쪽 (화엄경)" kind="서고" id="15046" />
+	  <item name="낡은 비석의 지도" option="~" price="탐색 8, 고고학 8 → 조선 반도 북쪽 해안 (중원 고구려비)" kind="서고" id="15286" />
+	  <item name="능서가의 서신 지도" option="~" price="탐색 5, 보물 감정 5 → 사카이 서고 (풍신첩)" kind="서고" id="15234" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (팔라티노 언덕)" kind="서고" id="15357" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → (첸드라와시 만)" kind="서고" id="15012" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → (베라우 만)" kind="서고" id="15011" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (반다 해)" kind="서고" id="15010" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → (마카사르 해협)" kind="서고" id="15020" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (산마티아스 만)" kind="서고" id="14969" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (안다만제도)" kind="서고" id="14714" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (소코트라)" kind="서고" id="14712" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (카리마타 해협)" kind="서고" id="15009" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (자바 해)" kind="서고" id="15024" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (순다 해협)" kind="서고" id="15019" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (크바르켄 군도)" kind="서고" id="1617755" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (방카 섬)" kind="서고" id="15013" />
+	  <item name="다람쥐를 닮은 동물의 지도" option="~" price="생태 조사 5, 생물학 5 → 뉴기니 섬 남해안 (주머니줄무늬다람쥐)" kind="서고" id="15118" />
+	  <item name="대상의 기록" option="~" price="탐색 9, 자물쇠 따기 9 → 나일강 중부" kind="서고" id="14822" />
+	  <item name="대상의 기록" option="~" price="탐색 13, 자물쇠 따기 13 → 페르시아만 북쪽 해안" kind="서고" id="14879" />
+	  <item name="도약하는 개구리의 지도" option="~" price="생태 조사 4, 생물학 4 → 셀레베스 섬 동쪽해안 (날개구리)" kind="서고" id="15025" />
+	  <item name="독어의 지도" option="~" price="생태 조사 2, 생물학 2 → (쏠배감펭)" kind="서고" id="14753" />
+	  <item name="독이 있는 곤충의 지도" option="~" price="생태 조사 2, 생물학 2 → 홍해 서쪽 해안 (독 전갈)" kind="서고" id="14754" />
+	  <item name="독조개의 지도" option="~" price="생태 조사 3, 생물학 3 → (나사조개)" kind="서고" id="14762" />
+	  <item name="두루마리 그림의 지도" option="~" price="탐색 5, 미술 5 → 사카이 사원 (신사연기 두루마리 그림)" kind="서고" id="15225" />
+	  <item name="뛰어 오르는 쥐의 지도" option="~" price="생태 조사 4, 생물학 4 → 아라비아 해 북서쪽 해안 (날쥐)" kind="서고" id="14770" />
+	  <item name="메소아메리카 용기의 지도" option="~" price="탐색 4, 고고학 4, 자물쇠 따기 4 → 베라크루스 남쪽 (삼각용기)" kind="서고" id="14963" />
+	  <item name="메소아메리카 화분의 지도" option="~" price="탐색 4, 고고학 4, 자물쇠 따기 4 → 남미 북동쪽 해안 (부조장식의 화분)" kind="서고" id="14968" />
+	  <item name="물고기 돌의 지도" option="~" price="탐색 4, 생물학 4 → 오스트레일리아 북서해안 (물고기 모양의 돌)" kind="서고" id="15084" />
+	  <item name="바다에 사는 거북이의 지도" option="~" price="생태 조사 8, 생물학 8 → (대모)" kind="서고" id="14781" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 7, 천문학 7 → (아르골)" kind="서고" id="374746" />
+	  <item name="보물지도" option="~" price="탐색 14, 자물쇠 따기 14 → 뤼베크 남동쪽" kind="서고" id="15338" />
+	  <item name="보물지도" option="~" price="탐색 6, 자물쇠 따기 6 → 아프리카 남동쪽 해안" kind="서고" id="14902" />
+	  <item name="뿔 달린 벌레의 지도" option="~" price="생태 조사 4, 생물학 4 → 지아딘 북서쪽 (오각뿔장수풍뎅이)" kind="서고" id="15014" />
+	  <item name="사슴을 닮은 동물 지도" option="~" price="생태 조사 4, 생물학 4 → 아프리카 남동쪽 해안 (톰슨가젤)" kind="서고" id="14771" />
+	  <item name="사원지도 조각" option="~" price="탐색 11, 자물쇠 따기 11 → 아프리카 남동쪽 해안" kind="서고" id="14892" />
+	  <item name="사원지도 조각" option="~" price="탐색 7, 자물쇠 따기 7 → 캘리컷 북쪽" kind="서고" id="14833" />
+	  <item name="상자같은 물고기의 지도" option="~" price="생태 조사 6, 생물학 6 → (뿔복)" kind="서고" id="15021" />
+	  <item name="설화집 지도" option="~" price="탐색 7, 보물 감정 7 → 사카이 저택 (금석이야기집)" kind="서고" id="15224" />
+	  <item name="소를 닮은 동물의 지도" option="~" price="생태 조사 4, 생물학 4 → 자바섬 북해안 (반텐)" kind="서고" id="15023" />
+	  <item name="소의 무리 지도" option="~" price="생태 조사 2, 생물학 2 → 아프리카 남동쪽 해안 (누)" kind="서고" id="14759" />
+	  <item name="손이 긴 동물의 지도" option="~" price="생태 조사 3, 생물학 3 → 지아딘 북서쪽 (긴팔원숭이)" kind="서고" id="15015" />
+	  <item name="숨겨진 보물의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 베이루트 북쪽" kind="서고" id="14908" />
+	  <item name="숨겨진 보물의 지도" option="~" price="탐색 14, 자물쇠 따기 14 → 야파 남동쪽" kind="서고" id="14923" />
+	  <item name="숨겨진 보물의 지도" option="~" price="탐색 1, 자물쇠 따기 1 → 캄파니아 지방" kind="서고" id="14903" />
+	  <item name="숨겨진 보물지도" option="~" price="탐색 8, 보물 감정 8, 자물쇠 따기 8 → 마다가스카르 서쪽 해안 (숨겨진 보물)" kind="서고" id="14791" />
+	  <item name="식물 서식지도" option="~" price="생태 조사 7 → 모로코 서쪽 해안" kind="서고" id="14872" />
+	  <item name="식물 서식지도" option="~" price="생태 조사 11 → 캘리컷 북쪽" kind="서고" id="14817" />
+	  <item name="아라비아의 동물 지도" option="~" price="생태 조사 5, 생물학 5 → 홍해 동쪽 해안 (아라비아오릭스)" kind="서고" id="14777" />
+	  <item name="아스텍 전사의 창 지도" option="~" price="탐색 7, 보물 감정 7, 자물쇠 따기 7 → (콰우테목의 창)" kind="서고" id="15036" />
+	  <item name="얼룩나비의 지도" option="~" price="생태 조사 5, 생물학 5 → 브루나이 남동쪽 (린쎄우스왕나비)" kind="서고" id="15048" />
+	  <item name="위험한 바다뱀의 지도" option="~" price="생태 조사 3, 생물학 3 → (맹독의 바다뱀)" kind="서고" id="14767" />
+	  <item name="인도 신상의 지도" option="~" price="탐색 8, 종교학 8, 자물쇠 따기 8 → 인도 서쪽 해안 (하누만상)" kind="서고" id="14660" />
+	  <item name="작은 꽃의 지도" option="~" price="생태 조사 4, 생물학 4 → 지아딘 북서쪽 (토레니아)" kind="서고" id="15008" />
+	  <item name="정교한 가공의 지도" option="~" price="탐색 4, 고고학 4, 자물쇠 따기 4 → 카이로 건너편 (수정의 물주전자)" kind="서고" id="15134" />
+	  <item name="정교한 장식의 지도" option="~" price="탐색 3, 보물 감정 3, 자물쇠 따기 3 → 이집트 북쪽 해안 (아라베스크의 물통)" kind="서고" id="15133" />
+	  <item name="조개의 서식지도" option="~" price="생태 조사 14 →" kind="서고" id="14889" />
+	  <item name="조선 불상의 지도" option="~" price="탐색 3, 종교학 3, 자물쇠 따기 3 → 부산 저택 (금동관음보살입상)" kind="서고" id="15230" />
+	  <item name="쥐를 닮은 동물의 지도" option="~" price="생태 조사 5, 생물학 5 → 울루루 주변 (반디쿠트)" kind="서고" id="15119" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (궁수자리의 검은 줄무늬 성운)" kind="서고" id="504398" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 7, 천문학 7 → (팔라스)" kind="서고" id="1436614" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 4, 천문학 4 → (오리온 자리의 우산 모양 성운)" kind="서고" id="241295" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 3, 천문학 3 → (대 마젤란 성운)" kind="서고" id="243593" />
+	  <item name="초록색 보석의 광맥지도" option="~" price="탐색 10, 보물 감정 10, 자물쇠 따기 10 → 벵갈만 북동쪽 해안 (경옥)" kind="서고" id="14686" />
+	  <item name="칼라풀한 물고기의 지도" option="~" price="생태 조사 1, 생물학 1 → (나비고기)" kind="서고" id="14739" />
+	  <item name="커다란 나비의 지도" option="~" price="생태 조사 4, 생물학 4 → 브루나이 남동쪽 (안경비단제비나비)" kind="서고" id="15055" />
+	  <item name="커다란 날개를 가진 곤충의 지도" option="~" price="생태 조사 8, 생물학 8 → 페구 북쪽 (제왕매미)" kind="서고" id="15006" />
+	  <item name="크레타의 여신상 지도" option="~" price="탐색 10, 종교학 10, 자물쇠 따기 10 → 크레타섬 내륙 (뱀을 부리는 여신상)" kind="서고" id="507132" />
+	  <item name="큰 원숭이 지도" option="~" price="생태 조사 8, 생물학 8 → 마사와 서남쪽 (망토개코원숭이)" kind="서고" id="14782" />
+	  <item name="큰 조개의 지도" option="~" price="생태 조사 4, 생물학 4 → (소라고둥)" kind="서고" id="14773" />
+	  <item name="핑크색 보석의 광맥지도" option="~" price="탐색 12, 보물 감정 12 → 아프리카 남쪽 해안 (핑크 다이아몬드)" kind="서고" id="14690" />
+	  <item name="흰 새의 지도" option="~" price="생태 조사 7, 생물학 7 → (카구)" kind="서고" id="15091" />
+	</group>
+  </cityinfo>
+  <cityinfo name="암보이나">
+	<group name="[서고 지도]">
+	  <item name="개미를 먹는 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 오스트레일리아 북서해안 (주머니개미핥기)" kind="서고" id="15080" />
+	  <item name="거대한 새의 뼈 지도" option="~" price="탐색 8, 생물학 8 → 남미 남동쪽 해안 (거대한 새의 뼈)" kind="서고" id="2196017" />
+	  <item name="고대 무기의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 오스트레일리아 북서해안 (고대의 부메랑)" kind="서고" id="15073" />
+	  <item name="고대문학의 지도" option="~" price="탐색 13, 고고학 13, 자물쇠 따기 13 → 라파누이 서해안 (고하우 롱고 롱고)" kind="서고" id="15098" />
+	  <item name="고양이를 닮은 동물의 지도" option="~" price="생태 조사 5, 생물학 5 → 호바트 북쪽 (주머니고양이)" kind="서고" id="15094" />
+	  <item name="굴에서 사는 다람쥐 지도" option="~" price="생태 조사 2, 생물학 2 → 살로니카 남서쪽 (유럽 땅다람쥐)" kind="서고" id="507029" />
+	  <item name="귀중한 서류 지도" option="~" price="탐색 4, 보물 감정 4 → 한양 서고 (불씨잡변)" kind="서고" id="15201" />
+	  <item name="귀중한 서류 지도" option="~" price="탐색 5, 보물 감정 5 → 한양 저택 (조선경국전)" kind="서고" id="15200" />
+	  <item name="기묘한 도마뱀의 지도" option="~" price="생태 조사 9, 생물학 9 → 아프리카 남남동쪽 해안 (큰갑옷도마뱀)" kind="서고" id="709840" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 5, 생물학 5 → 남미 남서해안 (도마뱀의 알처럼 생긴 돌)" kind="서고" id="15163" />
+	  <item name="기묘한 형태의 식물의 지도" option="~" price="생태 조사 6, 생물학 6 → 뉴기니 섬 남해안 (박쥐란)" kind="서고" id="15113" />
+	  <item name="기분 나쁜 물고기의 지도" option="~" price="생태 조사 3, 생물학 3 → (곰치)" kind="서고" id="15108" />
+	  <item name="낡은 법전의 지도" option="~" price="탐색 6, 종교학 6, 자물쇠 따기 6 → 자바섬 오지 (법화경)" kind="서고" id="15061" />
+	  <item name="낡은 법전의 지도" option="~" price="탐색 6, 종교학 6, 자물쇠 따기 6 → 시엠레아브 근교 (유마경)" kind="서고" id="15062" />
+	  <item name="남성민족의상의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 오스트레일리아 북서해안" kind="서고" id="15103" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (부에나벤투라 만)" kind="서고" id="15159" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (아라푸라 해)" kind="서고" id="15060" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (파리냐스 곶)" kind="서고" id="15158" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (비스마크 제도)" kind="서고" id="15107" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (플로레스 해)" kind="서고" id="15059" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (태즈먼 해)" kind="서고" id="15076" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (플랜티만)" kind="서고" id="15087" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → (알다브라 환초)" kind="서고" id="1017713" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (모닝턴 섬)" kind="서고" id="15090" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (그루테아일란트 섬)" kind="서고" id="15083" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (티위)" kind="서고" id="15074" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (스펜서만)" kind="서고" id="15089" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (에어 반도)" kind="서고" id="15088" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (술루 해)" kind="서고" id="15058" />
+	  <item name="대상의 기록" option="~" price="탐색 10, 자물쇠 따기 10 → 오슬로 북쪽" kind="서고" id="15364" />
+	  <item name="돌도끼의 지도" option="~" price="탐색 4, 보물 감정 4 → 왕가누이 서쪽 (돌도끼)" kind="서고" id="15077" />
+	  <item name="들개의 지도" option="~" price="생태 조사 4, 생물학 4 → 페구 북쪽 (도르)" kind="서고" id="15063" />
+	  <item name="딱다기의 지도" option="~" price="탐색 6, 보물 감정 6 → 오스트레일리아 북서해안 (클랩스틱)" kind="서고" id="15072" />
+	  <item name="맹독을 가진 뱀의 지도" option="~" price="생태 조사 6, 생물학 6 → 오스트레일리아 북서해안 (호랑뱀)" kind="서고" id="15079" />
+	  <item name="머리장식의 지도" option="~" price="탐색 7, 보물 감정 7, 자물쇠 따기 7 → 뉴기니 섬 남해안 (전사의 머리장식)" kind="서고" id="15117" />
+	  <item name="목이 긴 동물의 지도" option="~" price="생태 조사 5, 생물학 5 → (뱀목거북)" kind="서고" id="15095" />
+	  <item name="벌레를 잡는 식물의 지도" option="~" price="생태 조사 4, 생물학 4 → 울루루 주변 (식충식물)" kind="서고" id="15120" />
+	  <item name="별꽃의 지도" option="~" price="생태 조사 6, 생물학 6 → 남미 남서해안 (말레세르비아)" kind="서고" id="15157" />
+	  <item name="보물지도" option="~" price="탐색 14, 자물쇠 따기 14 → 비스케이만 남쪽 해안" kind="서고" id="15341" />
+	  <item name="빨간 새의 지도" option="~" price="생태 조사 5, 생물학 5 → 오스트레일리아 북서해안 (심홍장미앵무)" kind="서고" id="15071" />
+	  <item name="선명한 색의 새의 지도" option="~" price="생태 조사 6, 생물학 6 → 오스트레일리아 북서해안 (무지개진홍앵무)" kind="서고" id="15096" />
+	  <item name="섬세한 꽃의 지도" option="~" price="생태 조사 5, 생물학 5 → 오스트레일리아 북서해안 (그레빌레아)" kind="서고" id="15092" />
+	  <item name="아름다운 나비의 지도" option="~" price="생태 조사 8, 생물학 8 → 파나마 북동쪽 (뱀눈나비)" kind="서고" id="949253" />
+	  <item name="야생 사슴의 지도" option="~" price="생태 조사 4, 생물학 4 → 수마트라 섬 남서쪽해안 (물사슴)" kind="서고" id="15064" />
+	  <item name="여성민족의상의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 오스트레일리아 북서해안" kind="서고" id="15101" />
+	  <item name="열대 과수의 지도" option="~" price="생태 조사 7, 생물학 7 → 과테말라 북동쪽 (구아바)" kind="서고" id="949265" />
+	  <item name="영웅의 비문의 지도" option="~" price="탐색 5, 고고학 5 → (람캄헹대왕의 비문)" kind="서고" id="15082" />
+	  <item name="원주민의 경전 지도" option="~" price="인식 10, 고고학 10 → 울루루 주변 (카타 쥬타)" kind="서고" id="2145153" />
+	  <item name="작은 새의 지도" option="~" price="생태 조사 6, 생물학 6 → 오스트레일리아 북서해안 (호금조)" kind="서고" id="15081" />
+	  <item name="작은 새의 지도" option="~" price="생태 조사 5, 생물학 5 → 오스트레일리아 북서해안 (솔부엉이)" kind="서고" id="15093" />
+	  <item name="제례용 대좌의 지도" option="~" price="탐색 6, 종교학 6, 자물쇠 따기 6 → 뉴기니 섬 남해안 (신상이 있는 대좌)" kind="서고" id="15116" />
+	  <item name="제례용 토기의 지도" option="~" price="탐색 3, 종교학 3, 자물쇠 따기 3 → 뉴기니 섬 남해안 (와시쿠쿠의 제례용토기)" kind="서고" id="15114" />
+	  <item name="지구의 배꼽 지도" option="~" price="탐색 6, 고고학 6 → 라파누이 오지 (테피토쿠라)" kind="서고" id="15086" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (궁수 자리의 세갈래로 갈라진 성운)" kind="서고" id="241344" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 9, 천문학 9 → (팔분의자리)" kind="서고" id="1130667" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 4, 천문학 4 → (소 마젤란 성운)" kind="서고" id="241290" />
+	  <item name="침몰선의 항해도" option="~" price="인식 12, 자물쇠 따기 12 →" kind="서고" id="15362" />
+	  <item name="커다란 식물의 지도" option="~" price="생태 조사 6, 생물학 6 → 오스트레일리아 북서해안 (와틀)" kind="서고" id="15078" />
+	  <item name="탐험가의 문서" option="~" price="탐색 12, 자물쇠 따기 12 → 비스케이만 남쪽 해안" kind="서고" id="15363" />
+	  <item name="투구를 쓴 동물의 지도" option="~" price="생태 조사 4, 생물학 4 → 뉴기니 섬 남해안 (투구도마뱀)" kind="서고" id="15115" />
+	  <item name="특이한 북의 지도" option="~" price="탐색 5, 보물 감정 5, 자물쇠 따기 5 → 호바트 북쪽 (슬릿 드럼)" kind="서고" id="15099" />
+	  <item name="특이한 새 지도" option="~" price="생태 조사 9, 생물학 9 → 왕가누이 서쪽 (웃는올빼미)" kind="서고" id="308774" />
+	  <item name="풀무장 지도" option="~" price="탐색 14, 자물쇠 따기 14 → 일본 열도 서쪽 해안" kind="서고" id="15296" />
+	  <item name="흰 두더지의 지도" option="~" price="생태 조사 3, 생물학 3 → 오스트레일리아 북서해안 (주머니두더지)" kind="서고" id="15070" />
+	</group>
+  </cityinfo>
+  <cityinfo name="테르나테">
+	<group name="[서고 지도]">
+	  <item name="개미를 먹는 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 오스트레일리아 북서해안 (주머니개미핥기)" kind="서고" id="15080" />
+	  <item name="거대한 새의 뼈 지도" option="~" price="탐색 8, 생물학 8 → 남미 남동쪽 해안 (거대한 새의 뼈)" kind="서고" id="2196017" />
+	  <item name="고대 무기의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 오스트레일리아 북서해안 (고대의 부메랑)" kind="서고" id="15073" />
+	  <item name="고대문학의 지도" option="~" price="탐색 13, 고고학 13, 자물쇠 따기 13 → 라파누이 서해안 (고하우 롱고 롱고)" kind="서고" id="15098" />
+	  <item name="고양이를 닮은 동물의 지도" option="~" price="생태 조사 5, 생물학 5 → 호바트 북쪽 (주머니고양이)" kind="서고" id="15094" />
+	  <item name="굴에서 사는 다람쥐 지도" option="~" price="생태 조사 2, 생물학 2 → 살로니카 남서쪽 (유럽 땅다람쥐)" kind="서고" id="507029" />
+	  <item name="귀중한 서류 지도" option="~" price="탐색 4, 보물 감정 4 → 한양 서고 (불씨잡변)" kind="서고" id="15201" />
+	  <item name="귀중한 서류 지도" option="~" price="탐색 5, 보물 감정 5 → 한양 저택 (조선경국전)" kind="서고" id="15200" />
+	  <item name="기묘한 도마뱀의 지도" option="~" price="생태 조사 9, 생물학 9 → 아프리카 남남동쪽 해안 (큰갑옷도마뱀)" kind="서고" id="709840" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 5, 생물학 5 → 남미 남서해안 (도마뱀의 알처럼 생긴 돌)" kind="서고" id="15163" />
+	  <item name="기묘한 형태의 식물의 지도" option="~" price="생태 조사 6, 생물학 6 → 뉴기니 섬 남해안 (박쥐란)" kind="서고" id="15113" />
+	  <item name="기분 나쁜 물고기의 지도" option="~" price="생태 조사 3, 생물학 3 → (곰치)" kind="서고" id="15108" />
+	  <item name="낡은 법전의 지도" option="~" price="탐색 6, 종교학 6, 자물쇠 따기 6 → 자바섬 오지 (법화경)" kind="서고" id="15061" />
+	  <item name="낡은 법전의 지도" option="~" price="탐색 6, 종교학 6, 자물쇠 따기 6 → 시엠레아브 근교 (유마경)" kind="서고" id="15062" />
+	  <item name="남성민족의상의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 오스트레일리아 북서해안" kind="서고" id="15103" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (부에나벤투라 만)" kind="서고" id="15159" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (아라푸라 해)" kind="서고" id="15060" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (파리냐스 곶)" kind="서고" id="15158" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (비스마크 제도)" kind="서고" id="15107" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (플로레스 해)" kind="서고" id="15059" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (태즈먼 해)" kind="서고" id="15076" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (플랜티만)" kind="서고" id="15087" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → (알다브라 환초)" kind="서고" id="1017713" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (모닝턴 섬)" kind="서고" id="15090" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (그루테아일란트 섬)" kind="서고" id="15083" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (티위)" kind="서고" id="15074" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (스펜서만)" kind="서고" id="15089" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (에어 반도)" kind="서고" id="15088" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (술루 해)" kind="서고" id="15058" />
+	  <item name="대상의 기록" option="~" price="탐색 10, 자물쇠 따기 10 → 오슬로 북쪽" kind="서고" id="15364" />
+	  <item name="돌도끼의 지도" option="~" price="탐색 4, 보물 감정 4 → 왕가누이 서쪽 (돌도끼)" kind="서고" id="15077" />
+	  <item name="들개의 지도" option="~" price="생태 조사 4, 생물학 4 → 페구 북쪽 (도르)" kind="서고" id="15063" />
+	  <item name="딱다기의 지도" option="~" price="탐색 6, 보물 감정 6 → 오스트레일리아 북서해안 (클랩스틱)" kind="서고" id="15072" />
+	  <item name="맹독을 가진 뱀의 지도" option="~" price="생태 조사 6, 생물학 6 → 오스트레일리아 북서해안 (호랑뱀)" kind="서고" id="15079" />
+	  <item name="머리장식의 지도" option="~" price="탐색 7, 보물 감정 7, 자물쇠 따기 7 → 뉴기니 섬 남해안 (전사의 머리장식)" kind="서고" id="15117" />
+	  <item name="목이 긴 동물의 지도" option="~" price="생태 조사 5, 생물학 5 → (뱀목거북)" kind="서고" id="15095" />
+	  <item name="벌레를 잡는 식물의 지도" option="~" price="생태 조사 4, 생물학 4 → 울루루 주변 (식충식물)" kind="서고" id="15120" />
+	  <item name="별꽃의 지도" option="~" price="생태 조사 6, 생물학 6 → 남미 남서해안 (말레세르비아)" kind="서고" id="15157" />
+	  <item name="보물지도" option="~" price="탐색 14, 자물쇠 따기 14 → 비스케이만 남쪽 해안" kind="서고" id="15341" />
+	  <item name="빨간 새의 지도" option="~" price="생태 조사 5, 생물학 5 → 오스트레일리아 북서해안 (심홍장미앵무)" kind="서고" id="15071" />
+	  <item name="선명한 색의 새의 지도" option="~" price="생태 조사 6, 생물학 6 → 오스트레일리아 북서해안 (무지개진홍앵무)" kind="서고" id="15096" />
+	  <item name="섬세한 꽃의 지도" option="~" price="생태 조사 5, 생물학 5 → 오스트레일리아 북서해안 (그레빌레아)" kind="서고" id="15092" />
+	  <item name="아름다운 나비의 지도" option="~" price="생태 조사 8, 생물학 8 → 파나마 북동쪽 (뱀눈나비)" kind="서고" id="949253" />
+	  <item name="야생 사슴의 지도" option="~" price="생태 조사 4, 생물학 4 → 수마트라 섬 남서쪽해안 (물사슴)" kind="서고" id="15064" />
+	  <item name="여성민족의상의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 오스트레일리아 북서해안" kind="서고" id="15101" />
+	  <item name="열대 과수의 지도" option="~" price="생태 조사 7, 생물학 7 → 과테말라 북동쪽 (구아바)" kind="서고" id="949265" />
+	  <item name="영웅의 비문의 지도" option="~" price="탐색 5, 고고학 5 → (람캄헹대왕의 비문)" kind="서고" id="15082" />
+	  <item name="원주민의 경전 지도" option="~" price="인식 10, 고고학 10 → 울루루 주변 (카타 쥬타)" kind="서고" id="2145153" />
+	  <item name="작은 새의 지도" option="~" price="생태 조사 6, 생물학 6 → 오스트레일리아 북서해안 (호금조)" kind="서고" id="15081" />
+	  <item name="작은 새의 지도" option="~" price="생태 조사 5, 생물학 5 → 오스트레일리아 북서해안 (솔부엉이)" kind="서고" id="15093" />
+	  <item name="제례용 대좌의 지도" option="~" price="탐색 6, 종교학 6, 자물쇠 따기 6 → 뉴기니 섬 남해안 (신상이 있는 대좌)" kind="서고" id="15116" />
+	  <item name="제례용 토기의 지도" option="~" price="탐색 3, 종교학 3, 자물쇠 따기 3 → 뉴기니 섬 남해안 (와시쿠쿠의 제례용토기)" kind="서고" id="15114" />
+	  <item name="지구의 배꼽 지도" option="~" price="탐색 6, 고고학 6 → 라파누이 오지 (테피토쿠라)" kind="서고" id="15086" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (궁수 자리의 세갈래로 갈라진 성운)" kind="서고" id="241344" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 9, 천문학 9 → (팔분의자리)" kind="서고" id="1130667" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 4, 천문학 4 → (소 마젤란 성운)" kind="서고" id="241290" />
+	  <item name="침몰선의 항해도" option="~" price="인식 12, 자물쇠 따기 12 →" kind="서고" id="15362" />
+	  <item name="커다란 식물의 지도" option="~" price="생태 조사 6, 생물학 6 → 오스트레일리아 북서해안 (와틀)" kind="서고" id="15078" />
+	  <item name="탐험가의 문서" option="~" price="탐색 12, 자물쇠 따기 12 → 비스케이만 남쪽 해안" kind="서고" id="15363" />
+	  <item name="투구를 쓴 동물의 지도" option="~" price="생태 조사 4, 생물학 4 → 뉴기니 섬 남해안 (투구도마뱀)" kind="서고" id="15115" />
+	  <item name="특이한 북의 지도" option="~" price="탐색 5, 보물 감정 5, 자물쇠 따기 5 → 호바트 북쪽 (슬릿 드럼)" kind="서고" id="15099" />
+	  <item name="특이한 새 지도" option="~" price="생태 조사 9, 생물학 9 → 왕가누이 서쪽 (웃는올빼미)" kind="서고" id="308774" />
+	  <item name="풀무장 지도" option="~" price="탐색 14, 자물쇠 따기 14 → 일본 열도 서쪽 해안" kind="서고" id="15296" />
+	  <item name="흰 두더지의 지도" option="~" price="생태 조사 3, 생물학 3 → 오스트레일리아 북서해안 (주머니두더지)" kind="서고" id="15070" />
+	</group>
+  </cityinfo>
+  <cityinfo name="리마">
+	<group name="[서고 지도]">
+	  <item name="1자 모양의 새의 지도" option="~" price="생태 조사 4, 생물학 4 → 파라과이 강 상류 (피쿠이땅비둘기)" kind="서고" id="946175" />
+	  <item name="검은 배를 가진 새의 지도" option="~" price="생태 조사 6, 생물학 6 → 파라과이 강 상류 (담황목따오기)" kind="서고" id="946177" />
+	  <item name="고대 방어구의 지도" option="~" price="탐색 5, 고고학 5 → 튀니스 서쪽 (황금의 가슴 갑옷)" kind="서고" id="15169" />
+	  <item name="고대 의학서 지도" option="~" price="탐색 7, 보물 감정 7, 자물쇠 따기 7 → 천주 저택 (황제내경)" kind="서고" id="15293" />
+	  <item name="그늘에 피는 꽃의 지도" option="~" price="생태 조사 6, 생물학 6 → 유카탄반도 내륙 (메가스케파스마 에릭트로클라미스)" kind="서고" id="15174" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 5, 생물학 5 → 북미 대륙 동쪽 연안 (무늬가 있는 돌)" kind="서고" id="15323" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 6, 생물학 6 → 북미 대륙 동쪽 연안 (어금니를 가진 도마뱀 같은 돌)" kind="서고" id="15324" />
+	  <item name="기품있는 새 지도" option="~" price="생태 조사 7, 생물학 7 → (두루미)" kind="서고" id="15235" />
+	  <item name="꼬리가 갈라진 새 지도" option="~" price="생태 조사 8, 생물학 8 → 단수이 남동쪽 (검은바람까마귀)" kind="서고" id="15247" />
+	  <item name="날씬한 사냥개의 지도" option="~" price="생태 조사 5, 생물학 5 → 운대산 서쪽 (세견)" kind="서고" id="2361337" />
+	  <item name="녹색 곤충 지도" option="~" price="생태 조사 8, 생물학 8 → 아미산 동쪽 (청솔귀뚜라미)" kind="서고" id="15289" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="탐색 8, 보물 감정 8, 자물쇠 따기 8 → 갈릴레오 갈릴레이 저택 (피사해도)" kind="서고" id="2072594" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (펠로폰네소스 반도)" kind="서고" id="507157" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (솔로몬제도)" kind="서고" id="2282759" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → 산토도밍고 서쪽 (엘리몬의 폭포)" kind="서고" id="188737" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → (무이산)" kind="서고" id="15288" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (프린스에드워드아일랜드주)" kind="서고" id="15317" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (과야킬 만)" kind="서고" id="15168" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → (구룡폭포)" kind="서고" id="15203" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (다이아몬드 헤드)" kind="서고" id="308906" />
+	  <item name="다람쥐를 닮은 중형 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 파라과이 강 상류 (아구티)" kind="서고" id="946181" />
+	  <item name="대상의 기록" option="~" price="탐색 10, 자물쇠 따기 10 → 브리튼 섬 북쪽" kind="서고" id="15366" />
+	  <item name="도교의 소년상 지도" option="~" price="탐색 8, 종교학 8 → 단수이 남동쪽 (중단원사의 동상)" kind="서고" id="15246" />
+	  <item name="뛰어 오르는 물고기의 지도" option="~" price="생태 조사 2, 생물학 2 → (날치)" kind="서고" id="2147480" />
+	  <item name="미술품 납품기록" option="~" price="탐색 12, 자물쇠 따기 12 → 베네치아 원수공저택" kind="서고" id="15365" />
+	  <item name="발 빠른 토끼의 지도" option="~" price="생태 조사 6, 생물학 6 → 멕시코만 남서쪽 해안 (잭래빗)" kind="서고" id="1706720" />
+	  <item name="붉은 늑대의 지도" option="~" price="생태 조사 7, 생물학 7 → 콜로라도 고원 (붉은 늑대)" kind="서고" id="15379" />
+	  <item name="뿔이 있는 대형동물의 지도" option="~" price="생태 조사 8, 생물학 8 → 아미산 동쪽 (타킨)" kind="서고" id="15290" />
+	  <item name="숨겨진 보물의 지도" option="~" price="탐색 10, 자물쇠 따기 10 → 아마존 오지" kind="서고" id="1130454" />
+	  <item name="아름다운 물고기의 지도" option="~" price="생태 조사 4, 생물학 4 → (스쿼럴피시)" kind="서고" id="188735" />
+	  <item name="안데스의 의식 도구의 지도" option="~" price="탐색 7, 종교학 7, 자물쇠 따기 7 → (의식용 술잔)" kind="서고" id="15173" />
+	  <item name="안데스의 의식 도구의 지도" option="~" price="탐색 7, 종교학 7, 자물쇠 따기 7 → (의식용 토기)" kind="서고" id="15172" />
+	  <item name="안데스의 의식 도구의 지도" option="~" price="탐색 9, 고고학 9, 자물쇠 따기 9 → (황금원반)" kind="서고" id="15171" />
+	  <item name="안데스의 의식 도구의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → (제사용 금세공)" kind="서고" id="15170" />
+	  <item name="원주민의 기록" option="~" price="탐색 12, 자물쇠 따기 12 → 북미 대륙 남동쪽 연안" kind="서고" id="15342" />
+	  <item name="원주민의 기록" option="~" price="탐색 12, 자물쇠 따기 12 → 북미 대륙 동쪽 연안" kind="서고" id="15344" />
+	  <item name="작은 도마뱀 지도" option="~" price="탐색 8, 생물학 8 → 황하 하류 (날개 달린 작은 드래곤 뼈)" kind="서고" id="15277" />
+	  <item name="정교한 장식의 지도" option="~" price="탐색 4, 보물 감정 4, 자물쇠 따기 4 → 칼레 남쪽 (은과 루비로 된 귀걸이)" kind="서고" id="15175" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 9, 천문학 9 → (바다뱀자리의 나선 성운)" kind="서고" id="505141" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (머리털 자리의 소용돌이 성운)" kind="서고" id="244190" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (가니메데스 다리의 유성우)" kind="서고" id="1436955" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 9, 천문학 9 → (사냥개 자리의 부자성운)" kind="서고" id="244128" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 9, 천문학 9 → (물병자리의 둥근 성운)" kind="서고" id="375226" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 7, 천문학 7 → (도레미 성단)" kind="서고" id="2656450" />
+	  <item name="큰 양의 지도" option="~" price="생태 조사 7, 생물학 7 → 아미산 동쪽 (아르갈리양)" kind="서고" id="15291" />
+	  <item name="특이한 새 지도" option="~" price="생태 조사 7, 생물학 7 → 중경 남서쪽 (소수계)" kind="서고" id="15276" />
+	</group>
+  </cityinfo>
+  <cityinfo name="사카이">
+	<group name="[서고 지도]">
+	  <item name="개를 닮은 물고기 지도" option="~" price="생태 조사 4, 생물학 4 → (점박이노란뱀장어)" kind="서고" id="15227" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 4, 고고학 4 → 에도 북쪽 (조몬토기)" kind="서고" id="15214" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 4, 고고학 4 → 일본 열도 남동쪽 해안 (야요이토기)" kind="서고" id="15223" />
+	  <item name="고대 마을의 지도" option="~" price="탐색 5, 고고학 5 → 에도 북쪽 (조몬 인의 주거 유적)" kind="서고" id="15217" />
+	  <item name="고대 서간 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 일본 열도 서쪽 해안 (고대 목패)" kind="서고" id="15221" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → 나가사키 북쪽 (아소산)" kind="서고" id="15210" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (이키)" kind="서고" id="15207" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (돗토리 사구)" kind="서고" id="15206" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 8, 지리학 8 → (헤클라 산)" kind="서고" id="795341" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → 히말라야 산맥 주변 (롱부크 빙하)" kind="서고" id="1617937" />
+	  <item name="동아시아 식물의 지도" option="~" price="생태 조사 4, 생물학 4 → 오우미 (치자나무)" kind="서고" id="1852958" />
+	  <item name="머리가 망치처럼 생긴 고래 지도" option="~" price="생태 조사 5, 생물학 5 → (망치고래)" kind="서고" id="15215" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 2, 천문학 2 → (베가)" kind="서고" id="244322" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 2, 천문학 2 → (알타이르)" kind="서고" id="244057" />
+	  <item name="보물지도" option="~" price="탐색 11, 자물쇠 따기 11 → 리마 북쪽" kind="서고" id="1134664" />
+	  <item name="불 모양의 꽃 지도" option="~" price="생태 조사 3, 생물학 3 → 일본 열도 남동쪽 해안 (히간바나)" kind="서고" id="15211" />
+	  <item name="사슴을 닮은 동물 지도" option="~" price="생태 조사 4, 생물학 4 → 일본 열도 남동쪽 해안 (일본산양)" kind="서고" id="15213" />
+	  <item name="선명한 몸빛깔의 새 지도" option="~" price="생태 조사 4, 생물학 4 → 오우미 (꿩)" kind="서고" id="15226" />
+	  <item name="섬에 사는 사슴 지도" option="~" price="생태 조사 3, 생물학 3 → (야쿠사슴)" kind="서고" id="15228" />
+	  <item name="수변의 개구리 지도" option="~" price="생태 조사 3, 생물학 3 → 에도 북쪽 (숲산청개구리)" kind="서고" id="15218" />
+	  <item name="수필 지도" option="~" price="탐색 4, 보물 감정 4 → 에도 저택 (방장기)" kind="서고" id="15208" />
+	  <item name="심홍색 물고기의 지도" option="~" price="생태 조사 7, 생물학 7 → (프레임 엔젤피쉬)" kind="서고" id="1018261" />
+	  <item name="액자 같은 꽃 지도" option="~" price="생태 조사 3, 생물학 3 → 나가사키 북쪽 (수국)" kind="서고" id="15209" />
+	  <item name="얼굴이 빨간 새 지도" option="~" price="생태 조사 4, 생물학 4 → 에도 북쪽 (따오기)" kind="서고" id="15219" />
+	  <item name="얼룩나비의 지도" option="~" price="생태 조사 4, 생물학 4 → 에도 북쪽 (기후나비)" kind="서고" id="15216" />
+	  <item name="얼어붙은 짐승의 지도" option="~" price="탐색 10, 생물학 10 → 시베리아 지방 (냉동 사자)" kind="서고" id="1525292" />
+	  <item name="장송용 도자기 지도" option="~" price="탐색 4, 고고학 4 → 일본 열도 서쪽 해안 (하니와)" kind="서고" id="15222" />
+	  <item name="진귀한 병풍화의 지도" option="~" price="탐색 4, 미술 4 → 나가사키 저택 (당풍의 병풍)" kind="서고" id="15220" />
+	  <item name="특이한 문어의 지도" option="~" price="생태 조사 13, 생물학 13 → (플랩잭 문어)" kind="서고" id="795334" />
+	  <item name="해변에 피는 꽃 지도" option="~" price="생태 조사 4, 생물학 4 → (히메하마나데시코)" kind="서고" id="15205" />
+	  <item name="흰 바닷새 지도" option="~" price="생태 조사 3, 생물학 3 → (괭이갈매기)" kind="서고" id="15212" />
+	</group>
+  </cityinfo>
+  <cityinfo name="한양">
+	<group name="[서고 지도]">
+	  <item name="검붉은 곤충 지도" option="~" price="생태 조사 6, 생물학 6 → 포항 서쪽 (모자주홍하늘소)" kind="서고" id="15199" />
+	  <item name="고문서 지도" option="~" price="탐색 4, 고고학 4, 자물쇠 따기 4 → 포항 서쪽 (신라 목패)" kind="서고" id="15202" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 8, 생물학 8 → 록키 지방 (가시투성이 벌레의 돌)" kind="서고" id="1853380" />
+	  <item name="길쭉한 물고기의 지도" option="~" price="생태 조사 14, 생물학 14 → (뱀장어)" kind="서고" id="795333" />
+	  <item name="노란색 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 조선 반도 서쪽 해안 (개나리)" kind="서고" id="15196" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (제주해류)" kind="서고" id="15190" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 10, 지리학 10 → (후안 페르난데스 제도)" kind="서고" id="2546088" />
+	  <item name="단아한 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 일본 열도 서쪽 해안 (아스틸베)" kind="서고" id="2601845" />
+	  <item name="대형 물고기 지도" option="~" price="생태 조사 6, 생물학 6 → (가물치)" kind="서고" id="15195" />
+	  <item name="밀림에 있는 석구의 지도" option="~" price="인식 8, 고고학 8 → 남미 북서해안 (디퀴스의 석구)" kind="서고" id="2546167" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 2, 천문학 2 → (베가)" kind="서고" id="244322" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 2, 천문학 2 → (알타이르)" kind="서고" id="244057" />
+	  <item name="보라색 꽃 지도" option="~" price="생태 조사 5, 생물학 5 → 조선 반도 서쪽 해안 (진달래)" kind="서고" id="15193" />
+	  <item name="부서진 사원의 지도" option="~" price="인식 10, 종교학 10 → (엘레판타 사원)" kind="서고" id="2546327" />
+	  <item name="사대부의 기록" option="~" price="인식 10, 고고학 10 → (동파적벽)" kind="서고" id="2015678" />
+	  <item name="산에 사는 물고기 지도" option="~" price="생태 조사 4, 생물학 4 → (미유기)" kind="서고" id="15197" />
+	  <item name="성직자의 문서" option="~" price="탐색 11, 자물쇠 따기 11 → 발트해 남동쪽" kind="서고" id="1137134" />
+	  <item name="세로 줄무늬 물고기 지도" option="~" price="생태 조사 5, 생물학 5 → (참종개)" kind="서고" id="15194" />
+	  <item name="이상한 물고기의 지도" option="~" price="생태 조사 8, 생물학 8 → (레드립 배트피쉬)" kind="서고" id="1017715" />
+	  <item name="인도 제기의 지도" option="~" price="탐색 7, 종교학 7, 자물쇠 따기 7 → 인도 서쪽 해안 (찬드라의 가면)" kind="서고" id="2282714" />
+	  <item name="작은 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 포항 서쪽 (백양꽃)" kind="서고" id="15191" />
+	  <item name="작은 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 포항 서쪽 (금강제비꽃)" kind="서고" id="15192" />
+	  <item name="진귀한 곤충 지도" option="~" price="생태 조사 5, 생물학 5 → 포항 서쪽 (장수하늘소)" kind="서고" id="15198" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (돛자리의 꽃 모양 성운)" kind="서고" id="1129998" />
+	  <item name="하와이 새 지도" option="~" price="생태 조사 4, 생물학 4 → (하와이기러기)" kind="서고" id="1129646" />
+	</group>
+  </cityinfo>
+  <cityinfo name="항주">
+	<group name="[서고 지도]">
+	  <item name="거대한 펭귄뼈의 지도" option="~" price="탐색 5, 생물학 5 → 콜로라도 고원 (거대한 펭귄의 뼈)" kind="서고" id="1268995" />
+	  <item name="고대 도구의 지도" option="~" price="탐색 6, 고고학 6 → 운대산 저택 (혼천의)" kind="서고" id="15271" />
+	  <item name="고대 분묘의 지도" option="~" price="탐색 12, 고고학 12 → 황하 하류 (장신궁등)" kind="서고" id="2072547" />
+	  <item name="고대 서간 지도" option="~" price="탐색 5, 보물 감정 5 → 중경 저택 (중추첩)" kind="서고" id="15275" />
+	  <item name="고대 서간 지도" option="~" price="탐색 6, 보물 감정 6 → 중국 남동쪽 해안 (신농본초경)" kind="서고" id="15267" />
+	  <item name="고대 인도 유물의 지도" option="~" price="탐색 8, 고고학 8 → 신드 지방 (칼리반간의 인장)" kind="서고" id="2196303" />
+	  <item name="귀중한 서류 지도" option="~" price="탐색 8, 보물 감정 8, 자물쇠 따기 8 → 황하 하류 (영락대전)" kind="서고" id="15265" />
+	  <item name="그늘에 피는 꽃의 지도" option="~" price="생태 조사 3, 생물학 3 → 운대산 서쪽 (베고니아)" kind="서고" id="15268" />
+	  <item name="기분 나쁜 물고기의 지도" option="~" price="생태 조사 6, 생물학 6 → 아미산 동쪽 (개소겡)" kind="서고" id="15287" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 9, 지리학 9 → (하이암스 비치)" kind="서고" id="1129991" />
+	  <item name="동남아 악기 지도" option="~" price="탐색 6, 보물 감정 6, 자물쇠 따기 6 → 자바섬 북해안 (간반)" kind="서고" id="1129996" />
+	  <item name="물고기뼈 지도" option="~" price="탐색 5, 생물학 5 → 황하 하류 (눈이 움푹 팬 물고기 뼈)" kind="서고" id="15274" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 2, 천문학 2 → (베가)" kind="서고" id="244322" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 2, 천문학 2 → (알타이르)" kind="서고" id="244057" />
+	  <item name="벼랑에 세운 사원의 지도" option="~" price="인식 9, 종교학 9 → 황하 하류 (현공사)" kind="서고" id="2655907" />
+	  <item name="빨갛고 노란 꽃 지도" option="~" price="생태 조사 4, 생물학 4 → 중경 남서쪽 (문관과)" kind="서고" id="15273" />
+	  <item name="성직자의 문서" option="~" price="탐색 12, 자물쇠 따기 12 → 하바나 동쪽" kind="서고" id="1137095" />
+	  <item name="원형 악기 지도" option="~" price="탐색 4, 보물 감정 4, 자물쇠 따기 4 → 중경 남서쪽 (완)" kind="서고" id="15266" />
+	  <item name="이상한 도마뱀뼈의 지도" option="~" price="탐색 11, 생물학 11 → 북미 대륙 동쪽 연안 (머리가 평평한 도마뱀의 뼈)" kind="서고" id="2655909" />
+	  <item name="작은 거북이 지도" option="~" price="생태 조사 5, 생물학 5 → 중경 남서쪽 (말라얀납작등거북)" kind="서고" id="15270" />
+	  <item name="작은 꽃의 지도" option="~" price="생태 조사 5, 생물학 5 → 중경 남서쪽 (부들레야)" kind="서고" id="15272" />
+	  <item name="특이한 문어의 지도" option="~" price="생태 조사 13, 생물학 13 → (플랩잭 문어)" kind="서고" id="795334" />
+	  <item name="황금 고양이의 지도" option="~" price="생태 조사 6, 생물학 6 → 말라카 북서쪽 (아시아 황금고양이)" kind="서고" id="2282751" />
+	  <item name="흰 꽃의 지도" option="~" price="생태 조사 4, 생물학 4 → 중국 남동쪽 해안 (회화나무)" kind="서고" id="15269" />
+	</group>
+  </cityinfo>
+  <cityinfo name="안평">
+	<group name="[서고 지도]">
+	  <item name="거대한 거북이뼈의 지도" option="~" price="탐색 10, 생물학 10 → 록키 지방 (거대한 거북이의 뼈)" kind="서고" id="1853823" />
+	  <item name="검은 나비 지도" option="~" price="생태 조사 6, 생물학 6 → 단수이 남동쪽 (남방제비나비)" kind="서고" id="15256" />
+	  <item name="경기용 도구의 지도" option="~" price="탐색 10, 보물 감정 10, 자물쇠 따기 10 → 록키 지방 (쿠 스틱)" kind="서고" id="1269757" />
+	  <item name="금색 새 지도" option="~" price="생태 조사 4, 생물학 4 → 대만 남동쪽 해안 (흰눈썹지빠귀)" kind="서고" id="15252" />
+	  <item name="기묘한 두개골의 지도" option="~" price="탐색 5, 고고학 5 → 대만 남동쪽 해안 (좌진인의 두골)" kind="서고" id="15251" />
+	  <item name="기분 나쁜 물고기의 지도" option="~" price="생태 조사 6, 생물학 6 → 단수이 남동쪽 (가물치)" kind="서고" id="15255" />
+	  <item name="길쭉한 물고기의 지도" option="~" price="생태 조사 14, 생물학 14 → (뱀장어)" kind="서고" id="795333" />
+	  <item name="꼬리가 긴 원숭이 지도" option="~" price="생태 조사 4, 생물학 4 → 대만 남동쪽 해안 (대만원숭이)" kind="서고" id="15249" />
+	  <item name="남미 식물의 지도" option="~" price="생태 조사 9, 생물학 9 → 남미 남동쪽 해안 (미모사)" kind="서고" id="2072537" />
+	  <item name="노란색 거북이 지도" option="~" price="생태 조사 6, 생물학 6 → 대만 남동쪽 해안 (중국상자거북)" kind="서고" id="15253" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 8, 지리학 8 → (헤클라 산)" kind="서고" id="795341" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (석우산)" kind="서고" id="15257" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 8, 지리학 8 → (푸날루우 블랙샌드 비치)" kind="서고" id="1129981" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 2, 천문학 2 → (베가)" kind="서고" id="244322" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 2, 천문학 2 → (알타이르)" kind="서고" id="244057" />
+	  <item name="산 정상 유적의 지도" option="~" price="인식 12, 종교학 12 → (몬테 알반 유적)" kind="서고" id="2546226" />
+	  <item name="성직자의 문서" option="~" price="탐색 13, 자물쇠 따기 13 → 발트해 남동쪽" kind="서고" id="1136422" />
+	  <item name="식물 서식지도" option="~" price="생태 조사 3, 생물학 3 → 대만 남동쪽 해안 (뿔남천)" kind="서고" id="15250" />
+	  <item name="아치 형태 다리의 지도" option="~" price="인식 8, 고고학 8 → 페르시아만 북쪽 해안 (알라베르디 한 다리)" kind="서고" id="2546061" />
+	  <item name="작은 맹금류의 지도" option="~" price="생태 조사 5, 생물학 5 → 북미 대륙 동쪽 연안 (애기금눈올빼미)" kind="서고" id="1910551" />
+	  <item name="즐거워 보이는 비석의 지도" option="~" price="탐색 8, 종교학 8 → 남미 북서해안 (춤추는 사람의 비석)" kind="서고" id="2546206" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (돛자리)" kind="서고" id="1018187" />
+	  <item name="피리 같은 악기 지도" option="~" price="탐색 4, 보물 감정 4 → 대만 남동쪽 해안 (구황금)" kind="서고" id="15244" />
+	  <item name="회색 쥐 지도" option="~" price="생태 조사 3, 생물학 3 → 단수이 남동쪽 (사향쥐)" kind="서고" id="15248" />
+	</group>
+  </cityinfo>
+  <cityinfo name="상트 페테르부르크">
+	<group name="[서고 지도]">
+	  <item name="거대한 바다짐승의 지도" option="~" price="생태 조사 10, 생물학 10 → (스텔라 바다소)" kind="서고" id="308975" />
+	  <item name="검은 악어의 지도" option="~" price="생태 조사 8, 생물학 8 → 파라과이 강 상류 (검정카이만)" kind="서고" id="946334" />
+	  <item name="고대 파이프의 지도" option="~" price="탐색 5, 고고학 5 → 북미 대륙 동쪽 연안 (아데나의 파이프)" kind="서고" id="15334" />
+	  <item name="교회 제기의 지도" option="~" price="탐색 5, 미술 5, 자물쇠 따기 5 → 보르도 교회 (상아의 성궤)" kind="서고" id="14702" />
+	  <item name="교회 종교화의 지도" option="~" price="탐색 3, 미술 3 → 제노바 교회 (성모의 제관)" kind="서고" id="14698" />
+	  <item name="그리스 신상의 지도" option="~" price="탐색 2, 종교학 2 → 간디아 서쪽 (헤파이스토스상)" kind="서고" id="14651" />
+	  <item name="그리스 여신상의 지도" option="~" price="탐색 2, 종교학 2 → 올림피아 지방 (헤스티아상)" kind="서고" id="14652" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 12, 지리학 12 → (챠시코츠 곶)" kind="서고" id="2017705" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 8, 지리학 8 → (키클라데스 제도)" kind="서고" id="507150" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (머지 강)" kind="서고" id="1017186" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 11, 지리학 11 → (데 노로냐 제도)" kind="서고" id="795687" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → (노르카프 곶)" kind="서고" id="64056" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → (에트나 산)" kind="서고" id="874635" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 10, 지리학 10 → 바이칼 호 주변 (바이칼 호)" kind="서고" id="95984" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → (마르티니크섬)" kind="서고" id="188070" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (카프리 섬)" kind="서고" id="1371157" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 3, 지리학 3 → (자메이카 해협)" kind="서고" id="61776" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (추크치 반도)" kind="서고" id="64131" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 8, 지리학 8 → 황하 하류 (몽골 고원)" kind="서고" id="64082" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 8, 지리학 8 → 황하 하류 (알타이 산맥)" kind="서고" id="97238" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 5, 지리학 5 → 흑해 동쪽 해안 (볼가 강)" kind="서고" id="1371205" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 11, 지리학 11 → (피오피오타히)" kind="서고" id="2361269" />
+	  <item name="대상의 기록" option="~" price="탐색 5, 자물쇠 따기 5 → 베이루트 북쪽" kind="서고" id="14847" />
+	  <item name="대형 범의 지도" option="~" price="생태 조사 6, 생물학 6 → 유프라테스 강 상류 (페르시아 표범)" kind="서고" id="374956" />
+	  <item name="대형 사슴의 지도" option="~" price="생태 조사 2, 생물학 2 → 파라과이 강 상류 (미국늪사슴)" kind="서고" id="946332" />
+	  <item name="동그란 물범 지도" option="~" price="생태 조사 5, 생물학 5 → (고리무늬물범)" kind="서고" id="95792" />
+	  <item name="로마의 역사서 지도" option="~" price="탐색 10, 자물쇠 따기 10, 고고학 10 → 이스탄불 서고 (로마 건국사)" kind="서고" id="62246" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 6, 종교학 6, 자물쇠 따기 6 → 유카탄반도 내륙 (쿠크르칸상)" kind="서고" id="14966" />
+	  <item name="무지개색 벽돌의 지도" option="~" price="탐색 5, 고고학 5 → 홍해 동쪽 해안 (무지개색 벽돌)" kind="서고" id="14642" />
+	  <item name="미술품 납품기록" option="~" price="탐색 2, 자물쇠 따기 2 → 제노바 교회" kind="서고" id="14859" />
+	  <item name="미술품 납품기록" option="~" price="탐색 1, 자물쇠 따기 1 → 함부르크 교회" kind="서고" id="14796" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 3, 천문학 3 → (알비레오)" kind="서고" id="374960" />
+	  <item name="북극의 맹수 지도" option="~" price="생태 조사 6, 생물학 6 → (아무르표범)" kind="서고" id="64590" />
+	  <item name="사원지도 조각" option="~" price="탐색 6, 자물쇠 따기 6 → 나일강 중부" kind="서고" id="14924" />
+	  <item name="사원지도 조각" option="~" price="탐색 8, 자물쇠 따기 8 → 아프리카 기니 만 북쪽" kind="서고" id="14885" />
+	  <item name="석상의 지도" option="~" price="탐색 5, 종교학 5 → 흑해 북서쪽 해안 (쿠만인의 석상)" kind="서고" id="1371150" />
+	  <item name="선명한 빛깔의 새우 지도" option="~" price="생태 조사 6, 생물학 6 → (예쁜이줄무늬꼬마새우)" kind="서고" id="95825" />
+	  <item name="성직자의 문서" option="~" price="탐색 13, 자물쇠 따기 13 → 크레타섬 내륙" kind="서고" id="1137283" />
+	  <item name="성직자의 문서" option="~" price="탐색 3, 자물쇠 따기 3 → 낭트 남쪽" kind="서고" id="14839" />
+	  <item name="성직자의 문서" option="~" price="탐색 3, 종교학 3 → 살로니카 교회 (파나기아)" kind="서고" id="1911368" />
+	  <item name="성직자의 문서" option="~" price="탐색 1, 자물쇠 따기 1 → 아테네 서쪽" kind="서고" id="14835" />
+	  <item name="슬라브 지방의 목상 지도" option="~" price="탐색 7, 종교학 7, 자물쇠 따기 7 → 발트해 남동쪽 (벨레스의 목상)" kind="서고" id="63999" />
+	  <item name="슬라브 지방의 석상 지도" option="~" price="탐색 7, 종교학 7, 자물쇠 따기 7 → 발트해 남동쪽 (스바로그의 부조)" kind="서고" id="63546" />
+	  <item name="신기한 사슴 지도" option="~" price="생태 조사 10, 생물학 10 → (미크로메리쿠스)" kind="서고" id="96872" />
+	  <item name="어느 도시의 화폐 지도" option="~" price="탐색 5, 보물 감정 5, 자물쇠 따기 5 → 포트 로얄 주점 (포트 로얄의 지폐)" kind="서고" id="188710" />
+	  <item name="열매를 맺는 나무의 지도" option="~" price="생태 조사 6, 생물학 6 → 아프리카 서쪽 (시어 나무)" kind="서고" id="707812" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (큰곰자리의 둥근 성운)" kind="서고" id="243472" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 9, 천문학 9 → (물동이 유성우)" kind="서고" id="1371203" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 9, 천문학 9 → (여우자리의 아령 모양 성운)" kind="서고" id="504515" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (방패자리)" kind="서고" id="795659" />
+	  <item name="카리브의 광석 지도" option="~" price="탐색 8, 보물 감정 8, 자물쇠 따기 8 → 포트 로얄 저택 (카리브의 풍경)" kind="서고" id="64009" />
+	  <item name="코가 긴 동물의 지도" option="~" price="생태 조사 6, 생물학 6 → 산토도밍고 서쪽 (솔레노돈)" kind="서고" id="61774" />
+	  <item name="특이한 새 지도" option="~" price="생태 조사 7, 생물학 7 → 잠베지 강 중류 (장다리황새)" kind="서고" id="705416" />
+	  <item name="특이한 새 지도" option="~" price="생태 조사 6, 생물학 6 → (메가네우)" kind="서고" id="1371153" />
+	  <item name="학생의 관측기록" option="~" price="인식 1, 천문학 1 → (여름의 대삼각형)" kind="서고" id="240966" />
+	  <item name="항해사의 관측 기록" option="~" price="인식 9, 천문학 9 → (카멜레온 자리)" kind="서고" id="1957496" />
+	  <item name="흰 새의 지도" option="~" price="생태 조사 7, 생물학 7 → (백송고리)" kind="서고" id="1371155" />
+	</group>
+  </cityinfo>
+  <cityinfo name="샌프란시스코">
+	<group name="[서고 지도]">
+	  <item name="강에 사는 상어의 지도" option="~" price="생태 조사 15, 생물학 15 → (철갑 상어)" kind="서고" id="2072527" />
+	  <item name="거목의 지도" option="~" price="생태 조사 7, 생물학 7 → 북미 대륙 서해안 (세쿼이아)" kind="서고" id="307531" />
+	  <item name="검은 머리 새의 지도" option="~" price="생태 조사 4, 생물학 4 → 파라과이 강 상류 (자비루)" kind="서고" id="946273" />
+	  <item name="귀족 의상의 지도" option="~" price="탐색 12, 자물쇠 따기 12 → 지아딘 북서쪽" kind="서고" id="15057" />
+	  <item name="기괴한 잎을 가진 식물의 지도" option="~" price="생태 조사 5, 생물학 5 → 멕시코만 남서쪽 해안 (봉래초)" kind="서고" id="2656359" />
+	  <item name="기묘한 돌의 지도" option="~" price="탐색 8, 생물학 8 → 타코마 근교 (긴 볏이 달린 드래곤의 뼈)" kind="서고" id="241378" />
+	  <item name="나무에 오르는 개의 지도" option="~" price="생태 조사 8, 생물학 8 → 멕시코만 남서쪽 해안 (회색여우)" kind="서고" id="2656131" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (배핀 만)" kind="서고" id="241767" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → 남 지중해 아프리카 북쪽 해안 (아루세이의 게루타)" kind="서고" id="1436930" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (마르산맥)" kind="서고" id="15032" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → 메리다 남서쪽 (세노테)" kind="서고" id="1018055" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → 모로코 서쪽 해안 (토도라 계곡)" kind="서고" id="1436934" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 11, 지리학 11 → (데 노로냐 제도)" kind="서고" id="795687" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 8, 지리학 8 → (크레타섬)" kind="서고" id="507154" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 9, 지리학 9 → 유프라테스 강 상류 (메소포타미아 습지)" kind="서고" id="375829" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 6, 지리학 6 → (캘리포니아 반도)" kind="서고" id="307101" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → 코피아포 북서쪽 (달의 계곡)" kind="서고" id="15140" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 9, 지리학 9 → 콜로라도 고원 (밸런스드 락)" kind="서고" id="241769" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → 록키 지방 (앨버트 산)" kind="서고" id="1269466" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 7, 지리학 7 → 타코마 근교 (모레인 호수)" kind="서고" id="241385" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 8, 지리학 8 → (레드베이)" kind="서고" id="1268569" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 9, 지리학 9 → (알류샨 열도)" kind="서고" id="307748" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 2, 지리학 2 → (킬라우에 화산)" kind="서고" id="307095" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 4, 지리학 4 → (마우나 케아)" kind="서고" id="307180" />
+	  <item name="다 쓰여지지 않은 지도" option="~" price="인식 10, 지리학 10 → 왕가누이 서쪽 (마웅가누이 산)" kind="서고" id="2361807" />
+	  <item name="메소아메리카 제기의 지도" option="~" price="탐색 8, 종교학 8, 자물쇠 따기 8 → 베라크루스 남쪽 (모자이크 원반)" kind="서고" id="15034" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 5, 고고학 5, 자물쇠 따기 5 → 남미 북동쪽 해안 (점토세공의 조각상)" kind="서고" id="15029" />
+	  <item name="메소아메리카 조각상의 지도" option="~" price="탐색 7, 종교학 7, 자물쇠 따기 7 → 멕시코만 남서쪽 해안 (우이칠로포치틀리상)" kind="서고" id="14983" />
+	  <item name="메소아메리카 토기의 지도" option="~" price="탐색 6, 고고학 6, 자물쇠 따기 6 → 멕시코만 남서쪽 해안 (채색된 토기)" kind="서고" id="15031" />
+	  <item name="발광하는 곤충의 지도" option="~" price="생태 조사 6, 생물학 6 → 파라과이 강 상류 (방아벌레)" kind="서고" id="946267" />
+	  <item name="밝은 별의 관측 기록" option="~" price="인식 6, 천문학 6 → (에라키스)" kind="서고" id="440140" />
+	  <item name="범고래의 지도" option="~" price="생태 조사 6, 생물학 6 → (귀신고래)" kind="서고" id="241351" />
+	  <item name="별도서의 지도" option="~" price="탐색 8, 보물 감정 8, 자물쇠 따기 8 → 프랑크 프루트 저택 (우라노메트리아)" kind="서고" id="1371810" />
+	  <item name="보물지도" option="~" price="탐색 12, 자물쇠 따기 12 → 남미 북해안 고지" kind="서고" id="1130445" />
+	  <item name="보물지도" option="~" price="탐색 12, 자물쇠 따기 12 → 자바섬 북해안" kind="서고" id="1130452" />
+	  <item name="사막에 사는 고양이의 지도" option="~" price="생태 조사 6, 생물학 6 → 남 지중해 아프리카 북쪽 해안 (모래 고양이)" kind="서고" id="1436477" />
+	  <item name="선 무늬 물고기의 지도" option="~" price="생태 조사 3, 생물학 3 → (펜슬 피쉬)" kind="서고" id="2601457" />
+	  <item name="소형 고래의 지도" option="~" price="생태 조사 4, 생물학 4 → (밍크 고래)" kind="서고" id="241312" />
+	  <item name="여투사 의상의 지도" option="~" price="탐색 13, 자물쇠 따기 13 → 지아딘 북서쪽" kind="서고" id="15038" />
+	  <item name="연안 물개의 지도" option="~" price="생태 조사 5, 생물학 5 → (잔 점박이 물범)" kind="서고" id="241335" />
+	  <item name="오세아니아의 신상의 지도" option="~" price="탐색 8, 종교학 8 → (카날로아 상)" kind="서고" id="307097" />
+	  <item name="원주민 장신구의 지도" option="~" price="탐색 7, 보물 감정 7, 자물쇠 따기 7 → 북미 대륙 서해안 (터키석 장신구)" kind="서고" id="241975" />
+	  <item name="이상한 도마뱀뼈의 지도" option="~" price="탐색 7, 생물학 7 → 아프리카 북쪽 해안 (척추가 위로 뻗은 도마뱀의 뼈)" kind="서고" id="1436822" />
+	  <item name="이상한 물고기의 지도" option="~" price="생태 조사 6, 생물학 6 → (목탁 수구리)" kind="서고" id="1269047" />
+	  <item name="인더스 문명 석상의 지도" option="~" price="탐색 11, 고고학 11 → (모헨조다로상)" kind="서고" id="2545908" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 4, 천문학 4 → (화로 자리)" kind="서고" id="1269065" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 6, 천문학 6 → (처녀자리의 나선 성운)" kind="서고" id="504446" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 9, 천문학 9 → (사냥개 자리의 부자성운)" kind="서고" id="244128" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 8, 천문학 8 → (오리온 자리의 말머리 모양 성운)" kind="서고" id="243486" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 7, 천문학 7 → (세레스)" kind="서고" id="1371628" />
+	  <item name="천문학자의 관측기록" option="~" price="인식 10, 천문학 10 → (뱀주인자리의 새 모양의 성운)" kind="서고" id="504502" />
+	  <item name="파랑새의 지도" option="~" price="생태 조사 4, 생물학 4 → 타코마 근교 (스텔러어치)" kind="서고" id="2281725" />
+	  <item name="흰 새의 지도" option="~" price="생태 조사 2, 생물학 2 → 파라과이 강 상류 (흰딱따구리)" kind="서고" id="946279" />
+	</group>
+  </cityinfo>
+</cityinfo_root>

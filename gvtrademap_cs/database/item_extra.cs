@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Xml;
 
 /*-------------------------------------------------------------------------
 
@@ -32,25 +33,30 @@ namespace gvtrademap_cs
 		 읽기
 		 파일이 없으면 덧붙임 정보 없이 쓴다
 		---------------------------------------------------------------------------*/
-		static public void Load(string fname)
+		static public void Load(string[] fnames)
 		{
 			m_by_id.Clear();
 			m_by_name.Clear();
 			m_short.Clear();
-			try{
-				if(!File.Exists(fname))	return;
-				foreach(string line in File.ReadAllLines(fname, Encoding.UTF8)){
-					if(line.StartsWith("//"))	continue;
-					string[]	tmp	= line.Split('\t');
-					if(tmp.Length < 3)			continue;
-					string		str	= tmp[2].Replace("|", "\n");
-					int			id;
-					if(int.TryParse(tmp[0], out id) && !m_by_id.ContainsKey(id))	m_by_id.Add(id, str);
-					if(!m_by_name.ContainsKey(tmp[1]))								m_by_name.Add(tmp[1], str);
-					if((tmp.Length >= 4) && (tmp[3] != "") && !m_short.ContainsKey(tmp[1]))	m_short.Add(tmp[1], tmp[3].Split(';'));
+			foreach(string fname in fnames){
+				try{
+					if(!File.Exists(fname))	continue;
+					// <extras><item id="번호" name="이름" short="a;b">글</item></extras>
+					XmlDocument	doc	= new XmlDocument();
+					doc.Load(fname);
+					foreach(XmlNode n in doc.DocumentElement.ChildNodes){
+						if(n.Name != "item")	continue;
+						string	name	= Utility.Useful.XmlGetAttribute(n, "name", "");
+						string	str		= n.InnerText.Replace("\r", "");
+						string	sh		= Utility.Useful.XmlGetAttribute(n, "short", "");
+						int		id;
+						if(int.TryParse(Utility.Useful.XmlGetAttribute(n, "id", ""), out id) && !m_by_id.ContainsKey(id))	m_by_id.Add(id, str);
+						if(!m_by_name.ContainsKey(name))							m_by_name.Add(name, str);
+						if((sh != "") && !m_short.ContainsKey(name))				m_short.Add(name, sh.Split(';'));
+					}
+				}catch(Exception ex){
+					Console.WriteLine(ex.ToString());
 				}
-			}catch(Exception ex){
-				Console.WriteLine(ex.ToString());
 			}
 		}
 

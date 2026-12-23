@@ -33,17 +33,19 @@ namespace gvtrademap_cs
 		{
 			m_path = path;
 			try {
-				string index = Path.Combine(path, "index.txt");
+				string index = Path.Combine(path, "index.xml");
 				if (!File.Exists(index)) return;
-				foreach (string line in File.ReadAllLines(index, Encoding.UTF8)) {
-					if (line.StartsWith("//")) continue;
-					string[] s = line.Split('\t');
-					if (s.Length < 4) continue;
+				// <maps><map place="장소" title="제목" file="파일" source="지도 출처" /></maps>
+				System.Xml.XmlDocument doc = new System.Xml.XmlDocument();
+				doc.Load(index);
+				foreach (System.Xml.XmlNode n in doc.DocumentElement.ChildNodes) {
+					if (n.Name != "map") continue;
 					map m = new map();
-					m.place = s[0];
-					m.title = s[1];
-					m.file_name = s[2];
-					m.source = s[3];
+					m.place = Utility.Useful.XmlGetAttribute(n, "place", "");
+					m.title = Utility.Useful.XmlGetAttribute(n, "title", "");
+					m.file_name = Utility.Useful.XmlGetAttribute(n, "file", "");
+					m.source = Utility.Useful.XmlGetAttribute(n, "source", "");
+					if (m.file_name == "") continue;
 					// 그림이 없는 줄은 버린다
 					if (!File.Exists(Path.Combine(path, m.file_name))) continue;
 					List<map> list;

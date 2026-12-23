@@ -71,7 +71,7 @@ def main():
                 blocked[y][x] = True
     free = [[sea[y][x] and not line[y][x] and not blocked[y][x] for x in range(w)] for y in range(h)]
 
-    xml = open(os.path.join(ROOT, 'gvtrademap_cs', 'database', 'worldinfos.xml'), encoding='utf-8-sig').read()
+    xml = open(os.path.join(ROOT, 'gvtrademap_cs', 'database', 'world', 'worldinfos.xml'), encoding='utf-8-sig').read()
     seas = dict((n, (int(x), int(y))) for n, x, y in
                 re.findall(r'<info name="([^"]+)"[^>]*info_type="Sea"[^>]*>\s*<position x="(-?\d+)" y="(-?\d+)" />', xml))
     res = [[False] * w for _ in range(h)]

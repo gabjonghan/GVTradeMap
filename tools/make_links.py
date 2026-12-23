@@ -20,8 +20,10 @@ worldinfos.xml 에 없는 이름은 건너뛰고 알려 준다. 대상(카라반
 import io, os, re, sqlite3, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WORLD = os.path.join(ROOT, "gvtrademap_cs", "database", "worldinfos.xml")
-OUT = os.path.join(ROOT, "gvtrademap_cs", "database", "place_links.txt")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dblayout
+WORLD = dblayout.WORLDINFOS
+OUT = dblayout.LINKS
 FIELD_TYPES = ("도시 외곽", "2차 필드")
 # 지도 그림에 점선으로 그려진 도시 사이의 길 가운데 dhoSQL 에 없는 것 (들어가는 곳, 장소)
 EXTRA = [("칼레", "파리"), ("런던", "옥스포드")]
@@ -62,11 +64,11 @@ def main():
             links.append((kind, entrance, name))
     links.sort(key=lambda l: (l[0], l[1], l[2]))
 
-    lines = ["// 장소 사이의 육로 연결. tools/make_links.py 가 dhoSQL 에서 만든다(손으로 고치지 말 것)",
-             "// 종류,들어가는 곳,장소    path = 걸어서 들어가는 곳(실선), road = 도시 사이의 육로(점선)"]
-    lines += [",".join(l) for l in links]
-    with open(OUT, "w", encoding="utf-8-sig", newline="") as f:
-        f.write("\r\n".join(lines) + "\r\n")
+    lines = [dblayout.HEAD, "<!-- 장소 사이의 육로 연결. tools/make_links.py 가 dhoSQL 에서 만든다(손으로 고치지 말 것) -->",
+             "<!-- type: path = 걸어서 들어가는 곳(실선, from 이 들어가는 곳), road = 도시 사이의 육로(점선) -->", "<links>"]
+    lines += ["  <link type=%s from=%s to=%s />" % tuple(dblayout.attr(x) for x in l) for l in links]
+    lines.append("</links>")
+    dblayout.write(OUT, lines)
     out.write("연결 %d 개 (path %d, road %d)\n" % (len(links), sum(l[0] == "path" for l in links), sum(l[0] == "road" for l in links)))
     for s in skipped:
         out.write("worldinfos.xml 에 없음: %s\n" % s)

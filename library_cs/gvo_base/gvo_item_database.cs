@@ -89,6 +89,11 @@ namespace gvo_base
 			base.Clear();
 			m_normalized_list	= new Dictionary<string, Data>();
 			try{
+				if(fname.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)){
+					load_xml(fname);
+					return;
+				}
+				// 옛 형식(item_db.txt)
 				using (StreamReader	sr	= new StreamReader(
 					fname, Encoding.GetEncoding("UTF-8"))) {
 
@@ -110,6 +115,30 @@ namespace gvo_base
 			}
 
 //			technic_cnv();
+		}
+
+		/*-------------------------------------------------------------------------
+		 items.xml 을 읽는다
+		 <items><item id="번호" status="등록|미등록" type="분류" name="이름">설명</item></items>
+		 옛 형식의 한 줄(ID,상태,분류,이름,설명. 설명의 줄바꿈은 쉼표)로 바꿔 같은 해석을 거친다
+		---------------------------------------------------------------------------*/
+		private void load_xml(string fname)
+		{
+			using(System.Xml.XmlReader r = System.Xml.XmlReader.Create(fname)){
+				while(r.Read()){
+					if((r.NodeType != System.Xml.XmlNodeType.Element) || (r.Name != "item"))	continue;
+					string	head	= (r.GetAttribute("id") ?? "0") + ",";
+					string	status	= r.GetAttribute("status") ?? "";
+					if(status != "")	head	+= status + ",";
+					head			+= (r.GetAttribute("type") ?? "") + "," + (r.GetAttribute("name") ?? "") + ",";
+					string	doc		= r.IsEmptyElement? "": r.ReadElementContentAsString();
+					Data	_data	= new Data();
+					if(_data.CreateFromString(head + doc.Replace("\r", "").Replace("\n", ","))){
+						base.Add(_data);
+						add_normalized(_data);
+					}
+				}
+			}
 		}
 
 		/*-------------------------------------------------------------------------

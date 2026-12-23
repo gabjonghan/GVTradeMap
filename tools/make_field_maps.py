@@ -10,17 +10,18 @@
   { "<번호>": { "t": 제목, "p": "field"|"dungeon", "m": [[그림 주소, 너비, 높이, 지도 출처], ...] }, ... }
 
 번호는 dhoSQL 의 field.id / dungeon.id 이고 조이의 페이지 번호다. --download 를 주면 아직 없는 그림을
-그림이 올라가 있는 곳(imgur)에서 받는다. 그림마다 페이지에 적힌 "지도 출처"를 index.txt 에 남기고 앱이 함께 보여 준다.
+그림이 올라가 있는 곳(imgur)에서 받는다. 그림마다 페이지에 적힌 "지도 출처"를 index.xml 에 남기고 앱이 함께 보여 준다.
 (그림은 제3자가 만든 것이다. 사용자 결정 2026-12: 받아서 출처를 표시한다.)
 
-index.txt: 장소<TAB>제목<TAB>파일<TAB>지도 출처
+index.xml: <map place title file source />
 던전·유적 내부는 입구를 거슬러 올라가 지도에 있는 장소에 붙인다(make_place_info.py 와 같다).
 """
 import io, json, os, re, sqlite3, sys, time, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-D = os.path.join(ROOT, "gvtrademap_cs", "database")
-OUT = os.path.join(D, "fieldmaps")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dblayout
+OUT = dblayout.FIELDMAPS
 HOSTS = ("i.imgur.com",)
 EXTS = (".jpg", ".jpeg", ".png", ".gif")
 MAGIC = {b"\xff\xd8\xff": ".jpg", b"\x89PNG": ".png", b"GIF8": ".gif"}
@@ -50,7 +51,7 @@ def main():
     out = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
     c = sqlite3.connect("file:%s?mode=ro" % args[0].replace("\\", "/"), uri=True)
     pages = load_pages(args[1])
-    xml = open(os.path.join(D, "worldinfos.xml"), encoding="utf-8-sig").read()
+    xml = open(dblayout.WORLDINFOS, encoding="utf-8-sig").read()
     world = [m.group(1) for m in re.finditer(r'<info name="([^"]+)" [^>]*info_type="(?!Sea)\w+"', xml)]
     in_world = set(world)
     fields = {}
@@ -81,6 +82,7 @@ def main():
 
     os.makedirs(OUT, exist_ok=True)
     lines, missing, nopage, got = [], [], [], 0
+    xml_lines = []
     for place, _, i, title in entries:
         page = pages.get(str(i))
         if page is None:
@@ -111,13 +113,16 @@ def main():
                 continue
             t = title if len(maps) == 1 else "%s (%d/%d)" % (title, k + 1, len(maps))
             lines.append("\t".join((place, t, fname, source.replace("\t", " "))))
+            xml_lines.append("  <map place=%s title=%s file=%s source=%s />" % tuple(dblayout.attr(x) for x in (place, t, fname, source)))
     head = ["// 필드·던전 지도 그림. tools/make_field_maps.py 가 만든다(손으로 고치지 말 것)",
             "// 그림: 대항해시대 조이(https://www.ssjoy.org/dho)의 필드·던전 페이지에 실린 것. 4열이 페이지에 적힌 지도 출처",
             "// 장소\t제목\t파일\t지도 출처"]
-    with open(os.path.join(OUT, "index.txt"), "w", encoding="utf-8-sig", newline="") as f:
-        f.write("\r\n".join(head + lines) + "\r\n")
+    dblayout.write(os.path.join(OUT, "index.xml"),
+                   [dblayout.HEAD, "<!-- 필드·던전 지도 그림. tools/make_field_maps.py 가 만든다(손으로 고치지 말 것) -->",
+                    "<!-- 그림: 대항해시대 조이(https://www.ssjoy.org/dho)의 필드·던전 페이지에 실린 것. source 가 페이지에 적힌 지도 출처 -->",
+                    "<maps>"] + xml_lines + ["</maps>"])
     used = set(l.split("\t")[2] for l in lines)
-    stale = [f for f in os.listdir(OUT) if f != "index.txt" and f not in used]
+    stale = [f for f in os.listdir(OUT) if f != "index.xml" and f not in used]
     sources = {}
     for l in lines:
         s = l.split("\t")[3] or "(표시 없음)"

@@ -77,7 +77,7 @@ namespace gvtrademap_cs {
 
 			// 아이템DB
 			m_item_database = new ItemDatabaseCustom(def.ITEMDB_FULLNAME);
-			item_extra.Load(def.ITEM_EXTRA_FULLNAME);
+			item_extra.Load(def.ITEM_EXTRA_FULLNAMES);
 
 			// 선박 재료
 			m_ship_parts_database = new ShipPartsDataBase(def.SHIP_PARTS_FULLNAME);
@@ -93,7 +93,7 @@ namespace gvtrademap_cs {
 			m_web_icons = new WebIcons(lib);
 			// 메모아이콘
 			m_map_mark = new map_mark(lib, def.MEMO_ICONS_FULLFNAME);
-			m_game_info = new game_info(lib, def.GAME_INFO_PATH, def.GAME_INFO_SETTING_FULLFNAME);
+			m_game_info = new game_info(lib, def.GAME_INFO_PATHS, def.GAME_INFO_SETTING_FULLFNAME);
 			m_game_info.World = m_world_info;
 			m_field_maps = new field_maps(def.FIELD_MAPS_PATH);
 			// 항로공유

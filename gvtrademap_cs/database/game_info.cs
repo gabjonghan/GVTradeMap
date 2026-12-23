@@ -20,6 +20,7 @@ using System.Drawing;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml;
 
 
 using directx;
@@ -171,6 +172,49 @@ namespace gvtrademap_cs
 			/*-------------------------------------------------------------------------
 			 읽기
 			---------------------------------------------------------------------------*/
+			/*-------------------------------------------------------------------------
+			 xml 을 읽는다. 뿌리가 <gameinfo> 가 아니면 null(같은 폴더에 다른 자료도 있다)
+			 <gameinfo name="분류"><text>설명</text><group name="구역"><point name="이름" x="" y="" /></group></gameinfo>
+			 x, y 가 없는 point 는 자리를 모르는 항목
+			---------------------------------------------------------------------------*/
+			static public category LoadXml(string fname)
+			{
+				// 뿌리 요소만 먼저 본다(큰 파일을 통째로 읽지 않게)
+				using(XmlReader r = XmlReader.Create(fname)){
+					r.MoveToContent();
+					if(r.Name != "gameinfo")	return null;
+				}
+				XmlDocument	doc	= new XmlDocument();
+				doc.Load(fname);
+				XmlNode		root	= doc.DocumentElement;
+				category	c	= new category();
+				c.name			= Useful.XmlGetAttribute(root, "name", Regex.Replace(Path.GetFileNameWithoutExtension(fname), @"^[0-9]+_", ""));
+				foreach(XmlNode g in root.ChildNodes){
+					if(g.Name == "text"){
+						c.text	= g.InnerText.Replace("\r", "").Trim();
+					}else if(g.Name == "group"){
+						string	group	= Useful.XmlGetAttribute(g, "name", "");
+						foreach(XmlNode n in g.ChildNodes){
+							if(n.Name != "point")	continue;
+							point	p	= new point();
+							p.name		= Useful.XmlGetAttribute(n, "name", "");
+							p.group		= group;
+							string	x	= Useful.XmlGetAttribute(n, "x", "");
+							string	y	= Useful.XmlGetAttribute(n, "y", "");
+							if((x == "") || (y == "")){
+								p.gpos		= new Point(-1, -1);
+								p.has_pos	= false;
+							}else{
+								p.gpos		= new Point(Useful.ToInt32(x, 0), Useful.ToInt32(y, 0));
+							}
+							c.points.Add(p);
+						}
+					}
+				}
+				return c;
+			}
+
+			// 옛 형식(.txt). 사용자가 database\gameinfo 에 넣은 파일을 읽는다
 			static public category Load(string fname)
 			{
 				category	c	= new category();
@@ -209,7 +253,7 @@ namespace gvtrademap_cs
 		}
 
 		private gvt_lib			m_lib;
-		private string			m_path;
+		private string[]		m_paths;
 		private string			m_setting_fname;
 		private List<category>	m_categories	= new List<category>();
 		private GvoWorldInfo	m_world;			// 아이콘이 그려진 자리를 묻는다
@@ -218,15 +262,16 @@ namespace gvtrademap_cs
 		public GvoWorldInfo World{			set{	m_world	= value;		}}
 
 		public List<category> categories{	get{	return m_categories;	}}
-		public string path{					get{	return m_path;			}}
+		// 사용자가 자료를 넣는 폴더(지도의 점). "자료 폴더" 단추가 연다
+		public string path{					get{	return m_paths[0];		}}
 
 		/*-------------------------------------------------------------------------
 
 		---------------------------------------------------------------------------*/
-		public game_info(gvt_lib lib, string path, string setting_fname)
+		public game_info(gvt_lib lib, string[] paths, string setting_fname)
 		{
 			m_lib			= lib;
-			m_path			= path;
+			m_paths			= paths;
 			m_setting_fname	= setting_fname;
 			load_done();
 			Reload();
@@ -339,12 +384,21 @@ namespace gvtrademap_cs
 
 			m_categories.Clear();
 			m_reload_count++;
-			if(!Directory.Exists(m_path))	return;
-			string[]	files	= Directory.GetFiles(m_path, "*.txt");
-			Array.Sort(files, StringComparer.Ordinal);
+			// 여러 폴더의 파일을 파일 이름(번호) 순으로 읽는다
+			List<string>	files	= new List<string>();
+			foreach(string path in m_paths){
+				if(!Directory.Exists(path))	continue;
+				files.AddRange(Directory.GetFiles(path, "*.xml"));
+				files.AddRange(Directory.GetFiles(path, "*.txt"));
+			}
+			files.Sort(delegate(string a, string b){
+				int	cmp	= String.CompareOrdinal(Path.GetFileName(a), Path.GetFileName(b));
+				return (cmp != 0)? cmp: String.CompareOrdinal(a, b);
+			});
 			foreach(string f in files){
 				try{
-					category	c	= category.Load(f);
+					category	c	= f.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)? category.LoadXml(f): category.Load(f);
+					if(c == null)	continue;
 					c.visible		= visible.Contains(c.name);
 					m_categories.Add(c);
 				}catch(Exception ex){
@@ -798,10 +852,14 @@ namespace gvtrademap_cs
 			try{
 				if(!File.Exists(def.SEA_REGIONS_FULLNAME) || !File.Exists(def.SEA_REGIONS_MAP_FULLNAME))	return;
 				string[]	names	= new string[256];
-				foreach(string line in File.ReadAllLines(def.SEA_REGIONS_FULLNAME, Encoding.UTF8)){
-					string[]	tmp	= line.Split('\t');
-					int			index;
-					if((tmp.Length >= 2) && int.TryParse(tmp[0], out index) && (index > 0) && (index < names.Length))	names[index]	= tmp[1];
+				// <seas><sea id="번호" name="이름" /></seas>
+				XmlDocument	doc	= new XmlDocument();
+				doc.Load(def.SEA_REGIONS_FULLNAME);
+				foreach(XmlNode n in doc.DocumentElement.ChildNodes){
+					int	index;
+					if((n.Name == "sea") && int.TryParse(Useful.XmlGetAttribute(n, "id", ""), out index) && (index > 0) && (index < names.Length)){
+						names[index]	= Useful.XmlGetAttribute(n, "name", "");
+					}
 				}
 				using(Bitmap bmp = new Bitmap(def.SEA_REGIONS_MAP_FULLNAME)){
 					int		w	= bmp.Width;

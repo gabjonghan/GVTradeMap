@@ -96,6 +96,28 @@ PR 병합과 GitHub 릴리스는 아직 승인되지 않았다.
 - "연결"은 도시 목록뿐 아니라 지도의 점(트레져 헌트, 보물지도 등)에서도 같은 이름을 찾고, 어디에도 없으면 상세 정보만 보이는 줄을 둔다.
 - 확인: 단위 테스트 63 통과, 장면 16 개 정상(기준 화면을 다시 찍었다), 이음매 정상, 배포본 zip 19.3 MB(상세 자료로 3.6 MB 늘었다). **관리 창은 `--show-linked <이름>` 인자로 띄워 화면으로 확인했다**(나무, 연결 목록, 상세 칸, 링크). 필터 메뉴와 실제 더블클릭·우클릭·체크는 마우스가 필요해 확인하지 못했다.
 
+### 2-12. 자료 파일을 계층 구조 + XML 로 정리 (2026-12-24, 사용자 결정)
+
+- `database/` 를 `world` `place` `discovery` `quest` `item` `ship` `guide` `manual` 폴더로 나누고, 텍스트 형식이던 것을 모두 XML 로 바꿨다(구조와 형식은 `CLAUDE.md` 의 "자리와 형식"). 기존 파일도 한 번에 옮겼다.
+
+| 옛 파일 | 새 자리 |
+|---|---|
+| `worldinfos.xml`, `domaininfo.xml`, `webicons.txt` | `world/` (이름 그대로) |
+| `place_links.txt`, `sea_regions.txt` | `world/links.xml`, `world/sea_regions.xml` |
+| `cityinfos.xml` | `place/city.xml` |
+| `placeinfos.xml` | `place/place.xml`(던전·보상), `discovery/library_maps.xml`(서고 지도), `quest/quest_list.xml`(퀘스트) |
+| `fieldmaps/` + `index.txt` | `place/fieldmaps/` + `index.xml` |
+| `gameinfo/*.txt` | 좌표가 있는 분류는 `discovery/NN_이름.xml`, 글만 있는 분류는 `guide/NN_이름.xml` |
+| `details.txt` | `quest/quest.xml`, `discovery/treasuremap.xml`, `discovery/discovery.xml` |
+| `item_db.txt`, `itemtype_db.xml` | `item/items.xml`, `item/itemtype.xml` |
+| `item_extra.txt` | `ship/ship.xml`, `item/recipebook.xml` |
+| `ShipParts.xml` | `ship/shipparts.xml` |
+| `extrainfos.xml` | `manual/extra.xml` |
+
+- 도구: 경로와 XML 쓰기를 `tools/dblayout.py` 에 모으고 생성 스크립트 7 개가 그것을 쓰게 했다.
+- 확인: 아이템 10,654 건을 XML 로 바꿨다가 다시 읽어 값이 같은 것을 확인. 단위 테스트 63 통과, **16 개 장면이 기준 화면과 완전히 같음**(엄격 비교), 관리 창의 상세 칸과 지도 창을 화면으로 확인, 배포본에 새 폴더의 파일이 모두 들어감. `import_dhosql.py` 는 쓰지 않는 방식(보고만)으로 돌아가는 것까지 확인했고 `--write` 는 돌리지 않았다.
+- 옛 설치 폴더와의 호환: 배포본은 폴더째 새로 받는 방식이라 따로 옮기지 않는다. 사용자가 `database\gameinfo` 에 넣어 둔 옛 `.txt` 자료와 옛 `item_db.txt` 형식은 계속 읽는다.
+
 ### 2-10. 그 밖
 
 - `docs/qa-checklist.md` 에 점·던전 정보·도시 창 머리말 확인 항목 추가.

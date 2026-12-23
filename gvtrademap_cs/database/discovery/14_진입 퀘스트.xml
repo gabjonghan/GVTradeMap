@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameinfo name="진입 퀘스트">
+  <text>그 장소에 들어가려면 먼저 끝내야 하는 퀘스트. 장소의 자리에 표시합니다.
+출처: dhoSQL(오프라인 조이) https://github.com/dhosql/dhoSQL</text>
+  <group name="솔즈베리 평원">
+    <point name="스톤헨지 조사" x="16206" y="2396" />
+  </group>
+  <group name="보인 계곡">
+    <point name="아일랜드의 유적" x="15983" y="2331" />
+  </group>
+  <group name="카르낙">
+    <point name="늘어서 있는 거석" x="16178" y="2810" />
+  </group>
+  <group name="캄파니아 지방">
+    <point name="묻혀있는 로마 유적" x="608" y="3042" />
+  </group>
+  <group name="마케도니아 지방">
+    <point name="못다 이룬 꿈" x="1005" y="2950" />
+  </group>
+  <group name="올림피아 지방">
+    <point name="제우스에게 바치는 제전" x="1022" y="3295" />
+  </group>
+  <group name="포키스 지방">
+    <point name="위엄있는 신탁" x="991" y="3169" />
+  </group>
+  <group name="크레타섬 내륙">
+    <point name="라비린토스의 전설" x="1275" y="3227" />
+  </group>
+  <group name="파포스">
+    <point name="미의 여신에게 바친 도시" x="1528" y="3230" />
+  </group>
+  <group name="비루사의 언덕">
+    <point name="포에니전쟁이 할퀸 자국" x="287" y="3432" />
+  </group>
+  <group name="렙티스마그나 유적">
+    <point name="고대 로마의 도시흔적" x="471" y="3624" />
+  </group>
+  <group name="히살리크 언덕">
+    <point name="트로이" x="1312" y="3155" />
+  </group>
+  <group name="비블로스">
+    <point name="보물의 요새" x="1788" y="3289" />
+  </group>
+  <group name="기자지방">
+    <point name="기자피라미드 조사" x="1309" y="3678" />
+  </group>
+  <group name="룩소르지방">
+    <point name="산 자의 도시" x="1538" y="3829" />
+  </group>
+  <group name="아스완 남부">
+    <point name="람세스 2세의 신전" x="1367" y="4034" />
+  </group>
+  <group name="아나트리아 고원">
+    <point name="기암의 종교 도시" x="1603" y="3111" />
+  </group>
+  <group name="코나라크 지방">
+    <point name="태양신을 모시는 사원" x="3819" y="4010" />
+  </group>
+  <group name="유카탄반도 내륙">
+    <point name="물이 없는 문명" x="12397" y="4051" />
+  </group>
+  <group name="마야 저지대">
+    <point name="별의 전쟁" x="12062" y="4133" />
+  </group>
+  <group name="짐바브웨 내륙">
+    <point name="위대한 돌의 집" x="1641" y="5354" />
+  </group>
+  <group name="이디오피아 북부">
+    <point name="프레스테 조안의 나라" x="1685" y="4301" />
+  </group>
+  <group name="쿠헤라흐마트">
+    <point name="고대 페르시아 대궁전" x="2396" y="3706" />
+  </group>
+  <group name="신드 지방">
+    <point name="고대 문명의 대도시" x="2827" y="3678" />
+  </group>
+  <group name="우르 지방">
+    <point name="고대 메소포타미아의 도시" x="2051" y="3637" />
+  </group>
+  <group name="탄자울지방">
+    <point name="시바에게 바쳐지는 사원" x="3572" y="4390" />
+  </group>
+  <group name="자바섬 오지">
+    <point name="잠들어 있는 유적" x="5056" y="5036" />
+  </group>
+  <group name="시엠레아브 근교">
+    <point name="영원한 미소" x="4752" y="4219" />
+  </group>
+  <group name="파간지방">
+    <point name="탑이 늘어서 있는 대지" x="4451" y="3969" />
+  </group>
+  <group name="라파누이 오지">
+    <point name="하와이키를 찾아서" x="11405" y="5610" />
+  </group>
+  <group name="울루루 주변">
+    <point name="사막 저 편의 성지" x="5829" y="6120" />
+  </group>
+  <group name="갈라파고스 섬 안쪽">
+    <point name="숲 속의 수수께끼" x="12096" y="4855" />
+  </group>
+  <group name="폰페이 섬 안쪽">
+    <point name="돌을 쌓아 만든 도시" x="7234" y="4437" />
+  </group>
+  <group name="코판 강 북쪽 해안">
+    <point name="도시 안쪽에 있었던 것" x="12205" y="4164" />
+  </group>
+  <group name="오우미">
+    <point name="패업의 잔광" x="6403" y="3326" />
+  </group>
+  <group name="단수이 강 서쪽">
+    <point name="중단된 의뢰" x="5672" y="3853" />
+  </group>
+  <group name="공주 북쪽">
+    <point name="백제의 수도가 있던 곳" x="5812" y="3254" />
+  </group>
+  <group name="아미산 동쪽">
+    <point name="화남의 대불" x="4680" y="3631" />
+  </group>
+  <group name="황토고원">
+    <point name="화북의 건축물 조사" x="5227" y="3189" />
+  </group>
+  <group name="빈란드 곶">
+    <point name="악몽을 깨우는 꿈" x="13248" y="2249" />
+  </group>
+</gameinfo>

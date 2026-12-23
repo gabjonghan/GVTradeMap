@@ -14,7 +14,8 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP = os.path.join(ROOT, 'gvtrademap_cs', 'map')
-DB = os.path.join(ROOT, 'gvtrademap_cs', 'database')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dblayout
 K = 21      # 이보다 길게 이어진 밝은 줄만 경계선으로 본다
 
 
@@ -53,7 +54,7 @@ def main():
     for i in range(N):
         free[i] = 1 if (sea[i] and not line[i]) else 0
 
-    xml = open(os.path.join(DB, 'worldinfos.xml'), encoding='utf-8-sig').read()
+    xml = open(dblayout.WORLDINFOS, encoding='utf-8-sig').read()
     seas = re.findall(r'<info name="([^"]+)"[^>]*info_type="Sea"[^>]*>\s*<position x="(-?\d+)" y="(-?\d+)" />', xml)
     if len(seas) > 254:
         raise SystemExit('해역이 너무 많습니다')
@@ -110,10 +111,9 @@ def main():
     full = Image.frombytes('L', (W, H), bytes(label))
     out = os.path.join(MAP, 'worldmap_sea_regions.png')
     full.resize((W // 2, H // 2), Image.NEAREST).save(out, optimize=True)
-    with open(os.path.join(DB, 'sea_regions.txt'), 'w', encoding='utf-8-sig', newline='') as f:
-        f.write('// 해역 번호와 이름. tools/make_sea_regions.py 가 만든다(손으로 고치지 말 것). 그림은 map/worldmap_sea_regions.png\r\n')
-        for k, (name, gx, gy) in enumerate(seas):
-            f.write('%d\t%s\r\n' % (k + 1, name))
+    dblayout.write(dblayout.SEA_REGIONS,
+                   [dblayout.HEAD, '<!-- 해역 번호와 이름. tools/make_sea_regions.py 가 만든다(손으로 고치지 말 것). 그림은 map/worldmap_sea_regions.png -->', '<seas>']
+                   + ['  <sea id="%d" name=%s />' % (k + 1, dblayout.attr(name)) for k, (name, gx, gy) in enumerate(seas)] + ['</seas>'])
     print('ok', out, os.path.getsize(out), '바이트, 해역', len(seas))
     if '--preview' in sys.argv:
         pal = []

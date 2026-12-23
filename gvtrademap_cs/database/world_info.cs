@@ -469,7 +469,9 @@ namespace gvtrademap_cs {
 			m_item_type_db.Load();
 			load_items_xml(info_file_name, false);
 			// 던전·유적·진입 퀘스트·재조사 보상은 따로 만든 파일에서 덧붙인다
-			if (File.Exists(def.PLACE_INFOS_FULLNAME)) load_items_xml(def.PLACE_INFOS_FULLNAME, true);
+			foreach (string f in def.PLACE_INFOS_FULLNAMES) {
+				if (File.Exists(f)) load_items_xml(f, true);
+			}
 			if (File.Exists(def.EXTRA_INFOS_FULLNAME)) load_items_xml(def.EXTRA_INFOS_FULLNAME, true);
 			load_links(def.PLACE_LINKS_FULLNAME);
 
@@ -587,14 +589,15 @@ namespace gvtrademap_cs {
 			foreach (Info i in m_world) i.ClearLinks();
 			try {
 				if (!File.Exists(file_name)) return;
-				foreach (string line in File.ReadAllLines(file_name, Encoding.UTF8)) {
-					if (line.StartsWith("//")) continue;
-					string[] split = line.Split(new char[] { ',' });
-					if (split.Length < 3) continue;
+				// <links><link type="path|road" from="들어가는 곳" to="장소" /></links>
+				XmlDocument doc = new XmlDocument();
+				doc.Load(file_name);
+				foreach (XmlNode n in doc.DocumentElement.ChildNodes) {
+					if (n.Name != "link") continue;
 					Link link = new Link();
-					link.from = FindInfo(split[1].Trim());
-					link.to = FindInfo(split[2].Trim());
-					link.is_road = split[0].Trim() == "road";
+					link.from = FindInfo(Useful.XmlGetAttribute(n, "from", ""));
+					link.to = FindInfo(Useful.XmlGetAttribute(n, "to", ""));
+					link.is_road = Useful.XmlGetAttribute(n, "type", "") == "road";
 					if ((link.from == null) || (link.to == null)) continue;
 					m_links.Add(link);
 					link.to.AddLinkFrom(link.from.Name);

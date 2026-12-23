@@ -28,14 +28,14 @@ description: 대항해시대 조이(ssjoy.org)에서 게임 자료(퀘스트, �
 
 | 분류 | 조이 주소 `/dho/<이름>` | dhoSQL | 앱 데이터 | 만드는 스크립트 |
 |---|---|---|---|---|
-| 도시, 판매 품목 | `city`, `sellerNpc` | `city`, `npcsale` | `cityinfos.xml` | `import_dhosql.py` |
-| 퀘스트 | `quest` | `quest` | `placeinfos.xml` `[퀘스트]`, `details.txt` | `make_place_info.py`, `make_details.py` |
-| 보물지도 | `treasureMap` | `treasuremap` | `placeinfos.xml` `[서고 지도]`, `details.txt` | 위와 같음 |
-| 발견물 | `discovery` | `discovery` | `details.txt` | `make_details.py` |
-| 필드·던전 | `field`, `dungeon` | `field`, `dungeon` | `placeinfos.xml`, `place_links.txt`, `fieldmaps/` | `make_place_info.py`, `make_links.py`, `make_field_maps.py` |
+| 도시, 판매 품목 | `city`, `sellerNpc` | `city`, `npcsale` | `place/city.xml` | `import_dhosql.py` |
+| 퀘스트 | `quest` | `quest` | `place/place.xml`(던전·보상)·`discovery/library_maps.xml`(서고 지도)·`quest/quest_list.xml`(퀘스트) `[퀘스트]`, `quest/quest.xml`·`discovery/treasuremap.xml`·`discovery/discovery.xml` | `make_place_info.py`, `make_details.py` |
+| 보물지도 | `treasureMap` | `treasuremap` | `place/place.xml`(던전·보상)·`discovery/library_maps.xml`(서고 지도)·`quest/quest_list.xml`(퀘스트) `[서고 지도]`, `quest/quest.xml`·`discovery/treasuremap.xml`·`discovery/discovery.xml` | 위와 같음 |
+| 발견물 | `discovery` | `discovery` | `quest/quest.xml`·`discovery/treasuremap.xml`·`discovery/discovery.xml` | `make_details.py` |
+| 필드·던전 | `field`, `dungeon` | `field`, `dungeon` | `place/place.xml`(던전·보상)·`discovery/library_maps.xml`(서고 지도)·`quest/quest_list.xml`(퀘스트), `world/links.xml`, `fieldmaps/` | `make_place_info.py`, `make_links.py`, `make_field_maps.py` |
 | 트레져 헌트·추구·레거시(이름만) | `quest`, `legacy` | `quest`, `discovery` | `gameinfo/16~18_*.txt` | `make_place_info.py` |
-| 배, 레시피 책 | `ship`, `recipeBook`, `recipe` | `ship`, `recipebook`, `recipe` | `item_extra.txt` | `make_item_extra.py` |
-| 아이템(교역품·장비·소비품) | `tradeGoods`, `equipment`, `consumable` | 같은 이름 | `item_db.txt` | `import_dhosql.py` |
+| 배, 레시피 책 | `ship`, `recipeBook`, `recipe` | `ship`, `recipebook`, `recipe` | `ship/ship.xml`·`item/recipebook.xml` | `make_item_extra.py` |
+| 아이템(교역품·장비·소비품) | `tradeGoods`, `equipment`, `consumable` | 같은 이름 | `item/items.xml` | `import_dhosql.py` |
 
 dhoSQL 에 없는 분류(조이에서만 얻는다. 변환 스크립트는 아직 없다):
 `sea`(해역), `legacyTheme`·`legacy`·`legacyClue`, `treasureHuntTheme`·`relic`·`relicClue`, `skill`, 선박 부품(`shipMaterial`, `shipBaseMaterial`, `gradePerformance`, `gradeBonus`, `cannon`, `studdingSail`, `figurehead`, `extraArmor`, `specialEquipment`, `sailorEquipment`, `crest`, `shipDecor`, `sailPaint`), 도시 관련(`cityNpc`, `portPermit`, `privateFarm`, `nation`, `culture`, `region`, `liner`), 사람(`aide`, `job`, `title`, `courtRank`, `pet`), 그 밖(`marineNpc`, `ganador`, `certificate`, `furniture`, `ornament`, `tarotCard`, `transmutation`, `itemEffect`, `equippedEffect`, `installationEffect`, `protection`, `itemShop`, `treasureBox`, `debateCombo`, `memorialAlbum`, `research`, `major`, `researchAction`, `event`, `historicalEvent`, `skillRefinementEffect`).
@@ -65,10 +65,10 @@ tools/_raw/joy/<분류>/botlog.txt      봇 검증이 나온 쪽, 건너뛴 쪽
 ## 2 단계: 변환
 
 - 변환 스크립트는 `tools/make_<무엇>.py` 로 두고 인자로 DB 와 원본 폴더를 받는다. 머리말에 쓰는 법, 출처, 만드는 파일을 적는다. 조이에 접속하는 코드를 넣지 않는다.
-- 이름을 번호로 가리키는 자료는 `allData` 로 풀고, 거기 없는 번호(스킬·장비)는 `item_db.txt` 의 번호로 푼다.
-- 장소 이름은 `worldinfos.xml` 과 글자 그대로 같아야 한다. 다르면 앱이 조용히 버린다. 맞지 않는 이름은 스크립트가 출력하게 한다.
+- 이름을 번호로 가리키는 자료는 `allData` 로 풀고, 거기 없는 번호(스킬·장비)는 `item/items.xml` 의 번호로 푼다.
+- 장소 이름은 `world/worldinfos.xml` 과 글자 그대로 같아야 한다. 다르면 앱이 조용히 버린다. 맞지 않는 이름은 스크립트가 출력하게 한다.
 - 새 파일을 만들면 `def.cs` 에 경로, `gvtrademap_cs.csproj` 의 `Content`(배포본에 들어간다), `CLAUDE.md` 의 "데이터 파일"에 설명을 함께 넣는다.
-- dhoSQL 로 `import_dhosql.py --write` 를 통째로 다시 돌리면 `cityinfos.xml`·`item_db.txt` 가 크게 달라진다. 새 자료는 따로 만든 파일로 덧붙이고, 전체를 다시 만들기 전에는 차이를 먼저 본다.
+- dhoSQL 로 `import_dhosql.py --write` 를 통째로 다시 돌리면 `place/city.xml`·`item/items.xml` 가 크게 달라진다. 새 자료는 따로 만든 파일로 덧붙이고, 전체를 다시 만들기 전에는 차이를 먼저 본다.
 - 출처를 파일 머리말이나 설명문에 적는다(`dhoSQL(오프라인 조이)`, `대항해시대 조이 (ssjoy.org)`).
 
 ## 3 단계: 확인

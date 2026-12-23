@@ -288,52 +288,32 @@
     <Content Include="image\memo_icon19.bmp" />
     <Content Include="image\memo_icon20.bmp" />
     <Content Include="image\memo_icon21.bmp" />
-    <Content Include="database\cityinfos.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <SubType>Designer</SubType>
-    </Content>
-    <Content Include="database\domaininfo.xml">
+    <Content Include="database\world\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="database\itemtype_db.xml">
+    <Content Include="database\place\*.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="database\sea_regions.txt">
+    <Content Include="database\place\fieldmaps\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="database\extrainfos.xml">
+    <Content Include="database\discovery\*.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="database\item_extra.txt">
+    <Content Include="database\quest\*.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="database\details.txt">
+    <Content Include="database\item\*.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="database\item_db.txt">
+    <Content Include="database\ship\*.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="database\ShipParts.xml">
+    <Content Include="database\guide\*.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="database\gameinfo\*.txt">
+    <Content Include="database\manual\*.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="database\webicons.txt">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="database\placeinfos.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="database\fieldmaps\*.*">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="database\place_links.txt">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="database\worldinfos.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <SubType>Designer</SubType>
     </Content>
     <Content Include="map\worldmap_c.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

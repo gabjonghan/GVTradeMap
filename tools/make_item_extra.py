@@ -15,7 +15,9 @@ import sqlite3
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "gvtrademap_cs", "database", "item_extra.txt")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dblayout
+
 RECIPE_MAX = 14     # 책 하나에 적는 레시피 수
 
 
@@ -93,6 +95,7 @@ def main():
         if lines:
             rows.append((r["id"], r["name"], lines, short))
 
+    n_ship = len(rows)
     recipes = {}
     for r in db.execute("select * from recipe order by id"):
         recipes.setdefault(r["recipe_book_id"], []).append(r)
@@ -115,11 +118,18 @@ def main():
             lines.append("… 외 %d 개 (조이의 아이템 페이지에서 볼 수 있습니다)" % (len(rs) - RECIPE_MAX))
         rows.append((b["id"], b["name"], lines, ""))
 
-    with io.open(OUT, "w", encoding="utf-8-sig", newline="") as f:
-        f.write("// 배의 성능과 레시피 책의 내용. tools/make_item_extra.py 가 만든다(손으로 고치지 말 것). 출처: dhoSQL(오프라인 조이) https://github.com/dhosql/dhoSQL\r\n")
-        for i, name, lines, short in rows:
-            f.write("%s\t%s\t%s\t%s\r\n" % (i, clean(name), "|".join(clean(x) for x in lines), short))
-    sys.stdout.write("%d 건 (%d KB)\n" % (len(rows), os.path.getsize(OUT) // 1024))
+    # 배는 ship/ship.xml, 레시피 책은 item/recipebook.xml
+    size = 0
+    for path, part, note in ((dblayout.SHIP, rows[:n_ship], "배의 성능과 조선 정보"), (dblayout.RECIPEBOOK, rows[n_ship:], "레시피 책의 내용")):
+        out = [dblayout.HEAD, "<!-- %s. tools/make_item_extra.py 가 만든다(손으로 고치지 말 것). 출처: dhoSQL(오프라인 조이) https://github.com/dhosql/dhoSQL -->" % note,
+               "<!-- short 는 목록의 칸에 쓰는 짧은 값(배: 필요 레벨;건조 일수) -->", "<extras>"]
+        for i, name, lines, short in part:
+            out.append("  <item id=%s name=%s%s>%s</item>" % (dblayout.attr(i), dblayout.attr(clean(name)),
+                       (" short=" + dblayout.attr(short)) if short else "", dblayout.text("\n".join(clean(x) for x in lines))))
+        out.append("</extras>")
+        dblayout.write(path, out)
+        size += os.path.getsize(path)
+    sys.stdout.write("배 %d, 레시피 책 %d (%d KB)\n" % (n_ship, len(rows) - n_ship, size // 1024))
 
 
 if __name__ == "__main__":

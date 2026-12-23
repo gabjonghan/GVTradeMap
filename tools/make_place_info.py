@@ -15,7 +15,9 @@ import io, json, os, re, sqlite3, sys
 from xml.sax.saxutils import quoteattr
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-D = os.path.join(ROOT, "gvtrademap_cs", "database")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dblayout
+
 SRC = "dhoSQL(오프라인 조이) https://github.com/dhosql/dhoSQL"
 MAX = 240          # 한 항목의 글자 수. 넘치면 줄인다
 
@@ -30,13 +32,46 @@ def flat(s, limit=MAX):
 QUEST_KIND = {"항해자 양성학교": "학교", "이민자 유치": "이민", "애완동물": "펫", "트레져 헌트": "트헌"}
 
 
+GROUP_FILES = {"[할 일]": dblayout.PLACE, "[서고 지도]": dblayout.LIBRARY_MAPS, "[퀘스트]": dblayout.QUEST_LIST}
+
+
+def split_out(lines):
+    """cityinfos 형식의 줄들을 그룹별 파일로 나눠 쓴다(앱은 셋을 차례로 덧붙여 읽는다)"""
+    for group, path in GROUP_FILES.items():
+        out, city, keep, has = [], None, False, False
+        for l in lines:
+            t = l.strip()
+            if t.startswith("<cityinfo "):
+                city, has = l, False
+            elif t.startswith("<group "):
+                keep = ('name="%s"' % group) in t
+                if keep:
+                    if not has:
+                        out.append(city)
+                        has = True
+                    out.append(l)
+            elif t == "</group>":
+                if keep:
+                    out.append(l)
+                keep = False
+            elif t == "</cityinfo>":
+                if has:
+                    out.append(l)
+            elif t.startswith("<item "):
+                if keep:
+                    out.append(l)
+            else:
+                out.append(l)      # 머리말, 뿌리 요소
+        dblayout.write(path, out)
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     out = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
     c = sqlite3.connect("file:%s?mode=ro" % sys.argv[1].replace("\\", "/"), uri=True)
     q = lambda s, a=(): list(c.execute(s, a))
-    xml = open(os.path.join(D, "worldinfos.xml"), encoding="utf-8-sig").read()
+    xml = open(dblayout.WORLDINFOS, encoding="utf-8-sig").read()
     world = [m.group(1) for m in re.finditer(r'<info name="([^"]+)" [^>]*info_type="(?!Sea)\w+"', xml)]
     # 장소의 게임 좌표(지도에 점을 찍을 자리)
     pos = dict((m.group(1), (m.group(2), m.group(3))) for m in
@@ -60,12 +95,9 @@ def main():
     # [서고 지도]·[퀘스트] 그룹: 장소 -> 행
     extra = {"[서고 지도]": {}, "[퀘스트]": {}}
     ad = dict((str(i), re.sub(r"^.*?\]\s*", "", n)) for i, n in q("select id,name from allData"))
-    # allData 에 없는 번호(스킬, 장비 등)는 item_db.txt 의 이름으로 채운다(번호가 dhoSQL 번호다)
-    with io.open(os.path.join(ROOT, "gvtrademap_cs", "database", "item_db.txt"), encoding="utf-8-sig") as f:
-        for line in f:
-            col = line.rstrip("\r\n").split(",")
-            if len(col) >= 4 and col[0].isdigit() and col[0] != "0":
-                ad.setdefault(col[0], col[3])
+    # allData 에 없는 번호(스킬, 장비 등)는 items.xml 의 이름으로 채운다(번호가 dhoSQL 번호다)
+    for k, v in dblayout.item_names().items():
+        ad.setdefault(k, v)
 
     def ids(v):
         return [ad[i] for i in re.findall(r"\d+", str(v or "")) if i in ad]
@@ -204,8 +236,8 @@ def main():
             lines.append("\t</group>")
         lines.append("  </cityinfo>")
     lines.append("</cityinfo_root>")
-    with open(os.path.join(D, "placeinfos.xml"), "w", encoding="utf-8", newline="") as f:
-        f.write("\r\n".join(lines) + "\r\n")
+    # 그룹마다 파일을 나눈다: 던전·보상은 place/, 서고 지도는 discovery/, 퀘스트는 quest/
+    split_out(lines)
     # 지도에 찍는 좌표 자료(게임 자료 창·표시 메뉴에서 켜고 끈다). 장소의 자리에 찍힌다
     GAMEINFO = (("13_재조사 보상.txt", "재조사", "육지 조사를 끝낸 뒤 다시 조사하면 받는 보상. 장소의 자리에 표시합니다."),
                 ("14_진입 퀘스트.txt", "퀘스트", "그 장소에 들어가려면 먼저 끝내야 하는 퀘스트. 장소의 자리에 표시합니다."),
@@ -223,8 +255,7 @@ def main():
                 label = flat(label, 70).replace("=", ":")
                 lines.append("%s=%s,%s" % (label, pos[place][0], pos[place][1]))
                 count += 1
-        with open(os.path.join(D, "gameinfo", fname), "w", encoding="utf-8-sig", newline="") as f:
-            f.write("\r\n".join(lines) + "\r\n")
+        dblayout.write_gameinfo_lines(fname, lines)
         out.write("%s %d 곳\n" % (fname, count))
     # 트레져 헌트·추구: 목적지의 자리에. 목적지를 모르는 것은 좌표 없이(이름=-) 목록에만 나온다
     for fname, cat, text in (("16_트레져 헌트.txt", "트레져 헌트", "트레져 헌트 퀘스트. 렐릭 피스로 얻은 정보로 받으며, 지도의 점은 목적지입니다."),
@@ -237,8 +268,7 @@ def main():
         if None in special[cat]:
             lines2.append("// 목적지 미상")
             lines2 += ["%s=-" % x for x in special[cat][None]]
-        with open(os.path.join(D, "gameinfo", fname), "w", encoding="utf-8-sig", newline="") as f:
-            f.write("\r\n".join(lines2) + "\r\n")
+        dblayout.write_gameinfo_lines(fname, lines2)
         out.write("%s %d 건 (목적지 미상 %d)\n" % (fname, sum(len(v) for v in special[cat].values()), len(special[cat].get(None, []))))
     # 레거시로 찾는 발견물: 위치 자료가 없어 좌표 없이 테마별로 적는다
     legacy = {}
@@ -248,8 +278,7 @@ def main():
     for k, (theme, names) in enumerate(sorted(legacy.items())):
         lines2.append("// 레거시 테마 %d (조이 번호 %s)" % (k + 1, theme))
         lines2 += ["%s=-" % n.replace("=", ":") for n in names]
-    with open(os.path.join(D, "gameinfo", "18_레거시.txt"), "w", encoding="utf-8-sig", newline="") as f:
-        f.write("\r\n".join(lines2) + "\r\n")
+    dblayout.write_gameinfo_lines("18_레거시.txt", lines2)
     out.write("18_레거시.txt %d 건, 테마 %d\n" % (sum(len(v) for v in legacy.values()), len(legacy)))
     for g in sorted(extra):
         out.write("%s 장소 %d 곳, 항목 %d 개\n" % (g, len(extra[g]), sum(len(v) for v in extra[g].values())))
