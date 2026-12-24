@@ -399,6 +399,12 @@ namespace gvtrademap_cs
 				try{
 					category	c	= f.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)? category.LoadXml(f): category.Load(f);
 					if(c == null)	continue;
+					// 같은 이름의 분류는 하나로 합친다(조이에서 덧붙인 파일: NN_이름_추가.xml)
+					category	same	= m_categories.Find(delegate(category x){ return x.name == c.name; });
+					if(same != null){
+						same.points.AddRange(c.points);
+						continue;
+					}
 					c.visible		= visible.Contains(c.name);
 					m_categories.Add(c);
 				}catch(Exception ex){
