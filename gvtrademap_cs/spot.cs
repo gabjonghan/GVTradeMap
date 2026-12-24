@@ -51,6 +51,7 @@ namespace gvtrademap_cs
 
 			city_name,					// 도시명
 			cultural_sphere,			// 문화권
+			list,						// 밖에서 넘긴 장소 목록(백과사전의 검색 결과)
 		};
 
 		/*-------------------------------------------------------------------------
@@ -122,6 +123,20 @@ namespace gvtrademap_cs
 		 장소 종류를 설정한다
 		 장소를 해제하려면 Type.none 을 넘긴다
 		---------------------------------------------------------------------------*/
+		// 장소 목록을 그대로 표시한다(백과사전의 "장소 표시"). title 은 목록의 설명
+		public void SetSpotList(List<GvoWorldInfo.Info> infos, string title)
+		{
+			m_spots.Clear();
+			m_spot_list.Clear();
+			m_find_string	= title;
+			m_spot_type		= type.list;
+			foreach(GvoWorldInfo.Info i in infos){
+				if(m_spots.Contains(i))	continue;
+				m_spots.Add(i);
+				m_spot_list.Add(new spot_once(i, title, ""));
+			}
+		}
+
 		public void SetSpot(type _type, string find_str)
 		{
 			// 지난번 내용을 초기화
@@ -287,6 +302,7 @@ namespace gvtrademap_cs
 				break;
 			case type.city_name:			// 도시명
 			case type.cultural_sphere:		// 문화권
+			case type.list:					// 장소 목록
 				draw_spot(offset);
 				spot_cities(offset);
 				break;
@@ -577,6 +593,7 @@ namespace gvtrademap_cs
 			case type.tab_10:					return "메모";
 			case type.city_name:				return "도시명";
 			case type.cultural_sphere:			return "문화권";
+			case type.list:						return "백과사전";
 			}
 			return "불명한 타입";
 		}

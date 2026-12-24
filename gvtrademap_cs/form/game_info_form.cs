@@ -40,10 +40,13 @@ namespace gvtrademap_cs
 
 		// 나무의 마디가 가리키는 것
 		private enum node_kind{
+			search,			// 전체 검색(모든 마디의 줄 + 장소. 찾는 말이 있을 때만 줄이 나온다)
 			points_all,		// 모든 발견물
 			points,			// 발견물의 한 분류(category)
 			quests,			// 퀘스트(arg: 계열. "" 는 전부, "그 밖" 은 계열이 없는 것)
 			library,		// 서고 지도
+			dict,			// 백과사전: 아이템 DB 의 한 묶음(arg: 묶음 이름)
+			people,			// 사람에게서 얻는 것(arg: [인물] 항목의 종류. s 스킬, h 우대 보고, % 레시피)
 			text,			// 글 자료(category)
 			linked,			// 연결된 내용
 			group,			// 묶음 제목(내용 없음)
@@ -65,6 +68,7 @@ namespace gvtrademap_cs
 			public string				kind	= "";		// 분류
 			public string				place	= "";		// 구역, 도시
 			public string				text	= "";		// 내용, 좌표
+			public string				discovery	= "";	// 얻는 발견물
 			public bool					is_checkable;
 			public game_info.category	c;					// 발견물이면 분류와 점
 			public game_info.point		p;
@@ -74,6 +78,7 @@ namespace gvtrademap_cs
 			public string				place_name	= "";	// 더블클릭하면 고르는 장소
 			public int					page_id;			// 조이의 페이지 번호
 			public ItemDatabaseCustom.Data	item;			// 아이템이면 아이템 DB
+			public bool					is_dict;			// 백과사전의 줄(더블클릭하면 그것이 있는 곳을 "연결"에 보인다)
 		}
 
 		private gvt_lib		m_lib;
@@ -84,6 +89,12 @@ namespace gvtrademap_cs
 		private CheckBox	m_visible;
 		private CheckBox	m_hide_done;
 		private TextBox		m_find;
+		private CheckBox	m_spot_check;			// 목록에 나온 것의 장소를 지도에 밝힌다
+		private List<row>	m_search_rows;			// 전체 검색의 줄(처음 쓸 때 모은다)
+		private ComboBox	m_kind;					// 분류로 거르기
+		private CheckBox	m_with_discovery;		// 발견물이 있는 것만
+		private List<row>	m_base_rows	= new List<row>();	// 고른 마디의 줄 전부
+		private List<row>	m_shown		= new List<row>();	// 거른 뒤 목록에 나온 줄(목록은 VirtualMode)
 		private Label		m_count;
 		private ListView	m_points;
 		private RichTextBox	m_text;
@@ -92,10 +103,21 @@ namespace gvtrademap_cs
 		private ContextMenuStrip	m_menu;
 
 		private bool		m_is_updating;
-		private bool		m_is_dclick;
 		private string		m_linked_name	= "";
 		private List<row>	m_linked_rows	= new List<row>();
 		private TreeNode	m_linked_node;
+		// 백과사전의 묶음: 이름, 아이템 DB 의 분류들(items.xml 의 type). 맨 끝 묶음은 나머지 전부
+		private static readonly string[][]	DICT_GROUPS	= new string[][]{
+			new string[]{ "교역품", "식료품", "조미료", "잡화", "의약품", "가축", "주류", "광석", "염료", "공업품", "기호품", "섬유", "직물", "무기류", "총포류", "공예품", "미술품", "향신료", "귀금속", "향료", "보석", "교역품" },
+			new string[]{ "장비품", "무기/도구", "머리 장비품", "몸 장비품", "팔 장비품", "다리 장비품", "장신구", "장비품" },
+			new string[]{ "선박", "소형범선", "중소형범선", "중형범선", "중대형범선", "대형범선", "중소형갤리", "중형갤리", "중대형갤리", "대형갤리", "선박", "선박 교환권" },
+			new string[]{ "선박 부품", "선측포", "선수포", "선미포", "추가장갑", "보조돛", "선수상", "특수장비", "문장" },
+			new string[]{ "조선 재료", "선박 소재" },
+			new string[]{ "레시피", "레시피" },
+			new string[]{ "스킬·테크닉", "모험스킬", "교역스킬", "전투스킬", "언어스킬", "부관스킬", "테크닉", "전용함스킬(선박)", "옵션스킬(선박)", "켐페인스킬(배틀켐페인)" },
+			new string[]{ "소비품·그 밖" },
+		};
+		private Dictionary<string, List<row>>	m_dict_rows;	// 묶음 이름 → 줄
 		private List<row>	m_quest_rows;			// 한 번 모아 둔다
 		private List<row>	m_library_rows;
 
@@ -112,7 +134,7 @@ namespace gvtrademap_cs
 			m_db			= db;
 			m_info			= db.GameInfo;
 
-			Text			= "게임 자료 · 발견물 관리";
+			Text			= "백과사전";
 			ShowInTaskbar	= false;
 			StartPosition	= FormStartPosition.CenterParent;
 			AutoScaleMode	= AutoScaleMode.None;
@@ -142,12 +164,30 @@ namespace gvtrademap_cs
 			m_find				= new TextBox();
 			m_find.Width		= (int)(150 * dpi);
 			m_find.TextChanged	+= new EventHandler(find_TextChanged);
+			m_find.KeyDown		+= new KeyEventHandler(find_KeyDown);
+			m_spot_check			= new CheckBox();
+			m_spot_check.Text		= "장소 표시";
+			m_spot_check.AutoSize	= true;
+			m_spot_check.CheckedChanged	+= delegate{	if(!m_is_updating)	update_spot();	};
 
 			m_hide_done			= new CheckBox();
 			m_hide_done.Text	= "끝낸 것 제외";
 			m_hide_done.AutoSize	= true;
 			m_hide_done.Margin	= new Padding(8, 5, 0, 0);
 			m_hide_done.CheckedChanged	+= new EventHandler(find_TextChanged);
+
+			// 분류 하나만 고르기(사용자 요청 2026-12: 모험·상인·해양, 밀칙 등을 하나씩)
+			m_kind				= new ComboBox();
+			m_kind.DropDownStyle	= ComboBoxStyle.DropDownList;
+			m_kind.Width		= (int)(120 * dpi);
+			m_kind.Margin		= new Padding(8, 2, 0, 0);
+			m_kind.SelectedIndexChanged	+= new EventHandler(find_TextChanged);
+
+			m_with_discovery	= new CheckBox();
+			m_with_discovery.Text	= "발견물 있는 것만";
+			m_with_discovery.AutoSize	= true;
+			m_with_discovery.Margin	= new Padding(8, 5, 0, 0);
+			m_with_discovery.CheckedChanged	+= new EventHandler(find_TextChanged);
 
 			m_visible			= new CheckBox();
 			m_visible.Text		= "지도에 표시";
@@ -169,7 +209,7 @@ namespace gvtrademap_cs
 			m_count.AutoSize	= true;
 			m_count.Margin		= new Padding(8, 8, 0, 0);
 
-			top.Controls.AddRange(new Control[]{ find_label, m_find, m_hide_done, m_visible, reload, folder, m_count });
+			top.Controls.AddRange(new Control[]{ find_label, m_find, m_kind, m_with_discovery, m_hide_done, m_spot_check, m_visible, reload, folder, m_count });
 
 			m_text				= new RichTextBox();
 			m_text.Dock			= DockStyle.Top;
@@ -185,8 +225,11 @@ namespace gvtrademap_cs
 			m_points.HideSelection	= false;
 			m_points.ShowItemToolTips	= true;
 			m_points.CheckBoxes		= true;
-			m_points.ItemChecked	+= new ItemCheckedEventHandler(points_ItemChecked);
-			m_points.ItemCheck		+= new ItemCheckEventHandler(points_ItemCheck);
+			// 수천 줄을 넣으면 느려서 VirtualMode 로 쓴다(사용자 요청 2026-12: 필터가 느리다)
+			// VirtualMode 에서는 체크 상자를 직접 처리해야 한다(points_MouseDown, points_KeyDown)
+			m_points.VirtualMode	= true;
+			m_points.RetrieveVirtualItem	+= new RetrieveVirtualItemEventHandler(points_RetrieveVirtualItem);
+			m_points.KeyDown		+= new KeyEventHandler(points_KeyDown);
 			m_points.MouseDown		+= new MouseEventHandler(points_MouseDown);
 			m_points.DoubleClick	+= new EventHandler(points_DoubleClick);
 			m_points.MouseClick		+= new MouseEventHandler(points_MouseClick);
@@ -194,6 +237,7 @@ namespace gvtrademap_cs
 			m_points.Columns.Add("이름 (체크: 끝냄)", (int)(210 * dpi));
 			m_points.Columns.Add("분류", (int)(80 * dpi));
 			m_points.Columns.Add("장소", (int)(100 * dpi));
+			m_points.Columns.Add("발견물", (int)(110 * dpi));
 			m_points.Columns.Add("내용", (int)(190 * dpi));
 
 			m_menu	= new ContextMenuStrip();
@@ -254,15 +298,35 @@ namespace gvtrademap_cs
 			m_tree.BeginUpdate();
 			m_tree.Nodes.Clear();
 
-			TreeNode	points	= add_node(m_tree.Nodes, "발견물 (지도의 점) 전체", new node_tag(node_kind.points_all, null, ""));
+			// 맨 위는 모두 같은 층이다: 발견물, 퀘스트, 서고 지도, 교역품, 장비품, 선박 … 그 아래에 세부 분류
+			// (사용자 요청 2026-12-24: 창 이름은 백과사전, 발견물·퀘스트·교역품이 같은 층)
+			// 맨 위는 전체 검색(사용자 요청 2026-12-24: 검색 창을 백과사전에 합친다)
+			add_node(m_tree.Nodes, "전체 검색", new node_tag(node_kind.search, null, ""));
+			TreeNode	points	= add_node(m_tree.Nodes, "발견물", new node_tag(node_kind.points_all, null, ""));
 			foreach(game_info.category c in m_info.categories){
 				if(c.points.Count <= 0)	continue;
 				add_node(points.Nodes, c.name, new node_tag(node_kind.points, c, ""));
 			}
-			TreeNode	quests	= add_node(m_tree.Nodes, "퀘스트 전체", new node_tag(node_kind.quests, null, ""));
-			foreach(string s in QUEST_SERIES)	add_node(quests.Nodes, s, new node_tag(node_kind.quests, null, s));
-			add_node(quests.Nodes, "그 밖 (공통 등)", new node_tag(node_kind.quests, null, "그 밖"));
+			// 퀘스트의 계열·종류는 위의 분류 상자로 고른다(사용자 요청 2026-12: 왼쪽 나무는 알기 어렵다)
+			add_node(m_tree.Nodes, "퀘스트", new node_tag(node_kind.quests, null, ""));
 			add_node(m_tree.Nodes, "서고 지도", new node_tag(node_kind.library, null, ""));
+			// 백과사전(사용자 요청 2026-12-24): 아이템 DB 전체를 묶음별로, 사람에게서 얻는 것(스킬·우대 보고·레시피)
+			// 도시 창의 목록과 서로 오간다(도시 창 더블클릭 → 연결, 여기 더블클릭 → 그것이 있는 곳)
+			if(m_dict_rows == null)	m_dict_rows	= collect_dict_rows();
+			foreach(string[] g in DICT_GROUPS){
+				TreeNode	node	= add_node(m_tree.Nodes, g[0], new node_tag(node_kind.dict, null, g[0]));
+				// 아래에 아이템 DB 의 분류(항목이 있는 것만). 하나뿐이면 두지 않는다
+				List<string>	types	= new List<string>();
+				foreach(row r in m_dict_rows[g[0]]){
+					if(!types.Contains(r.kind))	types.Add(r.kind);
+				}
+				if(types.Count <= 1)	continue;
+				foreach(string type in types)	add_node(node.Nodes, type, new node_tag(node_kind.dict, null, g[0] + "\t" + type));
+			}
+			TreeNode	people	= add_node(m_tree.Nodes, "인물", new node_tag(node_kind.group, null, "people"));
+			add_node(people.Nodes, "스킬 배우는 곳", new node_tag(node_kind.people, null, "s"));
+			add_node(people.Nodes, "우대 보고", new node_tag(node_kind.people, null, "h"));
+			add_node(people.Nodes, "레시피·물건", new node_tag(node_kind.people, null, "%"));
 
 			TreeNode	texts	= add_node(m_tree.Nodes, "자료", new node_tag(node_kind.group, null, ""));
 			foreach(game_info.category c in m_info.categories){
@@ -271,7 +335,8 @@ namespace gvtrademap_cs
 			}
 			m_linked_node	= add_node(m_tree.Nodes, linked_title, new node_tag(node_kind.linked, null, ""));
 
-			m_tree.ExpandAll();
+			// 가지가 많아 접어 두고, 발견물과 고른 것만 편다
+			points.Expand();
 			m_tree.EndUpdate();
 			m_is_updating	= false;
 
@@ -325,7 +390,7 @@ namespace gvtrademap_cs
 						foreach(game_info.category c in m_info.categories){
 							foreach(game_info.point p in c.points){	total++;	if(m_info.IsDone(c, p))	done++;	}
 						}
-						n.Text	= String.Format("발견물 (지도의 점) 전체  {0}/{1}", done, total);
+						n.Text	= String.Format("발견물  {0}/{1}", done, total);
 					}else if(t.kind == node_kind.linked){
 						n.Text	= linked_title;
 					}
@@ -349,6 +414,29 @@ namespace gvtrademap_cs
 		{
 			List<row>	rows	= new List<row>();
 			switch(t.kind){
+			case node_kind.search:
+				if(m_search_rows == null){
+					// 장소, 발견물, 퀘스트, 서고 지도, 아이템, 인물에게서 얻는 것
+					m_search_rows	= new List<row>();
+					foreach(GvoWorldInfo.Info i in m_db.World.World){
+						row	r			= new row();
+						r.name			= i.Name;
+						r.kind			= i.InfoTypeStr;
+						r.place			= i.Name;
+						r.place_name	= i.Name;
+						string	lang	= ((i.Lang1 ?? "") + " " + (i.Lang2 ?? "")).Trim();
+						r.text			= (i.CityInfo != null)? (i.CulturalSphereStr + ((lang != "")? " · " + lang: "")): "";
+						m_search_rows.Add(r);
+					}
+					m_search_rows.AddRange(get_rows(new node_tag(node_kind.points_all, null, "")));
+					m_search_rows.AddRange(get_rows(new node_tag(node_kind.quests, null, "")));
+					m_search_rows.AddRange(get_rows(new node_tag(node_kind.library, null, "")));
+					if(m_dict_rows == null)	m_dict_rows	= collect_dict_rows();
+					foreach(string[] g in DICT_GROUPS)	m_search_rows.AddRange(m_dict_rows[g[0]]);
+					foreach(string o in new string[]{ "s", "h", "%" })	m_search_rows.AddRange(collect_people_rows(o));
+				}
+				rows.AddRange(m_search_rows);
+				break;
 			case node_kind.points_all:
 				foreach(game_info.category c in m_info.categories)	add_point_rows(rows, c);
 				break;
@@ -373,6 +461,20 @@ namespace gvtrademap_cs
 				if(m_library_rows == null)	m_library_rows	= collect_rows(GvoWorldInfo.Info.GroupIndex._13, DONE_KIND_LIBRARY);
 				rows.AddRange(m_library_rows);
 				break;
+			case node_kind.people:
+				rows.AddRange(collect_people_rows(t.arg));
+				break;
+			case node_kind.dict:
+				if(m_dict_rows == null)	m_dict_rows	= collect_dict_rows();
+				{
+					// arg: "묶음" 또는 "묶음<탭>분류"
+					string[]	arg	= t.arg.Split('\t');
+					if(!m_dict_rows.ContainsKey(arg[0]))	break;
+					foreach(row r in m_dict_rows[arg[0]]){
+						if((arg.Length < 2) || (r.kind == arg[1]))	rows.Add(r);
+					}
+				}
+				break;
 			case node_kind.linked:
 				rows.AddRange(m_linked_rows);
 				break;
@@ -392,8 +494,86 @@ namespace gvtrademap_cs
 				r.p				= p;
 				r.has_pos		= p.has_pos;
 				r.gpos			= p.gpos;
+				r.discovery		= get_discovery(r);
 				rows.Add(r);
 			}
+		}
+		// 백과사전: 아이템 DB 의 모든 항목을 묶음별로. 장소 칸은 그것을 파는 곳
+		private Dictionary<string, List<row>> collect_dict_rows()
+		{
+			// 이름 → 파는 곳
+			Dictionary<string, List<string>>	places	= new Dictionary<string, List<string>>();
+			foreach(GvoWorldInfo.Info i in m_db.World.World){
+				for(GvoWorldInfo.Info.GroupIndex g=GvoWorldInfo.Info.GroupIndex._0; g<=GvoWorldInfo.Info.GroupIndex._10; g++){
+					if((g == GvoWorldInfo.Info.GroupIndex._3) || (g == GvoWorldInfo.Info.GroupIndex._5))	continue;	// 인물, 조선공
+					int	count	= i.GetCount(g);
+					for(int k=0; k<count; k++){
+						GvoWorldInfo.Info.Group.Data	d	= i.GetData(g, k);
+						if(d == null)	continue;
+						List<string>	list;
+						if(!places.TryGetValue(d.Name, out list)){
+							list	= new List<string>();
+							places.Add(d.Name, list);
+						}
+						if(!list.Contains(i.Name))	list.Add(i.Name);
+					}
+				}
+			}
+			Dictionary<string, string>		group_of	= new Dictionary<string, string>();
+			Dictionary<string, List<row>>	result		= new Dictionary<string, List<row>>();
+			string	rest	= DICT_GROUPS[DICT_GROUPS.Length - 1][0];
+			foreach(string[] g in DICT_GROUPS){
+				result.Add(g[0], new List<row>());
+				for(int k=1; k<g.Length; k++)	group_of[g[k]]	= g[0];
+			}
+			foreach(ItemDatabaseCustom.Data d in m_db.ItemDatabase){
+				string	group;
+				if(!group_of.TryGetValue(d.Type, out group))	group	= rest;
+				row	r		= new row();
+				r.name		= d.Name;
+				r.kind		= d.Type;
+				List<string>	list;
+				if(places.TryGetValue(d.Name, out list))	r.place	= String.Join(", ", list.ToArray());
+				r.text		= d.Document.Replace("\r", "").Replace("\n", " ");
+				if(r.text.Length > 80)	r.text	= r.text.Substring(0, 80) + "…";
+				r.item		= d;
+				r.is_dict	= true;
+				result[group].Add(r);
+			}
+			foreach(List<row> rows in result.Values){
+				rows.Sort(delegate(row a, row b){
+					int	cmp	= String.CompareOrdinal(a.kind, b.kind);
+					return (cmp != 0)? cmp: String.CompareOrdinal(a.name, b.name);
+				});
+			}
+			return result;
+		}
+		// 사람에게서 얻는 것을 모든 장소에서 모은다. 분류 칸은 사람, 장소 칸은 도시
+		private List<row> collect_people_rows(string option)
+		{
+			List<row>	rows	= new List<row>();
+			foreach(GvoWorldInfo.Info i in m_db.World.World){
+				int	count	= i.GetCount(GvoWorldInfo.Info.GroupIndex._3);
+				for(int k=0; k<count; k++){
+					GvoWorldInfo.Info.Group.Data	d	= i.GetData(GvoWorldInfo.Info.GroupIndex._3, k);
+					if((d == null) || (d.Option != option))	continue;
+					row	r			= new row();
+					r.name			= d.Name;
+					r.kind			= d.Price;
+					r.place			= i.Name;
+					r.text			= GvoWorldInfo.Info.Group.Data.GetPersonKind(option);
+					r.place_name	= i.Name;
+					r.has_pos		= true;
+					r.gpos			= new Point(i.position.X * 4, i.position.Y * 4);
+					r.item			= d.ItemDb;
+					rows.Add(r);
+				}
+			}
+			rows.Sort(delegate(row a, row b){
+				int	cmp	= String.CompareOrdinal(a.name, b.name);
+				return (cmp != 0)? cmp: String.CompareOrdinal(a.place, b.place);
+			});
+			return rows;
 		}
 		// 모든 장소의 한 그룹을 이름으로 모은다. 같은 것(이름·내용)은 장소를 이어 적는다
 		private List<row> collect_rows(GvoWorldInfo.Info.GroupIndex group, string done_kind)
@@ -422,11 +602,39 @@ namespace gvtrademap_cs
 					r.has_pos		= true;
 					r.gpos			= new Point(i.position.X * 4, i.position.Y * 4);
 					r.page_id		= d.PageId;
+					r.discovery		= get_discovery(r);
 					map.Add(key, r);
 					rows.Add(r);
 				}
 			}
 			return rows;
+		}
+
+		// 얻는 발견물의 이름. 퀘스트는 "발견물: 이름", 서고 지도는 끝의 "(이름)", 트레져 헌트·추구의 점은 이름 끝의 "발견물: 이름"
+		private static string get_discovery(row r)
+		{
+			const string	key	= "발견물: ";
+			foreach(string src in new string[]{ r.text, r.name }){
+				int	i	= src.IndexOf(key, StringComparison.Ordinal);
+				if(i < 0)	continue;
+				string	str	= src.Substring(i + key.Length);
+				int		j	= str.IndexOf(" / ", StringComparison.Ordinal);
+				return ((j >= 0)? str.Substring(0, j): str).Trim();
+			}
+			if(r.done_kind == DONE_KIND_LIBRARY){
+				string	str	= r.text.TrimEnd();
+				int		i	= str.LastIndexOf('(');
+				if(str.EndsWith(")") && (i >= 0))	return str.Substring(i + 1, str.Length - i - 2);
+			}
+			return "";
+		}
+
+		private row selected_row{
+			get{
+				if(m_points.SelectedIndices.Count <= 0)	return null;
+				int	index	= m_points.SelectedIndices[0];
+				return ((index >= 0) && (index < m_shown.Count))? m_shown[index]: null;
+			}
 		}
 
 		private bool is_done(row r)
@@ -455,9 +663,37 @@ namespace gvtrademap_cs
 			m_hide_done.Enabled	= is_list && (t.kind != node_kind.linked);
 			m_split.Visible		= is_list;
 
+			// 분류 고르기: 이 마디에 있는 분류를 많은 순으로
+			m_base_rows	= get_rows(t);
+			Dictionary<string, int>	kinds	= new Dictionary<string, int>();
+			bool	has_discovery	= false;
+			foreach(row r in m_base_rows){
+				int	n;
+				kinds.TryGetValue(r.kind, out n);
+				kinds[r.kind]	= n + 1;
+				if(r.discovery != "")	has_discovery	= true;
+			}
+			List<string>	names	= new List<string>(kinds.Keys);
+			names.Sort(delegate(string a, string b){
+				int	cmp	= kinds[b].CompareTo(kinds[a]);
+				return (cmp != 0)? cmp: String.CompareOrdinal(a, b);
+			});
+			m_is_updating		= true;
+			m_kind.Items.Clear();
+			m_kind.Items.Add("분류: 전체");
+			foreach(string n in names)	m_kind.Items.Add(n + "  (" + kinds[n].ToString() + ")");
+			m_kind.Tag				= names;
+			m_kind.SelectedIndex	= 0;
+			m_is_updating		= false;
+			m_kind.Enabled		= is_list && (names.Count > 1);
+			m_with_discovery.Enabled	= is_list && has_discovery;
+
 			string	text	= "";
 			if(is_category)	text	= t.c.text;
 			switch(t.kind){
+			case node_kind.search:
+				text	= "찾기 칸에 적은 말이 들어 있는 것을 장소·발견물·퀘스트·서고 지도·아이템·인물에서 모두 찾습니다(이름, 분류, 장소, 내용). \"장소 표시\"를 켜면 찾은 것이 있는 장소를 지도에 밝혀 줍니다. \"1234,567\" 처럼 좌표를 적고 Enter 를 누르면 그 자리로 지도를 옮깁니다.";
+				break;
 			case node_kind.points_all:
 				text	= "지도에 점으로 나오는 것 전부입니다. 체크하면 끝낸 것으로 표시되고(지도와 도시 창의 \"발견물\" 탭에도 같이 표시), 더블클릭하면 그 자리로 지도를 옮깁니다.";
 				break;
@@ -467,12 +703,18 @@ namespace gvtrademap_cs
 			case node_kind.library:
 				text	= "도시의 서고에서 얻는 지도입니다. 내용은 필요 스킬 → 목적지 (발견물).\n출처: dhoSQL(오프라인 조이) https://github.com/dhosql/dhoSQL";
 				break;
+			case node_kind.dict:
+				text	= "아이템 DB 의 \"" + t.arg.Replace("\t", " > ") + "\" 전체입니다. 장소 칸은 파는 곳(없으면 파는 곳이 자료에 없는 것)이고, 줄을 고르면 오른쪽에 설명이 나옵니다. 더블클릭하면 그것이 있는 모든 곳이 \"연결\"에 나오고, 거기서 더블클릭하면 그 도시의 창이 열립니다. 위의 분류 상자로 종류를 고릅니다.";
+				break;
+			case node_kind.people:
+				text	= "도시의 사람에게서 얻는 것입니다. 분류 칸은 사람, 장소 칸은 도시이고, 위의 분류 상자로 사람을, 찾기로 이름을 고릅니다. 더블클릭하면 그 도시로 지도를 옮깁니다.";
+				break;
 			case node_kind.linked:
 				text	= (m_linked_name == "")? "도시 창의 목록에서 교역품·아이템·퀘스트를 더블클릭하면, 그것이 있는 곳(파는 도시, 받는 도시)이 여기에 나옵니다."
 											: "\"" + m_linked_name + "\" 이(가) 있는 곳입니다. 더블클릭하면 그 장소로 지도를 옮기고 도시 창에 엽니다. 우클릭으로 조이·인벤 페이지를 엽니다.";
 				break;
 			case node_kind.group:
-				text	= "글로 된 자료입니다. 왼쪽에서 항목을 고르세요.";
+				text	= (t.arg == "people")? "인물에게서 얻는 것입니다. 왼쪽에서 항목을 고르세요.": "글로 된 자료입니다. 왼쪽에서 항목을 고르세요.";
 				break;
 			}
 			m_text.Text			= text;
@@ -494,41 +736,100 @@ namespace gvtrademap_cs
 
 			string	find	= m_find.Text.Trim();
 			bool	hide	= m_hide_done.Checked && m_hide_done.Enabled;
-			int		total	= 0, done	= 0, shown	= 0;
-			m_is_updating	= true;
-			m_points.BeginUpdate();
-			m_points.Items.Clear();
-			List<ListViewItem>	items	= new List<ListViewItem>();
-			foreach(row r in get_rows(t)){
+			bool	with_d	= m_with_discovery.Checked && m_with_discovery.Enabled;
+			string	kind	= null;
+			List<string>	names	= m_kind.Tag as List<string>;
+			if(m_kind.Enabled && (names != null) && (m_kind.SelectedIndex > 0) && (m_kind.SelectedIndex <= names.Count))	kind	= names[m_kind.SelectedIndex - 1];
+			int		total	= 0, done	= 0;
+			List<row>	shown	= new List<row>();
+			bool	is_search	= (t.kind == node_kind.search);
+			foreach(row r in m_base_rows){
+				if(is_search && (find == ""))	break;		// 전체 검색은 찾는 말이 있어야 줄이 나온다
 				total++;
 				bool	fin	= is_done(r);
 				if(fin)	done++;
 				if(hide && fin)	continue;
+				if((kind != null) && (r.kind != kind))	continue;
+				if(with_d && (r.discovery == ""))		continue;
 				if((find != "")
 					&& (r.name.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0)
 					&& (r.place.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0)
 					&& (r.kind.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0)
 					&& (r.text.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0))	continue;
-
-				ListViewItem	item	= new ListViewItem(r.name);
-				item.SubItems.Add(r.kind);
-				item.SubItems.Add(r.place);
-				item.SubItems.Add(r.text);
-				item.Tag				= r;
-				item.Checked			= fin;
-				if(fin)	item.ForeColor	= Color.Gray;
-				item.ToolTipText		= r.name + "\n" + r.kind + ((r.place != "")? "\n" + r.place: "") + ((r.text != "")? "\n" + r.text.Replace(" / ", "\n"): "");
-				items.Add(item);
-				shown++;
+				shown.Add(r);
 			}
-			m_points.Items.AddRange(items.ToArray());
-			m_points.EndUpdate();
+			m_is_updating	= true;
+			m_points.SelectedIndices.Clear();
+			m_shown					= shown;
+			m_points.VirtualListSize	= shown.Count;
+			m_points.Invalidate();
 			m_is_updating	= false;
+			int		shown_count	= shown.Count;
 			update_detail();
 
 			if((t.kind == node_kind.text) || (t.kind == node_kind.group))	m_count.Text	= "";
-			else if(t.kind == node_kind.linked)	m_count.Text	= String.Format("{0} 곳", shown);
-			else								m_count.Text	= String.Format("{0} 줄 표시 · 끝냄 {1} / {2}", shown, done, total);
+			else if(t.kind == node_kind.linked)	m_count.Text	= String.Format("{0} 곳", shown_count);
+			else if(is_search)					m_count.Text	= (find == "")? "찾을 말을 적으세요": String.Format("{0} 건", shown_count);
+			else								m_count.Text	= String.Format("{0} 줄 표시 · 끝냄 {1} / {2}", shown_count, done, total);
+			update_spot();
+		}
+
+		/*-------------------------------------------------------------------------
+		 장소 표시: 지금 목록에 나온 줄의 장소를 지도에 밝힌다(켜고 끈다)
+		---------------------------------------------------------------------------*/
+		public delegate void SpotPlacesHandler(List<GvoWorldInfo.Info> places, string title);
+		public SpotPlacesHandler	OnSpotPlaces;		// places 가 null 이면 표시를 끈다
+		public delegate void CenterHandler(Point gpos);
+		public CenterHandler		OnCenter;
+		private bool				m_is_spotting;
+
+		private void update_spot()
+		{
+			if(OnSpotPlaces == null)	return;
+			if(!m_spot_check.Checked){
+				if(m_is_spotting)	OnSpotPlaces(null, "");
+				m_is_spotting	= false;
+				return;
+			}
+			List<GvoWorldInfo.Info>	places	= new List<GvoWorldInfo.Info>();
+			node_tag	t	= selected;
+			// 전체 검색에서 찾는 말이 없으면 아무것도 밝히지 않는다
+			foreach(row r in m_shown){
+				add_spot_place(places, r.place_name);
+				foreach(string name in r.place.Split(new string[]{ ", " }, StringSplitOptions.RemoveEmptyEntries))	add_spot_place(places, name);
+			}
+			string	title	= m_find.Text.Trim();
+			if((title == "") && (t != null) && (m_tree.SelectedNode != null))	title	= m_tree.SelectedNode.Text;
+			OnSpotPlaces(places, title);
+			m_is_spotting	= true;
+		}
+		private void add_spot_place(List<GvoWorldInfo.Info> places, string name)
+		{
+			if(String.IsNullOrEmpty(name))	return;
+			GvoWorldInfo.Info	i	= m_db.World.FindInfo(name);
+			if((i != null) && !places.Contains(i))	places.Add(i);
+		}
+
+		// 찾기 칸에서 Enter: "x,y" 이면 그 좌표로 지도를 옮긴다
+		private void find_KeyDown(object sender, KeyEventArgs e)
+		{
+			if(e.KeyCode != Keys.Enter)	return;
+			e.SuppressKeyPress	= true;
+			string[]	split	= m_find.Text.Replace('.', ',').Replace(" ", "").Split(',');
+			int			x, y;
+			if((split.Length == 2) && Int32.TryParse(split[0], out x) && Int32.TryParse(split[1], out y) && (x >= 0) && (y >= 0)){
+				if(OnCenter != null)	OnCenter(new Point(x, y));
+			}
+		}
+
+		// 검색 단추·단축키로 열 때: 전체 검색 마디를 고르고 찾기 칸에 글자를 넣을 수 있게 한다
+		public void ShowSearch(string find, bool with_spot)
+		{
+			select_node(new node_tag(node_kind.search, null, ""));
+			if(find != null)	m_find.Text	= find;
+			if(with_spot)		m_spot_check.Checked	= true;
+			m_find.Focus();
+			m_find.SelectAll();
 		}
 
 		/*-------------------------------------------------------------------------
@@ -542,7 +843,7 @@ namespace gvtrademap_cs
 		}
 		private void update_detail()
 		{
-			row	r	= (m_points.SelectedItems.Count > 0)? m_points.SelectedItems[0].Tag as row: null;
+			row	r	= selected_row;
 			if(r == null){
 				m_detail.Text	= "";
 				return;
@@ -619,26 +920,47 @@ namespace gvtrademap_cs
 		 끝냄 표시
 		 체크 상자로만 바꾼다(더블클릭으로는 바뀌지 않게 막는다)
 		---------------------------------------------------------------------------*/
+		private void points_RetrieveVirtualItem(object sender, RetrieveVirtualItemEventArgs e)
+		{
+			row	r	= ((e.ItemIndex >= 0) && (e.ItemIndex < m_shown.Count))? m_shown[e.ItemIndex]: new row();
+			bool	fin	= is_done(r);
+			ListViewItem	item	= new ListViewItem(r.name);
+			item.SubItems.Add(r.kind);
+			item.SubItems.Add(r.place);
+			item.SubItems.Add(r.discovery);
+			item.SubItems.Add(r.text);
+			item.Tag				= r;
+			// VirtualMode 에서는 한 번 켰다 꺼야 빈 체크 상자가 그려진다
+			item.Checked			= true;
+			if(!fin)	item.Checked	= false;
+			if(fin)	item.ForeColor	= Color.Gray;
+			item.ToolTipText		= r.name + "\n" + r.kind + ((r.place != "")? "\n" + r.place: "") + ((r.text != "")? "\n" + r.text.Replace(" / ", "\n"): "");
+			e.Item					= item;
+		}
+		// 체크 상자를 눌렀을 때만 바꾼다(줄의 더블클릭은 지도 이동)
 		private void points_MouseDown(object sender, MouseEventArgs e)
 		{
-			m_is_dclick	= e.Clicks >= 2;
+			if((e.Button != MouseButtons.Left) || (e.Clicks != 1))	return;
+			ListViewHitTestInfo	hit	= m_points.HitTest(e.Location);
+			if((hit.Item == null) || (hit.Location != ListViewHitTestLocations.StateImage))	return;
+			toggle_done(hit.Item.Index);
 		}
-		private void points_ItemCheck(object sender, ItemCheckEventArgs e)
+		private void points_KeyDown(object sender, KeyEventArgs e)
 		{
-			if(m_is_updating)	return;
-			row	r	= m_points.Items[e.Index].Tag as row;
-			if(m_is_dclick || (r == null) || !r.is_checkable)	e.NewValue	= e.CurrentValue;
+			if(e.KeyCode != Keys.Space)	return;
+			foreach(int index in m_points.SelectedIndices)	toggle_done(index);
+			e.Handled	= true;
 		}
-		private void points_ItemChecked(object sender, ItemCheckedEventArgs e)
+		private void toggle_done(int index)
 		{
-			if(m_is_updating)	return;
-			row	r	= e.Item.Tag as row;
-			if((r == null) || !r.is_checkable)	return;
-			if(is_done(r) == e.Item.Checked)	return;
-			if(r.p != null)		m_info.SetDone(r.c, r.p, e.Item.Checked);
-			else				m_info.SetDoneName(r.done_kind, r.name, e.Item.Checked);
+			if((index < 0) || (index >= m_shown.Count))	return;
+			row	r	= m_shown[index];
+			if(!r.is_checkable)	return;
+			bool	fin	= !is_done(r);
+			if(r.p != null)		m_info.SetDone(r.c, r.p, fin);
+			else				m_info.SetDoneName(r.done_kind, r.name, fin);
 			m_info.SaveDone();
-			e.Item.ForeColor	= e.Item.Checked? Color.Gray: m_points.ForeColor;
+			m_points.RedrawItems(index, index, false);
 			update_node_texts();
 			m_lib.device.SetMustDrawFlag();
 		}
@@ -675,11 +997,13 @@ namespace gvtrademap_cs
 		---------------------------------------------------------------------------*/
 		private void points_DoubleClick(object sender, EventArgs e)
 		{
-			m_is_dclick	= false;
-			if(m_points.SelectedItems.Count <= 0)	return;
-			row	r	= m_points.SelectedItems[0].Tag as row;
+			row	r	= selected_row;
 			if(r == null)		return;
 
+			if(r.is_dict){
+				ShowLinked(r.name);
+				return;
+			}
 			if((r.place_name != "") && (OnSelectPlace != null)){
 				OnSelectPlace(r.place_name);
 				return;
@@ -700,8 +1024,7 @@ namespace gvtrademap_cs
 		private void points_MouseClick(object sender, MouseEventArgs e)
 		{
 			if((e.Button & MouseButtons.Right) == 0)	return;
-			if(m_points.SelectedItems.Count <= 0)		return;
-			row	r	= m_points.SelectedItems[0].Tag as row;
+			row	r	= selected_row;
 			if(r == null)	return;
 
 			m_menu.Items.Clear();
@@ -749,10 +1072,13 @@ namespace gvtrademap_cs
 					int	count	= i.GetCount(g);
 					for(int k=0; k<count; k++){
 						GvoWorldInfo.Info.Group.Data	d	= i.GetData(g, k);
-						if((d == null) || (d.Name != name))	continue;
+						if(d == null)	continue;
+						// [인물] 은 사람 이름으로도 찾는다(그 사람에게서 얻는 것)
+						bool	is_person	= g == GvoWorldInfo.Info.GroupIndex._3;
+						if((d.Name != name) && !(is_person && (d.Price == name)))	continue;
 						row	r			= new row();
 						r.name			= d.Name;
-						r.kind			= GvoWorldInfo.Info.GetGroupName(g).Split(' ')[0];
+						r.kind			= is_person? GvoWorldInfo.Info.Group.Data.GetPersonKind(d.Option): GvoWorldInfo.Info.GetGroupName(g).Split(' ')[0];
 						r.place			= i.Name;
 						r.text			= d.Price + ((d.ConditionToolTip != "")? " / " + d.ConditionToolTip.Trim().Replace("\n", " / "): "");
 						r.place_name	= i.Name;
@@ -784,6 +1110,8 @@ namespace gvtrademap_cs
 			if(m_linked_rows.Count <= 0){
 				row	r	= new row();
 				r.name	= name;
+				r.item	= m_db.ItemDatabase.Find(name) as ItemDatabaseCustom.Data;
+				if(r.item != null)	r.kind	= r.item.Type;
 				m_linked_rows.Add(r);
 			}
 			select_node(new node_tag(node_kind.linked, null, ""));
@@ -798,19 +1126,32 @@ namespace gvtrademap_cs
 			m_find.Text		= "";
 			m_is_updating	= false;
 			select_node(new node_tag(node_kind.points, c, ""));
-			foreach(ListViewItem item in m_points.Items){
-				row	r	= item.Tag as row;
-				if((r == null) || (r.p != p))	continue;
-				item.Selected	= true;
-				item.Focused	= true;
-				item.EnsureVisible();
+			for(int i=0; i<m_shown.Count; i++){
+				if(m_shown[i].p != p)	continue;
+				m_points.SelectedIndices.Clear();
+				m_points.SelectedIndices.Add(i);
+				m_points.EnsureVisible(i);
 				break;
 			}
+		}
+		// 화면 검증용: 백과사전의 묶음을 띄운다
+		public void ShowDict(string group)
+		{
+			select_node(new node_tag(node_kind.dict, null, group));
+		}
+		// 화면 검증용: 퀘스트 전체를 띄우고 분류를 고른다
+		public void ShowQuests(string kind)
+		{
+			select_node(new node_tag(node_kind.quests, null, ""));
+			for(int i=1; i<m_kind.Items.Count; i++){
+				if(m_kind.Items[i].ToString().StartsWith(kind + "  ")){	m_kind.SelectedIndex	= i;	break;	}
+			}
+			m_with_discovery.Checked	= true;
 		}
 		// 화면 검증용: 첫 줄을 고른다(상세 칸이 열린다)
 		public void SelectFirstRow()
 		{
-			if(m_points.Items.Count > 0)	m_points.Items[0].Selected	= true;
+			if(m_shown.Count > 0)	m_points.SelectedIndices.Add(0);
 		}
 		private void select_node(node_tag tag)
 		{
@@ -824,8 +1165,10 @@ namespace gvtrademap_cs
 		private void reload_Click(object sender, EventArgs e)
 		{
 			m_info.Reload();
+			m_search_rows	= null;
 			m_quest_rows	= null;
 			m_library_rows	= null;
+			m_dict_rows		= null;
 			update_tree(null);
 			m_lib.device.SetMustDrawFlag();
 		}

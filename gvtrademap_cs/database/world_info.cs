@@ -474,6 +474,7 @@ namespace gvtrademap_cs {
 			}
 			if (File.Exists(def.EXTRA_INFOS_FULLNAME)) load_items_xml(def.EXTRA_INFOS_FULLNAME, true);
 			load_links(def.PLACE_LINKS_FULLNAME);
+			load_joy_pages(def.JOY_PAGES_FULLNAME);
 
 			// 서버와 국가를 반영함
 			SetServerAndCountry(GvoWorldInfo.Server.Polaris, GvoWorldInfo.Country.France);
@@ -610,6 +611,23 @@ namespace gvtrademap_cs {
 				}
 			} catch (Exception ex) {
 				Console.WriteLine("load_links()");
+				Console.WriteLine(ex.ToString());
+			}
+		}
+
+		// 장소의 조이 페이지 번호: <pages><page name="장소" kind="city|field|sea" id="번호" /></pages>
+		private void load_joy_pages(string file_name) {
+			try {
+				if (!File.Exists(file_name)) return;
+				XmlDocument doc = new XmlDocument();
+				doc.Load(file_name);
+				foreach (XmlNode n in doc.DocumentElement.ChildNodes) {
+					if (n.Name != "page") continue;
+					Info i = FindInfo(Useful.XmlGetAttribute(n, "name", ""));
+					if (i != null) i.JoyId = Useful.ToInt32(Useful.XmlGetAttribute(n, "id", ""), 0);
+				}
+			} catch (Exception ex) {
+				Console.WriteLine("load_joy_pages()");
 				Console.WriteLine(ex.ToString());
 			}
 		}
@@ -837,6 +855,7 @@ namespace gvtrademap_cs {
 			public InfoType InfoType { get { return m_info_type; } }
 			public string InfoTypeStr { get { return GvoWorldInfo.GetInfoTypeString(m_info_type); } }
 			public int UrlIndex { get { return m_url_index; } }
+			public int JoyId { get; set; }		// 대항해시대 조이의 페이지 번호. 없으면 0
 			public string Url { get { return m_url; } }
 
 			public GvoWorldInfo.Server MyServer { get { return m_server; } }
@@ -1083,6 +1102,11 @@ namespace gvtrademap_cs {
 				}
 			}
 
+			// 보급항(교역소 등이 없는 작은 항구). 출처: dhoSQL 의 city."분류"
+			private static readonly string[] SUPPLY_PORTS = new string[] {
+				"우수아이아", "나르비크", "틱시", "페트로 파블롭스크", "만가제야", "시트카", "처칠", "배로우" };
+			public bool IsSupplyPort { get { return (m_info_type == InfoType.City) && (Array.IndexOf(SUPPLY_PORTS, Name) >= 0); } }
+
 			/*-------------------------------------------------------------------------
 			 그리기용의 사각형을 갱신
 			---------------------------------------------------------------------------*/
@@ -1104,6 +1128,8 @@ namespace gvtrademap_cs {
 							m_icon_rect = lib.icons.GetIcon(draw_infonames.is_big_city(this) ? icons.icon_index.map_city_islam_territory : icons.icon_index.map_city_islam);
 							break;
 					}
+					// 보급항은 가상 도시처럼 작은 흰 네모(사용자 결정 2026-12)
+					if (IsSupplyPort) m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_white_rect);
 					// 지도를 줄였을 때도 같은 기호를 쓴다(등급을 어느 배율에서나 같은 모양으로 알아보게)
 					m_small_icon_rect = m_icon_rect;
 					//m_string_rect = lib.nameTexture.getRect(name);
@@ -1632,6 +1658,7 @@ namespace gvtrademap_cs {
 							} else {
 								str = getMixedToolTipString();
 							}
+							str += TaxToolTip;
 							if (m_npc != "") str += "\n판매:" + m_npc;
 							if (m_note != "") str += "\n입수:" + m_note;
 							return str;
@@ -1656,6 +1683,16 @@ namespace gvtrademap_cs {
 						}
 					}
 
+					// [인물] 항목의 종류: "s" 스킬, "h" 우대 보고, "%" 레시피·물건
+					public string Option { get { return m_tag; } }
+					static public string GetPersonKind(string option) {
+						switch (option) {
+							case "s": return "스킬";
+							case "h": return "우대 보고";
+							case "%": return "레시피";
+						}
+						return "인물";
+					}
 					internal string Tag {
 						get { return m_tag; }
 						set { m_tag = value; }
@@ -1766,7 +1803,22 @@ namespace gvtrademap_cs {
 					/*-------------------------------------------------------------------------
 					 업데이트
 					---------------------------------------------------------------------------*/
+					private bool m_is_tax;		// 목록의 가격에 관세를 더했는가(내 나라의 동맹항이 아닐 때)
+
+					// 교역소 품목의 가격을 관세 없는 값과 관세를 더한 값으로 나란히 적는다
+					// 관세율은 def.TAX 하나만 쓴다. 실제 게임에서는 나라의 세력·작위·투자 순위·우호도에 따라 달라진다
+					// (인벤 2011-04 글: 큰 나라 약 14%, 작은 나라 약 6~12%. 지금 서버의 값은 확인하지 못했다)
+					private string TaxToolTip {
+						get {
+							int p;
+							if ((m_group_index != 0) || (m_info.InfoType != InfoType.City) || !Int32.TryParse(m_tag2, out p) || (p <= 0)) return "";
+							return String.Format("\n내 나라 동맹항일 때: {0:#,0}\n다른 나라 동맹항일 때(관세 약 {1:0.#}%): {2:#,0}\n지금 목록의 값: {3}",
+												p, def.TAX * 100, GetTaxPrice(p), m_is_tax ? "관세 포함" : "관세 없음");
+						}
+					}
+
 					internal void UpdateDomains(GvoItemTypeDatabase item_type_db, bool is_tax) {
+						m_is_tax = is_tax;
 						// 색
 						m_color = _get_color();
 						m_price_color = m_color;

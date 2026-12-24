@@ -634,6 +634,21 @@ namespace gvtrademap_cs {
 				if (linked.StartsWith("지도:")) {
 					// "지도:장소" 는 그 장소의 필드·던전 지도 창
 					ShowFieldMaps(linked.Substring(3));
+				} else if (linked.StartsWith("백과:")) {
+					// "백과:묶음" 은 관리 창의 백과사전
+					ShowLinked("");
+					m_game_info_form.ShowDict(linked.Substring(3));
+					m_game_info_form.SelectFirstRow();
+				} else if (linked.StartsWith("검색:")) {
+					// "검색:말" 은 백과사전의 전체 검색 + 장소 표시
+					ShowLinked("");
+					m_game_info_form.ShowSearch(linked.Substring(3), true);
+					m_game_info_form.SelectFirstRow();
+				} else if (linked.StartsWith("퀘스트:")) {
+					// "퀘스트:분류" 는 관리 창의 퀘스트 목록을 그 분류 + 발견물 있는 것만으로
+					ShowLinked("");
+					m_game_info_form.ShowQuests(linked.Substring(4));
+					m_game_info_form.SelectFirstRow();
 				} else {
 					ShowLinked(linked);
 					m_game_info_form.SelectFirstRow();
@@ -1002,7 +1017,7 @@ namespace gvtrademap_cs {
 			m_db.WebIcons.Load(def.WEB_ICONS_FULLFNAME);
 
 			// 검색 대화상자를 표시한다
-			if (m_lib.setting.find_window_visible) m_req_show_find_form.Request();
+			// 옛 검색 창은 이제 장소 목록 창으로만 쓰므로 시작할 때 되살리지 않는다
 			if (m_lib.setting.sea_routes_window_visible) m_req_sea_routes_form.Request();
 
 			// 종료 후 잠깐만 100% 표시
@@ -1665,6 +1680,10 @@ namespace gvtrademap_cs {
 				s.draw_place_links = !s.draw_place_links;
 				s.req_update_map.Request();		// 이름을 지도에 합성하는 설정이면 지도를 다시 만든다
 			});
+			add_display_toggle(items, "장소 표시 때 장소 목록 창 띄우기", delegate { return s.show_spot_list; }, delegate {
+				s.show_spot_list = !s.show_spot_list;
+				if (s.show_spot_list && m_spot.is_spot) UpdateSpotList();
+			});
 			add_display_check(items, "나침반 각도선, 진로 예상선", KeyFunction.setting_window_button_08, delegate { return s.draw_myship_angle; });
 			items.Add(new ToolStripSeparator());
 			add_display_check(items, "공유 중인 배 (설정 필요)", KeyFunction.setting_window_button_01, delegate { return s.draw_share_routes; });
@@ -1679,7 +1698,7 @@ namespace gvtrademap_cs {
 			add_display_toggle(items, "끝낸 것은 숨기기 (" + m_db.GameInfo.DoneCount.ToString() + " 건 표시됨)", delegate { return m_db.GameInfo.HideDone; }, delegate {
 				m_db.GameInfo.HideDone = !m_db.GameInfo.HideDone;
 			});
-			add_display_command(items, "게임 자료 창 열기...", delegate { show_game_info_form(); });
+			add_display_command(items, "백과사전 열기...", delegate { show_game_info_form(); });
 			items.Add(create_legend_menu());
 			items.Add(new ToolStripSeparator());
 			add_display_command(items, "표시 항목 자세히 설정...", delegate { do_setting_dlg(setting_form2.tab_index.draw_flags); });
@@ -1743,7 +1762,7 @@ namespace gvtrademap_cs {
 			legend.DropDownItems.Add(new ToolStripSeparator());
 			add_legend(legend, "상륙지 (원)", null, Color.FromArgb(255, 0, 230, 240), 1);
 			add_legend(legend, "교외", null, Color.FromArgb(255, 255, 160, 20), 1);
-			add_legend(legend, "가상 도시 (아크로폴리스. 자리가 주마다 바뀐다)", SMALL_RECT_POINTS, Color.FromArgb(255, 245, 245, 245), 0);
+			add_legend(legend, "보급항, 가상 도시 (아크로폴리스)", SMALL_RECT_POINTS, Color.FromArgb(255, 245, 245, 245), 0);
 			add_legend(legend, "2차 필드 (내륙 도시와 같은 색)", null, Color.FromArgb(255, 240, 50, 220), 1);
 			add_legend(legend, "개인 농장 (개척도시와 같은 색)", null, Color.FromArgb(255, 20, 140, 40), 1);
 			legend.DropDownItems.Add(new ToolStripSeparator());
@@ -2188,7 +2207,7 @@ namespace gvtrademap_cs {
 			int index = contextMenuStrip2.Items.IndexOf(toolStripSeparator7);
 			contextMenuStrip2.Items.Insert(index, new ToolStripMenuItem("조선 카운터 시작/초기화...", null, new EventHandler(build_ship_menu_Click)));
 			contextMenuStrip2.Items.Insert(index + 1, new ToolStripMenuItem("이자 카운터 초기화...", null, new EventHandler(reset_interest_menu_Click)));
-			contextMenuStrip2.Items.Insert(index + 2, new ToolStripMenuItem("게임 자료...", null, new EventHandler(game_info_menu_Click)));
+			contextMenuStrip2.Items.Insert(index + 2, new ToolStripMenuItem("백과사전...", null, new EventHandler(game_info_menu_Click)));
 			// 누른 자리에 게임 자료의 점이 있을 때만 켜진다(main_window_context_menu 가 글자를 바꾼다)
 			m_game_info_done_menu = new ToolStripMenuItem("게임 자료의 점을 끝낸 것으로 표시", null, delegate {
 				if (m_db.GameInfo.ToggleDone(m_memo_icon_pos) && (m_game_info_form != null) && !m_game_info_form.IsDisposed) m_game_info_form.UpdateDone();
@@ -2240,6 +2259,16 @@ namespace gvtrademap_cs {
 					if (i == null) return;
 					m_item_window.info = i;
 					m_lib.setting.centering_gpos = transform.map_pos2_game_pos(i.position, m_lib.loop_image);
+					m_lib.setting.req_centering_gpos.Request();
+				};
+				// 백과사전의 "장소 표시": 목록에 나온 것의 장소를 지도에 밝힌다
+				m_game_info_form.OnSpotPlaces = delegate(List<GvoWorldInfo.Info> places, string title) {
+					if (places == null) m_spot.SetSpot(spot.type.none, "");
+					else m_spot.SetSpotList(places, title);
+					m_lib.device.SetMustDrawFlag();
+				};
+				m_game_info_form.OnCenter = delegate(Point gpos) {
+					m_lib.setting.centering_gpos = gpos;
 					m_lib.setting.req_centering_gpos.Request();
 				};
 			}
@@ -2524,8 +2553,9 @@ namespace gvtrademap_cs {
 					show_sea_routes_dialog();
 					break;
 				case KeyFunction.setting_window_button_12:
-					// 검색 대화상자를 연다
-					show_find_dialog();
+					// 검색: 백과사전의 전체 검색을 연다(사용자 결정 2026-12-24: 검색 창을 백과사전에 합친다)
+					show_game_info_form();
+					m_game_info_form.ShowSearch(null, false);
 					break;
 				case KeyFunction.game_info_dlg:
 					show_game_info_form();
@@ -2720,10 +2750,21 @@ namespace gvtrademap_cs {
 			if (m_spot == null) return;
 			if (m_find_form == null) return;
 
-			if (m_spot.is_spot) {
+			// 장소 목록 창은 설정을 켰을 때만 저절로 뜬다(사용자 요청 2026-12-24). 이미 떠 있으면 내용만 바뀐다
+			if (m_spot.is_spot && m_lib.setting.show_spot_list) {
 				show_find_dialog(false);
 			}
-			m_find_form.UpdateSpotList();
+			// 숨어 있는 목록 창을 갱신하면 그 창이 고른 줄로 지도가 옮겨진다. 보일 때만 갱신한다
+			if (m_find_form.Visible) {
+				m_find_form.UpdateSpotList();
+			} else if (m_spot.is_spot && (m_item_window.info != null)) {
+				// 목록 창이 떠 있을 때와 같게: 고른 장소가 표시 대상이면 그리로 지도를 옮긴다
+				foreach (spot.spot_once s in m_spot.list) {
+					if (s.info != m_item_window.info) continue;
+					m_lib.setting.req_spot_item_changed.Request(s);
+					break;
+				}
+			}
 			this.Activate();
 			m_lib.device.SetMustDrawFlag();
 		}

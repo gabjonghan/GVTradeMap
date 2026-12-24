@@ -61,6 +61,7 @@ namespace gvtrademap_cs {
 		// city.xml 뒤에 덧붙여 읽는 파일(던전·유적·보상, 서고 지도, 퀘스트 목록). tools/make_place_info.py 가 만든다
 		public static readonly string[] PLACE_INFOS_FULLNAMES = new string[] { DB_PATH + "place\\place.xml", DB_PATH + "discovery\\library_maps.xml", DB_PATH + "quest\\quest_list.xml", DB_PATH + "quest\\quest_list_new.xml" };
 		public const string FIELD_MAPS_PATH = DB_PATH + "place\\fieldmaps";		// 필드·던전 지도 그림. tools/make_field_maps.py 가 만든다
+		public const string JOY_PAGES_FULLNAME = DB_PATH + "world\\joy_pages.xml";	// 장소의 조이 페이지 번호. tools/make_joy_pages.py 가 만든다
 		public const string PLACE_LINKS_FULLNAME = DB_PATH + "world\\links.xml";		// 장소 사이의 육로 연결. tools/make_links.py 가 만든다
 		public const string SHIP_PARTS_FULLNAME = DB_PATH + "ship\\shipparts.xml";
 		public const string NEW_DOMAINS_INDEX_FULLFNAME = DB_PATH + "world\\domaininfo.xml";

@@ -17,6 +17,7 @@ $SCENES = [ordered]@{
 	world        = @{ x = 2048;  y = 3000; scale = 1.0;  city = "" }
 	lisbon_trade = @{ x = 15784; y = 3205; scale = 1.0;  city = "리스본" }
 	lisbon_ships = @{ x = 15784; y = 3205; scale = 1.0;  city = "리스본"; click = @(100, 792) }
+	lisbon_people = @{ x = 15784; y = 3205; scale = 1.0;  city = "리스본"; click = @(165, 792) }   # 도시 창의 "사람" 쪽(스킬·우대 보고·레시피·사람 목록 칩)
 	seam         = @{ x = 0;     y = 2900; scale = 2.0;  city = "" }
 	gameinfo     = @{ x = 13000; y = 3700; scale = 1.0;  city = ""; info = @("침몰선", "보물지도") }
 	routes       = @{ x = 14600; y = 3600; scale = 1.0;  city = ""; routes = $true }
@@ -47,6 +48,21 @@ Add-Type -Namespace Smoke -Name Native -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int ht, uint f);
 [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
 public struct RECT { public int L, T, R, B; }
+public delegate bool EnumProc(IntPtr h, IntPtr l);
+[DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr l);
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+[DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+// 그 프로세스의 보이는 창 가운데 클라이언트 너비가 min 이상인 첫 창
+public static IntPtr FindProcessWindow(uint pid, int min) {
+	IntPtr found = IntPtr.Zero;
+	EnumWindows(delegate(IntPtr h, IntPtr l) {
+		uint id; GetWindowThreadProcessId(h, out id);
+		RECT r;
+		if (id == pid && IsWindowVisible(h) && GetClientRect(h, out r) && r.R >= min) { found = h; return false; }
+		return true;
+	}, IntPtr.Zero);
+	return found;
+}
 '@
 [Smoke.Native]::SetProcessDPIAware() | Out-Null
 
@@ -182,8 +198,9 @@ foreach ($name in $names) {
 	$game = $null
 	try {
 		Wait-Until $p "$name 로딩" { (Read-Perf) -contains "ready" } | Out-Null
-		# MainWindowHandle 이 잠깐 다른 작은 창(도움말 풍선 등)을 가리킬 때가 있다. 지도 창 크기가 될 때까지 기다린다
-		$h = Wait-Until $p "$name main window" { $p.Refresh(); $w = $p.MainWindowHandle; if ($w -ne [IntPtr]::Zero -and (Get-Client $w).R -ge 600) { $w } }
+		# MainWindowHandle 은 다른 작은 창(도움말 풍선 등)을 가리킬 때가 있다(마우스가 창 위에 있으면 계속 그렇다).
+		# 프로세스의 창 가운데 지도 창 크기인 것을 찾는다
+		$h = Wait-Until $p "$name main window" { $w = [Smoke.Native]::FindProcessWindow([uint32]$p.Id, 600); if ($w -ne [IntPtr]::Zero) { $w } }
 		$shot = Get-StableShot $p $h $name
 		if ($s.click -or $s.key) {
 			# 클릭은 그 자리에 창이 보여야 처리된다. 활성화하지 않고 맨 위에 올린다

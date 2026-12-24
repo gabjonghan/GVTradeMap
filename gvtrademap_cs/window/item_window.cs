@@ -40,11 +40,17 @@ namespace gvtrademap_cs {
 		private int m_row_h = 18;				// 위쪽 줄(이름, 시설, 칩)의 높이
 		private int m_tab_h = 20;				// 아래쪽 탭의 높이
 		// 시설 표시(주점 인덱스 비트 순서). 아이콘만으로는 뜻을 알 수 없어 글자로 쓴다
-		private static readonly string[] FACILITY_NAMES = new string[] { "주점", "서고", "번역가", "무역상" };
+		// 시설 줄(사용자 요청 2026-12-24: 한 명뿐인 조선공은 칩으로 두지 않고 여기에 함께 보인다)
+		private static readonly string[] FACILITY_NAMES = new string[] { "주점", "서고", "조선공", "번역", "무역상" };
+		// 주점 플래그(Info.Sakaba)의 비트 번호. -1 은 조선공([조선공] 그룹에 항목이 있는가)
+		private static readonly int[] FACILITY_BITS = new int[] { 0, 1, -1, 2, 3 };
+		private const int GROUP_SHIPWRIGHT = 5;		// [조선공] 그룹
 		private int[] m_facility_x = new int[FACILITY_NAMES.Length + 1];	// 각 칸의 왼쪽 끝(마지막은 오른쪽 끝)
 		private int m_facility_icon = 16;		// 시설 아이콘의 화면 크기
+		private int m_facility_pad = 3;			// 시설 칸의 좌우 여백
 		private bool m_facility_with_name = true;	// 시설 이름을 함께 쓰는가(자리가 모자라면 아이콘만)
 		private const string WEB_NAME = "인벤";
+		private const string JOY_NAME = "조이";
 		private const string FIELD_MAP_NAME = "지도";
 
 		/*-------------------------------------------------------------------------
@@ -64,24 +70,31 @@ namespace gvtrademap_cs {
 		private const int TAB_QUEST = 15;		// 퀘스트
 		private const int TAB_FOUND = 16;		// 발견물. 그룹이 아니라 게임 자료(지도의 점)에서 이 장소 둘레의 것을 모은다
 		private const int TAB_MEMO = 17;		// 메모
-		private const int TAB_MAX = 18;
+		// [인물] 그룹을 종류별로 나눠 보이는 탭(사용자 요청 2026-12-24). 그룹 3 의 탭은 사람 목록이다
+		private const int TAB_PERSON = 3;		// 사람 목록(NPC 이름)
+		private const int TAB_SKILL = 18;		// 배우는 스킬
+		private const int TAB_REPORT = 19;		// 우대 보고
+		private const int TAB_RECIPE = 20;		// 레시피·물건
+		private const int TAB_MAX = 21;
 		private const string DONE_KIND_QUEST = "퀘스트";	// 끝낸 퀘스트를 기록하는 이름(game_info.IsDoneName)
 
 		// 아래쪽 탭은 목적별로 묶은 쪽(page)이고, 목록 위의 칩이 쪽 안의 그룹이다
 		// (사용자 결정 2026-12: 배·장비·도구는 "아이템" 하나로, 지도의 점으로 나오는 것은 "발견물"로 모은다)
-		private static readonly string[] PAGE_NAMES = new string[] { "교역", "아이템", "사람", "발견물", "퀘스트", "메모" };
+		private static readonly string[] PAGE_NAMES = new string[] { "아이템", "선박", "인물", "발견물", "퀘스트", "메모" };
 		private static readonly int[][] PAGE_GROUPS = new int[][] {
-			new int[] { 0 },								// 교역소
-			new int[] { 4, 6, 7, 8, 9, 1, 2, 10 },			// 선박, 대포, 추가장갑, 돛, 선수상, 도구점, 공방, 행상인
-			new int[] { 3, 5, 11, 12 },						// 인물, 조선공, 주점 종업원, 부관
+			// 사용자 결정 2026-12-24: 사는 것(교역소·도구·공방·행상)은 "아이템", 배와 배의 장비는 "선박"으로 나눈다
+			new int[] { 0, 1, 2, 10 },						// 교역소, 도구점, 공방, 행상인
+			new int[] { 4, 6, 7, 8, 9 },					// 선박, 대포, 추가장갑, 돛, 선수상
+			new int[] { TAB_PERSON, TAB_SKILL, TAB_REPORT, TAB_RECIPE, 11, 12 },	// 인물 목록(맨 앞. 사용자 요청), 스킬, 우대 보고, 레시피, 주점 종업원, 부관. 조선공(5)은 시설 줄에 있다
 			new int[] { TAB_FOUND, TAB_LIBRARY },
 			new int[] { TAB_QUEST, TAB_TODO },
 			new int[] { TAB_MEMO },
 		};
 		// 칩이 많은 쪽이 있어 이름을 짧게 쓴다
 		private static readonly string[] CHIP_NAMES = new string[] {
-			"교역소", "도구", "공방", "인물", "배", "조선공", "대포", "장갑",
-			"돛", "선수상", "행상", "종업원", "부관", "보상·던전", "서고 지도", "퀘스트", "발견물", "메모",
+			"교역소", "도구점", "대장장이", "인물 목록", "배", "조선공", "대포", "장갑",
+			"돛", "선수상", "행상인", "종업원", "부관", "보상·던전", "서고 지도", "퀘스트", "발견물", "메모",
+			"스킬", "우대보고", "레시피",
 		};
 		private const int CHIPS_MAX = 5;		// 이보다 칩이 많은 쪽은 항목이 있는 칩만 보인다
 
@@ -107,6 +120,7 @@ namespace gvtrademap_cs {
 			chips,			  // 그룹 칩
 			field_map,		  // 필드·던전 지도 단추
 			filter,			  // 목록 필터 줄
+			joy,			  // 조이 단추
 			max
 		};
 
@@ -168,6 +182,8 @@ namespace gvtrademap_cs {
 			// 필드·던전 지도 단추
 			m_hittest_list.Add(new hittest());
 			// 목록 필터 줄
+			m_hittest_list.Add(new hittest());
+			// 조이 단추
 			m_hittest_list.Add(new hittest());
 		}
 
@@ -279,6 +295,9 @@ namespace gvtrademap_cs {
 				case (int)item_index.field_map:
 					if (has_field_map()) m_form.ShowFieldMaps(info.Name);
 					break;
+				case (int)item_index.joy:
+					if ((info != null) && (info.JoyId > 0)) Process.Start(gvo_base.gvo_def.URL_ITEM + info.JoyId.ToString());
+					break;
 				default:
 					break;
 			}
@@ -370,7 +389,13 @@ namespace gvtrademap_cs {
 			return (info != null) && (m_db.FieldMaps.Get(info.Name).Count > 0);
 		}
 		private bool has_facility(int i) {
-			return (info != null) && ((info.Sakaba & (1 << i)) != 0);
+			if (info == null) return false;
+			if (FACILITY_BITS[i] < 0) return info.GetCount(GvoWorldInfo.Info.GroupIndex._0 + GROUP_SHIPWRIGHT) > 0;
+			return (info.Sakaba & (1 << FACILITY_BITS[i])) != 0;
+		}
+		private icons.icon_index facility_icon(int i, bool has) {
+			if (FACILITY_BITS[i] < 0) return (has ? icons.icon_index.tab_0 : icons.icon_index.tab_gray_0) + GROUP_SHIPWRIGHT;
+			return (has ? icons.icon_index.tab2_0 : icons.icon_index.tab2_gray_0) + FACILITY_BITS[i];
 		}
 		// 시설 표시는 도시에서만 보인다
 		private bool is_show_facility() {
@@ -400,47 +425,51 @@ namespace gvtrademap_cs {
 			ht = m_hittest_list[(int)item_index.country];
 			ht.rect = new Rectangle(0, pos_y + (m_row_h - flag_h) / 2, flag_w, flag_h);
 
-			// 언어. 이름 줄의 오른쪽 끝에 나란히 놓는다(언어2 가 맨 오른쪽)
+			// 이름 줄의 오른쪽: 언어 - 지도 - 인벤 - 조이 (사용자 요청 2026-12-24). 없는 단추는 자리를 차지하지 않는다
 			string lang1, lang2;
 			get_lang_strings(out lang1, out lang2);
 			int w2 = (lang2 != "") ? text_width(lang2) : 0;
 			int w1 = (lang1 != "") ? text_width(lang1) : 0;
 			int gap = (w2 > 0) ? scaled(8) : 0;
+			int name_w = (info != null) ? text_width(info.Name) : 0;
+			int right = client_w;
+			// 자리가 모자라면 단추의 여백을 줄인다
+			for (int pad = scaled(10); ; pad = scaled(3)) {
+				right = client_w;
+				right = set_button_rect(item_index.joy, right, pos_y, ((info != null) && (info.JoyId > 0)) ? text_width(JOY_NAME) + pad : 0);
+				right = set_button_rect(item_index.web, right, pos_y, ((info != null) && info.IsUrl) ? text_width(WEB_NAME) + pad : 0);
+				right = set_button_rect(item_index.field_map, right, pos_y, has_field_map() ? text_width(FIELD_MAP_NAME) + pad : 0);
+				if (pad <= scaled(3)) break;
+				if (right - scaled(6) - w2 - gap - w1 >= flag_w + scaled(4) + name_w + scaled(6)) break;
+			}
+			if (right < client_w) right -= scaled(6);
 			ht = m_hittest_list[(int)item_index.lang2];
-			ht.rect = new Rectangle(client_w - w2, pos_y, w2, m_row_h);
+			ht.rect = new Rectangle(right - w2, pos_y, w2, m_row_h);
 			ht = m_hittest_list[(int)item_index.lang1];
-			ht.rect = new Rectangle(client_w - w2 - gap - w1, pos_y, w1, m_row_h);
+			ht.rect = new Rectangle(right - w2 - gap - w1, pos_y, w1, m_row_h);
 
 			// 국명
 			ht = m_hittest_list[(int)item_index.county_name];
-			ht.rect = new Rectangle(flag_w + scaled(4), pos_y, Math.Max(1, client_w - w2 - gap - w1 - flag_w - scaled(8)), m_row_h);
+			ht.rect = new Rectangle(flag_w + scaled(4), pos_y, Math.Max(1, right - w2 - gap - w1 - flag_w - scaled(8)), m_row_h);
 			pos_y += m_row_h;
-
-			// web 단추(시설 줄의 오른쪽 끝)
-			int web_w = text_width(WEB_NAME) + scaled(10);
-			ht = m_hittest_list[(int)item_index.web];
-			ht.rect = new Rectangle(client_w - web_w, pos_y, web_w, m_row_h - 1);
-
-			// 필드·던전 지도 단추(그림이 있는 장소만. web 단추의 왼쪽)
-			int map_w = has_field_map() ? text_width(FIELD_MAP_NAME) + scaled(10) : 0;
-			ht = m_hittest_list[(int)item_index.field_map];
-			ht.rect = new Rectangle(client_w - web_w - scaled(3) - map_w, pos_y, map_w, m_row_h - 1);
-			if (map_w > 0) web_w += map_w + scaled(3);
+			int web_w = 0;		// 시설 줄의 오른쪽에는 이제 아무것도 없다
 
 			// 시설(아이콘 + 글자). 있는 시설은 이름을 함께 쓰고 없는 시설은 흐린 아이콘만 둔다
 			// 오른쪽 단추와 겹칠 만큼 길면 이름을 빼고 아이콘만 둔다
 			m_facility_icon = Math.Min(m_row_h - scaled(3), scaled(def.ICON_SIZE_Y));
 			int x = 0;
-			for (int pass = 0; pass < 2; pass++) {
-				m_facility_with_name = (pass == 0);
+			// 넉넉한 여백 → 좁은 여백 → 이름 없이
+			for (int pass = 0; pass < 3; pass++) {
+				m_facility_with_name = (pass < 2);
+				m_facility_pad = (pass == 1) ? scaled(1) : scaled(3);
 				x = 0;
 				for (int i = 0; i < FACILITY_NAMES.Length; i++) {
 					m_facility_x[i] = x;
-					x += m_facility_icon + scaled(6);
+					x += m_facility_icon + m_facility_pad * 2;
 					// 없는 시설도 이름은 흐리게 쓴다(사용자 요청 2026-12: 무엇이 없는지 알아야 한다)
 					if (m_facility_with_name) x += text_width(FACILITY_NAMES[i]) + scaled(2);
 				}
-				if (x + scaled(4) <= client_w - web_w) break;
+				if (x <= client_w - web_w) break;
 			}
 			m_facility_x[FACILITY_NAMES.Length] = x;
 			ht = m_hittest_list[(int)item_index.icons];
@@ -474,6 +503,17 @@ namespace gvtrademap_cs {
 
 			// 세로 크기를 갱신한다
 			base.client_size = new Vector2(base.client_size.X, pos_y);
+		}
+
+		// 이름 줄의 글자 단추 하나의 자리를 정하고 그 왼쪽 끝을 돌려준다(너비 0 이면 없는 단추)
+		private int set_button_rect(item_index index, int right, int pos_y, int w) {
+			hittest ht = m_hittest_list[(int)index];
+			if (w <= 0) {
+				ht.rect = new Rectangle(right, pos_y, 0, m_row_h - 1);
+				return right;
+			}
+			ht.rect = new Rectangle(right - w, pos_y + 1, w, m_row_h - 2);
+			return right - w - scaled(3);
 		}
 
 		// 언어 칸에 쓸 문자열(해역은 최대 속도 상승)
@@ -529,6 +569,7 @@ namespace gvtrademap_cs {
 			draw_icons();
 			draw_web();
 			draw_field_map();
+			draw_joy();
 
 			base.device.sprites.BeginDrawSprites(m_lib.icons.texture);
 			{
@@ -585,8 +626,9 @@ namespace gvtrademap_cs {
 				case (int)item_index.web:
 					draw_current_back_web(pos);
 					break;
-				case (int)item_index.field_map: {
-						Rectangle r = m_hittest_list[(int)item_index.field_map].CalcRect();
+				case (int)item_index.field_map:
+				case (int)item_index.joy: {
+						Rectangle r = m_hittest_list[m_hittest_list.HitTest_Index(pos)].CalcRect();
 						if (r.Width > 0) base.DrawCurrentButtonBack(new Vector3(r.X, r.Y, base.z), new Vector2(r.Width, r.Height));
 					}
 					break;
@@ -660,10 +702,19 @@ namespace gvtrademap_cs {
 			return Math.Max(1, (int)base.client_size.X / PAGE_NAMES.Length);
 		}
 		private string chip_text(int group) {
+			return chip_text(group, !is_chips_compact());
+		}
+		private string chip_text(int group, bool with_count) {
 			int count = get_item_list_count(group);
 			string str = CHIP_NAMES[group];
-			if (group != TAB_MEMO && count > 0) str += " " + count.ToString();
+			if (with_count && group != TAB_MEMO && count > 0) str += " " + count.ToString();
 			return str;
+		}
+		// 칩이 많아 개수까지 쓰면 넘치는 쪽은 이름만 쓴다(개수는 목록에 보인다)
+		private bool is_chips_compact() {
+			int total = 0;
+			foreach (int g in chip_groups()) total += text_width(chip_text(g, true)) + scaled(12);
+			return total > (int)base.client_size.X;
 		}
 		// 칩의 왼쪽 끝들(마지막은 오른쪽 끝). 너비는 글자에 맞추고, 넘치면 고르게 줄인다
 		// 지금 쪽에 보이는 칩의 그룹들. 칩이 많은 쪽은 항목이 있는 것(과 보고 있는 것)만
@@ -744,6 +795,16 @@ namespace gvtrademap_cs {
 			base.device.DrawTextC(font_type.ui, WEB_NAME, rect.X + rect.Width / 2, text_y(rect), Color.FromArgb(255, 0, 64, 160));
 		}
 
+		// 조이 단추
+		private void draw_joy() {
+			Rectangle rect = m_hittest_list[(int)item_index.joy].CalcRect();
+			if (rect.Width <= 0) return;
+			Vector3 pos = new Vector3(rect.X, rect.Y, base.z);
+			base.device.DrawFillRect(pos, new Vector2(rect.Width, rect.Height), Color.FromArgb(160, 255, 255, 255).ToArgb());
+			base.device.DrawLineRect(pos, new Vector2(rect.Width, rect.Height), Color.Gray.ToArgb());
+			base.device.DrawTextC(font_type.ui, JOY_NAME, rect.X + rect.Width / 2, text_y(rect), Color.FromArgb(255, 128, 64, 0));
+		}
+
 		// 필드·던전 지도 단추
 		private void draw_field_map() {
 			Rectangle rect = m_hittest_list[(int)item_index.field_map].CalcRect();
@@ -787,7 +848,58 @@ namespace gvtrademap_cs {
 			if (info == null) return 0;
 			if (index == TAB_MEMO) return info.GetMemoLines();		// 메모
 			if (index == TAB_FOUND) return get_found().Count;
+			if (index == TAB_PERSON) return get_persons().Count;
+			string option = person_option(index);
+			if (option != null) {
+				int n = 0;
+				int max = info.GetCount(GvoWorldInfo.Info.GroupIndex._3);
+				for (int i = 0; i < max; i++) {
+					if (info.GetData(GvoWorldInfo.Info.GroupIndex._3, i).Option == option) n++;
+				}
+				return n;
+			}
 			return info.GetCount(GvoWorldInfo.Info.GroupIndex._0 + index);
+		}
+		// 탭이 읽는 그룹 번호. 스킬·우대 보고·레시피 탭은 [인물] 그룹을 나눠 보인다
+		static private int data_group(int tab) {
+			return (person_option(tab) != null) ? TAB_PERSON : tab;
+		}
+		static private string person_option(int tab) {
+			switch (tab) {
+				case TAB_SKILL: return "s";
+				case TAB_REPORT: return "h";
+				case TAB_RECIPE: return "%";
+			}
+			return null;
+		}
+		// 이 장소의 사람들: 이름 → 그 사람에게서 얻는 것(종류별 이름들)
+		private List<KeyValuePair<string, string>> get_persons() {
+			List<KeyValuePair<string, string>> list = new List<KeyValuePair<string, string>>();
+			if (info == null) return list;
+			List<string> names = new List<string>();
+			Dictionary<string, List<string>[]> map = new Dictionary<string, List<string>[]>();
+			string[] options = new string[] { "s", "h", "%" };
+			int max = info.GetCount(GvoWorldInfo.Info.GroupIndex._3);
+			for (int i = 0; i < max; i++) {
+				GvoWorldInfo.Info.Group.Data d = info.GetData(GvoWorldInfo.Info.GroupIndex._3, i);
+				int k = Array.IndexOf(options, d.Option);
+				if (k < 0) continue;
+				List<string>[] v;
+				if (!map.TryGetValue(d.Price, out v)) {
+					v = new List<string>[] { new List<string>(), new List<string>(), new List<string>() };
+					map.Add(d.Price, v);
+					names.Add(d.Price);
+				}
+				v[k].Add(d.Name);
+			}
+			foreach (string n in names) {
+				List<string> parts = new List<string>();
+				for (int k = 0; k < options.Length; k++) {
+					if (map[n][k].Count > 0) parts.Add(GvoWorldInfo.Info.Group.Data.GetPersonKind(options[k]) + ": " + String.Join(", ", map[n][k].ToArray()));
+				}
+				list.Add(new KeyValuePair<string, string>(n, String.Join("\n", parts.ToArray())));
+			}
+			return list;
 		}
 
 		/*-------------------------------------------------------------------------
@@ -845,15 +957,14 @@ namespace gvtrademap_cs {
 			float icon_scale = (float)m_facility_icon / def.ICON_SIZE_Y;
 			base.device.sprites.BeginDrawSprites(m_lib.icons.texture);
 			for (int i = 0; i < FACILITY_NAMES.Length; i++) {
-				icons.icon_index index = has_facility(i) ? icons.icon_index.tab2_0 : icons.icon_index.tab2_gray_0;
-				Vector3 pos = new Vector3(rect.X + m_facility_x[i] + scaled(3), rect.Y + (rect.Height - m_facility_icon) / 2, base.z);
-				base.device.sprites.AddDrawSpritesNC(pos, m_lib.icons.GetIcon(index + i), new Vector2(icon_scale, icon_scale));
+				Vector3 pos = new Vector3(rect.X + m_facility_x[i] + m_facility_pad, rect.Y + (rect.Height - m_facility_icon) / 2, base.z);
+				base.device.sprites.AddDrawSpritesNC(pos, m_lib.icons.GetIcon(facility_icon(i, has_facility(i))), new Vector2(icon_scale, icon_scale));
 			}
 			base.device.sprites.EndDrawSprites();
 			// 이름
 			if (!m_facility_with_name) return;
 			for (int i = 0; i < FACILITY_NAMES.Length; i++) {
-				base.device.DrawText(font_type.ui, FACILITY_NAMES[i], rect.X + m_facility_x[i] + scaled(3) + m_facility_icon + scaled(2), text_y(rect),
+				base.device.DrawText(font_type.ui, FACILITY_NAMES[i], rect.X + m_facility_x[i] + m_facility_pad + m_facility_icon + scaled(2), text_y(rect),
 										has_facility(i) ? Color.Black : Color.FromArgb(255, 150, 150, 150));
 			}
 		}
@@ -936,10 +1047,11 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		private void on_mouse_r_click_item_tabs(Point pos) {
 			// 할 일은 장소 표시 종류가 없다
-			if ((m_tab_index >= TAB_TODO) && (m_tab_index != TAB_MEMO)) return;
+			int tab = data_group(m_tab_index);
+			if ((tab >= TAB_TODO) && (tab != TAB_MEMO)) return;
 
 			// 그룹을 장소 표시
-			m_spot.SetSpot((m_tab_index == TAB_MEMO) ? spot.type.tab_10 : spot.type.tab_0 + m_tab_index, "");
+			m_spot.SetSpot((tab == TAB_MEMO) ? spot.type.tab_10 : spot.type.tab_0 + tab, "");
 			m_form.UpdateSpotList();
 		}
 
@@ -1133,7 +1245,8 @@ namespace gvtrademap_cs {
 			if (i < 0) return;
 
 			// 시설을 장소 표시
-			m_spot.SetSpot(spot.type.icons_0 + i, "");
+			if (FACILITY_BITS[i] < 0) m_spot.SetSpot(spot.type.tab_0 + GROUP_SHIPWRIGHT, "");
+			else m_spot.SetSpot(spot.type.icons_0 + FACILITY_BITS[i], "");
 			m_form.UpdateSpotList();
 		}
 
@@ -1208,6 +1321,8 @@ namespace gvtrademap_cs {
 					return info.GetToolTipString_HP();
 				case (int)item_index.field_map:
 					return has_field_map() ? "필드·던전 지도 그림 보기\n" + m_db.FieldMaps.Get(info.Name).Count.ToString() + " 장" : null;
+				case (int)item_index.joy:
+					return (info.JoyId > 0) ? "대항해시대 조이\n클릭으로 브라우저 열기" : null;
 				case (int)item_index.county_name: {
 						string tmp = info.TooltipString;
 						tmp += "\n좌클릭으로 중심 이동";
@@ -1274,13 +1389,20 @@ namespace gvtrademap_cs {
 		private string get_tooltip_string_icons(Point pos) {
 			int i = facility_index(pos);
 			if (i < 0) return null;
-			string has = ((info.Sakaba & (1 << i)) != 0) ? "이 도시에 있음" : "이 도시에 없음";
+			string has = has_facility(i) ? "이 도시에 있음" : "이 도시에 없음";
 			string str;
-			switch (i) {
+			switch (FACILITY_BITS[i]) {
 				case 0: str = "주점 (의뢰 중개인/주점 아가씨/판매원)"; break;
 				case 1: str = "서고"; break;
 				case 2: str = "번역가"; break;
-				default: str = "무역상인"; break;
+				case 3: str = "무역상인"; break;
+				default: {
+						str = "조선공";
+						// 어디에 있는지(조선소, 항구 앞)
+						GvoWorldInfo.Info.Group.Data d = (info.GetCount(GvoWorldInfo.Info.GroupIndex._0 + GROUP_SHIPWRIGHT) > 0) ? info.GetData(GvoWorldInfo.Info.GroupIndex._0 + GROUP_SHIPWRIGHT, 0) : null;
+						if ((d != null) && !String.IsNullOrEmpty(d.Price)) str += " (" + d.Price + ")";
+					}
+					break;
 			}
 			return str + "\n" + has + "\n좌클릭으로 이 시설이 있는 도시를 지도에 표시";
 		}
@@ -1315,6 +1437,10 @@ namespace gvtrademap_cs {
 			int g = groups[i];
 			if (g == TAB_FOUND) return "발견물 (이 장소·해역의 침몰선, 낚시, 기상, 천문, 발견물, 보물지도 등 지도에 점으로 나오는 것)\n체크하면 끝낸 것으로 표시됩니다";
 			if (g == TAB_QUEST) return "퀘스트 (이 도시에서 받는 퀘스트)\n체크하면 끝낸 것으로 표시됩니다";
+			if (g == TAB_SKILL) return "이 도시의 사람에게서 배우는 스킬\n더블클릭하면 그 스킬을 배우는 모든 곳이 관리 창에 나옵니다";
+			if (g == TAB_REPORT) return "발견물을 보고하면 우대받는 사람과 그 종류\n더블클릭하면 같은 종류를 우대하는 모든 곳이 관리 창에 나옵니다";
+			if (g == TAB_RECIPE) return "이 도시의 사람에게서 얻는 레시피·물건\n더블클릭하면 같은 것을 얻는 모든 곳이 관리 창에 나옵니다";
+			if (g == TAB_PERSON) return "이 도시의 인물 목록\n더블클릭하면 그 사람에게서 얻는 것이 관리 창에 나옵니다";
 			string str = GvoWorldInfo.Info.GetGroupName((GvoWorldInfo.Info.GroupIndex)g);
 			if ((g < TAB_TODO) || (g == TAB_MEMO)) str += "\n우클릭으로 장소 표시";
 			return str;
@@ -1539,6 +1665,9 @@ namespace gvtrademap_cs {
 			}
 			GvoWorldInfo.Info.Group.Data d = tag as GvoWorldInfo.Info.Group.Data;
 			if (d != null) m_form.ShowLinked(d.Name);
+			// 사람 목록의 줄은 사람 이름
+			string person_name = tag as string;
+			if (person_name != null) m_form.ShowLinked(person_name);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -1595,8 +1724,8 @@ namespace gvtrademap_cs {
 			bool has_condition = false;
 			bool is_default_columns = false;
 			{
-				GvoWorldInfo.Info.Group cg = info.GetGroup(GvoWorldInfo.Info.GroupIndex._0 + m_tab_index);
-				int cn = info.GetCount(GvoWorldInfo.Info.GroupIndex._0 + m_tab_index);
+				GvoWorldInfo.Info.Group cg = info.GetGroup(GvoWorldInfo.Info.GroupIndex._0 + data_group(m_tab_index));
+				int cn = info.GetCount(GvoWorldInfo.Info.GroupIndex._0 + data_group(m_tab_index));
 				for (int i = 0; i < cn; i++) {
 					if (cg.GetData(i).ConditionString != "") { has_condition = true; break; }
 				}
@@ -1615,9 +1744,15 @@ namespace gvtrademap_cs {
 						m_list_view.Columns.Add("스킬", (int)(60 * dpi), HorizontalAlignment.Center);
 					}
 					break;
-				case 3: // 스킬, 보고
+				case TAB_SKILL:
+				case TAB_REPORT:
+				case TAB_RECIPE:
 					m_list_view.Columns.Add("명칭", (int)(140 * dpi));
 					m_list_view.Columns.Add("인물", (int)(120 * dpi));
+					break;
+				case TAB_PERSON:
+					m_list_view.Columns.Add("인물", (int)(100 * dpi));
+					m_list_view.Columns.Add("얻는 것", (int)(160 * dpi));
 					break;
 				case 10:	// 행상인
 					m_list_view.Columns.Add("명칭", (int)(120 * dpi));
@@ -1664,11 +1799,26 @@ namespace gvtrademap_cs {
 			}
 
 			// 추가
-			int count = info.GetCount(GvoWorldInfo.Info.GroupIndex._0 + m_tab_index);
-			GvoWorldInfo.Info.Group g = info.GetGroup(GvoWorldInfo.Info.GroupIndex._0 + m_tab_index);
+			int count = info.GetCount(GvoWorldInfo.Info.GroupIndex._0 + data_group(m_tab_index));
+			GvoWorldInfo.Info.Group g = info.GetGroup(GvoWorldInfo.Info.GroupIndex._0 + data_group(m_tab_index));
 			System.Drawing.Font font = m_list_view.Font;
+			string option = person_option(m_tab_index);
+			if (m_tab_index == TAB_PERSON) {
+				// 사람 목록. 줄은 사람 이름이고, 그 사람에게서 얻는 것을 옆에 적는다
+				count = 0;
+				foreach (KeyValuePair<string, string> person in get_persons()) {
+					if (!match_text(person.Key, person.Value, "")) { m_filter_hidden++; continue; }
+					ListViewItem item = new ListViewItem(person.Key, 0);
+					item.UseItemStyleForSubItems = false;
+					item.Tag = person.Key;
+					item.SubItems.Add(person.Value.Replace("\n", " / "), Color.DimGray, item.BackColor, font);
+					item.ToolTipText = person.Key + "\n" + person.Value + "\n더블클릭: 이 사람에게서 얻는 것을 관리 창에서 보기";
+					m_list_view.Items.Add(item);
+				}
+			}
 			for (int i = 0; i < count; i++) {
 				GvoWorldInfo.Info.Group.Data d = g.GetData(i);
+				if ((option != null) && (d.Option != option)) continue;
 				if (!is_filtered_in(d)) { m_filter_hidden++; continue; }
 				ListViewItem item = new ListViewItem(d.Name, 0);
 				item.UseItemStyleForSubItems = false;
@@ -1736,7 +1886,7 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		private void ajust_item_columns_width() {
 			if (m_list_view.Columns.Count < 1) return;
-			if (m_tab_index == 3) return;	   // 인물 탭은 특별히 아무것도 하지 않는다
+			if (data_group(m_tab_index) == TAB_PERSON) return;	   // 인물 탭은 특별히 아무것도 하지 않는다
 
 			Size size = m_list_view.ClientSize;
 			// 첫 컬럼 이외 컬럼들의 폭 합계를 구한다
