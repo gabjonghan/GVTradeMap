@@ -181,15 +181,5 @@ namespace gvtrademap_cs
 		{
 			ajust_combobox_size();
 		}
-
-		/*-------------------------------------------------------------------------
-		 해역 정보 수집을 시작한다
-		---------------------------------------------------------------------------*/
-		private void button4_Click(object sender, EventArgs e)
-		{
-			if(gvtrademap_cs_form.ExecSeaAreaApp()){
-				button2.PerformClick();		// 취소 취급
-			}
-		}
 	}
 }

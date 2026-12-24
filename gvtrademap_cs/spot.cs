@@ -577,7 +577,7 @@ namespace gvtrademap_cs
 			case type.icons_3:					return "무역상인";
 			case type.has_item:					return "아이템등";
 			case type.language:					return "사용언어";
-			case type.tab_0:					return "교역소";
+			case type.tab_0:					return "교역품";
 			case type.tab_1:					return "도구점";
 			case type.tab_2:					return "공방";
 			case type.tab_3:					return "인물";

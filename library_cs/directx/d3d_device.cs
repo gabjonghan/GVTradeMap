@@ -29,6 +29,7 @@ namespace directx
 		normal,
 		small,
 		ui,			// 단추, 정보 창용. 화면 배율을 따라 커진다
+		ui_big,		// 정보 창의 큰 글자(지금 있는 곳의 이름). 굵게
 	};
 
 	/*-------------------------------------------------------------------------
@@ -72,6 +73,7 @@ namespace directx
 		private gv_font								m_font;
 		private gv_font								m_font_small;
 		private gv_font								m_font_ui;
+		private gv_font								m_font_ui_big;
 		private d3d_line							m_line;
 		private d3d_sprite							m_sprite;
 		private d3d_systemfont						m_systemfont;
@@ -150,6 +152,7 @@ namespace directx
 				m_font_small	= new gv_font(this, small);
 			}
 			m_font_ui		= new gv_font(this, "맑은 고딕", (int)Math.Round(14 * Useful.GetDpiRatio()), false);
+			m_font_ui_big	= new gv_font(this, "맑은 고딕", (int)Math.Round(20 * Useful.GetDpiRatio()), true);
 			m_textured_font	= new d3d_textured_font(m_font);
 			m_line			= new d3d_line(this);
 			m_sprite		= new d3d_sprite(this);
@@ -163,6 +166,7 @@ namespace directx
 		{
 			if(m_systemfont != null)		m_systemfont.Dispose();
 			if(m_font_ui != null)			m_font_ui.Dispose();
+			if(m_font_ui_big != null)		m_font_ui_big.Dispose();
 			if(m_font_small != null)		m_font_small.Dispose();
 			if(m_font != null)				m_font.Dispose();
 			if(m_paint != null)				m_paint.Dispose();
@@ -170,6 +174,7 @@ namespace directx
 			m_systemfont	= null;
 			m_font_small	= null;
 			m_font_ui		= null;
+			m_font_ui_big	= null;
 			m_font			= null;
 			m_paint			= null;
 		}
@@ -248,6 +253,7 @@ namespace directx
 			m_font.Trim();
 			m_font_small.Trim();
 			m_font_ui.Trim();
+			m_font_ui_big.Trim();
 			return true;
 		}
 
@@ -618,6 +624,7 @@ namespace directx
 			switch(type){
 			case font_type.normal:	return m_font;
 			case font_type.ui:		return m_font_ui;
+			case font_type.ui_big:	return m_font_ui_big;
 			}
 			return m_font_small;
 		}

@@ -89,6 +89,9 @@ namespace gvtrademap_cs {
 		private info_windows m_info_windows;		// 정보표시윈도우관리
 
 		// 검색 대화상자
+		private discord_share m_discord;			// 디스코드 채널로 정보 나누기
+		private gvo_screen_reader m_screen_reader;	// 게임 화면의 글자 읽기(도시, 동맹국)
+		private string m_game_city = "";			// 게임 화면에서 읽은 지금 있는 도시
 		private find_form2 m_find_form;	 // 검색 대화상자
 		private field_map_form m_field_map_form;	// 필드·던전 지도 보기(처음 열 때 만든다)
 		private RequestCtrl m_req_show_find_form;
@@ -208,6 +211,7 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		public gvtrademap_cs_form() {
 			InitializeComponent();
+			openpathlogToolStripMenuItem.Visible = false;		// 한국판 게임은 채팅 로그 폴더가 없다(사용자 요청 2026-12-25)
 			init_manual_menu();
 
 			// 타이틀
@@ -402,9 +406,7 @@ namespace gvtrademap_cs {
 		 Tag 에 KeyFunction 을 지정해서 자동으로 커맨드가 실행되도록 한다
 		---------------------------------------------------------------------------*/
 		private void init_menu_tag() {
-			m_lib.KeyAssignManager.BindTagForMenuItem(exexgvoacToolStripMenuItem, KeyFunction.setting_window_button_exec_gvoac);
 			m_lib.KeyAssignManager.BindTagForMenuItem(openpathscreenshot2ToolStripMenuItem, KeyFunction.folder_open_00);
-			m_lib.KeyAssignManager.BindTagForMenuItem(openpathlogToolStripMenuItem, KeyFunction.folder_open_01);
 			m_lib.KeyAssignManager.BindTagForMenuItem(openpathmailToolStripMenuItem, KeyFunction.folder_open_02);
 			m_lib.KeyAssignManager.BindTagForMenuItem(openpathscreenshotToolStripMenuItem, KeyFunction.folder_open_03);
 			m_lib.KeyAssignManager.BindTagForMenuItem(opensite_inven_ToolStripMenuItem, KeyFunction.site_open_inven);
@@ -471,6 +473,10 @@ namespace gvtrademap_cs {
 			m_lib.IniManager.Save();
 
 			// GvoDatabase 에서 기록해야 하는 정보의 기록
+			if (m_screen_reader != null) m_screen_reader.Dispose();
+			m_screen_reader = null;
+			if (m_discord != null) m_discord.Dispose();
+			m_discord = null;
 			m_db.WriteSettings();
 		}
 
@@ -588,6 +594,556 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 정례 처리
 		---------------------------------------------------------------------------*/
+		/*-------------------------------------------------------------------------
+		 게임 화면에서 읽은 것을 반영한다
+		 도시 안에 들어가면 그 도시의 동맹국을 읽은 값으로 바꾼다(설정을 켰을 때)
+		---------------------------------------------------------------------------*/
+		private void do_screen_reader() {
+			if (!m_lib.setting.read_game_screen) return;
+			if (m_screen_reader == null) {
+				List<string> names = new List<string>();
+				foreach (GvoWorldInfo.Info i in m_db.World.World) {
+					if (i.CityInfo != null) names.Add(i.Name);
+				}
+				m_screen_reader = new gvo_screen_reader(m_lib, names.ToArray(), def.SEAROUTE_PATH + "flags");
+				// 구입·매각 창의 품목 이름을 그림으로 맞출 때 쓰는 교역품 이름
+				List<string> trade = new List<string>();
+				foreach (ItemDatabaseCustom.Data d in m_db.ItemDatabase) {
+					if ((d.TypeGroup == ItemDatabase.TypeGroup.Trade) && !trade.Contains(d.Name)) trade.Add(d.Name);
+				}
+				gvo_screen_reader.SetItemNames(trade.ToArray());
+			}
+			gvo_screen_reader.result r = m_screen_reader.TakeResult();
+			if (r != null) {
+				// 내 캐릭터의 나라(관세 계산에 쓴다)
+				if (r.has_my_country && (m_lib.setting.country != r.my_country)) {
+					m_lib.setting.country = r.my_country;
+					apply_tax_rate();
+					m_db.World.SetServerAndCountry(m_lib.setting.server, m_lib.setting.country);
+					m_lib.device.SetMustDrawFlag();
+				}
+				if ((r.city != "") && (r.city != m_game_city)) add_toast("게임 화면: " + r.city + (r.is_in_town ? "" : " 항구 앞"));
+				// 구입·매각 창이 뜨면 도시 이름 줄이 가려진다. 그동안에는 마지막에 읽은 도시를 그대로 둔다
+				if (r.city != "") m_game_city = r.city;
+				GvoWorldInfo.Info info = m_db.World.FindInfo(r.city);
+				if (r.has_country && (info != null) && (info.MyCountry != r.country)) {
+					if (m_db.World.SetDomain(r.city, r.country)) {
+						m_lib.device.SetMustDrawFlag();
+						add_toast(r.city + " 동맹국: " + GvoWorldInfo.GetCountryString(r.country));
+					}
+				}
+				if (r.has_country) report_domain(r.city, r.country);
+			}
+			// 교역품 구입 창의 시세
+			List<gvo_screen_reader.trade_row> rows = m_screen_reader.TakeTradeRows();
+			if (rows != null) read_buy_rows(rows);
+			// 채팅 창의 교역소 주인의 말(대폭락 → 폭락 → 남아돎, 대폭등 → 폭등)
+			foreach (gvo_screen_reader.market_talk t in m_screen_reader.TakeTalks()) read_market_talk(t);
+			// 해역 정보 툴팁에서 읽은 다른 도시의 동맹국
+			foreach (gvo_screen_reader.tip t in m_screen_reader.TakeTips()) {
+				GvoWorldInfo.Info info = m_db.World.FindInfo(t.city);
+				if ((info != null) && (info.MyCountry != t.country)) {
+					if (m_db.World.SetDomain(t.city, t.country)) {
+						m_lib.device.SetMustDrawFlag();
+						add_toast(t.city + " 동맹국: " + GvoWorldInfo.GetCountryString(t.country) + " (해역 정보)");
+					}
+				}
+				report_domain(t.city, t.country);
+			}
+			gvo_screen_reader.unknown_flag f = m_screen_reader.TakeUnknownFlag();
+			if (f != null) ask_flag(f);
+		}
+
+		/*-------------------------------------------------------------------------
+		 디스코드 공유
+		---------------------------------------------------------------------------*/
+		private void report_domain(string city, GvoWorldInfo.Country country) {
+			report_domain(city, country, false);
+		}
+		private void report_domain(string city, GvoWorldInfo.Country country, bool is_manual) {
+			if (m_discord == null) return;
+			if ((int)country >= GvoWorldInfo.PLAYER_COUNTRY_COUNT) return;
+			// 본거지·영지는 동맹국이 바뀌지 않으므로 알리지 않는다
+			GvoWorldInfo.Info info = m_db.World.FindInfo(city);
+			if ((info == null) || (info.CityInfo == null) || (info.CityInfo.AllianceType != GvoWorldInfo.AllianceType.Alliance)) return;
+			m_discord.Report(discord_share.KIND_ALLY, GvoWorldInfo.GetServerString(m_lib.setting.server), city, "", GvoWorldInfo.GetCountryString(country), is_manual);
+		}
+		private void do_discord() {
+			if (!m_lib.setting.discord_enable) return;
+			if (m_discord == null) m_discord = new discord_share(m_lib.setting);
+			bool is_changed = false;
+			foreach (discord_share.entry e in m_discord.TakeReceived()) {
+				if (!m_lib.setting.discord_receive) continue;		// 보내기만 한다
+				// 올린 사람의 서버를 고쳐 두었으면 그 서버의 것으로 본다(받지 않기로 했으면 버린다)
+				string server_fix = m_lib.setting.GetServerFix(e.who);
+				if (server_fix == GlobalSettings.SERVER_FIX_SKIP) continue;
+				GvoWorldInfo.Server server = GvoWorldInfo.GetServerFromString((server_fix != "") ? server_fix : e.server);
+				if (server == GvoWorldInfo.Server.Unknown) continue;
+				if (e.kind == discord_share.KIND_SEA) {
+					// 해역 변동(안전·무법). 서버마다 다르므로 내 서버의 것만 쓴다
+					if (server != m_lib.setting.server) continue;
+					for (int t = 0; t <= (int)sea_area.sea_area_once.sea_type.lawless; t++) {
+						if (sea_area.sea_area_once.ToString((sea_area.sea_area_once.sea_type)t) != e.value) continue;
+						if (m_db.SeaArea.SetType(e.city, (sea_area.sea_area_once.sea_type)t)) {
+							if (m_sea_shared != null) m_sea_shared[e.city] = e.value;
+							is_changed = true;
+							add_toast("공유받음: " + e.city + " " + e.value);
+						}
+					}
+					continue;
+				}
+				if (e.kind == discord_share.KIND_ALLY) {
+					// 이름이 나라 목록에 없으면 무소속으로 풀리므로, 풀린 이름이 받은 값과 같을 때만 쓴다
+					GvoWorldInfo.Country country = GvoWorldInfo.GetCountryFromString(e.value);
+					if (GvoWorldInfo.GetCountryString(country) != e.value) continue;
+					if ((int)country >= GvoWorldInfo.PLAYER_COUNTRY_COUNT) continue;
+					if (m_db.World.SetDomain(server, e.city, country)) {
+						is_changed = true;
+						if (server == m_lib.setting.server) add_toast("공유받음: " + e.city + " 동맹국 " + e.value);
+					}
+				} else if (e.kind == discord_share.KIND_PRICE) {
+					// 시세. 값에 가격을 본 사람의 나라가 함께 온다(가격은 같은 나라일 때만 그대로 쓴다)
+					if (server != m_lib.setting.server) continue;
+					if (m_db.World.FindInfo(e.city) == null) continue;
+					int bar = e.key.LastIndexOf('|');
+					if (bar <= 0) continue;
+					string kind = e.key.Substring(bar + 1);
+					if ((kind != "매입") && (kind != "매각")) continue;
+					int price, percent;
+					market_price.trend tr;
+					string country;
+					if (!market_price.TryParseShareValue(e.value, out price, out percent, out tr, out country)) continue;
+					m_db.MarketPrice.Set(e.city, e.key.Substring(0, bar), kind == "매각", price, percent, tr, e.time.ToLocalTime(), (e.who != "") ? e.who : "공유", country);
+					is_changed = true;
+				} else if (e.kind == discord_share.KIND_MARKET) {
+					market_state.state st;
+					if (server != m_lib.setting.server) continue;
+					if (m_db.World.FindInfo(e.city) == null) continue;
+					if (!market_state.TryParseState(e.value, out st)) continue;
+					m_db.MarketState.Set(e.city, e.key, st, e.time.ToLocalTime());
+					is_changed = true;
+				}
+			}
+			if (is_changed) {
+				m_item_window.RefreshList();
+				m_lib.device.SetMustDrawFlag();
+			}
+			report_sea_area();
+		}
+		// 해역 변동을 바꿨으면 공유에 넣는다. 손으로 바꾸는 값이므로 "지금 보내기"를 눌러야 나간다
+		private Dictionary<string, string> m_sea_shared = null;		// 마지막으로 알고 있는 상태(해역 이름 → 상태)
+		private void report_sea_area() {
+			bool is_first = (m_sea_shared == null);
+			if (is_first) m_sea_shared = new Dictionary<string, string>();
+			foreach (sea_area.sea_area_once g in m_db.SeaArea.groups) {
+				if (String.IsNullOrEmpty(g.name)) continue;
+				string now = g.type_str, old;
+				if (m_sea_shared.TryGetValue(g.name, out old) && (old == now)) continue;
+				m_sea_shared[g.name] = now;
+				if (is_first) continue;
+				m_discord.Report(discord_share.KIND_SEA, GvoWorldInfo.GetServerString(m_lib.setting.server), g.name, "", now, true);
+			}
+		}
+		// 폴더를 연다. 없으면 오류 창 대신 알려 준다(한국판 게임은 로그·메일 폴더를 만들지 않는다)
+		private void open_folder(string path) {
+			try {
+				if (!Directory.Exists(path)) {
+					MessageBox.Show(this, "폴더가 없습니다.\n" + path + "\n\n한국판 게임은 채팅 로그·메일 폴더를 만들지 않습니다.", "폴더 열기", MessageBoxButtons.OK, MessageBoxIcon.Information);
+					return;
+				}
+				Process.Start(path);
+			} catch (Exception ex) {
+				MessageBox.Show(this, "폴더를 열지 못했습니다.\n" + path + "\n" + ex.Message, "폴더 열기", MessageBoxButtons.OK, MessageBoxIcon.Information);
+			}
+		}
+		// 관세율을 설정에 맞춘다(가격을 다시 계산하기 전에 부른다)
+		private void apply_tax_rate() {
+			int rate = m_lib.setting.tax_rate;
+			if (rate < 0) rate = get_auto_tax_rate();
+			GvoWorldInfo.TaxRate = rate / 1000f;
+		}
+		private int get_my_rank() {
+			return nation_rank.Instance.GetRank(GvoWorldInfo.GetServerString(m_lib.setting.server), GvoWorldInfo.GetCountryString(m_lib.setting.country));
+		}
+		// 자동 관세율: 다른 나라 동맹항의 구입 창에서 실제로 본 값(사용자 결정 2026-12-25: 내 캐릭터가 기본 가격보다
+		// 얼마 더 내는지로 추정한다). 아직 못 봤으면 국가 순위로 어림한다
+		private int get_auto_tax_rate() {
+			if (m_lib.setting.tax_rate_seen >= 0) return m_lib.setting.tax_rate_seen;
+			return get_rank_tax_rate();
+		}
+		private int get_rank_tax_rate() {
+			return nation_rank.GetTaxRate(get_my_rank());
+		}
+		// 공식 홈페이지에서 받은 국가 순위와 개척도시의 나라를 반영한다(받았을 때와 시작할 때 한 번)
+		private bool m_is_nation_rank_applied = false;
+		private void do_nation_rank() {
+			bool is_new = nation_rank.Instance.TakeNew();
+			if (m_is_nation_rank_applied && !is_new) return;
+			m_is_nation_rank_applied = true;
+			if (!nation_rank.Instance.HasData) return;
+			foreach (GvoWorldInfo.Server sv in Enum.GetValues(typeof(GvoWorldInfo.Server))) {
+				foreach (nation_rank.city c in nation_rank.Instance.GetCities(GvoWorldInfo.GetServerString(sv))) {
+					m_db.World.SetDomain(sv, c.name, GvoWorldInfo.GetCountryFromString(c.nation));		// "중립"은 무소속이 된다
+				}
+			}
+			apply_tax_rate();
+			m_db.World.SetServerAndCountry(m_lib.setting.server, m_lib.setting.country);
+			m_item_window.RefreshList();
+			m_lib.device.SetMustDrawFlag();
+		}
+		private void set_tax_rate(int rate) {
+			m_lib.setting.tax_rate = rate;
+			apply_tax_rate();
+			m_db.World.SetServerAndCountry(m_lib.setting.server, m_lib.setting.country);
+			m_item_window.RefreshList();		// 목록을 다시 만든다
+			m_lib.device.SetMustDrawFlag();
+		}
+		// 교역품 구입 창에서 읽은 줄을 지금 도시의 교역소 품목과 맞춰 시세로 기록한다.
+		// 이름은 짧으면 글자 인식이 빠뜨리므로 가격으로도 맞춘다: 줄의 "가격 ÷ 시세"는 그 품목의 100% 가격에
+		// 관세·회계가 곱해진 값이고, 이 배율은 한 창 안의 모든 줄이 같다.
+		// 회계로 깎으면 배율이 내려간다. 그 도시에서 본 가장 큰 배율을 깎기 전의 것으로 보고 가격을 되돌려 적는다.
+		private string m_buy_city = "";
+		private double m_buy_ratio = 0;
+		private void read_buy_rows(List<gvo_screen_reader.trade_row> rows) {
+			if ((rows.Count > 0) && rows[0].is_sell) {
+				read_sell_rows(rows);
+				return;
+			}
+			GvoWorldInfo.Info info = m_db.World.FindInfo(m_game_city);
+			string head = "구입 창 " + rows.Count.ToString() + "줄 읽음 (" + DateTime.Now.ToString("HH:mm:ss") + "): ";
+			int matched = (info != null) ? match_buy_rows(info, rows, true) : 0;
+			if (matched > 0) {
+				gvo_screen_reader.SetTradeStatus(head + info.Name + " 의 품목 " + matched.ToString() + "개를 기록");
+				add_toast(info.Name + " 구입 시세 " + matched.ToString() + "개를 읽었습니다");
+				return;
+			}
+			// 도시를 모르거나(구입 창이 도시 이름 줄을 가린다) 맞지 않으면, 줄이 가장 많이 맞는 도시를 찾는다.
+			// 세 줄 이상 맞고 그런 도시가 하나뿐일 때만 쓴다
+			GvoWorldInfo.Info best = null;
+			int best_n = 0;
+			bool is_tie = false;
+			foreach (GvoWorldInfo.Info i in m_db.World.World) {
+				if (i.InfoType != GvoWorldInfo.InfoType.City) continue;
+				int n = match_buy_rows(i, rows, false);
+				if (n > best_n) { best_n = n; best = i; is_tie = false; }
+				else if ((n == best_n) && (n > 0)) is_tie = true;
+			}
+			if ((best == null) || (best_n < 3) || is_tie) {
+				gvo_screen_reader.SetTradeStatus(head + "어느 도시의 품목인지 맞추지 못함"
+					+ ((best != null) ? " (가장 비슷한 곳 " + best.Name + " " + best_n.ToString() + "개" + (is_tie ? ", 같은 곳이 더 있음" : "") + ")" : ""));
+				return;
+			}
+			m_game_city = best.Name;
+			match_buy_rows(best, rows, true);
+			gvo_screen_reader.SetTradeStatus(head + best.Name + " 의 품목 " + best_n.ToString() + "개를 기록");
+			add_toast(best.Name + " 구입 시세 " + best_n.ToString() + "개를 읽었습니다");
+		}
+		private string[] m_trade_types = null;
+		private void read_market_talk(gvo_screen_reader.market_talk t) {
+			GvoWorldInfo.Info info = m_db.World.FindInfo(m_game_city);
+			if ((info == null) || (info.InfoType != GvoWorldInfo.InfoType.City)) return;
+			if (m_trade_types == null) {
+				List<string> types = new List<string>();
+				foreach (ItemDatabaseCustom.Data d in m_db.ItemDatabase) {
+					if ((d.TypeGroup == ItemDatabase.TypeGroup.Trade) && !types.Contains(d.Type)) types.Add(d.Type);
+				}
+				m_trade_types = types.ToArray();
+			}
+			string category = gvo_screen_reader.MatchName(t.category, m_trade_types);
+			market_state.state st;
+			if ((category == null) || !market_state.TryParseState(t.word, out st)) return;
+			m_db.MarketState.Set(info.Name, category, st);
+			add_toast(info.Name + " " + category + " " + market_state.GetName(st));
+			m_lib.device.SetMustDrawFlag();
+			if (m_lib.setting.discord_enable && (m_discord != null)) {
+				m_discord.Report(discord_share.KIND_MARKET, GvoWorldInfo.GetServerString(m_lib.setting.server), info.Name, category, market_state.GetName(st));
+			}
+		}
+		// 매각 창의 줄. 이름이 교역품 이름으로 읽힌 줄만 기록한다(가격으로는 어느 품목인지 알 수 없다).
+		// 도시는 창을 열기 전에 읽은 도시다(매각 창이 도시 이름 줄을 가린다)
+		private string[] m_trade_names = null;
+		private void read_sell_rows(List<gvo_screen_reader.trade_row> rows) {
+			string head = "매각 창 " + rows.Count.ToString() + "줄 읽음 (" + DateTime.Now.ToString("HH:mm:ss") + "): ";
+			GvoWorldInfo.Info info = m_db.World.FindInfo(m_game_city);
+			if ((info == null) || (info.InfoType != GvoWorldInfo.InfoType.City)) {
+				gvo_screen_reader.SetTradeStatus(head + "어느 도시인지 몰라 기록하지 않음 (창을 닫았다가 다시 열어 주세요)");
+				return;
+			}
+			if (m_trade_names == null) {
+				List<string> names = new List<string>();
+				foreach (ItemDatabaseCustom.Data d in m_db.ItemDatabase) {
+					if ((d.TypeGroup == ItemDatabase.TypeGroup.Trade) && !names.Contains(d.Name)) names.Add(d.Name);
+				}
+				m_trade_names = names.ToArray();
+			}
+			int n = 0;
+			string text = "";
+			foreach (gvo_screen_reader.trade_row r in rows) {
+				if (r.name == "") continue;
+				string item = gvo_screen_reader.MatchName(r.name, m_trade_names);
+				if (item == null) continue;
+				report_price(info.Name, item, true, r.price, r.percent, (market_price.trend)r.trend);
+				text += ((n > 0) ? ", " : "") + item + " " + r.percent.ToString() + "%";
+				n++;
+			}
+			gvo_screen_reader.SetTradeStatus(head + ((n > 0) ? info.Name + " 의 품목 " + n.ToString() + "개를 기록" : "이름을 읽은 줄이 없음"));
+			if (n > 0) {
+				add_toast(info.Name + " 매각 시세: " + text);
+				m_item_window.RefreshList();
+				m_lib.device.SetMustDrawFlag();
+			}
+		}
+
+		/*-------------------------------------------------------------------------
+		 알림(토스트). 게임 화면에서 무엇을 읽었는지 지도 아래쪽에 잠깐 보인다(사용자 요청 2026-12-25)
+		 같은 글은 1분 안에 다시 띄우지 않는다
+		---------------------------------------------------------------------------*/
+		private class toast { public string text; public DateTime time; }
+		private List<toast> m_toasts = new List<toast>();
+		private Dictionary<string, DateTime> m_toast_last = new Dictionary<string, DateTime>();
+		private const double TOAST_SECONDS = 5;
+		private void add_toast(string text) {
+			if (!m_lib.setting.show_toast) return;
+			// 어느 서버의 일인지 함께 적는다(서버 설정이 틀렸으면 여기서 알아챈다. 사용자 요청 2026-12-25)
+			text = "[" + GvoWorldInfo.GetServerString(m_lib.setting.server) + "] " + text;
+			DateTime last;
+			if (m_toast_last.TryGetValue(text, out last) && ((DateTime.Now - last).TotalSeconds < 60)) return;
+			m_toast_last[text] = DateTime.Now;
+			toast t = new toast();
+			t.text = text;
+			t.time = DateTime.Now;
+			m_toasts.Add(t);
+			if (m_toasts.Count > 4) m_toasts.RemoveAt(0);
+			m_lib.device.SetMustDrawFlag();
+		}
+		// 올린 사람의 서버 고치기 창
+		private void do_discord_fix_dlg() {
+			string[] servers = new string[] {
+				GvoWorldInfo.GetServerString(GvoWorldInfo.Server.Helene),
+				GvoWorldInfo.GetServerString(GvoWorldInfo.Server.Polaris),
+				GvoWorldInfo.GetServerString(GvoWorldInfo.Server.Eirene) };
+			List<discord_share.entry> others = (m_discord != null) ? m_discord.GetOthers() : new List<discord_share.entry>();
+			using (discord_fix_form dlg = new discord_fix_form(m_lib.setting, others, servers)) {
+				if (dlg.ShowDialog(this) != DialogResult.OK) return;
+				bool is_changed = false;
+				foreach (KeyValuePair<string, string> f in dlg.Fixes) {
+					if (m_lib.setting.GetServerFix(f.Key) == (f.Value ?? "")) continue;
+					m_lib.setting.SetServerFix(f.Key, f.Value);
+					m_db.MarketPrice.RemoveSource(f.Key);		// 잘못 들어온 시세는 지우고 아래에서 다시 받는다
+					is_changed = true;
+				}
+				if (!is_changed) return;
+				if (m_discord != null) m_discord.Requeue();
+				m_item_window.RefreshList();
+				m_lib.device.SetMustDrawFlag();
+			}
+		}
+		// 서버와 지금 있는 곳(도시, 바다에서는 해역). 게임 화면에서 읽은 값이고 오른쪽 아래 정보 창에 나온다
+		private string get_where_text() {
+			string where = "";
+			if (m_myship_info.capture_sucess) where = m_db.GameInfo.GetSeaRegionName(m_myship_info.pos) ?? "";
+			if (where == "") where = m_game_city;
+			return where;
+		}
+		private void draw_toasts() {
+			if (m_toasts.Count <= 0) return;
+			m_toasts.RemoveAll(delegate(toast t) { return (DateTime.Now - t.time).TotalSeconds > TOAST_SECONDS; });
+			float dpi = Useful.GetDpiRatio();
+			Vector2 client = m_lib.device.client_size;
+			int pad = (int)(8 * dpi);
+			int y = (int)client.Y - (int)(70 * dpi);
+			for (int i = m_toasts.Count - 1; i >= 0; i--) {
+				Rectangle r = m_lib.device.MeasureText(font_type.ui, m_toasts[i].text, Color.White);
+				int w = r.Width + pad * 2, h = r.Height + pad;
+				int x = ((int)client.X - w) / 2;
+				y -= h + (int)(4 * dpi);
+				m_lib.device.DrawFillRect(new Vector3(x, y, 0.01f), new Vector2(w, h), Color.FromArgb(225, 30, 40, 60).ToArgb());
+				m_lib.device.DrawLineRect(new Vector3(x, y, 0.01f), new Vector2(w, h), Color.FromArgb(255, 255, 210, 90).ToArgb());
+				m_lib.device.DrawText(font_type.ui, m_toasts[i].text, x + pad, y + pad / 2, Color.White);
+			}
+			m_lib.device.SetMustDrawFlag();		// 사라질 때까지 다시 그린다
+		}
+		// 맞은 줄 수를 돌려준다(구입 창으로 볼 수 없으면 0). is_apply 면 시세로 기록한다
+		private int match_buy_rows(GvoWorldInfo.Info info, List<gvo_screen_reader.trade_row> rows, bool is_apply) {
+			if (info.InfoType != GvoWorldInfo.InfoType.City) return 0;
+			List<string> names = new List<string>();
+			List<int> bases = new List<int>();
+			List<string> no_price = new List<string>();		// 가격 자료가 없는 품목(이름으로만 맞추고, 본 값으로 100% 가격을 채운다)
+			int count = info.GetCount(GvoWorldInfo.Info.GroupIndex._0);
+			for (int i = 0; i < count; i++) {
+				GvoWorldInfo.Info.Group.Data d = info.GetData(GvoWorldInfo.Info.GroupIndex._0, i);
+				int p;
+				if (!Int32.TryParse(d.Tag2, out p) || (p <= 0) || d.IsLearnedPrice) { no_price.Add(d.Name); continue; }
+				names.Add(d.Name);
+				bases.Add(p);
+			}
+			if (names.Count <= 0) return 0;
+			string[] name_array = names.ToArray();
+
+			// 배율 후보마다 맞는 줄을 세어 가장 많이 맞는 것을 고른다
+			double best_ratio = 0;
+			int best_count = 0;
+			int[] best_match = null;
+			foreach (gvo_screen_reader.trade_row r0 in rows) {
+				for (int b0 = 0; b0 < bases.Count; b0++) {
+					double ratio = r0.price * 100.0 / r0.percent / bases[b0];
+					if ((ratio < 0.7) || (ratio > 1.3)) continue;
+					int[] match = new int[rows.Count];
+					int n = 0;
+					for (int i = 0; i < rows.Count; i++) {
+						match[i] = -1;
+						double implied = rows[i].price * 100.0 / rows[i].percent / ratio;
+						double best = 0.03;
+						for (int b = 0; b < bases.Count; b++) {
+							double diff = Math.Abs(implied / bases[b] - 1);
+							if (diff < best) { best = diff; match[i] = b; }
+						}
+						// 이름이 이 도시의 품목으로 읽혔으면 가격이 안 맞아도 그 품목이다
+						// (앱의 100% 가격이 낡은 품목이 있다. 리스본의 도자기는 앱 1252, 게임 약 1320)
+						string by_name = (rows[i].name != "") ? gvo_screen_reader.MatchName(rows[i].name, name_array) : null;
+						if (by_name != null) match[i] = names.IndexOf(by_name);
+						if (match[i] < 0) continue;
+						n++;
+					}
+					if ((n > best_count) || ((n == best_count) && (Math.Abs(ratio - 1) < Math.Abs(best_ratio - 1)))) {
+						best_count = n; best_ratio = ratio; best_match = match;
+					}
+				}
+			}
+			// 두 줄 이상 맞아야 구입 창으로 본다(매각 창·인근 도시 시세와 가르기 위해)
+			if ((best_match == null) || (best_count < 2) || (best_count * 2 < rows.Count)) return 0;
+			if (!is_apply) return best_count;
+
+			// 남은 줄(이름도 안 읽히고 가격도 안 맞는 줄): 다른 줄이 차지하지 않은 품목 가운데 10% 안에 드는 것이
+			// 하나뿐이면 그 품목으로 본다(100% 가격이 조금 낡은 품목)
+			for (int i = 0; i < rows.Count; i++) {
+				if (best_match[i] >= 0) continue;
+				double implied = rows[i].price * 100.0 / rows[i].percent / best_ratio;
+				int found = -1, found_count = 0;
+				for (int b = 0; b < bases.Count; b++) {
+					if (Array.IndexOf(best_match, b) >= 0) continue;
+					if (Math.Abs(implied / bases[b] - 1) >= 0.10) continue;
+					found = b;
+					found_count++;
+				}
+				if (found_count == 1) best_match[i] = found;
+			}
+
+			if (m_buy_city != info.Name) { m_buy_city = info.Name; m_buy_ratio = 0; }
+			if (best_ratio > m_buy_ratio) m_buy_ratio = best_ratio;
+			double back = (best_ratio < m_buy_ratio - 0.01) ? m_buy_ratio / best_ratio : 1;		// 깎은 값이면 되돌린다
+			// 관세가 붙는 도시면 "기본 가격보다 얼마 더 내는가"가 내 관세율이다(깎기 전의 배율로)
+			if (info.IsTax && (m_buy_ratio > 0.99) && (m_buy_ratio < 1.25)) {
+				int seen = Math.Max(0, (int)Math.Round((m_buy_ratio - 1) * 1000));
+				if (seen != m_lib.setting.tax_rate_seen) {
+					m_lib.setting.tax_rate_seen = seen;
+					apply_tax_rate();
+					m_db.World.SetServerAndCountry(m_lib.setting.server, m_lib.setting.country);
+				}
+			}
+			// 가격 자료가 없는 품목: 이름이 읽혔으면 시세를 기록하고, 본 값에서 100% 가격을 구해 채운다
+			for (int i = 0; (i < rows.Count) && (no_price.Count > 0); i++) {
+				if ((best_match[i] >= 0) || (rows[i].name == "")) continue;
+				string np = gvo_screen_reader.MatchName(rows[i].name, no_price.ToArray());
+				if (np == null) continue;
+				int price = (int)Math.Round(rows[i].price * back);
+				report_price(info.Name, np, false, price, rows[i].percent, (market_price.trend)rows[i].trend);
+				m_db.LearnedPrice.Set(info, np, (int)Math.Round(price * 100.0 / rows[i].percent / m_buy_ratio));
+			}
+			for (int i = 0; i < rows.Count; i++) {
+				if (best_match[i] < 0) continue;
+				report_price(info.Name, names[best_match[i]], false, (int)Math.Round(rows[i].price * back), rows[i].percent, (market_price.trend)rows[i].trend);
+			}
+			m_item_window.RefreshList();
+			m_lib.device.SetMustDrawFlag();
+			return best_count;
+		}
+		// 내가 읽은 시세를 기록하고 공유에 넣는다(화면 읽기가 부른다)
+		private void report_price(string city, string item, bool is_sell, int price, int percent, market_price.trend tr) {
+			string country = GvoWorldInfo.GetCountryString(m_lib.setting.country);
+			m_db.MarketPrice.Set(city, item, is_sell, price, percent, tr, DateTime.Now, "", country);
+			if (!m_lib.setting.discord_enable || (m_discord == null)) return;
+			m_discord.Report(discord_share.KIND_PRICE, GvoWorldInfo.GetServerString(m_lib.setting.server), city, item + "|" + (is_sell ? "매각" : "매입"),
+								market_price.ToShareValue(price, percent, tr, country));
+		}
+		private void show_discord_form() {
+			GlobalSettings s = m_lib.setting;
+			using (discord_form dlg = new discord_form(s, m_discord, this.Font)) {
+				if (dlg.ShowDialog(this) != DialogResult.OK) return;
+				s.discord_webhook = dlg.Webhook;
+				if (dlg.UserId != "") s.discord_user_id = dlg.UserId;
+				s.discord_post_text = dlg.PostText;
+				s.discord_send = dlg.Send;
+				s.discord_receive = dlg.Receive;
+				s.discord_auto = dlg.Auto;
+				s.discord_enable = dlg.Enable;
+			}
+		}
+
+		// 처음 보는 국기가 어느 나라인지 묻는다
+		private void ask_flag(gvo_screen_reader.unknown_flag f) {
+			float dpi = Useful.GetDpiRatio();
+			using (Form dlg = new Form()) {
+				dlg.Text = "이 국기는 어느 나라입니까?";
+				dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+				dlg.MaximizeBox = false;
+				dlg.MinimizeBox = false;
+				dlg.StartPosition = FormStartPosition.CenterParent;
+				dlg.Font = this.Font;
+				FlowLayoutPanel panel = new FlowLayoutPanel();
+				panel.FlowDirection = FlowDirection.TopDown;
+				panel.WrapContents = false;
+				panel.AutoSize = true;
+				panel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+				panel.Padding = new Padding((int)(10 * dpi));
+				Label label = new Label();
+				label.AutoSize = true;
+				if (f.is_mine) label.Text = "게임 화면에서 내 캐릭터 이름 옆의 국기를 읽었습니다. 처음 보는 국기입니다.\n어느 나라인지 고르면 내 나라(관세 계산)를 자동으로 맞춥니다.";
+				else label.Text = "게임 화면의 \"" + f.city + "\" 에서 처음 보는 동맹국 국기를 읽었습니다.\n어느 나라인지 고르면 다음부터는 자동으로 알아봅니다.";
+				PictureBox pic = new PictureBox();
+				pic.Image = f.image;
+				pic.SizeMode = PictureBoxSizeMode.Zoom;
+				pic.Size = new Size((int)(96 * dpi), (int)(64 * dpi));
+				pic.Margin = new Padding(0, (int)(8 * dpi), 0, (int)(8 * dpi));
+				panel.Controls.Add(label);
+				panel.Controls.Add(pic);
+				GvoWorldInfo.Country picked = GvoWorldInfo.Country.Unknown;
+				foreach (GvoWorldInfo.Country c in Enum.GetValues(typeof(GvoWorldInfo.Country))) {
+					if (c == GvoWorldInfo.Country.Unknown) continue;
+					if ((int)c >= GvoWorldInfo.PLAYER_COUNTRY_COUNT) continue;	// 본거지·해적섬은 동맹국이 되지 않는다
+					GvoWorldInfo.Country country = c;
+					Button b = new Button();
+					b.Text = GvoWorldInfo.GetCountryString(c);
+					b.AutoSize = true;
+					b.MinimumSize = new Size((int)(160 * dpi), 0);
+					b.Click += delegate { picked = country; dlg.DialogResult = DialogResult.OK; };
+					panel.Controls.Add(b);
+				}
+				bool is_other = false;
+				Button other = new Button();
+				other.Text = "그 밖의 나라 (제노바·러시아·스웨덴 등)";
+				other.AutoSize = true;
+				other.MinimumSize = new Size((int)(160 * dpi), 0);
+				other.Click += delegate { is_other = true; dlg.DialogResult = DialogResult.OK; };
+				panel.Controls.Add(other);
+				Button skip = new Button();
+				skip.Text = "모르겠음 (건너뛰기)";
+				skip.AutoSize = true;
+				skip.MinimumSize = new Size((int)(160 * dpi), 0);
+				skip.DialogResult = DialogResult.Cancel;
+				panel.Controls.Add(skip);
+				dlg.Controls.Add(panel);
+				dlg.AutoSize = true;
+				dlg.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+				dlg.CancelButton = skip;
+				if (dlg.ShowDialog(this) == DialogResult.OK) {
+					if (is_other) m_screen_reader.LearnOtherFlag(f.image);
+					else m_screen_reader.LearnFlag(f.image, picked);
+				}
+			}
+		}
+
+		private bool m_is_learned_applied;
 		private void do_tasks() {
 #if DEBUG_DRAW_CPU_BAR
 			m_qpct.GetElapsedTime();
@@ -595,10 +1151,20 @@ namespace gvtrademap_cs {
 
 			// 확대, 축소가 멈췄으면 이름을 그 크기로 다시 만들어 그린다
 			if (m_lib.nameTexture.IsDeferEnd()) m_lib.device.SetMustDrawFlag();
+			// 시세로 구한 100% 가격을 품목에 넣는다(품목 자료를 다 읽은 뒤 한 번)
+			if (!m_is_learned_applied && !is_load) {
+				m_is_learned_applied = true;
+				m_db.LearnedPrice.ApplyAll(m_db.World);
+			}
 
 			//
 			// 리퀘스트 실행
 			//
+
+			// 게임 화면에서 읽은 도시·동맹국
+			do_screen_reader();
+			do_nation_rank();
+			do_discord();
 
 			// 검색 대화상자 표시
 			// 시작 시 한 번만
@@ -631,7 +1197,12 @@ namespace gvtrademap_cs {
 				// 화면 검증용: 관리 창에 연결을 띄우고 첫 줄을 고른다
 				string linked = smoke_option.show_linked;
 				smoke_option.show_linked = null;
-				if (linked.StartsWith("지도:")) {
+				if (linked.StartsWith("설정:")) {
+					// "설정:번호" 는 설정 창의 그 쪽(화면 확인용. 창을 닫을 때까지 멈춘다)
+					int page;
+					int.TryParse(linked.Substring(3), out page);
+					do_setting_dlg((setting_form2.tab_index)page);
+				} else if (linked.StartsWith("지도:")) {
 					// "지도:장소" 는 그 장소의 필드·던전 지도 창
 					ShowFieldMaps(linked.Substring(3));
 				} else if (linked.StartsWith("백과:")) {
@@ -650,8 +1221,7 @@ namespace gvtrademap_cs {
 					m_game_info_form.ShowQuests(linked.Substring(4));
 					m_game_info_form.SelectFirstRow();
 				} else {
-					ShowLinked(linked);
-					m_game_info_form.SelectFirstRow();
+					ShowLinked(linked);		// 이름이 같은 줄을 골라 준다
 				}
 			}
 			if (!m_lib.setting.is_shown_first_guide) {
@@ -697,6 +1267,7 @@ namespace gvtrademap_cs {
 			// 
 
 			// 서버와 베이스 국가 설정
+			apply_tax_rate();
 			m_db.World.SetServerAndCountry(m_lib.setting.server, m_lib.setting.country);
 			// 최적화 갱신
 			// 설정 대화상자에서 내용이 변경된 경우 그리기 목록을 다시 만든다
@@ -706,6 +1277,8 @@ namespace gvtrademap_cs {
 
 			// 정보표시윈도우
 			// 확대, 축소 단추가 이 창들의 위치를 따르므로 먼저 갱신한다
+			m_info_windows.WhereText = get_where_text();
+			m_info_windows.WhereServer = GvoWorldInfo.GetServerShortString(m_lib.setting.server);
 			m_info_windows.Update(m_select_pos, m_old_mouse_pos);
 			// 아이템윈도우
 			m_windows.Update();
@@ -778,6 +1351,7 @@ namespace gvtrademap_cs {
 
 			// 아이템윈도우
 			m_windows.Draw();
+			draw_toasts();
 
 			if (!m_lib.setting.is_server_mode) {
 				// 캡처 상세를 그리기
@@ -991,6 +1565,8 @@ namespace gvtrademap_cs {
 		 실패해도 아무것도 표시하지 않는다 (수동 확인은 설정 대화상자에서)
 		---------------------------------------------------------------------------*/
 		private void update_check_proc() {
+			// 국가 순위·개척도시(공식 홈페이지). 반영은 do_nation_rank() 가 한다
+			try { nation_rank.Instance.Download(def.NATION_RANK_FULLFNAME); } catch { }
 			string[] data;
 			if (update_checker.Check(out data) != update_checker.result.updated) return;
 			lock (m_update_notice_sync) {
@@ -1572,7 +2148,7 @@ namespace gvtrademap_cs {
 				Cursor = Cursors.Default;
 				MessageBox.Show("스크린샷을 저장하였습니다. \n" + fname,
 								"보고", MessageBoxButtons.OK, MessageBoxIcon.Information);
-				Process.Start(Path.Combine(m_current_path, def.SS_PATH));
+				open_folder(Path.Combine(m_current_path, def.SS_PATH));
 			} catch {
 				Cursor = Cursors.Default;
 				buffer = null;
@@ -1676,18 +2252,29 @@ namespace gvtrademap_cs {
 
 			add_display_check(items, "재해", KeyFunction.setting_window_button_06, delegate { return s.draw_accident; });
 			add_display_check(items, "메모 아이콘", KeyFunction.setting_window_button_03, delegate { return s.draw_icons; });
+			add_display_toggle(items, "서버·지금 있는 곳 (오른쪽 아래)", delegate { return s.show_where; }, delegate {
+				s.show_where = !s.show_where;
+				m_lib.device.SetMustDrawFlag();
+			});
 			add_display_toggle(items, "장소 연결선 (교외, 내륙)", delegate { return s.draw_place_links; }, delegate {
 				s.draw_place_links = !s.draw_place_links;
 				s.req_update_map.Request();		// 이름을 지도에 합성하는 설정이면 지도를 다시 만든다
 			});
+			// 화면 읽기·알림·관세율·디스코드 설정·장소 목록 창은 설정 창에 있다(사용자 요청 2026-12-25: 설정으로 옮길 수 있는 것은 옮긴다)
+			if (s.discord_enable && s.discord_send && (m_discord != null) && (!s.discord_auto || (m_discord.HeldCount > 0))) {
+				// 수동 보내기
+				int pending = m_discord.PendingCount;
+				ToolStripMenuItem send_now = new ToolStripMenuItem("디스코드로 지금 보내기 (" + pending.ToString() + " 건)");
+				send_now.Enabled = pending > 0;
+				send_now.Click += delegate { m_discord.SendNow(); };
+				items.Add(send_now);
+			}
 			add_display_toggle(items, "장소 표시 때 장소 목록 창 띄우기", delegate { return s.show_spot_list; }, delegate {
 				s.show_spot_list = !s.show_spot_list;
 				if (s.show_spot_list && m_spot.is_spot) UpdateSpotList();
 			});
 			add_display_check(items, "나침반 각도선, 진로 예상선", KeyFunction.setting_window_button_08, delegate { return s.draw_myship_angle; });
 			items.Add(new ToolStripSeparator());
-			add_display_check(items, "공유 중인 배 (설정 필요)", KeyFunction.setting_window_button_01, delegate { return s.draw_share_routes; });
-			add_display_check(items, "@Web 아이콘", KeyFunction.setting_window_button_02, delegate { return s.draw_web_icons; });
 			add_display_check(items, "항로 기록 (측량 필요)", KeyFunction.setting_window_button_00, delegate { return s.save_searoutes; });
 			items.Add(new ToolStripSeparator());
 			// 게임 자료(침몰선, 낚시, 발견물 …) 가운데 지도에 찍을 좌표가 있는 분류. 점의 색을 함께 보여 준다
@@ -1702,6 +2289,9 @@ namespace gvtrademap_cs {
 			items.Add(create_legend_menu());
 			items.Add(new ToolStripSeparator());
 			add_display_command(items, "표시 항목 자세히 설정...", delegate { do_setting_dlg(setting_form2.tab_index.draw_flags); });
+			add_display_command(items, "화면 읽기·관세율 설정...", delegate { do_setting_dlg(setting_form2.tab_index.capture_log); });
+			add_display_command(items, "디스코드 공유 설정..." + (s.discord_enable ? " (켜짐)" : ""), delegate { do_setting_dlg(setting_form2.tab_index.access_network); });
+			if (s.discord_enable) add_display_command(items, "공유한 사람의 서버 고치기...", delegate { do_discord_fix_dlg(); });
 			add_display_command(items, "위험 해역 설정...", delegate { ExecFunction(KeyFunction.setting_window_button_09); });
 			add_display_command(items, "항로도 스크린샷 저장", delegate { ExecFunction(KeyFunction.setting_window_button_10); });
 
@@ -1855,6 +2445,16 @@ namespace gvtrademap_cs {
 		private void ToolStripMenuItem_country6_Click(object sender, EventArgs e) { set_domain(GvoWorldInfo.Country.Turkey); }
 		private void ToolStripMenuItem_country00_Click(object sender, EventArgs e) { set_domain(GvoWorldInfo.Country.Unknown); }
 
+		// 도시 창의 국기를 좌클릭: 다음 나라로 바로 바꾼다(잉글랜드 → … → 오스만 투르크 → 잉글랜드. 사용자 요청 2026-12-25)
+		public void CycleDomain() {
+			if (m_item_window.info == null) return;
+			int now = (int)m_item_window.info.MyCountry;
+			int next = (now <= 0 || now >= GvoWorldInfo.PLAYER_COUNTRY_COUNT - 1) ? 1 : now + 1;
+			set_domain((GvoWorldInfo.Country)next);
+			m_lib.device.SetMustDrawFlag();
+		}
+
+
 		/*-------------------------------------------------------------------------
 		 동맹국변경
 		---------------------------------------------------------------------------*/
@@ -1863,6 +2463,7 @@ namespace gvtrademap_cs {
 
 			// 업데이트
 			if (!m_db.World.SetDomain(m_item_window.info.Name, country)) return;
+			report_domain(m_item_window.info.Name, country, true);
 
 			// 갱신되었다
 			string str = m_db.World.GetNetUpdateString(m_item_window.info.Name);
@@ -2453,19 +3054,19 @@ namespace gvtrademap_cs {
 					break;
 				case KeyFunction.folder_open_01:
 					// 로그 폴더를 연다
-					Process.Start(gvo_def.GetGvoLogPath());
+					open_folder(gvo_def.GetGvoLogPath());
 					break;
 				case KeyFunction.folder_open_02:
 					// 메일 폴더를 연다
-					Process.Start(gvo_def.GetGvoMailPath());
+					open_folder(gvo_def.GetGvoMailPath());
 					break;
 				case KeyFunction.folder_open_03:
 					// 스크린샷 폴더를 연다
-					Process.Start(gvo_def.GetGvoScreenShotPath());
+					open_folder(gvo_def.GetGvoScreenShotPath());
 					break;
 				case KeyFunction.folder_open_00:
 					// 항로도 스크린샷 폴더를 연다
-					Process.Start(Path.Combine(m_current_path, def.SS_PATH));
+					open_folder(Path.Combine(m_current_path, def.SS_PATH));
 					break;
 				case KeyFunction.site_open_inven:
 					// 대항해시대 인벤을 연다
@@ -2560,13 +3161,25 @@ namespace gvtrademap_cs {
 				case KeyFunction.game_info_dlg:
 					show_game_info_form();
 					break;
+				case KeyFunction.read_screen_toggle:
+					m_lib.setting.read_game_screen = !m_lib.setting.read_game_screen;
+					add_toast("게임 화면 읽기 " + (m_lib.setting.read_game_screen ? "켬" : "끔"));
+					break;
+				case KeyFunction.place_links_toggle:
+					m_lib.setting.draw_place_links = !m_lib.setting.draw_place_links;
+					m_lib.device.SetMustDrawFlag();
+					break;
+				case KeyFunction.discord_send_now:
+					if (m_lib.setting.discord_enable && (m_discord != null)) {
+						m_discord.SendNow();
+						add_toast("디스코드 공유: 지금 보냅니다");
+					} else {
+						add_toast("디스코드 공유가 꺼져 있습니다");
+					}
+					break;
 				case KeyFunction.setting_window_button_13:
 					// 설정 대화상자를 연다
 					do_setting_dlg();
-					break;
-				case KeyFunction.setting_window_button_exec_gvoac:
-					// 해역 정보 수집을 시작한다
-					ExecSeaAreaApp();
 					break;
 				case KeyFunction.window_change_border_style:
 					// 윈도우 테두리 표시/비표시
@@ -2740,6 +3353,10 @@ namespace gvtrademap_cs {
 		public void UpdateSettings(setting_form2 dlg) {
 			m_lib.setting.Clone(dlg.setting);
 			m_lib.KeyAssignManager.List = dlg.KeyAssignList;
+			// 관세율·나라가 바뀌었을 수 있다
+			apply_tax_rate();
+			m_db.World.SetServerAndCountry(m_lib.setting.server, m_lib.setting.country);
+			if (m_item_window != null) m_item_window.RefreshList();
 		}
 
 		/*-------------------------------------------------------------------------
@@ -2769,28 +3386,6 @@ namespace gvtrademap_cs {
 			m_lib.device.SetMustDrawFlag();
 		}
 		#endregion
-
-		/*-------------------------------------------------------------------------
-		 해역 정보 수집 애플리케이션(gvoac.exe)을 실행한다
-		 일본판 전용 도구이므로 메뉴·버튼·키 할당으로 사용자가 직접 실행할 때만 동작한다
-		 (기본 단축키는 할당하지 않는다)
-		---------------------------------------------------------------------------*/
-		public static bool ExecSeaAreaApp() {
-			if (!File.Exists(def.SEAAREA_APP_FNAME)) {
-				MessageBox.Show(def.SEAAREA_APP_FNAME + " 를 찾을 수 없습니다.\n"
-								+ "해역 정보 수집은 일본판 전용 도구(" + def.SEAAREA_APP_FNAME + ")가 필요한 기능입니다.\n"
-								+ "사용하려면 교역MAP C# 폴더에 " + def.SEAAREA_APP_FNAME + " 를 넣어 주십시오.",
-								"해역 정보 수집", MessageBoxButtons.OK, MessageBoxIcon.Information);
-				return false;
-			}
-			try {
-				Process.Start(def.SEAAREA_APP_FNAME);
-			} catch {
-				MessageBox.Show("해역 정보 수집 시작에 실패하였습니다. ", "시작 오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
-				return false;
-			}
-			return true;
-		}
 
 		/*-------------------------------------------------------------------------
 		 다중 실행 시에 이미 실행 중인 교역MAP C# 을 활성화한다

@@ -239,8 +239,8 @@
 			this.listBox1.Items.AddRange(new object[] {
             "기본 설정",
             "항로도 설정",
-            "캡처, 로그 분석",
-            "인터넷 연결, 항로 공유",
+            "게임 화면 캡처",
+            "정보 공유",
             "표시 항목",
             "기타",
             "키보드 할당",
@@ -628,7 +628,7 @@
 			this.groupBox5.Size = new System.Drawing.Size(478, 307);
 			this.groupBox5.TabIndex = 0;
 			this.groupBox5.TabStop = false;
-			this.groupBox5.Text = "캡처, 로그 분석";
+			this.groupBox5.Text = "게임 화면 캡처";
 			// 
 			// groupBox14
 			// 

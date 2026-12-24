@@ -38,6 +38,7 @@ namespace gvtrademap_cs {
 			interest,   // 이자로부터의 경과 일수 윈도우
 			build_ship, // 조선으로부터의 경과 일수 윈도우
 			tcp_server, // TCP서버
+			where,		// 서버와 지금 있는 곳(도시·해역). 쌓인 창들의 맨 위
 		};
 
 		// 화면 배율이 100% 일 때의 크기
@@ -88,6 +89,8 @@ namespace gvtrademap_cs {
 			m_windows.Add(new hittest());
 			// TCP서버
 			m_windows.Add(new hittest());
+			// 서버와 지금 있는 곳
+			m_windows.Add(new hittest());
 		}
 
 		/*-------------------------------------------------------------------------
@@ -102,7 +105,7 @@ namespace gvtrademap_cs {
 		public int stack_top {
 			get {
 				int top = m_windows[(int)window_index.position].rect.Y;
-				for (int i = (int)window_index.share; i <= (int)window_index.tcp_server; i++) {
+				for (int i = (int)window_index.share; i <= (int)window_index.where; i++) {
 					if (m_windows[i].enable && (m_windows[i].rect.Y < top)) top = m_windows[i].rect.Y;
 				}
 				return top;
@@ -210,7 +213,22 @@ namespace gvtrademap_cs {
 				Rectangle prect = get_parent_window_rect((int)window_index.tcp_server);
 				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - space, size.Width, size.Height);
 			}
+
+			// 서버와 지금 있는 곳. 글이 길면 왼쪽으로 넓힌다
+			{
+				hittest ht = m_windows[(int)window_index.where];
+				ht.enable = m_lib.setting.show_where && ((WhereText != "") || (WhereServer != ""));
+				// 서버는 작게, 있는 곳의 이름은 크게 쓴다
+				Rectangle big = m_lib.device.MeasureText(font_type.ui_big, (WhereText != "") ? WhereText : "가", Color.White);
+				int need = text_width(WhereServer) + scaled(PADDING) * 3 + ((WhereText != "") ? big.Width : 0);
+				Size size = new Size(Math.Max(width, need), Math.Max(bar_height, big.Height + scaled(2)));
+				Rectangle prect = get_parent_window_rect((int)window_index.where);
+				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - space, size.Width, size.Height);
+			}
 		}
+		// 서버와 지금 있는 곳의 글(메인 창이 넣는다. 사용자 요청 2026-12-25: 이자일수 위에 같은 모양으로)
+		public string WhereText = "";		// 있는 곳(도시, 상륙지, 해역)
+		public string WhereServer = "";		// 서버의 짧은 이름
 
 		/*-------------------------------------------------------------------------
 		 기준이 되는 윈도우 사각형을 얻는다
@@ -245,6 +263,18 @@ namespace gvtrademap_cs {
 			draw_bar(window_index.build_ship, "조선일수", m_db.BuildShipCounter.GetDays().ToString() + "일");
 			// TCP서버
 			draw_bar(window_index.tcp_server, "TCP SERVER", "");
+			// 서버와 지금 있는 곳
+			{
+				hittest ht = m_windows[(int)window_index.where];
+				if (ht.enable) {
+					draw_back(ht.rect);
+					draw_text(WhereServer, ht.rect.X + scaled(PADDING), ht.rect.Y + (ht.rect.Height - m_text_height) / 2, m_label_color);
+					if (WhereText != "") {
+						Rectangle big = m_lib.device.MeasureText(font_type.ui_big, WhereText, Color.White);
+						m_lib.device.DrawText(font_type.ui_big, WhereText, ht.rect.Right - scaled(PADDING) - big.Width, ht.rect.Y + (ht.rect.Height - big.Height) / 2 - 1, Color.White);
+					}
+				}
+			}
 		}
 
 		/*-------------------------------------------------------------------------

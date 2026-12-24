@@ -126,6 +126,128 @@ namespace gvtrademap_cs {
 		}
 
 		/*-------------------------------------------------------------------------
+		 한국판에서 쓰지 않는 항목(일본 서버의 @Web 아이콘·항로 공유, 채팅 로그 분석)을 숨기고
+		 게임 화면 읽기·관세율·디스코드 공유 설정을 넣는다(사용자 요청 2026-12-25)
+		 숨긴 항목의 설정값은 그대로 둔다
+		---------------------------------------------------------------------------*/
+		private CheckBox m_read_screen = new CheckBox();
+		private CheckBox m_show_toast = new CheckBox();
+		private ComboBox m_tax_combo = new ComboBox();
+		private void init_korean() {
+			checkBox9.Visible = false;		// 시작 시 @Web 아이콘 받기
+			groupBox6.Visible = false;		// 항로 공유
+			checkBox16.Visible = false;		// @Web 아이콘 그리기 최적화
+			checkBox5.Visible = false;		// 로그 분석
+			// TCP 서버 모드(게임을 돌리는 PC 가 다른 PC 의 교역MAP 으로 위치를 보내는 기능)는 뺀다(사용자 요청 2026-12-25). 늘 일반 모드
+			radioButton1.Checked = true;
+			radioButton1.Visible = false;
+			radioButton2.Visible = false;
+			groupBox17.Visible = false;
+			textBox7.Visible = false;
+			if (tabControl1.TabPages.Contains(tabPage1)) tabControl1.TabPages.Remove(tabPage1);		// @Web 아이콘 표시 항목
+			toolTip1.SetToolTip(checkBox1, "시작할 때 새 버전이 있는지 확인합니다");
+			checkBox1.Text = "시작할 때 업데이트 확인";
+			// 업데이트 확인은 "버전 정보" 쪽의 확인 단추 옆으로 옮긴다(사용자 요청 2026-12-25)
+			int group_top = groupBox9.Top;
+			checkBox1.Parent = button4.Parent;
+			checkBox1.AutoSize = true;
+			checkBox1.Location = new Point(button4.Left, button4.Bottom + 6);		// 확인 단추 바로 아래
+			checkBox1.BringToFront();
+			groupBox9.Visible = false;
+			groupBox13.Visible = false;		// 내 디스플레이 장치 정보(그리기 라이브러리 버전뿐이라 뺐다. 사용자 요청 2026-12-25)
+
+			Control parent = groupBox9.Parent;
+			int x = 10;
+			GroupBox read = new GroupBox();
+			read.Text = "게임 화면 읽기";
+			// 화면 읽기는 "게임 화면 캡처" 쪽에, 디스코드는 "정보 공유" 쪽에 둔다(사용자 요청 2026-12-25)
+			// 빈 상자(TCP 서버 설정이 있던 곳)를 없애고 그 자리에 둔다
+			groupBox14.Visible = false;
+			groupBox15.Top = radioButton1.Top;
+			Control cap_parent = groupBox5;
+			read.SetBounds(groupBox15.Left, groupBox15.Bottom + 8, groupBox15.Width, 84);
+			m_read_screen.Text = "게임 화면에서 동맹국·내 나라·구입 창 시세를 읽어 자동으로 반영";
+			m_read_screen.AutoSize = true;
+			m_read_screen.Location = new Point(x, 20);
+			m_read_screen.Checked = m_setting.read_game_screen;
+			toolTip1.SetToolTip(m_read_screen, "게임 창의 왼쪽 위 글자와 국기, 해역 정보 지도의 도시 툴팁, 교역품 구입 창을 읽어\n동맹국·내 나라·교역소 시세를 맞춥니다.\n게임 창은 다른 모니터에 있어도 되지만 최소화하면 읽지 못합니다");
+			// 관세율은 고르지 않고 국가 순위(공식 홈페이지)로 정한다(사용자 요청 2026-12-25). 손으로 고르는 것은 표시 메뉴에 있다
+			Label tax = new Label();
+			tax.AutoSize = true;
+			tax.MaximumSize = new Size(groupBox15.Width - x * 2, 0);
+			tax.Location = new Point(x, m_read_screen.Top + m_read_screen.PreferredSize.Height + 10);
+			{
+				string sv = GvoWorldInfo.GetServerString(m_setting.server);
+				string my = GvoWorldInfo.GetCountryString(m_setting.country);
+				nation_rank nr = nation_rank.Instance;
+				int rank = nr.GetRank(sv, my);
+				int rate = (m_setting.tax_rate >= 0) ? m_setting.tax_rate : (m_setting.tax_rate_seen >= 0) ? m_setting.tax_rate_seen : nation_rank.GetTaxRate(rank);
+				// 과세 여부를 따로 보이지 않고, 내 나라와 도시의 나라(본거지·영지·동맹항)로 정한 값만 보인다(사용자 결정 2026-12-25)
+				tax.Text = "교역소 가격은 내 나라(" + my + ((rank > 0) ? ", " + sv + " " + rank.ToString() + "위" : "") + ")와 도시의 나라(본거지·영지·동맹항)로 정합니다. 다른 나라 도시에는 관세 "
+					+ String.Format("{0:0.#}%", rate / 10.0) + " 를 더합니다."
+					+ "\n적대도, 백작 이상 면제, 투자 랭커 감면은 반영하지 않습니다.";
+			}
+			// 관세율 고르기(표시 메뉴에 있던 것)
+			Label tax_label = new Label();
+			tax_label.Text = "관세율";
+			tax_label.AutoSize = true;
+			m_tax_combo.DropDownStyle = ComboBoxStyle.DropDownList;
+			m_tax_combo.Width = TextRenderer.MeasureText("자동 (구입 창에서 본 값, 없으면 국가 순위) 000", this.Font).Width + 30;
+			m_tax_combo.Items.Add("자동 (구입 창에서 본 값, 없으면 국가 순위)");
+			m_tax_combo.SelectedIndex = 0;
+			for (int i = 0; i < GvoWorldInfo.TAX_RATES.Length; i++) {
+				int r = GvoWorldInfo.TAX_RATES[i];
+				m_tax_combo.Items.Add(String.Format("{0:0.#}%", r / 10.0) + ((r == 134) ? "  순위 3위 안팎" : (r == 67) ? "  순위 6위 안팎" : (r == 0) ? "  면제(백작 이상 + 자국 점유율 10% 이상)" : ""));
+				if (m_setting.tax_rate == r) m_tax_combo.SelectedIndex = i + 1;
+			}
+			Control m_tax_rate = tax;
+			m_show_toast.Text = "읽거나 공유받은 것(도시, 동맹국, 시세, 해역)을 지도 아래에 알림으로 띄우기";
+			m_show_toast.AutoSize = true;
+			m_show_toast.Checked = m_setting.show_toast;
+			m_show_toast.Location = new Point(x, m_read_screen.Top + m_read_screen.PreferredSize.Height + 6);
+			tax.Top = m_show_toast.Top + m_show_toast.PreferredSize.Height + 10;
+			read.Controls.Add(m_show_toast);
+			read.Controls.Add(m_read_screen);
+			read.Controls.Add(tax);
+			// 지금 읽히고 있는지 보여 준다
+			Label state = new Label();
+			state.AutoSize = true;
+			state.MaximumSize = new Size(groupBox15.Width - x * 2, 0);
+			state.Location = new Point(x, m_tax_rate.Bottom + 8);
+			state.ForeColor = SystemColors.GrayText;
+			state.Text = "상태: " + gvo_screen_reader.StatusText + "\n ";
+			Timer state_timer = new Timer();
+			state_timer.Interval = 1000;
+			state_timer.Tick += delegate { state.Text = "상태: " + (m_setting.read_game_screen ? gvo_screen_reader.StatusText : "꺼짐"); };
+			state_timer.Start();
+			this.Disposed += delegate { state_timer.Dispose(); };
+			tax_label.Location = new Point(x, m_tax_rate.Bottom + 12);
+			m_tax_combo.Location = new Point(x + tax_label.PreferredWidth + 10, tax_label.Top - 4);
+			state.Top = m_tax_combo.Bottom + 8;
+			read.Controls.Add(tax_label);
+			read.Controls.Add(m_tax_combo);
+			read.Controls.Add(state);
+			cap_parent.Controls.Add(read);
+			read.Height = state.Bottom + 12;
+			if (read.Bottom + 10 > groupBox5.Height) groupBox5.Height = read.Bottom + 10;
+
+			GroupBox share = new GroupBox();
+			share.Text = "디스코드 공유 (동맹국, 폭락·폭등, 해역 변동)";
+			share.SetBounds(groupBox9.Left, group_top, groupBox9.Width, 84);
+			// 디스코드 설정은 단추로 따로 띄우지 않고 이 쪽에 바로 둔다(사용자 요청 2026-12-25)
+			m_discord_form = new discord_form(m_setting, null, this.Font, groupBox9.Width - SystemInformation.VerticalScrollBarWidth - 40);
+			m_discord_form.Embed();
+			m_discord_form.Location = new Point(4, m_read_screen.Top);
+			share.Controls.Add(m_discord_form);
+			parent.Controls.Add(share);
+			share.Size = new Size(groupBox9.Width - SystemInformation.VerticalScrollBarWidth - 6, m_discord_form.Bottom + 8);
+			groupBox9.Width = share.Width;
+			ScrollableControl sc = parent as ScrollableControl;
+			if (sc != null) sc.AutoScroll = true;		// 내용이 길어 쪽 안에서 스크롤한다
+		}
+		private discord_form m_discord_form;
+
+		/*-------------------------------------------------------------------------
 		 초기화
 		---------------------------------------------------------------------------*/
 		private void init(GlobalSettings _setting, KeyAssignList assign_list, string device_info, tab_index index, DrawSettingPage page) {
@@ -277,6 +399,9 @@ namespace gvtrademap_cs {
 			// 버전정보
 			label5.Text = def.WINDOW_TITLE;
 
+			// 한국판에서 쓰지 않는 항목을 빼고, 화면 읽기·공유 설정을 넣는다
+			init_korean();
+
 			// 표시 항목 초기화
 			init_draw_setting(page);
 
@@ -352,7 +477,7 @@ namespace gvtrademap_cs {
 			// 표시할 페이지 설정
 			if ((int)page < 0) page = DrawSettingPage.WebIcons;
 			if (page > DrawSettingPage.MyShipAngle) page = DrawSettingPage.MyShipAngle;
-			tabControl1.SelectTab((int)page);
+			tabControl1.SelectTab(Math.Max(0, (int)page - 1));		// @Web 아이콘 탭을 뺐으므로 한 칸씩 당긴다
 		}
 
 		/*-------------------------------------------------------------------------
@@ -404,6 +529,23 @@ namespace gvtrademap_cs {
 			m_setting.share_group = textBox1.Text;
 			m_setting.share_group_myname = textBox2.Text;
 			m_setting.connect_network = checkBox1.Checked;
+			m_setting.read_game_screen = m_read_screen.Checked;
+			m_setting.show_toast = m_show_toast.Checked;
+			m_setting.tax_rate = (m_tax_combo.SelectedIndex <= 0) ? -1 : GvoWorldInfo.TAX_RATES[m_tax_combo.SelectedIndex - 1];
+			if (m_discord_form != null) {
+				m_setting.discord_webhook = m_discord_form.Webhook;
+				if (m_discord_form.UserId != "") m_setting.discord_user_id = m_discord_form.UserId;
+				m_setting.discord_post_text = m_discord_form.PostText;
+				m_setting.discord_send = m_discord_form.Send;
+				m_setting.discord_receive = m_discord_form.Receive;
+				m_setting.discord_auto = m_discord_form.Auto;
+				// 주소가 맞고 면책 문구에 동의했을 때만 켠다
+				bool is_ok = discord_share.IsWebhookUrl(m_discord_form.Webhook) && m_discord_form.Agree;
+				if (m_discord_form.Enable && !is_ok) {
+					MessageBox.Show(this, "디스코드 공유를 켜지 못했습니다.\n웹후크 주소(https://discord.com/api/webhooks/숫자/글자)를 넣고 안내문에 동의해야 합니다.", "디스코드 공유", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				}
+				m_setting.discord_enable = m_discord_form.Enable && is_ok;
+			}
 			m_setting.hook_mouse = checkBox2.Checked;
 			m_setting.is_share_routes = checkBox6.Checked;
 			m_setting.connect_web_icon = checkBox9.Checked;

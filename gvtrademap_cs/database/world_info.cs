@@ -56,7 +56,17 @@ namespace gvtrademap_cs {
 			France,
 			Venezia,
 			Turkey,
+			// 아래는 플레이어의 나라가 아니다(동맹항이 되지 않는 본거지와 해적섬. 사용자 요청 2026-12-25)
+			Genoa,
+			Russia,
+			Sweden,
+			Pirate,
 		};
+		// 플레이어가 고를 수 있는 나라의 수(무소속 포함)
+		public const int PLAYER_COUNTRY_COUNT = 8;
+		// 늘 같은 나라인 도시(게임의 해역 정보에 "○○본거지", "해적섬"으로 나온다)
+		private static readonly string[] SPECIAL_CITY_NAMES = new string[] { "제노바", "상트 페테르부르크", "스톡홀름", "나소" };
+		private static readonly Country[] SPECIAL_CITY_COUNTRIES = new Country[] { Country.Genoa, Country.Russia, Country.Sweden, Country.Pirate };
 
 		// 도시의 종류
 		public enum CityType {
@@ -127,7 +137,7 @@ namespace gvtrademap_cs {
 	  new EnumParser<GvoWorldInfo.Server>(GvoWorldInfo.Server.Polaris, "폴라리스"),
 	  new EnumParser<GvoWorldInfo.Server>(GvoWorldInfo.Server.Eirene, "에이레네")
 	};
-		private static EnumParser<GvoWorldInfo.Country>[] m_country_enum_param = new EnumParser<GvoWorldInfo.Country>[8]
+		private static EnumParser<GvoWorldInfo.Country>[] m_country_enum_param = new EnumParser<GvoWorldInfo.Country>[12]
 	{
 	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Unknown, "무소속"),
 	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.England, "잉글랜드"),
@@ -136,7 +146,11 @@ namespace gvtrademap_cs {
 	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Netherlands, "네덜란드"),
 	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.France, "프랑스"),
 	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Venezia, "베네치아"),
-	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Turkey, "오스만 투르크")
+	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Turkey, "오스만 투르크"),
+	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Genoa, "제노바"),
+	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Russia, "러시아"),
+	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Sweden, "스웨덴"),
+	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Pirate, "해적섬")
 	};
 		private static EnumParser<GvoWorldInfo.CityType>[] m_citytype_enum_param = new EnumParser<GvoWorldInfo.CityType>[4]
 	{
@@ -464,6 +478,15 @@ namespace gvtrademap_cs {
 		public bool Load(string info_file_name, string domaininfo_file_name, string local_domaininfo_file_name) {
 			// 동맹현황읽기
 			load_domains_xml(domaininfo_file_name, local_domaininfo_file_name);
+			// 특수 국가의 본거지와 해적섬은 바뀌지 않으므로 저장된 값과 상관없이 맞춰 둔다
+			for (int i = 0; i < SPECIAL_CITY_NAMES.Length; i++) {
+				GvoWorldInfo.Info info = FindInfo(SPECIAL_CITY_NAMES[i]);
+				if (info != null && info.CityInfo != null) info.CityInfo.ForceDomain(SPECIAL_CITY_COUNTRIES[i]);
+			}
+			// 해적섬은 모두 해적섬 깃발로 둔다
+			foreach (GvoWorldInfo.Info i in m_world) {
+				if ((i.CityInfo != null) && (i.CityInfo.AllianceType == GvoWorldInfo.AllianceType.Piratical)) i.CityInfo.ForceDomain(Country.Pirate);
+			}
 
 			// 아이템 분류 정보 읽기
 			m_item_type_db.Load();
@@ -518,6 +541,17 @@ namespace gvtrademap_cs {
 			}
 		}
 
+		// 서버를 지정해 동맹국을 바꾼다(다른 사람이 알려 준 값). 바뀌었으면 true
+		public bool SetDomain(GvoWorldInfo.Server server, string city_name, GvoWorldInfo.Country country) {
+			GvoWorldInfo.Info info = FindInfo(city_name);
+			if (info == null || info.CityInfo == null) return false;
+			if (info.CityInfo.GetDomain(server) == country) return false;
+			info.CityInfo.SetDomain(server, country);
+			if (info.CityInfo.GetDomain(server) != country) return false;
+			update_domains();
+			return true;
+		}
+
 		/*-------------------------------------------------------------------------
 		 동맹국을 변경한다
 		---------------------------------------------------------------------------*/
@@ -568,8 +602,16 @@ namespace gvtrademap_cs {
 		 세율을 고려한 가격을 얻는다
 		---------------------------------------------------------------------------*/
 		static public int GetTaxPrice(int price) {
-			return price + (int)(def.TAX * price);
+			return price + (int)(TaxRate * price);
 		}
+		// 다른 나라 동맹항에서 붙는 관세율. 내 나라·작위·투자 순위·우호도에 따라 달라서 사용자가 고른다(표시 메뉴의 "관세율")
+		// 관세율은 나라가 아니라 내 나라의 순위(국력)로 정해진다(사용자 확인 2026-12-25). 순위는 서버마다 바뀌므로 자동으로 정하지 않는다
+		// 근거(인벤 팁 게시판 2005~2006, 질문 게시판 2013, 넷마블 노하우 게시판 2015. 지금 서버의 값은 확인하지 못했다):
+		//   순위 1~3위는 14% 안팎, 그 아래는 순위에 따라 5~12%,
+		//   우호도에 따라 ±1~5%, 투자 순위 1~5위는 10/8/6/4/2% 감면, 백작 이상 + 그 항구의 자국 점유율 10% 이상이면 면제
+		static public float TaxRate = 0;
+		static public readonly int[] TAX_RATES = new int[] { 143, 134, 120, 100, 80, 67, 50, 0 };	// 고를 수 있는 값(0.1% 단위)
+		public const int DEFAULT_TAX_RATE = 0;		// 기본은 관세 없는 값. 실제 가격은 게임에서 읽은 시세로 보인다(사용자 결정 2026-12-25)
 
 		/*-------------------------------------------------------------------------
 		 장소 사이의 육로 연결
@@ -761,6 +803,12 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 서버 표시명을 얻는다
 		---------------------------------------------------------------------------*/
+		// 서버의 짧은 이름: 폴섭, 헬섭, 엘섭(에이레네. 사용자 결정 2026-12-25. 자리가 좁은 정보 창에만 쓴다. 알림은 긴 이름 그대로)
+		public static string GetServerShortString(Server _server) {
+			string s = GetServerString(_server);
+			if (_server == Server.Eirene) return "엘섭";
+			return (s.Length > 0) ? s.Substring(0, 1) + "섭" : "";
+		}
 		public static string GetServerString(Server _server) {
 			return EnumParserUtility<GvoWorldInfo.Server>.ToString(GvoWorldInfo.m_server_enum_param, _server, "");
 		}
@@ -1095,10 +1143,15 @@ namespace gvtrademap_cs {
 			/*-------------------------------------------------------------------------
 			 참조용으로 데이터 갱신
 			---------------------------------------------------------------------------*/
+			private bool m_is_tax;
+			public bool IsTax { get { return m_is_tax; } }		// 내 캐릭터에게 관세가 붙는 도시인가
 			public void UpdateDomains(GvoItemTypeDatabase type, GvoWorldInfo.Server server, GvoWorldInfo.Country my_country) {
 				m_server = server;  // 플레이 중인 서버 갱신
 				foreach (Group g in m_groups) {
-					g.UpdateDomains(type, this.MyCountry != my_country);
+					// 관세는 다른 나라 깃발의 도시에서 붙는다(제노바 같은 NPC 국가도 다른 나라 동맹항과 같다).
+					// 깃발이 없는 곳(무소속)과 사그레스(관세 0% 인 도시)에는 붙지 않는다(사용자 확인 2026-12-25)
+					m_is_tax = (this.MyCountry != my_country) && (this.MyCountry != Country.Unknown) && (this.Name != "사그레스");
+					g.UpdateDomains(type, m_is_tax);
 				}
 			}
 
@@ -1169,16 +1222,16 @@ namespace gvtrademap_cs {
 			---------------------------------------------------------------------------*/
 			static public string GetGroupName(GroupIndex index) {
 				switch (index) {
-					case Info.GroupIndex._0: return "교역소주인";
-					case Info.GroupIndex._1: return "도구점주인";
-					case Info.GroupIndex._2: return "대장장이";
+					case Info.GroupIndex._0: return "교역품";		// 교역소 주인이 파는 것만이 아니라 채집·낚시로 얻는 교역품(멸치 등)도 있다(사용자 결정 2026-12-25)
+					case Info.GroupIndex._1: return "도구점";
+					case Info.GroupIndex._2: return "공방";
 					case Info.GroupIndex._3: return "인물";
-					case Info.GroupIndex._4: return "조선소주인";
+					case Info.GroupIndex._4: return "배";
 					case Info.GroupIndex._4_1: return "조선공";
-					case Info.GroupIndex._5: return "무기장인";
-					case Info.GroupIndex._6: return "제재소장인";
-					case Info.GroupIndex._7: return "돛제작자";
-					case Info.GroupIndex._8: return "조각가";
+					case Info.GroupIndex._5: return "대포";
+					case Info.GroupIndex._6: return "장갑";
+					case Info.GroupIndex._7: return "돛";
+					case Info.GroupIndex._8: return "선수상";
 					case Info.GroupIndex._9: return "행상인";
 					case Info.GroupIndex._10: return "주점 종업원";
 					case Info.GroupIndex._11: return "부관";
@@ -1796,8 +1849,22 @@ namespace gvtrademap_cs {
 					private string calc_price(bool is_tax) {
 						int p;
 						if (!Int32.TryParse(m_tag2, out p)) p = 0;
+						if (p <= 0) return "";		// 가격 자료가 없는 품목(-1)은 빈칸으로 둔다(사용자 결정 2026-12-25)
 						if (is_tax) p = GetTaxPrice(p);
 						return String.Format("{0:#,0}", p);
+					}
+					// 가격 자료가 없는 품목에 게임 화면에서 본 시세로 구한 100% 가격을 넣는다. 자료가 있으면 건드리지 않는다
+					private bool m_is_learned_price;
+					public bool IsLearnedPrice { get { return m_is_learned_price; } }
+					public bool HasBasePrice { get { int p; return Int32.TryParse(m_tag2, out p) && (p > 0); } }
+					public bool SetLearnedPrice(int base_price) {
+						if ((m_group_index != 0) || (base_price <= 0)) return false;
+						if (HasBasePrice && !m_is_learned_price) return false;
+						if (m_tag2 == base_price.ToString()) return false;
+						m_tag2 = base_price.ToString();
+						m_is_learned_price = true;
+						if (m_info.InfoType == InfoType.City) m_price = calc_price(m_is_tax);
+						return true;
 					}
 
 					/*-------------------------------------------------------------------------
@@ -1806,14 +1873,16 @@ namespace gvtrademap_cs {
 					private bool m_is_tax;		// 목록의 가격에 관세를 더했는가(내 나라의 동맹항이 아닐 때)
 
 					// 교역소 품목의 가격을 관세 없는 값과 관세를 더한 값으로 나란히 적는다
-					// 관세율은 def.TAX 하나만 쓴다. 실제 게임에서는 나라의 세력·작위·투자 순위·우호도에 따라 달라진다
+					// 관세율은 GvoWorldInfo.TaxRate(사용자가 고른 값). 실제 게임에서는 나라의 세력·작위·투자 순위·우호도에 따라 달라진다
 					// (인벤 2011-04 글: 큰 나라 약 14%, 작은 나라 약 6~12%. 지금 서버의 값은 확인하지 못했다)
 					private string TaxToolTip {
 						get {
 							int p;
 							if ((m_group_index != 0) || (m_info.InfoType != InfoType.City) || !Int32.TryParse(m_tag2, out p) || (p <= 0)) return "";
-							return String.Format("\n내 나라 동맹항일 때: {0:#,0}\n다른 나라 동맹항일 때(관세 약 {1:0.#}%): {2:#,0}\n지금 목록의 값: {3}",
-												p, def.TAX * 100, GetTaxPrice(p), m_is_tax ? "관세 포함" : "관세 없음");
+							// 과세 여부는 따로 적지 않는다(사용자 결정 2026-12-25). 목록의 값이 내 나라와 이 도시의 나라로 정한 값이다
+							return String.Format("\n100% 가격: {0:#,0}" + (m_is_tax ? "  (다른 나라 도시라 관세 {1:0.#}% 를 더한 값)" : ""), m_is_tax ? GetTaxPrice(p) : p, TaxRate * 100)
+								+ (m_is_learned_price ? "\n(가격 자료가 없어 게임 화면에서 본 시세로 구한 값입니다)" : "")
+								+ "\n적대도, 백작 이상 면제, 투자 랭커 감면은 반영하지 않습니다";
 						}
 					}
 
@@ -2197,6 +2266,13 @@ namespace gvtrademap_cs {
 				// 동맹국일 때는 일괄 설정 무효
 				if (this.AllianceType == GvoWorldInfo.AllianceType.Alliance) return;
 
+				for (int i = 0; i < this.m_domains.Length; i++) {
+					m_domains[i] = country_index;
+				}
+			}
+
+			// 도시의 동맹 종류와 상관없이 모든 서버에 같은 값을 넣는다(특수 국가의 본거지, 해적섬)
+			public void ForceDomain(GvoWorldInfo.Country country_index) {
 				for (int i = 0; i < this.m_domains.Length; i++) {
 					m_domains[i] = country_index;
 				}

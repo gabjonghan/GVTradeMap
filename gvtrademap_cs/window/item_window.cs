@@ -40,10 +40,11 @@ namespace gvtrademap_cs {
 		private int m_row_h = 18;				// 위쪽 줄(이름, 시설, 칩)의 높이
 		private int m_tab_h = 20;				// 아래쪽 탭의 높이
 		// 시설 표시(주점 인덱스 비트 순서). 아이콘만으로는 뜻을 알 수 없어 글자로 쓴다
-		// 시설 줄(사용자 요청 2026-12-24: 한 명뿐인 조선공은 칩으로 두지 않고 여기에 함께 보인다)
-		private static readonly string[] FACILITY_NAMES = new string[] { "주점", "서고", "조선공", "번역", "무역상" };
+		// 시설 줄(사용자 요청 2026-12-24: 한 명뿐인 조선공은 칩으로 두지 않고 여기에 함께 보인다.
+		// 번역가·무역상인은 쓸모가 없어 뺐고, 그 오른쪽에 폭락·폭등을 색 띠로 오른쪽 맞춤해 보인다)
+		private static readonly string[] FACILITY_NAMES = new string[] { "주점", "서고", "조선공" };
 		// 주점 플래그(Info.Sakaba)의 비트 번호. -1 은 조선공([조선공] 그룹에 항목이 있는가)
-		private static readonly int[] FACILITY_BITS = new int[] { 0, 1, -1, 2, 3 };
+		private static readonly int[] FACILITY_BITS = new int[] { 0, 1, -1 };
 		private const int GROUP_SHIPWRIGHT = 5;		// [조선공] 그룹
 		private int[] m_facility_x = new int[FACILITY_NAMES.Length + 1];	// 각 칸의 왼쪽 끝(마지막은 오른쪽 끝)
 		private int m_facility_icon = 16;		// 시설 아이콘의 화면 크기
@@ -75,16 +76,18 @@ namespace gvtrademap_cs {
 		private const int TAB_SKILL = 18;		// 배우는 스킬
 		private const int TAB_REPORT = 19;		// 우대 보고
 		private const int TAB_RECIPE = 20;		// 레시피·물건
-		private const int TAB_MAX = 21;
+		private const int TAB_PRICE = 21;		// 시세. 그룹이 아니라 읽거나 공유받은 시세(market_price)를 보인다
+		private const int TAB_MAX = 22;
 		private const string DONE_KIND_QUEST = "퀘스트";	// 끝낸 퀘스트를 기록하는 이름(game_info.IsDoneName)
 
 		// 아래쪽 탭은 목적별로 묶은 쪽(page)이고, 목록 위의 칩이 쪽 안의 그룹이다
 		// (사용자 결정 2026-12: 배·장비·도구는 "아이템" 하나로, 지도의 점으로 나오는 것은 "발견물"로 모은다)
 		private static readonly string[] PAGE_NAMES = new string[] { "아이템", "선박", "인물", "발견물", "퀘스트", "메모" };
 		private static readonly int[][] PAGE_GROUPS = new int[][] {
-			// 사용자 결정 2026-12-24: 사는 것(교역소·도구·공방·행상)은 "아이템", 배와 배의 장비는 "선박"으로 나눈다
-			new int[] { 0, 1, 2, 10 },						// 교역소, 도구점, 공방, 행상인
-			new int[] { 4, 6, 7, 8, 9 },					// 선박, 대포, 추가장갑, 돛, 선수상
+			// 사용자 결정 2026-12-24: 사는 것(교역소·도구·행상)은 "아이템", 배와 배의 장비는 "선박"으로 나눈다
+			// 2026-12-25: 공방은 "선박"으로 옮기고, 교역소 바로 옆에 시세를 둔다
+			new int[] { 0, TAB_PRICE, 1, 10 },				// 교역소, 시세, 도구점, 행상인
+			new int[] { 4, 2, 6, 7, 8, 9 },					// 선박, 공방, 대포, 추가장갑, 돛, 선수상
 			new int[] { TAB_PERSON, TAB_SKILL, TAB_REPORT, TAB_RECIPE, 11, 12 },	// 인물 목록(맨 앞. 사용자 요청), 스킬, 우대 보고, 레시피, 주점 종업원, 부관. 조선공(5)은 시설 줄에 있다
 			new int[] { TAB_FOUND, TAB_LIBRARY },
 			new int[] { TAB_QUEST, TAB_TODO },
@@ -92,9 +95,9 @@ namespace gvtrademap_cs {
 		};
 		// 칩이 많은 쪽이 있어 이름을 짧게 쓴다
 		private static readonly string[] CHIP_NAMES = new string[] {
-			"교역소", "도구점", "대장장이", "인물 목록", "배", "조선공", "대포", "장갑",
+			"교역품", "도구점", "공방", "인물 목록", "배", "조선공", "대포", "장갑",
 			"돛", "선수상", "행상인", "종업원", "부관", "보상·던전", "서고 지도", "퀘스트", "발견물", "메모",
-			"스킬", "우대보고", "레시피",
+			"스킬", "우대보고", "레시피", "시세",
 		};
 		private const int CHIPS_MAX = 5;		// 이보다 칩이 많은 쪽은 항목이 있는 칩만 보인다
 
@@ -190,6 +193,13 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 info설정
 		---------------------------------------------------------------------------*/
+		// 같은 장소의 목록을 다시 만든다(시세·관세율처럼 목록에 나오는 값이 바뀌었을 때).
+		// info 에 같은 값을 넣는 것으로는 다시 만들어지지 않는다
+		public void RefreshList() {
+			if (m_info == null) return;
+			update_item_list();
+			base.device.SetMustDrawFlag();
+		}
 		private void set_info(GvoWorldInfo.Info _info, bool with_spot_reset) {
 			if (_info == null) return;
 
@@ -473,7 +483,8 @@ namespace gvtrademap_cs {
 			}
 			m_facility_x[FACILITY_NAMES.Length] = x;
 			ht = m_hittest_list[(int)item_index.icons];
-			ht.rect = new Rectangle(0, pos_y, is_show_facility() ? x : 0, m_row_h - 1);
+			// 폭락·폭등이 오른쪽에 그려지므로 툴팁을 위해 줄 전체를 잡는다
+			ht.rect = new Rectangle(0, pos_y, is_show_facility() ? client_w : 0, m_row_h - 1);
 			pos_y += m_row_h;
 
 			// 그룹 칩
@@ -711,9 +722,10 @@ namespace gvtrademap_cs {
 			return str;
 		}
 		// 칩이 많아 개수까지 쓰면 넘치는 쪽은 이름만 쓴다(개수는 목록에 보인다)
+		// 여백을 줄이면 들어가는 동안은 개수를 남긴다(칩 너비는 chip_edges 가 고르게 줄인다)
 		private bool is_chips_compact() {
 			int total = 0;
-			foreach (int g in chip_groups()) total += text_width(chip_text(g, true)) + scaled(12);
+			foreach (int g in chip_groups()) total += text_width(chip_text(g, true)) + scaled(3);
 			return total > (int)base.client_size.X;
 		}
 		// 칩의 왼쪽 끝들(마지막은 오른쪽 끝). 너비는 글자에 맞추고, 넘치면 고르게 줄인다
@@ -848,6 +860,7 @@ namespace gvtrademap_cs {
 			if (info == null) return 0;
 			if (index == TAB_MEMO) return info.GetMemoLines();		// 메모
 			if (index == TAB_FOUND) return get_found().Count;
+			if (index == TAB_PRICE) return m_db.MarketPrice.Count(info.Name);
 			if (index == TAB_PERSON) return get_persons().Count;
 			string option = person_option(index);
 			if (option != null) {
@@ -862,6 +875,7 @@ namespace gvtrademap_cs {
 		}
 		// 탭이 읽는 그룹 번호. 스킬·우대 보고·레시피 탭은 [인물] 그룹을 나눠 보인다
 		static private int data_group(int tab) {
+			if (tab == TAB_PRICE) return 0;		// 그룹이 없다. 교역소 그룹을 가리키게 해 둔다
 			return (person_option(tab) != null) ? TAB_PERSON : tab;
 		}
 		static private string person_option(int tab) {
@@ -962,10 +976,58 @@ namespace gvtrademap_cs {
 			}
 			base.device.sprites.EndDrawSprites();
 			// 이름
-			if (!m_facility_with_name) return;
-			for (int i = 0; i < FACILITY_NAMES.Length; i++) {
-				base.device.DrawText(font_type.ui, FACILITY_NAMES[i], rect.X + m_facility_x[i] + m_facility_pad + m_facility_icon + scaled(2), text_y(rect),
-										has_facility(i) ? Color.Black : Color.FromArgb(255, 150, 150, 150));
+			if (m_facility_with_name) {
+				for (int i = 0; i < FACILITY_NAMES.Length; i++) {
+					base.device.DrawText(font_type.ui, FACILITY_NAMES[i], rect.X + m_facility_x[i] + m_facility_pad + m_facility_icon + scaled(2), text_y(rect),
+											has_facility(i) ? Color.Black : Color.FromArgb(255, 150, 150, 150));
+				}
+			}
+			draw_market_state(rect);
+		}
+
+		/*-------------------------------------------------------------------------
+		 폭락·폭등을 시설 줄의 오른쪽 끝부터 색 띠로 그린다(새 것이 오른쪽)
+		 자리가 모자라면 오래된 것은 그리지 않는다(툴팁에는 모두 나온다)
+		---------------------------------------------------------------------------*/
+		private List<market_state.entry> m_market_shown = new List<market_state.entry>();
+		private List<Rectangle> m_market_rects = new List<Rectangle>();
+		private void draw_market_state(Rectangle rect) {
+			m_market_shown.Clear();
+			m_market_rects.Clear();
+			if (info == null) return;
+			int right = rect.Right - scaled(2);
+			int left = rect.X + m_facility_x[FACILITY_NAMES.Length] + scaled(6);
+			// 개척도시의 중심도시 표시(공식 홈페이지)
+			if (nation_rank.Instance.IsCentral(GvoWorldInfo.GetServerString(m_lib.setting.server), info.Name)) {
+				int cw = text_width("중심도시") + scaled(8);
+				if (right - cw >= left) {
+					base.device.DrawFillRect(new Vector3(right - cw, rect.Y + 1, base.z), new Vector2(cw, rect.Height - 2), Color.FromArgb(255, 232, 80, 32).ToArgb());
+					base.device.DrawText(font_type.ui, "중심도시", right - cw + scaled(4), text_y(rect), Color.White);
+					right -= cw + scaled(3);
+				}
+			}
+			List<market_state.entry> list = m_db.MarketState.Get(info.Name);
+			for (int k = 0; k < list.Count; k++) {
+				market_state.entry e = list[k];
+				string band = e.Text;		// 지난 시간은 툴팁에 나온다. 띠는 오래될수록 흐려진다
+				int w = text_width(band) + scaled(8);
+				// 남은 것이 있으면 "+N" 을 쓸 자리를 남긴다
+				int more_w = (k < list.Count - 1) ? text_width("+9") + scaled(4) : 0;
+				if (right - w - more_w < left) {
+					string more = "+" + (list.Count - k).ToString();
+					int mw = text_width(more) + scaled(2);
+					if (right - mw >= left) {
+						base.device.DrawText(font_type.ui, more, right - mw, text_y(rect), Color.Black);
+						m_market_rects.Add(new Rectangle(right - mw, rect.Y, mw, rect.Height));
+					}
+					break;
+				}
+				Rectangle r = new Rectangle(right - w, rect.Y + 1, w, rect.Height - 2);
+				base.device.DrawFillRect(new Vector3(r.X, r.Y, base.z), new Vector2(r.Width, r.Height), e.FadedColor.ToArgb());
+				base.device.DrawText(font_type.ui, band, r.X + scaled(4), text_y(rect), Color.White);
+				m_market_shown.Add(e);
+				m_market_rects.Add(r);
+				right -= w + scaled(3);
 			}
 		}
 
@@ -1201,13 +1263,11 @@ namespace gvtrademap_cs {
 		 국기를 좌클릭
 		---------------------------------------------------------------------------*/
 		private void on_mouse_l_click_country(Point pos) {
-			// 국기를 장소 표시
-			// 도시만
+			// 국기를 눌러도 장소 표시는 하지 않는다(사용자 요청 2026-12-25). 동맹항이면 다음 나라로 바꾼다
 			if (info == null) return;
 			if (info.InfoType != GvoWorldInfo.InfoType.City) return;
-
-			m_spot.SetSpot(spot.type.country_flags, "");
-			m_form.UpdateSpotList();
+			if (info.AllianceType != GvoWorldInfo.AllianceType.Alliance) return;
+			m_form.CycleDomain();
 		}
 
 		/*-------------------------------------------------------------------------
@@ -1343,12 +1403,12 @@ namespace gvtrademap_cs {
 						case GvoWorldInfo.InfoType.City:
 							switch (info.AllianceType) {
 								case GvoWorldInfo.AllianceType.Piratical:
-								case GvoWorldInfo.AllianceType.Unknown: return info.AllianceTypeStr + "\n좌클릭으로 장소 표시";
-								case GvoWorldInfo.AllianceType.Alliance: return info.AllianceTypeStr + " " + info.CountryStr + "\n좌클릭으로 장소 표시\n우클릭으로 동맹국 변경";
+								case GvoWorldInfo.AllianceType.Unknown: return info.AllianceTypeStr;
+								case GvoWorldInfo.AllianceType.Alliance: return info.AllianceTypeStr + " " + info.CountryStr + "\n좌클릭으로 다음 나라, 우클릭으로 고르기";
 
 								case GvoWorldInfo.AllianceType.Capital:
 								case GvoWorldInfo.AllianceType.Territory:
-									return info.CountryStr + " " + info.AllianceTypeStr + "\n좌클릭으로 장소 표시";
+									return info.CountryStr + " " + info.AllianceTypeStr;
 							}
 							break;
 						case GvoWorldInfo.InfoType.OutsideCity:
@@ -1388,14 +1448,21 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		private string get_tooltip_string_icons(Point pos) {
 			int i = facility_index(pos);
-			if (i < 0) return null;
+			if (i < 0) {
+				// 폭락·폭등 띠 위면 그 도시의 상태를 모두 적는다
+				for (int k = 0; k < m_market_rects.Count; k++) {
+					if (!m_market_rects[k].Contains(pos)) continue;
+					string tip = "교역소 주인의 말에서 읽은 상태";
+					foreach (market_state.entry e in m_db.MarketState.Get(info.Name)) tip += "\n" + e.Text + " (" + e.ElapsedText + ")";
+					return tip;
+				}
+				return null;
+			}
 			string has = has_facility(i) ? "이 도시에 있음" : "이 도시에 없음";
 			string str;
 			switch (FACILITY_BITS[i]) {
 				case 0: str = "주점 (의뢰 중개인/주점 아가씨/판매원)"; break;
 				case 1: str = "서고"; break;
-				case 2: str = "번역가"; break;
-				case 3: str = "무역상인"; break;
 				default: {
 						str = "조선공";
 						// 어디에 있는지(조선소, 항구 앞)
@@ -1435,6 +1502,7 @@ namespace gvtrademap_cs {
 			int[] groups = chip_groups();
 			if (i < 0 || i >= groups.Length) return null;
 			int g = groups[i];
+			if (g == TAB_PRICE) return "시세 (게임 화면에서 읽었거나 공유로 받은 매입·매각 시세)\n3시간이 넘은 값은 흐리게 보이고, 이레가 지나면 빠집니다";
 			if (g == TAB_FOUND) return "발견물 (이 장소·해역의 침몰선, 낚시, 기상, 천문, 발견물, 보물지도 등 지도에 점으로 나오는 것)\n체크하면 끝낸 것으로 표시됩니다";
 			if (g == TAB_QUEST) return "퀘스트 (이 도시에서 받는 퀘스트)\n체크하면 끝낸 것으로 표시됩니다";
 			if (g == TAB_SKILL) return "이 도시의 사람에게서 배우는 스킬\n더블클릭하면 그 스킬을 배우는 모든 곳이 관리 창에 나옵니다";
@@ -1515,6 +1583,9 @@ namespace gvtrademap_cs {
 		private bool m_filter_hide_done;
 		private string m_filter_series = "";			// "" 는 전부. 모험, 상인, 해양, 그 밖
 		private bool m_filter_discovery_only;
+		private bool m_filter_mine;						// 시세 쪽: 공유받은 시세는 빼고 내가 읽은 값만
+		private bool m_filter_recent;					// 시세 쪽: 3시간 넘은 시세는 감춘다
+		private int m_filter_trade;						// 시세 쪽: 0 전부, 1 매입만, 2 매각만
 		private int m_filter_hidden;					// 걸러진 줄 수(필터 줄에 보인다)
 		private static readonly string[] QUEST_SERIES = new string[] { "모험", "상인", "해양" };
 		private const string SERIES_ETC = "그 밖";
@@ -1557,6 +1628,9 @@ namespace gvtrademap_cs {
 			if (m_filter_text != "") parts.Add("\"" + m_filter_text + "\"");
 			if ((m_tab_index == TAB_QUEST) && (m_filter_series != "")) parts.Add(m_filter_series + "만");
 			if ((m_tab_index == TAB_LIBRARY) && m_filter_discovery_only) parts.Add("발견물 있는 것만");
+			if ((m_tab_index == TAB_PRICE) && (m_filter_trade != 0)) parts.Add((m_filter_trade == 1) ? "매입만" : "매각만");
+			if ((m_tab_index == TAB_PRICE) && m_filter_recent) parts.Add("3시간 안의 것만");
+			if ((m_tab_index == TAB_PRICE) && m_filter_mine) parts.Add("내가 읽은 것만");
 			if (is_checkable_tab && m_filter_hide_done) parts.Add("끝낸 것 제외");
 			if (parts.Count <= 0) return "필터 ▾  (눌러서 검색·조건 고르기)";
 			return "필터 ▾  " + String.Join(" · ", parts.ToArray()) + ((m_filter_hidden > 0) ? "  (" + m_filter_hidden.ToString() + " 줄 숨김)" : "");
@@ -1596,6 +1670,19 @@ namespace gvtrademap_cs {
 				foreach (string s in QUEST_SERIES) add_filter_series(items, s + " 퀘스트만", s);
 				add_filter_series(items, "그 밖의 것만 (공통, 계열 없는 것)", SERIES_ETC);
 			}
+			if (m_tab_index == TAB_PRICE) {
+				items.Add(new ToolStripSeparator());
+				string[] trade_names = new string[] { "매입·매각 모두", "매입만", "매각만" };
+				for (int k = 0; k < trade_names.Length; k++) {
+					int kind = k;
+					ToolStripMenuItem t = new ToolStripMenuItem(trade_names[k]);
+					t.Checked = m_filter_trade == kind;
+					t.Click += delegate { m_filter_trade = kind; update_item_list(); };
+					items.Add(t);
+				}
+				add_filter_check(items, "공유받은 시세 제외 (내가 읽은 값만)", m_filter_mine, delegate { m_filter_mine = !m_filter_mine; });
+				add_filter_check(items, "3시간 넘은 시세 감추기", m_filter_recent, delegate { m_filter_recent = !m_filter_recent; });
+			}
 			if (m_tab_index == TAB_LIBRARY) {
 				items.Add(new ToolStripSeparator());
 				add_filter_check(items, "발견물이 있는 지도만", m_filter_discovery_only, delegate { m_filter_discovery_only = !m_filter_discovery_only; });
@@ -1609,6 +1696,9 @@ namespace gvtrademap_cs {
 			clear.Click += delegate {
 				m_filter_text = "";
 				m_filter_series = "";
+				m_filter_trade = 0;
+				m_filter_recent = false;
+				m_filter_mine = false;
 				m_filter_discovery_only = false;
 				m_filter_hide_done = false;
 				update_item_list();
@@ -1737,9 +1827,10 @@ namespace gvtrademap_cs {
 					m_list_view.Columns.Add("★", (int)(25 * dpi), HorizontalAlignment.Center);
 					m_list_view.Columns.Add("종류", (int)(52 * dpi), HorizontalAlignment.Center);
 					if (info.InfoType == GvoWorldInfo.InfoType.City) {
-						// 투자 금액(없으면 발전도·시대 조건이 있다는 표시). 자세한 값은 툴팁
-						m_list_view.Columns.Add("투자", (int)(46 * dpi), HorizontalAlignment.Right);
+						// 본 시세("108상", "90하")와 가격. 가격은 시세를 봤으면 그 가격, 아니면 100% 가격이다(사용자 요청 2026-12-25)
+						// 투자·발전도 조건은 칸을 두지 않고 툴팁에만 둔다(조건이 걸린 품목은 흐리게 나온다)
 						m_list_view.Columns.Add("가격", (int)(50 * dpi), HorizontalAlignment.Right);
+						m_list_view.Columns.Add("추이", (int)(44 * dpi), HorizontalAlignment.Right);
 					} else {
 						m_list_view.Columns.Add("스킬", (int)(60 * dpi), HorizontalAlignment.Center);
 					}
@@ -1759,6 +1850,13 @@ namespace gvtrademap_cs {
 					m_list_view.Columns.Add("NPC", (int)(70 * dpi));
 					if (has_condition) m_list_view.Columns.Add("투자", (int)(46 * dpi), HorizontalAlignment.Right);
 					m_list_view.Columns.Add("가격", (int)(55 * dpi), HorizontalAlignment.Right);
+					break;
+				case TAB_PRICE:
+					m_list_view.Columns.Add("명칭", (int)(90 * dpi));
+					m_list_view.Columns.Add("구분", (int)(38 * dpi), HorizontalAlignment.Center);
+					m_list_view.Columns.Add("가격", (int)(52 * dpi), HorizontalAlignment.Right);
+					m_list_view.Columns.Add("추이", (int)(52 * dpi), HorizontalAlignment.Right);
+					m_list_view.Columns.Add("언제", (int)(58 * dpi), HorizontalAlignment.Right);
 					break;
 				case TAB_FOUND:
 					m_list_view.Columns.Add("명칭 (체크: 끝냄)", (int)(170 * dpi));
@@ -1803,6 +1901,29 @@ namespace gvtrademap_cs {
 			GvoWorldInfo.Info.Group g = info.GetGroup(GvoWorldInfo.Info.GroupIndex._0 + data_group(m_tab_index));
 			System.Drawing.Font font = m_list_view.Font;
 			string option = person_option(m_tab_index);
+			if (m_tab_index == TAB_PRICE) {
+				// 시세. 매입 먼저, 새 것부터
+				count = 0;
+				foreach (market_price.entry e0 in m_db.MarketPrice.Get(info.Name)) {
+					// 공유받은 것을 빼면 내가 마지막으로 읽은 값을 보인다(없으면 줄을 뺀다)
+					market_price.entry e = m_filter_mine ? e0.LatestMine() : e0;
+					if (e == null) { m_filter_hidden++; continue; }
+					if (!match_text(e.item, e.KindText, "") || ((m_filter_trade == 1) && e.is_sell) || ((m_filter_trade == 2) && !e.is_sell)
+						|| (m_filter_recent && ((DateTime.Now - e.time).TotalHours > 3))) { m_filter_hidden++; continue; }
+					Color c = e.IsOld ? Color.Gray : Color.Black;
+					ListViewItem item = new ListViewItem(e.item, 0);
+					item.UseItemStyleForSubItems = false;
+					item.ForeColor = c;
+					item.SubItems.Add(e.KindText, e.is_sell ? Color.SaddleBrown : Color.DimGray, item.BackColor, font);
+					item.SubItems.Add(e.PriceText, c, item.BackColor, font);
+					item.SubItems.Add(e.PercentText, e.IsOld ? Color.Gray : e.Color, item.BackColor, font);
+					item.SubItems.Add(e.ElapsedText, Color.DimGray, item.BackColor, font);
+					item.ToolTipText = e.item + " " + e.KindText + "\n" + e.time.ToString("M/d HH:mm") + " (" + e.ElapsedText + ")"
+										+ "\n" + ((e.source == "") ? "내가 읽음" : "공유: " + e.source)
+										+ ((e.history.Count > 0) ? "\n\n변한 내역\n" + e.HistoryText : "");
+					m_list_view.Items.Add(item);
+				}
+			}
 			if (m_tab_index == TAB_PERSON) {
 				// 사람 목록. 줄은 사람 이름이고, 그 사람에게서 얻는 것을 옆에 적는다
 				count = 0;
@@ -1835,9 +1956,6 @@ namespace gvtrademap_cs {
 					item.SubItems.Add((d.IsBonusItem) ? "★" : "", Color.Tomato, item.BackColor, font);
 					item.SubItems.Add(d.Type,
 										d.CategolyColor, item.BackColor, font);
-					if (info.InfoType == GvoWorldInfo.InfoType.City) {
-						item.SubItems.Add(d.ConditionString, Color.SaddleBrown, item.BackColor, font);
-					}
 				}
 				if (m_tab_index == 10) {
 					item.SubItems.Add(d.Npc, Color.DimGray, item.BackColor, font);
@@ -1851,7 +1969,31 @@ namespace gvtrademap_cs {
 				if (has_condition && ((m_tab_index == 10) || is_default_columns || (m_tab_index == 4))) {
 					item.SubItems.Add(d.ConditionString, Color.SaddleBrown, item.BackColor, font);
 				}
-				item.SubItems.Add(d.Price, d.PriceColor, item.BackColor, font);
+				bool is_trade = (m_tab_index == 0) && (info.InfoType == GvoWorldInfo.InfoType.City);
+				if (!is_trade) item.SubItems.Add(d.Price, d.PriceColor, item.BackColor, font);
+				if (is_trade) {
+					// 본 시세와 그것을 적용한 가격. 없으면 빈칸
+					market_price.entry mp = m_db.MarketPrice.Find(info.Name, d.Name, false);
+					string text = "";
+					if (mp != null) {
+						int base_price;
+						string digits = System.Text.RegularExpressions.Regex.Replace(d.Price, "[^0-9]", "");
+						// 게임에서 읽은 가격이 있으면 그것을 쓴다(실제 관세가 들어간 값. 사용자 요청 2026-12-25).
+						// %만 아는 값은 100% 가격에 곱한다(이때의 관세는 def.TAX 로 어림한 것)
+						// 공유받은 가격은 본 사람의 나라가 내 나라와 같을 때만 그대로 쓴다(관세가 다르다)
+						bool is_same = (mp.source == "") || (mp.country == "") || (mp.country == GvoWorldInfo.GetCountryString(m_lib.setting.country));
+						if ((mp.price > 0) && is_same) {
+							text = mp.PriceText;
+						} else if ((mp.percent > 0) && int.TryParse(digits, out base_price)) {
+							text = "~" + ((int)Math.Round(base_price * mp.percent / 100.0)).ToString("#,0");
+						}
+						item.ToolTipText = ((tt != null) ? tt + "\n\n" : "") + "시세 " + mp.PercentText + " " + text + " (" + mp.ElapsedText + ((mp.source == "") ? "" : ", 공유: " + mp.source + ((mp.country != "") ? " " + mp.country + " " + mp.PriceText : "")) + ")";
+					}
+					Color mc = ((mp != null) && !mp.IsOld) ? mp.Color : Color.Gray;
+					if (text != "") item.SubItems.Add(text, mc, item.BackColor, font);
+					else item.SubItems.Add(d.Price, d.PriceColor, item.BackColor, font);		// 시세를 모르면 100% 가격
+					item.SubItems.Add((mp != null) ? mp.PercentText : "", mc, item.BackColor, font);
+				}
 				m_list_view.Items.Add(item);
 			}
 

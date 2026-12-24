@@ -33,7 +33,6 @@ namespace gvtrademap_cs {
 		public const string WINDOW_TITLE = "대항해시대Online 교역MAP C# ver.1.32.3+5";
 
 		// 해역 변동 수집 애플리케이션
-		public const string SEAAREA_APP_FNAME = "gvoac.exe";
 
 		// 경로
 		public const string DB_PATH = "database\\";
@@ -66,6 +65,11 @@ namespace gvtrademap_cs {
 		public const string SHIP_PARTS_FULLNAME = DB_PATH + "ship\\shipparts.xml";
 		public const string NEW_DOMAINS_INDEX_FULLFNAME = DB_PATH + "world\\domaininfo.xml";
 		public const string LOCAL_NEW_DOMAINS_INDEX_FULLFNAME = SEAROUTE_PATH + "domaininfo.xml";
+		public const string LEARNED_PRICE_FULLFNAME = SEAROUTE_PATH + "learned_price.txt";	// 시세로 구한 100% 가격(자료가 없는 품목)
+		public const string MARKET_PRICE_FULLFNAME = SEAROUTE_PATH + "market_price.txt";	// 교역품 시세
+		public const string NATION_RANK_FULLFNAME = SEAROUTE_PATH + "nation_rank.txt";	// 국가 순위·개척도시(공식 홈페이지에서 받은 것)
+		public const string OFFICIAL_URL = "https://dho.papayaplay.co.kr/";			// 공식 홈페이지(국가 순위, 중심도시)
+		public const string MARKET_STATE_FULLFNAME = SEAROUTE_PATH + "market_state.txt";	// 도시의 폭락·폭등
 		public const string SEAROUTE_FULLFNAME = SEAROUTE_PATH + "searoute.txt";
 		public const string FAVORITE_SEAROUTE_FULLFNAME = SEAROUTE_PATH + "favorite_searoute.txt";
 		public const string TRASH_SEAROUTE_FULLFNAME = SEAROUTE_PATH + "trash_searoute.txt";

@@ -27,6 +27,9 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		private GvoWorldInfo m_world_info;	  // 세계 정보
 		private gvo_capture m_capture;		  // 캡처
+		private learned_price m_learned_price = new learned_price();	// 시세로 구한 100% 가격
+		private market_price m_market_price = new market_price();	// 교역품 시세
+		private market_state m_market_state = new market_state();	// 도시의 폭락·폭등
 		private SeaRoutes m_searoute;		   // 항로도
 		private speed_calculator m_speed;		   // 속도
 		private ShareRoutes m_share_routes;	 // 항로공유
@@ -49,6 +52,9 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		public GvoWorldInfo World { get { return m_world_info; } }
 		public gvo_capture Capture { get { return m_capture; } }
+		public market_state MarketState { get { return m_market_state; } }
+		public learned_price LearnedPrice { get { return m_learned_price; } }
+		public market_price MarketPrice { get { return m_market_price; } }
 		public SeaRoutes SeaRoute { get { return m_searoute; } }
 		public speed_calculator SpeedCalculator { get { return m_speed; } }
 		public ShareRoutes ShareRoutes { get { return m_share_routes; } }
@@ -100,6 +106,10 @@ namespace gvtrademap_cs {
 			m_share_routes = new ShareRoutes(lib);
 			// 화면캡처
 			m_capture = new gvo_capture(lib);
+			m_market_state.Load(def.MARKET_STATE_FULLFNAME);
+			m_market_price.Load(def.MARKET_PRICE_FULLFNAME);
+			m_learned_price.Load(def.LEARNED_PRICE_FULLFNAME);
+			nation_rank.Instance.Load(def.NATION_RANK_FULLFNAME);
 
 			// 이자로부터의 경과 일수
 			m_interest_days = new interest_days(lib.setting);
@@ -143,6 +153,9 @@ namespace gvtrademap_cs {
 
 			// 상세 정보 기록
 			m_world_info.WriteDomains(def.LOCAL_NEW_DOMAINS_INDEX_FULLFNAME);
+			m_market_state.Save(def.MARKET_STATE_FULLFNAME);
+			m_market_price.Save(def.MARKET_PRICE_FULLFNAME);
+			m_learned_price.Save(def.LEARNED_PRICE_FULLFNAME);
 
 			// 메모 기록
 			m_world_info.WriteMemo(def.MEMO_PATH);

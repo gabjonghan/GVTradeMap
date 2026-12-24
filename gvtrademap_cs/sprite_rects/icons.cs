@@ -50,6 +50,10 @@ namespace gvtrademap_cs {
 			country_9,
 			country_10,
 			country_11,
+			country_12,		// 제노바
+			country_13,		// 러시아
+			country_14,		// 스웨덴
+			country_15,		// 해적섬
 
 			// 탭 아이콘
 			tab_0,
@@ -152,6 +156,10 @@ namespace gvtrademap_cs {
 			spot_country_9,
 			spot_country_10,
 			spot_country_11,
+			spot_country_12,
+			spot_country_13,
+			spot_country_14,
+			spot_country_15,
 
 			// 인물 등의 아이콘
 			spot_tab2_0,
@@ -411,6 +419,10 @@ namespace gvtrademap_cs {
 			AddRect(new Vector2(0, 0), new Rectangle(0, 144, 24, 16));	  // 프랑스
 			AddRect(new Vector2(0, 0), new Rectangle(0, 160, 24, 16));	  // 베네치아
 			AddRect(new Vector2(0, 0), new Rectangle(0, 176, 24, 16));	  // 오스만투르크
+			AddRect(new Vector2(0, 0), new Rectangle(144, 144, 24, 16));	// 제노바
+			AddRect(new Vector2(0, 0), new Rectangle(168, 144, 24, 16));	// 러시아
+			AddRect(new Vector2(0, 0), new Rectangle(192, 144, 24, 16));	// 스웨덴
+			AddRect(new Vector2(0, 0), new Rectangle(216, 144, 24, 16));	// 해적섬
 
 			// 탭아이콘
 			AddRect(new Vector2(1, 0), new Rectangle(25, 16, 15, 16));	  // 두번째줄 아이콘
@@ -517,6 +529,10 @@ namespace gvtrademap_cs {
 			AddRect(new Vector2(-12, -8), new Rectangle(0, 144, 24, 16));
 			AddRect(new Vector2(-12, -8), new Rectangle(0, 160, 24, 16));
 			AddRect(new Vector2(-12, -8), new Rectangle(0, 176, 24, 16));
+			AddRect(new Vector2(-12, -8), new Rectangle(144, 144, 24, 16));
+			AddRect(new Vector2(-12, -8), new Rectangle(168, 144, 24, 16));
+			AddRect(new Vector2(-12, -8), new Rectangle(192, 144, 24, 16));
+			AddRect(new Vector2(-12, -8), new Rectangle(216, 144, 24, 16));
 
 			// 장소용 인물 등의 아이콘
 			AddRect(new Vector2(-8, -8), new Rectangle(24, 48, 16, 16));

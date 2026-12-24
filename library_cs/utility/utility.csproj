@@ -49,6 +49,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="date_timer.cs" />
+    <Compile Include="win_ocr.cs" />
     <Compile Include="EnumParser.cs" />
     <Compile Include="EnumParserUtility.cs" />
     <Compile Include="HashDatabase.cs" />

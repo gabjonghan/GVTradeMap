@@ -35,7 +35,6 @@
 			this.listView1 = new System.Windows.Forms.ListView();
 			this.comboBox1 = new System.Windows.Forms.ComboBox();
 			this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
-			this.button4 = new System.Windows.Forms.Button();
 			this.SuspendLayout();
 			// 
 			// button2
@@ -115,19 +114,6 @@
 			this.toolTip1.InitialDelay = 500;
 			this.toolTip1.ReshowDelay = 100;
 			// 
-			// button4
-			// 
-			this.button4.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-			this.button4.Location = new System.Drawing.Point(14, 340);
-			this.button4.Name = "button4";
-			this.button4.Size = new System.Drawing.Size(247, 23);
-			this.button4.TabIndex = 15;
-			this.button4.Text = "해역 정보 수집 시작 (일본판 전용)";
-			this.toolTip1.SetToolTip(this.button4, "해역변동 수집시작\r\n해역변동수집은\r\n일본 게시판 및 위키의\r\n해역변동정보를 얻음" +
-		" ");
-			this.button4.UseVisualStyleBackColor = true;
-			this.button4.Click += new System.EventHandler(this.button4_Click);
-			// 
 			// setting_sea_area_form
 			// 
 			this.AcceptButton = this.button1;
@@ -135,7 +121,6 @@
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.CancelButton = this.button2;
 			this.ClientSize = new System.Drawing.Size(495, 375);
-			this.Controls.Add(this.button4);
 			this.Controls.Add(this.comboBox1);
 			this.Controls.Add(this.listView1);
 			this.Controls.Add(this.button3);
@@ -163,6 +148,5 @@
 		private System.Windows.Forms.ListView listView1;
 		private System.Windows.Forms.ComboBox comboBox1;
 		private System.Windows.Forms.ToolTip toolTip1;
-		private System.Windows.Forms.Button button4;
 	}
 }

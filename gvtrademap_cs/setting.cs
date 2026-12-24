@@ -176,6 +176,22 @@ namespace gvtrademap_cs
 		private int						m_draw_popup_day_interval;	// 말풍선표시간격
 		private bool					m_draw_accident;			// 재해그리기
 		private bool					m_draw_place_links;			// 장소 사이의 연결선 그리기
+		private int						m_tax_rate			= -1;	// 관세율(0.1% 단위). -1 이면 자동(구입 창에서 본 값, 없으면 국가 순위)
+		private int						m_tax_rate_seen		= -1;	// 다른 나라 동맹항의 구입 창에서 실제로 본 관세율(0.1% 단위). -1 이면 아직 못 봄
+		public int	tax_rate_seen{				get{	return m_tax_rate_seen;		}	set{	m_tax_rate_seen	= value;	}}
+		private bool					m_read_game_screen;			// 게임 화면에서 도시·동맹국을 읽는가
+		private bool					m_show_toast		= true;	// 읽거나 받은 것을 지도 아래에 잠깐 알리는가
+		private bool					m_show_where		= true;	// 오른쪽 아래에 서버와 지금 있는 곳(도시·해역)을 쓰는가
+		public bool	show_where{					get{	return m_show_where;	}	set{	m_show_where	= value;	}}
+		public bool	show_toast{					get{	return m_show_toast;	}	set{	m_show_toast	= value;	}}
+		private bool					m_discord_enable;			// 디스코드 공유
+		private string					m_discord_server_fix	= "";	// 올린 사람의 서버 고치기("ID=서버;ID=제외". 내 PC 에서만 쓴다)
+		private string					m_discord_user_id	= "";	// 공유에 붙는 내 ID(이름 대신 쓰는 무작위 값. 처음 쓸 때 만든다)
+		private string					m_discord_webhook	= "";	// 웹후크 주소(ini 에는 Windows 계정으로 암호화해 둔다)
+		private bool					m_discord_post_text	= true;	// 바뀐 내용을 채널에 글로도 올린다
+		private bool					m_discord_send		= true;	// 내가 읽은 것을 보낸다(끄면 받기만)
+		private bool					m_discord_receive	= true;	// 다른 사람이 올린 것을 받아 반영한다
+		private bool					m_discord_auto		= true;	// 읽는 대로 보낸다(끄면 "지금 보내기"를 누를 때만)
 		private bool					m_show_spot_list;			// 장소 표시 때 장소 목록 창을 띄우는가(기본은 띄우지 않는다)
 		private bool					m_center_myship;			// 본인 배 중심으로 그리기
 		private bool					m_draw_myship_angle;		// 예상선그리기
@@ -309,6 +325,62 @@ namespace gvtrademap_cs
 													}
 												}
 											}
+		public bool	discord_enable{				get{	return m_discord_enable;				}
+												set{	m_discord_enable	= value;			}}
+		public const string	SERVER_FIX_SKIP	= "제외";
+		public string	discord_server_fix{		get{	return m_discord_server_fix;			}
+												set{	m_discord_server_fix	= value ?? "";	}}
+		// 그 사람이 올린 것을 어느 서버의 것으로 볼지. 정한 것이 없으면 ""
+		public string GetServerFix(string who)
+		{
+			if(String.IsNullOrEmpty(who))	return "";
+			foreach(string part in m_discord_server_fix.Split(';')){
+				int	eq	= part.IndexOf('=');
+				if((eq > 0) && (part.Substring(0, eq) == who))	return part.Substring(eq + 1);
+			}
+			return "";
+		}
+		public void SetServerFix(string who, string server)
+		{
+			if(String.IsNullOrEmpty(who) || (who.IndexOf('=') >= 0) || (who.IndexOf(';') >= 0))	return;
+			string	r	= "";
+			foreach(string part in m_discord_server_fix.Split(';')){
+				int	eq	= part.IndexOf('=');
+				if((eq > 0) && (part.Substring(0, eq) != who))	r	+= ((r != "")? ";": "") + part;
+			}
+			if(!String.IsNullOrEmpty(server))	r	+= ((r != "")? ";": "") + who + "=" + server;
+			m_discord_server_fix	= r;
+		}
+		public string	discord_user_id{
+			get{
+				if(m_discord_user_id == "")	m_discord_user_id	= NewUserId();
+				return m_discord_user_id;
+			}
+			set{	m_discord_user_id	= value ?? "";	}
+		}
+		// 캐릭터 이름이나 PC 정보와 무관한 무작위 6 글자
+		static public string NewUserId()
+		{
+			byte[]	b	= new byte[4];
+			using(System.Security.Cryptography.RNGCryptoServiceProvider rng = new System.Security.Cryptography.RNGCryptoServiceProvider()){
+				rng.GetBytes(b);
+			}
+			return BitConverter.ToString(b).Replace("-", "").Substring(0, 6);
+		}
+		public string	discord_webhook{		get{	return m_discord_webhook;				}
+												set{	m_discord_webhook	= value ?? "";		}}
+		public bool	discord_post_text{			get{	return m_discord_post_text;				}
+												set{	m_discord_post_text	= value;			}}
+		public bool	discord_send{				get{	return m_discord_send;					}
+												set{	m_discord_send	= value;				}}
+		public bool	discord_receive{			get{	return m_discord_receive;				}
+												set{	m_discord_receive	= value;			}}
+		public bool	discord_auto{				get{	return m_discord_auto;					}
+												set{	m_discord_auto	= value;				}}
+		public int	tax_rate{					get{	return m_tax_rate;						}
+												set{	m_tax_rate	= value;					}}
+		public bool	read_game_screen{			get{	return m_read_game_screen;				}
+												set{	m_read_game_screen	= value;			}}
 		public bool	show_spot_list{				get{	return m_show_spot_list;				}
 												set{	m_show_spot_list	= value;			}}
 		public bool	draw_place_links{			get{	return m_draw_place_links;				}
@@ -554,6 +626,14 @@ namespace gvtrademap_cs
 			draw_accident				= false;
 			draw_place_links			= true;
 			show_spot_list				= false;
+			read_game_screen			= false;
+			tax_rate					= -1;
+			discord_enable				= false;
+			discord_webhook				= "";
+			discord_post_text			= true;
+			discord_send				= true;
+			discord_receive				= true;
+			discord_auto				= true;
 			center_myship				= false;
 			draw_myship_angle			= true;
 
@@ -696,6 +776,19 @@ namespace gvtrademap_cs
 			s.draw_accident				= draw_accident;
 			s.draw_place_links			= draw_place_links;
 			s.show_spot_list			= show_spot_list;
+			s.read_game_screen			= read_game_screen;
+			s.show_toast				= show_toast;
+			s.show_where				= show_where;
+			s.tax_rate					= tax_rate;
+			s.tax_rate_seen				= tax_rate_seen;
+			s.discord_enable			= discord_enable;
+			s.discord_webhook			= discord_webhook;
+			s.discord_user_id			= discord_user_id;
+			s.discord_server_fix		= discord_server_fix;
+			s.discord_post_text			= discord_post_text;
+			s.discord_send				= discord_send;
+			s.discord_receive			= discord_receive;
+			s.discord_auto				= discord_auto;
 			s.center_myship				= center_myship;
 			s.draw_myship_angle			= draw_myship_angle;
 
@@ -809,6 +902,19 @@ namespace gvtrademap_cs
 			draw_accident				= s.draw_accident;
 			draw_place_links			= s.draw_place_links;
 			show_spot_list				= s.show_spot_list;
+			read_game_screen			= s.read_game_screen;
+			show_toast					= s.show_toast;
+			show_where					= s.show_where;
+			tax_rate					= s.tax_rate;
+			tax_rate_seen				= s.tax_rate_seen;
+			discord_enable				= s.discord_enable;
+			discord_webhook				= s.discord_webhook;
+			discord_user_id				= s.discord_user_id;
+			discord_server_fix			= s.discord_server_fix;
+			discord_post_text			= s.discord_post_text;
+			discord_send				= s.discord_send;
+			discord_receive				= s.discord_receive;
+			discord_auto				= s.discord_auto;
 			center_myship				= s.center_myship;
 			draw_myship_angle			= s.draw_myship_angle;
 
@@ -896,6 +1002,28 @@ namespace gvtrademap_cs
 		/*-------------------------------------------------------------------------
 		 설정파일읽기
 		---------------------------------------------------------------------------*/
+		// 웹후크 주소는 이 Windows 계정에서만 풀 수 있게 암호화해 ini 에 둔다
+		static private string protect(string text)
+		{
+			if(String.IsNullOrEmpty(text))	return "";
+			try{
+				return Convert.ToBase64String(System.Security.Cryptography.ProtectedData.Protect(
+							System.Text.Encoding.UTF8.GetBytes(text), null, System.Security.Cryptography.DataProtectionScope.CurrentUser));
+			}catch{
+				return "";
+			}
+		}
+		static private string unprotect(string text)
+		{
+			if(String.IsNullOrEmpty(text))	return "";
+			try{
+				return System.Text.Encoding.UTF8.GetString(System.Security.Cryptography.ProtectedData.Unprotect(
+							Convert.FromBase64String(text), null, System.Security.Cryptography.DataProtectionScope.CurrentUser));
+			}catch{
+				return "";
+			}
+		}
+
 		public void IniLoad(IIni p, string group)
 		{
 		
@@ -925,6 +1053,19 @@ namespace gvtrademap_cs
 			draw_accident			= p.GetProfile("icon", "draw_accident",				draw_accident);
 			draw_place_links		= p.GetProfile("icon", "draw_place_links",			draw_place_links);
 			show_spot_list			= p.GetProfile("icon", "show_spot_list",			show_spot_list);
+			read_game_screen		= p.GetProfile("icon", "read_game_screen",			read_game_screen);
+			show_toast				= p.GetProfile("icon", "show_toast",				show_toast);
+			show_where				= p.GetProfile("icon", "show_where",				show_where);
+			tax_rate				= p.GetProfile("icon", "tax_rate",					tax_rate);
+			tax_rate_seen			= p.GetProfile("icon", "tax_rate_seen",				tax_rate_seen);
+			discord_enable			= p.GetProfile("discord", "enable",					discord_enable);
+			discord_post_text		= p.GetProfile("discord", "post_text",				discord_post_text);
+			discord_send			= p.GetProfile("discord", "send",					discord_send);
+			discord_receive			= p.GetProfile("discord", "receive",				discord_receive);
+			discord_auto			= p.GetProfile("discord", "auto",					discord_auto);
+			discord_webhook			= unprotect(p.GetProfile("discord", "webhook",		""));
+			m_discord_user_id		= p.GetProfile("discord", "user_id",				"");
+			m_discord_server_fix	= p.GetProfile("discord", "server_fix",				"");
 			center_myship			= p.GetProfile("icon", "center_myship",				center_myship);
 			draw_myship_angle		= p.GetProfile("icon", "draw_myship_angle",			draw_myship_angle);
 			draw_web_icons			= p.GetProfile("icon", "draw_web_icons",			draw_web_icons);
@@ -1046,6 +1187,19 @@ namespace gvtrademap_cs
 			p.SetProfile("icon", "draw_accident",				draw_accident);
 			p.SetProfile("icon", "draw_place_links",			draw_place_links);
 			p.SetProfile("icon", "show_spot_list",				show_spot_list);
+			p.SetProfile("icon", "read_game_screen",			read_game_screen);
+			p.SetProfile("icon", "show_toast",				show_toast);
+			p.SetProfile("icon", "show_where",				show_where);
+			p.SetProfile("icon", "tax_rate",					tax_rate);
+			p.SetProfile("icon", "tax_rate_seen",				tax_rate_seen);
+			p.SetProfile("discord", "enable",					discord_enable);
+			p.SetProfile("discord", "post_text",				discord_post_text);
+			p.SetProfile("discord", "send",						discord_send);
+			p.SetProfile("discord", "receive",					discord_receive);
+			p.SetProfile("discord", "auto",						discord_auto);
+			p.SetProfile("discord", "webhook",					protect(discord_webhook));
+			p.SetProfile("discord", "user_id",					discord_user_id);
+			p.SetProfile("discord", "server_fix",				discord_server_fix);
 			p.SetProfile("icon", "center_myship",				center_myship);
 			p.SetProfile("icon", "draw_myship_angle",			draw_myship_angle);
 			p.SetProfile("icon", "draw_web_icons",			draw_web_icons);

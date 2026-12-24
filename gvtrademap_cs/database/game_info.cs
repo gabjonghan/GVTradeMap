@@ -839,6 +839,7 @@ namespace gvtrademap_cs
 		private string[]	m_sea_region_names;
 		private bool		m_is_sea_regions_loaded;
 
+		public string GetSeaRegionName(Point gpos){	return find_sea_region(gpos);	}
 		private string find_sea_region(Point gpos)
 		{
 			load_sea_regions();

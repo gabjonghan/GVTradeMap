@@ -54,7 +54,7 @@ namespace gvtrademap_cs {
 		setting_window_button_11,
 		setting_window_button_12,
 		setting_window_button_13,
-		setting_window_button_exec_gvoac,	  // 해역 정보 수집 시작
+		setting_window_button_exec_gvoac,	  // (쓰지 않음. 일본판 전용 해역 정보 수집은 2026-12-25 에 뺐다. 번호가 밀리지 않게 자리만 둔다)
 		folder_open_00,
 		folder_open_01,
 		folder_open_02,
@@ -67,6 +67,9 @@ namespace gvtrademap_cs {
 		game_info_dlg,
 		site_open_inven,				  // 대항해시대 인벤을 연다
 		site_open_joy,					  // 대항해시대 조이를 연다
+		read_screen_toggle,				  // 게임 화면 읽기 ON/OFF
+		place_links_toggle,				  // 장소 연결선 ON/OFF
+		discord_send_now,				  // 디스코드 공유: 지금 보내기
 
 		unknown_function = 65535,		  // 정의되지 않은 기능
 	};
@@ -148,45 +151,45 @@ namespace gvtrademap_cs {
 		/// 키 할당 초기화
 		/// </summary>
 		private void init_key_assign() {
-			m_key_assign_manager.List.AddAssign("지도 변경", "지도", Keys.M, KeyFunction.map_change);
-			m_key_assign_manager.List.AddAssign("지도 크기 초기화", "지도", Keys.Home, KeyFunction.map_reset_scale);
+			// 묶음은 지금 화면 구성을 따른다(사용자 요청 2026-12-25). 저장은 기능 이름(enum)으로 하므로 이름·묶음을 바꿔도 사용자의 할당은 남는다
+			// 일본 서버용 "공유 중인 배", "@Web 아이콘"은 목록에서 뺐다(기능 번호는 남겨 둔다)
 			m_key_assign_manager.List.AddAssign("지도 확대", "지도", Keys.Add, KeyFunction.map_zoom_in);
 			m_key_assign_manager.List.AddAssign("지도 축소", "지도", Keys.Subtract, KeyFunction.map_zoom_out);
-			m_key_assign_manager.List.AddAssign("블루 라인 초기화", "진행 방향선", Keys.B, KeyFunction.blue_line_reset);
-			m_key_assign_manager.List.AddAssign("장소 표시 해제", "해제", Keys.Escape, KeyFunction.cancel_spot);
-			m_key_assign_manager.List.AddAssign("항로도 선택 해제", "해제", Keys.Escape, KeyFunction.cancel_select_sea_routes);
-			m_key_assign_manager.List.AddAssign("아이템 창 표시/최소화", "아이템 창", Keys.None, KeyFunction.item_window_show_min);
-			m_key_assign_manager.List.AddAssign("다음 탭으로 이동", "아이템 창", Keys.Tab | Keys.Control, KeyFunction.item_window_next_tab);
-			m_key_assign_manager.List.AddAssign("이전 탭으로 이동", "아이템 창", Keys.Tab | Keys.Control | Keys.Shift, KeyFunction.item_window_prev_tab);
-			m_key_assign_manager.List.AddAssign("설정 창 표시/최소화", "설정 창", Keys.None, KeyFunction.setting_window_show_min);
-			m_key_assign_manager.List.AddAssign("항로 기록 ON/OFF", "설정 창", Keys.None, KeyFunction.setting_window_button_00);
-			m_key_assign_manager.List.AddAssign("공유 중인 배 표시 ON/OFF", "설정 창", Keys.None, KeyFunction.setting_window_button_01);
-			m_key_assign_manager.List.AddAssign("@Web 아이콘 표시 ON/OFF", "설정 창", Keys.None, KeyFunction.setting_window_button_02);
-			m_key_assign_manager.List.AddAssign("메모 아이콘 표시 ON/OFF", "설정 창", Keys.None, KeyFunction.setting_window_button_03);
-			m_key_assign_manager.List.AddAssign("항로선 표시 ON/OFF", "설정 창", Keys.None, KeyFunction.setting_window_button_04);
-			m_key_assign_manager.List.AddAssign("날짜 말풍선 표시 전환", "설정 창", Keys.None, KeyFunction.setting_window_button_05);
-			m_key_assign_manager.List.AddAssign("재해 팝업 표시 ON/OFF", "설정 창", Keys.None, KeyFunction.setting_window_button_06);
-			m_key_assign_manager.List.AddAssign("현재 위치를 중심으로 표시 ON/OFF", "설정 창", Keys.None, KeyFunction.setting_window_button_07);
-			m_key_assign_manager.List.AddAssign("진행 방향선 표시 ON/OFF", "설정 창", Keys.None, KeyFunction.setting_window_button_08);
-			m_key_assign_manager.List.AddAssign("해역 변동 시스템 설정", "설정 창", Keys.None, KeyFunction.setting_window_button_09);
-			m_key_assign_manager.List.AddAssign("항로도 스크린샷", "설정 창", Keys.None, KeyFunction.setting_window_button_10);
-			m_key_assign_manager.List.AddAssign("항로도 목록 열기", "설정 창", Keys.L | Keys.Control, KeyFunction.setting_window_button_11);
-			m_key_assign_manager.List.AddAssign("전체 검색 창 열기", "설정 창", Keys.F | Keys.Control, KeyFunction.setting_window_button_12);
-			m_key_assign_manager.List.AddAssign("설정 대화상자 열기", "설정 창", Keys.None, KeyFunction.setting_window_button_13);
-			m_key_assign_manager.List.AddAssign("백과사전 열기", "설정 창", Keys.G | Keys.Control, KeyFunction.game_info_dlg);
-			// 일본판 전용 도구(gvoac.exe)를 실행하므로 실수로 실행되지 않도록 기본 단축키는 없음
-			m_key_assign_manager.List.AddAssign("해역 정보 수집 시작 (일본판 전용)", "설정 창", Keys.None, KeyFunction.setting_window_button_exec_gvoac);
-			m_key_assign_manager.List.AddAssign("항로도 스크린샷 폴더 열기", "폴더", Keys.None, KeyFunction.folder_open_00);
-			m_key_assign_manager.List.AddAssign("대항해시대Online 채팅 로그 폴더 열기", "폴더", Keys.None, KeyFunction.folder_open_01);
-			m_key_assign_manager.List.AddAssign("대항해시대Online 메일 폴더 열기", "폴더", Keys.None, KeyFunction.folder_open_02);
-			m_key_assign_manager.List.AddAssign("대항해시대Online 스크린샷 폴더 열기", "폴더", Keys.None, KeyFunction.folder_open_03);
+			m_key_assign_manager.List.AddAssign("지도 크기 초기화", "지도", Keys.Home, KeyFunction.map_reset_scale);
+			m_key_assign_manager.List.AddAssign("지도 그림 바꾸기", "지도", Keys.M, KeyFunction.map_change);
+			m_key_assign_manager.List.AddAssign("내 배를 가운데에 두기 ON/OFF", "지도", Keys.None, KeyFunction.setting_window_button_07);
+			m_key_assign_manager.List.AddAssign("장소 표시 해제", "지도", Keys.Escape, KeyFunction.cancel_spot);
+			m_key_assign_manager.List.AddAssign("항로도 선택 해제", "지도", Keys.Escape, KeyFunction.cancel_select_sea_routes);
+			m_key_assign_manager.List.AddAssign("전체 검색 (백과사전)", "열기", Keys.F | Keys.Control, KeyFunction.setting_window_button_12);
+			m_key_assign_manager.List.AddAssign("백과사전", "열기", Keys.G | Keys.Control, KeyFunction.game_info_dlg);
+			m_key_assign_manager.List.AddAssign("항로도 목록", "열기", Keys.L | Keys.Control, KeyFunction.setting_window_button_11);
+			m_key_assign_manager.List.AddAssign("해역 변동 설정", "열기", Keys.None, KeyFunction.setting_window_button_09);
+			m_key_assign_manager.List.AddAssign("설정", "열기", Keys.None, KeyFunction.setting_window_button_13);
+			m_key_assign_manager.List.AddAssign("항로선 ON/OFF", "표시", Keys.None, KeyFunction.setting_window_button_04);
+			m_key_assign_manager.List.AddAssign("날짜 말풍선 (전환)", "표시", Keys.None, KeyFunction.setting_window_button_05);
+			m_key_assign_manager.List.AddAssign("재해 ON/OFF", "표시", Keys.None, KeyFunction.setting_window_button_06);
+			m_key_assign_manager.List.AddAssign("메모 아이콘 ON/OFF", "표시", Keys.None, KeyFunction.setting_window_button_03);
+			m_key_assign_manager.List.AddAssign("진행 방향선 ON/OFF", "표시", Keys.None, KeyFunction.setting_window_button_08);
+			m_key_assign_manager.List.AddAssign("장소 연결선 ON/OFF", "표시", Keys.None, KeyFunction.place_links_toggle);
+			m_key_assign_manager.List.AddAssign("진행 방향선(블루 라인) 초기화", "표시", Keys.B, KeyFunction.blue_line_reset);
+			m_key_assign_manager.List.AddAssign("항로 기록 ON/OFF", "게임 연동", Keys.None, KeyFunction.setting_window_button_00);
+			m_key_assign_manager.List.AddAssign("게임 화면 읽기 ON/OFF", "게임 연동", Keys.None, KeyFunction.read_screen_toggle);
+			m_key_assign_manager.List.AddAssign("디스코드 공유: 지금 보내기", "게임 연동", Keys.None, KeyFunction.discord_send_now);
+			m_key_assign_manager.List.AddAssign("항로도 스크린샷 찍기", "게임 연동", Keys.None, KeyFunction.setting_window_button_10);
+			m_key_assign_manager.List.AddAssign("도시 창 보이기/접기", "도시 창", Keys.None, KeyFunction.item_window_show_min);
+			m_key_assign_manager.List.AddAssign("다음 쪽", "도시 창", Keys.Tab | Keys.Control, KeyFunction.item_window_next_tab);
+			m_key_assign_manager.List.AddAssign("이전 쪽", "도시 창", Keys.Tab | Keys.Control | Keys.Shift, KeyFunction.item_window_prev_tab);
+			m_key_assign_manager.List.AddAssign("단추 줄 보이기/접기", "도시 창", Keys.None, KeyFunction.setting_window_show_min);
 			m_key_assign_manager.List.AddAssign("항상 맨 위에 표시 ON/OFF", "창", Keys.None, KeyFunction.window_top_most);
-			m_key_assign_manager.List.AddAssign("창 최대화/이전 크기로", "창", Keys.None, KeyFunction.window_maximize);
+			m_key_assign_manager.List.AddAssign("최대화/이전 크기", "창", Keys.None, KeyFunction.window_maximize);
 			m_key_assign_manager.List.AddAssign("최소화", "창", Keys.None, KeyFunction.window_minimize);
-			m_key_assign_manager.List.AddAssign("창 테두리 표시/숨김", "창", Keys.None, KeyFunction.window_change_border_style);
+			m_key_assign_manager.List.AddAssign("창 테두리 보이기/숨기기", "창", Keys.None, KeyFunction.window_change_border_style);
 			m_key_assign_manager.List.AddAssign("프로그램 종료", "창", Keys.None, KeyFunction.window_close);
-			m_key_assign_manager.List.AddAssign("대항해시대 인벤 열기", "사이트", Keys.None, KeyFunction.site_open_inven);
-			m_key_assign_manager.List.AddAssign("대항해시대 조이 열기", "사이트", Keys.None, KeyFunction.site_open_joy);
+			m_key_assign_manager.List.AddAssign("항로도 스크린샷 폴더", "폴더·사이트", Keys.None, KeyFunction.folder_open_00);
+			m_key_assign_manager.List.AddAssign("게임 메일 폴더", "폴더·사이트", Keys.None, KeyFunction.folder_open_02);
+			m_key_assign_manager.List.AddAssign("게임 스크린샷 폴더", "폴더·사이트", Keys.None, KeyFunction.folder_open_03);
+			m_key_assign_manager.List.AddAssign("대항해시대 인벤", "폴더·사이트", Keys.None, KeyFunction.site_open_inven);
+			m_key_assign_manager.List.AddAssign("대항해시대 조이", "폴더·사이트", Keys.None, KeyFunction.site_open_joy);
 		}
 	}
 }

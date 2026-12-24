@@ -37,7 +37,7 @@
 		<position x="841" y="1979" />
 		<name_offset1 x="-48" y="-11" />
 		<name_offset2 x="-48" y="-11" />
-		<city_detail index="16" city_type="City" alliance_type="Alliance" cultural_sphere="NorthEurope" has_name_image="True" lang1="노르웨이어" bar_flags="5" />
+		<city_detail index="16" city_type="City" alliance_type="Capital" cultural_sphere="NorthEurope" has_name_image="True" lang1="노르웨이어" bar_flags="5" />
 	</info>
 	<info name="단치히" url_index="96" info_type="City" angle="0">
 		<position x="861" y="2321" />
@@ -259,7 +259,7 @@
 		<position x="304" y="2913" />
 		<name_offset1 x="4" y="-8" />
 		<name_offset2 x="4" y="-8" />
-		<city_detail index="34" city_type="City" alliance_type="Alliance" cultural_sphere="ItalySouthFrance" has_name_image="True" lang1="이탈리아어" bar_flags="7" />
+		<city_detail index="34" city_type="City" alliance_type="Capital" cultural_sphere="ItalySouthFrance" has_name_image="True" lang1="이탈리아어" bar_flags="7" />
 	</info>
 	<info name="시라쿠사" url_index="27" info_type="City" angle="0">
 		<position x="612" y="3234" />
@@ -3281,13 +3281,13 @@
 		<position x="10619" y="3012" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<city_detail index="229" city_type="City" alliance_type="Alliance" cultural_sphere="Unknown" has_name_image="True" lang1="" bar_flags="0" />
+		<city_detail index="229" city_type="City" alliance_type="Unknown" cultural_sphere="Unknown" has_name_image="True" lang1="" bar_flags="0" />
 	</info>
 	<info name="오마하" url_index="-1" info_type="City" angle="0">
 		<position x="12417" y="3055" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<city_detail index="230" city_type="City" alliance_type="Alliance" cultural_sphere="Unknown" has_name_image="True" lang1="" bar_flags="0" />
+		<city_detail index="230" city_type="City" alliance_type="Unknown" cultural_sphere="Unknown" has_name_image="True" lang1="" bar_flags="0" />
 	</info>
 	<info name="시베리아 지방" url_index="-1" info_type="Shore" angle="0">
 		<position x="3269" y="1446" />

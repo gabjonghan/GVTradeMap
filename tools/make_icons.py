@@ -735,6 +735,55 @@ def f_venice(t):
     t.line(quad((7, 8.6), (4.4, 7.4), (5, 4.8)), 0.8, GOLD, ink=False)
 
 
+# 일곱 나라가 아닌 특수 국가(동맹항이 되지 않는 본거지)와 해적섬
+def f_genoa(t):
+    # 짙은 자주 바탕, 가운데에 붉은 십자의 흰 방패, 양옆에 금빛 그리핀(게임의 제노바 국기와 같은 구성)
+    t.rect(0, 0, 24, 16, (104, 22, 26, 255), ink=False)
+    for sx in (1, -1):
+        def m(p):
+            return [(12 + (x - 12) * sx, y) for x, y in p]
+        t.poly(m([(3.2, 11.6), (4.2, 6.2), (6.4, 3.6), (8.6, 5.2), (7.6, 7.4), (9, 9.6), (7.4, 12.6), (4.8, 12.8)]), GOLD, ink=False)
+        t.poly(m([(4.6, 8.6), (6.2, 6.4), (7, 8.4), (6.2, 10.6)]), GOLD_D, ink=False)
+    t.poly([(8.6, 3), (15.4, 3), (15.4, 8.6)] + quad((15.4, 8.6), (15, 11.8), (12, 13.2)) + quad((12, 13.2), (9, 11.8), (8.6, 8.6)), WHITE, ink=False)
+    t.rect(11.1, 3, 12.9, 12.8, (206, 30, 34, 255), ink=False)
+    t.rect(8.6, 6.4, 15.4, 8.2, (206, 30, 34, 255), ink=False)
+
+
+def f_russia(t):
+    # 흰색·검정·자주 가로 줄에 금빛 쌍두 독수리(게임의 러시아 국기와 같은 구성)
+    t.rect(0, 0, 24, 5.4, (250, 240, 226, 255), ink=False)
+    t.rect(0, 5.4, 24, 10.6, (20, 20, 24, 255), ink=False)
+    t.rect(0, 10.6, 24, 16, (172, 16, 150, 255), ink=False)
+    t.ell(12, 8.6, 3.6, 4.2, GOLD, ink=False)
+    for sx in (1, -1):
+        t.poly([(12 + sx * 2.6, 6.4), (12 + sx * 7.4, 4.2), (12 + sx * 6.4, 9.6), (12 + sx * 3, 10.6)], GOLD, ink=False)
+        t.ell(12 + sx * 1.9, 3.6, 1.5, 1.5, GOLD, ink=False)
+        t.ell(12 + sx * 1.7, 7.2, 0.7, 0.8, (60, 44, 20, 255), ink=False)
+    t.poly([(10.4, 12.2), (13.6, 12.2), (12, 14.6)], GOLD_D, ink=False)
+
+
+def f_sweden(t):
+    # 파란 바탕에 가운데 금 십자, 한가운데 문장, 네 칸에 작은 금 네모(게임의 스웨덴 국기와 같은 구성)
+    t.rect(0, 0, 24, 16, (16, 104, 190, 255), ink=False)
+    t.rect(10.2, 0, 13.8, 16, GOLD, ink=False)
+    t.rect(0, 6.3, 24, 9.7, GOLD, ink=False)
+    for x in (4.2, 19.8):
+        for y in (2.6, 13.4):
+            t.rect(x - 1.3, y - 1.1, x + 1.3, y + 1.1, GOLD, ink=False)
+    t.poly([(8.4, 3.6), (15.6, 3.6), (15.6, 9)] + quad((15.6, 9), (15, 12), (12, 13.2)) + quad((12, 13.2), (9, 12), (8.4, 9)), (112, 86, 20, 255), ink=False)
+    t.poly([(10, 5.2), (14, 5.2), (14, 9)] + quad((14, 9), (13.6, 10.8), (12, 11.6)) + quad((12, 11.6), (10.4, 10.8), (10, 9)), GOLD_D, ink=False)
+
+
+def f_pirate(t):
+    t.rect(0, 0, 24, 16, (34, 32, 36, 255), ink=False)
+    t.line([(6.6, 4), (17.4, 12.6)], 1.3, WHITE, ink=False)
+    t.line([(17.4, 4), (6.6, 12.6)], 1.3, WHITE, ink=False)
+    t.ell(12, 6.8, 3.4, 3.2, WHITE, ink=False)
+    t.rect(10.2, 8.6, 13.8, 11, WHITE, ink=False)
+    t.ell(10.6, 6.8, 0.9, 1.0, (34, 32, 36, 255), ink=False)
+    t.ell(13.4, 6.8, 0.9, 1.0, (34, 32, 36, 255), ink=False)
+
+
 def f_ottoman(t):
     t.rect(0, 0, 24, 16, (22, 124, 62, 255), ink=False)
     t.ell(10.6, 8, 4.6, 4.6, WHITE, ink=False)
@@ -1090,6 +1139,9 @@ def build():
              ('프랑스', f_france), ('베네치아', f_venice), ('오스만', f_ottoman)]
     for i, (name, fn) in enumerate(flags):
         put(name, 0, i * 16, flag(fn))
+    # 특수 국가와 해적섬(왼쪽 줄에 자리가 없어 따로 둔다. icons.cs 의 country_12~15)
+    for i, (name, fn) in enumerate([('제노바', f_genoa), ('러시아', f_russia), ('스웨덴', f_sweden), ('해적섬', f_pirate)]):
+        put(name, 144 + i * 24, 144, flag(fn))
 
     # 시설: (이름, 그리기, 색판, 회색판)
     HALO = 0.7

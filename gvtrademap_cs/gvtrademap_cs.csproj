@@ -78,6 +78,7 @@
     <Reference Include="System.Deployment" />
     <Reference Include="System.Design" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Security" />
     <Reference Include="System.Web" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
@@ -130,6 +131,8 @@
     <Compile Include="globalmouse_hook.cs" />
     <Compile Include="gvo\gvo_build_ship_counter.cs" />
     <Compile Include="gvo\gvo_capture.cs" />
+    <Compile Include="gvo\gvo_screen_reader.cs" />
+    <Compile Include="gvo\gvo_text_match.cs" />
     <Compile Include="gvo\gvo_chat.cs" />
     <Compile Include="form\gvtrademap_cs_form.cs">
       <SubType>Form</SubType>
@@ -247,6 +250,13 @@
     <Compile Include="setting.cs" />
     <Compile Include="database\web_icons.cs" />
     <Compile Include="database\game_info.cs" />
+    <Compile Include="database\market_price.cs" />
+    <Compile Include="database\nation_rank.cs" />
+    <Compile Include="database\market_state.cs" />
+    <Compile Include="discord_share.cs" />
+    <Compile Include="form\discord_form.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="database\field_maps.cs" />
     <Compile Include="database\item_extra.cs" />
     <Compile Include="database\game_details.cs" />
