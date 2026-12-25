@@ -42,10 +42,14 @@ def save(path, s):
         f.write(body)
 
 
-def strip_joy(s):
-    """앞서 끼워 넣은 줄(src="joy")과 그것만 있던 빈 묶음을 지운다"""
-    s = re.sub(r'[ \t]*<(?:item|point)\b[^>]*\ssrc="joy"[^>]*/>\n', "", s)
-    s = re.sub(r'[ \t]*<entry\b[^>]*\ssrc="joy"[^>]*>.*?</entry>\n', "", s, flags=re.S)
+def strip_joy(s, ids=None):
+    """앞서 끼워 넣은 줄(src="joy")과 그것만 있던 빈 묶음을 지운다
+    ids 를 주면 그 번호의 줄만 지운다(make_joy_quest_fix.py 가 고친 줄에도 src="joy" 가 붙어 있다)"""
+    def drop(m):
+        i = re.search(r'\sid="(\d+)"', m.group(0).split(">", 1)[0])
+        return "" if ids is None or (i and i.group(1) in ids) else m.group(0)
+    s = re.sub(r'[ \t]*<(?:item|point)\b[^>]*\ssrc="joy"[^>]*/>\n', drop, s)
+    s = re.sub(r'[ \t]*<entry\b[^>]*\ssrc="joy"[^>]*>.*?</entry>\n', drop, s, flags=re.S)
     s = re.sub(r'[ \t]*<group name="[^"]*">\n[ \t]*</group>\n', "", s)
     s = re.sub(r'[ \t]*<cityinfo name="[^"]*">\n[ \t]*</cityinfo>\n', "", s)
     return s
@@ -157,7 +161,8 @@ def main():
 
     A = dblayout.attr
     # 퀘스트 목록: 그 도시의 [퀘스트] 묶음 끝에 넣고, 도시가 없으면 파일 끝에 묶음을 만든다
-    s = strip_joy(read(dblayout.QUEST_LIST))
+    new_ids = set(x[4].rsplit("/", 1)[1] for x in rows)
+    s = strip_joy(read(dblayout.QUEST_LIST), new_ids)
     for city in world:
         if city not in by_city:
             continue
@@ -170,7 +175,7 @@ def main():
         s = r
     save(dblayout.QUEST_LIST, s)
     # 상세 글
-    s = strip_joy(read(dblayout.DETAIL_QUEST))
+    s = strip_joy(read(dblayout.DETAIL_QUEST), new_ids)
     s = insert_before(s, "<details", "</details>", ["  <entry name=%s id=%s %s at=%s>%s</entry>" % (A(name), A(qid), MARK, A(at), dblayout.text(text.strip()))
                                                    for name, qid, text, at in details])
     save(dblayout.DETAIL_QUEST, s)

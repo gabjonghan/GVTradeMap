@@ -14,6 +14,7 @@
 #   - 앱에만 있는 품목은 지우지 않는다.
 #   - 고치거나 넣은 줄에는 src="joy" at="수집한 날" 을 붙인다.
 #   - 지도에 없는 도시(world/worldinfos.xml 에 없는 이름)는 넣지 않는다.
+#   - 끝으로 모든 판매 줄의 이름을 item/items.xml 의 이름(name + sub. 백과사전에 나오는 이름)과 같게 한다(unify_names).
 # 교역소 가격은 조이 값(세금 포함)을 1.143 으로 나눈 기본가로 적는다(import_dhosql.py 와 같다).
 import datetime
 import io
@@ -168,6 +169,62 @@ def new_item(g, row, day, kinds):
     return d
 
 
+def item_names():
+    """아이템의 온전한 이름(name + sub)을 찾는 표 -> (정확한 이름 {이름: 줄}, 띄어쓰기·성별 무시 {키: [이름]}, 괄호까지 무시 {키: [이름]})"""
+    norm = lambda x: re.sub(u"[\\s♂♀・·]", "", x.replace(u"（", "(").replace(u"）", ")"))
+    bare = lambda x: norm(re.sub(u"[(（][^()（）]*[)）]", "", x))
+    exact, by_norm, by_bare = {}, {}, {}
+    for r in dblayout.read_items():
+        n = r["name"] + r.get("sub", "")
+        if n in exact:
+            continue
+        exact[n] = r
+        by_norm.setdefault(norm(n), []).append(n)
+        by_bare.setdefault(bare(n), []).append(n)
+    return exact, by_norm, by_bare, norm, bare
+
+
+def unify_names(lines, log):
+    """판매 줄의 이름을 아이템의 이름(백과사전에 나오는 이름)과 같게 한다(사용자 결정 2026-12-26: 두 곳의 명칭을 통일)
+    아이템이 하나로 정해질 때만 고친다: 띄어쓰기·성별 기호만 다르거나, 괄호(부기명)만 다른 것이 하나뿐이거나,
+    여럿 가운데 "(구입)" 이 하나뿐일 때(판매 줄이므로). 성별이 적혀 있으면 그 성별의 것만 본다."""
+    exact, by_norm, by_bare, norm, bare = item_names()
+    n_fix, group = 0, None
+    for k, l in enumerate(lines):
+        gm = re.match(r'\s*<group name="([^"]+)">', l)
+        if gm:
+            group = gm.group(1)
+        if "<item " not in l or group not in cj.SALE_GROUPS:
+            continue
+        d = parse_item(l)
+        if d.get("option") not in (None, "", "*") or d.get("name") in exact:
+            continue
+        name = d["name"]
+        cand = by_norm.get(norm(name)) or by_bare.get(bare(name)) or []
+        sex = "".join(re.findall(u"[♂♀]", name))
+        if sex:
+            cand = [c for c in cand if sex in c or not re.search(u"[♂♀]", c)]
+        if len(cand) > 1:
+            cand = [c for c in cand if u"(구입)" in c]
+        if len(cand) > 1:      # 같은 판매 목록에 이미 있는 것은 뺀다(남성용·여성용을 함께 파는 곳에서 한쪽만 이름이 온전할 때)
+            j, used = k, set()
+            while j > 0 and "<group " not in lines[j]:
+                j -= 1
+            j += 1
+            while j < len(lines) and "</group>" not in lines[j]:
+                if j != k and "<item " in lines[j]:
+                    used.add(parse_item(lines[j]).get("name"))
+                j += 1
+            cand = [c for c in cand if c not in used]
+        if len(cand) != 1:
+            continue
+        d["name"] = cand[0]      # 줄의 src·at 은 건드리지 않는다(가격 자료의 출처다)
+        lines[k] = item_line(d)
+        n_fix += 1
+        log.append("\t".join(["이름 맞춤", "", group, name, "이름", name, cand[0]]))
+    return n_fix
+
+
 def main():
     write = "--write" in sys.argv
     raw = io.open(dblayout.CITY, encoding="utf-8-sig").read()
@@ -275,6 +332,7 @@ def main():
     for city, (day, rows) in sorted(joy.items()):
         if rows:
             log.append("\t".join(["지도에 없는 도시", city, "", "판매 품목 %d 줄" % len(rows), "", "", ""]))
+    print("아이템 이름과 맞춘 줄 %d" % unify_names(out, log))
     rep = os.path.join(RAW, "_report")
     io.open(os.path.join(rep, "city_apply.tsv"), "w", encoding="utf-8-sig", newline="\n").write(
         "종류\t도시\t묶음\t품목\t항목\t앞\t뒤\n" + "\n".join(log) + "\n")

@@ -1961,7 +1961,7 @@ namespace gvtrademap_cs {
 						switch ((Info.GroupIndex)m_group_index) {
 							case Info.GroupIndex._0: return ItemDatabase.GetCategolyFromType(type) != ItemDatabase.Categoly.Unknown;
 							case Info.GroupIndex._3: return type.EndsWith("스킬") || (type == "보고");
-							case Info.GroupIndex._4: return type.EndsWith("범선") || type.EndsWith("갤리");
+							case Info.GroupIndex._4: return type.EndsWith("범선") || type.EndsWith("갤리") || (type == "선박");
 							case Info.GroupIndex._5: return type.EndsWith("포");
 							case Info.GroupIndex._6: return type == "추가장갑";
 							case Info.GroupIndex._7: return type == "보조돛";

@@ -540,10 +540,12 @@ namespace gvtrademap_cs
 					for(int k=0; k<count; k++){
 						GvoWorldInfo.Info.Group.Data	d	= i.GetData(g, k);
 						if(d == null)	continue;
+						// 판매 목록의 이름과 아이템 DB 의 이름은 괄호·성별 기호가 다를 수 있다. 찾은 아이템의 이름으로 모은다
+						string			key		= (d.ItemDb != null)? d.ItemDb.Name: d.Name;
 						List<string>	list;
-						if(!places.TryGetValue(d.Name, out list)){
+						if(!places.TryGetValue(key, out list)){
 							list	= new List<string>();
-							places.Add(d.Name, list);
+							places.Add(key, list);
 						}
 						if(!list.Contains(i.Name))	list.Add(i.Name);
 					}

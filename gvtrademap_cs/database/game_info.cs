@@ -360,9 +360,36 @@ namespace gvtrademap_cs
 					if(line == HIDE_DONE_LINE)	m_is_hide_done	= true;
 					else if(line != "")			m_done[line]	= true;
 				}
+				rename_done();
 			}catch(Exception ex){
 				Console.WriteLine(ex.ToString());
 			}
+		}
+
+		/*-------------------------------------------------------------------------
+		 자료의 이름이 바뀐 것은 끝냄 기록도 새 이름으로 옮긴다(manual/renames.xml)
+		 끝냄은 이름으로 기록하므로 옮기지 않으면 사용자의 체크가 풀린다
+		 <renames><rename kind="분류" old="옛 이름" name="새 이름" /></renames>
+		---------------------------------------------------------------------------*/
+		private void rename_done()
+		{
+			if(m_done.Count == 0)	return;
+			string	fname	= def.DONE_RENAMES_FULLNAME;
+			if(!File.Exists(fname))	return;
+			System.Xml.XmlDocument	doc	= new System.Xml.XmlDocument();
+			doc.Load(fname);
+			bool	is_changed	= false;
+			foreach(System.Xml.XmlNode n in doc.DocumentElement.ChildNodes){
+				if(n.Name != "rename")	continue;
+				string	head	= Utility.Useful.XmlGetAttribute(n, "kind", "") + "\t" + Utility.Useful.XmlGetAttribute(n, "old", "") + "\t";
+				string	to		= Utility.Useful.XmlGetAttribute(n, "kind", "") + "\t" + Utility.Useful.XmlGetAttribute(n, "name", "") + "\t";
+				foreach(string key in new List<string>(m_done.Keys)){
+					if(!key.StartsWith(head))	continue;
+					m_done[to + key.Substring(head.Length)]	= true;		// 옛 기록도 둔다(이름 하나가 둘로 나뉜 것이 있다)
+					is_changed	= true;
+				}
+			}
+			if(is_changed)	m_done_serial++;
 		}
 		private void write_done()
 		{

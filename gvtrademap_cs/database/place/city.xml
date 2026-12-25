@@ -58,8 +58,8 @@
 	  <item name="브르통" price="3800" kind="장비품 (머리)" />
 	  <item name="플랫캡" price="600" kind="장비품 (머리)" />
 	  <item name="브레스트 플레이트" option="*" price="104000" investment="" progress="필요" kind="장비품 (몸)" />
-	  <item name="수녀의 옷" price="23000" kind="장비품 (몸)" />
-	  <item name="수도의" price="3800" kind="장비품 (몸)" />
+	  <item name="수녀의 옷♀" price="23000" kind="장비품 (몸)" />
+	  <item name="수도의♂" price="3800" kind="장비품 (몸)" />
 	  <item name="저킨" price="12500" kind="장비품 (몸)" />
 	  <item name="펠트제 튜닉" price="3800" kind="장비품 (몸)" />
 	  <item name="앵클부츠" price="12500" kind="장비품 (다리)" />
@@ -153,7 +153,7 @@
 	  <item name="프류트" price="410000" kind="선박 (모험용)" />
 	  <item name="핀네스" price="950000" kind="선박 (모험용)" />
 	  <item name="2 마스트 코그" price="96000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="상업용 바사" price="5200" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
@@ -375,9 +375,9 @@
 	  <item name="베르메르의 터번(시대 한정 구입)" price="83500" era="17세기 : 1, 2, 3, 4" kind="장비품 (머리)" />
 	  <item name="트리코른" price="23000" kind="장비품 (머리)" />
 	  <item name="포렌담 모자(시대 한정 구입)" price="13000" era="17세기 : 1, 2, 3, 4" kind="장비품 (머리)" />
-	  <item name="린넬제 페티코트" price="8300" kind="장비품 (몸)" />
+	  <item name="린넬제 페티코트♀" price="8300" kind="장비품 (몸)" />
 	  <item name="버커니어 조끼" price="11800" kind="장비품 (몸)" />
-	  <item name="펠트제 악톤" price="8300" kind="장비품 (몸)" />
+	  <item name="펠트제 악톤♂" price="8300" kind="장비품 (몸)" />
 	  <item name="벨기에레이스" option="*" price="25000" investment="320k" progress="32,000" kind="장비품 (장신구)" />
 	  <item name="모드 디자인집 제1권" price="10000" kind="레시피 책 (봉제)" />
 	  <item name="직물 비법서-옷감에 관한 책" price="10000" kind="레시피 책 (봉제)" />
@@ -422,7 +422,7 @@
 	  <item name="프류트" price="410000" kind="선박 (모험용)" />
 	  <item name="핀네스" price="950000" kind="선박 (모험용)" />
 	  <item name="2 마스트 코그" price="96000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 바사" price="5200" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 캐러벨" price="290000" kind="선박 (교역용)" />
@@ -632,7 +632,7 @@
 	  <item name="독약" price="250" kind="소비품 (육상 전투)" />
 	  <item name="해독제" price="100" kind="소비품 (육상 전투)" />
 	  <item name="스냅록식 사격총" price="8000" kind="장비품 (총)" />
-	  <item name="바 메이드 드레스" option="*" price="19000" investment="180k" progress="18,000" kind="장비품 (몸)" />
+	  <item name="바 메이드 드레스♀" option="*" price="19000" investment="180k" progress="18,000" kind="장비품 (몸)" />
 	  <item name="해적조끼" price="18500" kind="장비품 (몸)" />
 	  <item name="나막신(구입)" price="18600" era="17세기 : 1, 2, 3, 4 / 18세기 : 1" kind="장비품 (다리)" />
 	  <item name="털부츠" price="29600" kind="장비품 (다리)" />
@@ -710,7 +710,7 @@
 	  <item name="프류트" price="410000" kind="선박 (모험용)" />
 	  <item name="핀네스" price="950000" kind="선박 (모험용)" />
 	  <item name="2 마스트 코그" price="96000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 프류트" price="420000" kind="선박 (교역용)" />
@@ -818,8 +818,8 @@
 	  <item name="해독제" price="100" kind="소비품 (육상 전투)" />
 	  <item name="포병대의 마음가짐" price="5000" progress="18,000" kind="소비품 (해상 전투)" />
 	  <item name="스냅록식 사격총" price="8000" kind="장비품 (총)" />
-	  <item name="스웨덴 민족 의상" price="76000" era="17세기 : 1, 2, 3, 4 / 18세기 : 1" kind="장비품 (몸)" note="구입" src="joy" at="2026-12-25" />
-	  <item name="에이프런 드레스" price="5100" kind="장비품 (몸)" />
+	  <item name="스웨덴 민족 의상(구입)♀" price="76000" era="17세기 : 1, 2, 3, 4 / 18세기 : 1" kind="장비품 (몸)" note="구입" src="joy" at="2026-12-25" />
+	  <item name="에이프런 드레스♀" price="5100" kind="장비품 (몸)" />
 	  <item name="장식 퀴래스(시대 한정 구입)" price="164000" era="17세기 : 1, 2 / 18세기 : 1" kind="장비품 (몸)" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="단풍나무제 바이올린" option="*" price="17000" investment="180k" progress="18,000" kind="장비품 (도구)" />
@@ -849,7 +849,7 @@
 	  <item name="프류트" price="410000" kind="선박 (모험용)" />
 	  <item name="핀네스" price="950000" kind="선박 (모험용)" />
 	  <item name="2 마스트 코그" price="96000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 프류트" price="420000" kind="선박 (교역용)" />
@@ -1000,7 +1000,7 @@
 	  <item name="프류트" price="410000" kind="선박 (모험용)" />
 	  <item name="핀네스" price="950000" kind="선박 (모험용)" />
 	  <item name="2 마스트 코그" price="96000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 프류트" price="420000" kind="선박 (교역용)" />
 	  <item name="상업용 핀네스" price="960000" kind="선박 (교역용)" />
@@ -1097,7 +1097,7 @@
 	  <item name="프류트" price="410000" kind="선박 (모험용)" />
 	  <item name="핀네스" price="950000" kind="선박 (모험용)" />
 	  <item name="2 마스트 코그" price="96000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 캐러벨" price="290000" kind="선박 (교역용)" />
@@ -1282,7 +1282,7 @@
 	  <item name="상업용 핀네스" price="960000" kind="선박 (교역용)" />
 	  <item name="전투용 핀네스" price="950000" kind="선박 (전투용)" />
 	  <item name="대형 카락" price="1800000" kind="선박 (모험용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="탐험용 대형 카락" price="3360000" kind="선박 (모험용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="중 카락" price="3000000" kind="선박 (전투용)" />
@@ -1344,7 +1344,7 @@
 	  <item name="푸카" price="220000" kind="선박 (모험용)" />
 	  <item name="핀네스" price="950000" kind="선박 (모험용)" />
 	  <item name="상업용 갤리온" price="4600000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="상업용 핀네스" price="960000" kind="선박 (교역용)" />
 	  <item name="수송용 갤리온" price="840000" kind="선박 (교역용)" />
@@ -1419,7 +1419,7 @@
 	  <item name="프류트" price="410000" kind="선박 (모험용)" />
 	  <item name="핀네스" price="950000" kind="선박 (모험용)" />
 	  <item name="2 마스트 코그" price="96000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 프류트" price="420000" kind="선박 (교역용)" />
 	  <item name="상업용 핀네스" price="960000" kind="선박 (교역용)" />
@@ -1603,7 +1603,7 @@
 	  <item name="프류트" price="410000" kind="선박 (모험용)" />
 	  <item name="핀네스" price="950000" kind="선박 (모험용)" />
 	  <item name="2 마스트 코그" price="96000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 프류트" price="420000" kind="선박 (교역용)" />
@@ -1844,8 +1844,8 @@
 	  <item name="기사르메" price="38700" kind="장비품 (창)" />
 	  <item name="깃털달린 청교도모자" option="*" price="36700" investment="" progress="필요" kind="장비품 (머리)" />
 	  <item name="청교도모자" price="26000" kind="장비품 (머리)" />
-	  <item name="린넬제 페티코트" price="8300" kind="장비품 (몸)" />
-	  <item name="펠트제 악톤" price="8300" kind="장비품 (몸)" />
+	  <item name="린넬제 페티코트♀" price="8300" kind="장비품 (몸)" />
+	  <item name="펠트제 악톤♂" price="8300" kind="장비품 (몸)" />
 	  <item name="펠트제 저킨" price="23000" kind="장비품 (몸)" />
 	  <item name="모드 디자인집 제1권" price="10000" progress="필요" kind="레시피 책 (봉제)" />
 	  <item name="직물 비법서-옷감에 관한 책" price="10000" progress="필요" kind="레시피 책 (봉제)" />
@@ -1890,7 +1890,7 @@
 	  <item name="프류트" price="410000" kind="선박 (모험용)" />
 	  <item name="2 마스트 코그" price="96000" kind="선박 (교역용)" />
 	  <item name="상업용 갤리온" price="4600000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 바사" price="5200" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 캐러벨" price="290000" kind="선박 (교역용)" />
@@ -2021,9 +2021,9 @@
 	  <item name="비레타" option="*" price="63200" investment="120k" progress="12,000" kind="장비품 (머리)" />
 	  <item name="제독 모자" price="6600" kind="장비품 (머리)" />
 	  <item name="청교도모자" price="26000" kind="장비품 (머리)" />
-	  <item name="악톤" price="3800" kind="장비품 (몸)" />
+	  <item name="악톤♂" price="3800" kind="장비품 (몸)" />
 	  <item name="저킨" price="12500" kind="장비품 (몸)" />
-	  <item name="페티코트" price="3800" kind="장비품 (몸)" />
+	  <item name="페티코트♀" price="3800" kind="장비품 (몸)" />
 	  <item name="항해자의 모피코트" price="40700" kind="장비품 (몸)" />
 	  <item name="레이스업 부츠" price="17400" kind="장비품 (다리)" />
 	  <item name="스트랩슈즈" price="5200" kind="장비품 (다리)" />
@@ -2120,7 +2120,7 @@
 	  <item name="프류트" price="410000" kind="선박 (모험용)" />
 	  <item name="2 마스트 코그" price="96000" kind="선박 (교역용)" />
 	  <item name="상업용 갤리온" price="4600000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="상업용 바사" price="5200" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
@@ -2337,8 +2337,8 @@
 	  <item name="해독제" price="100" kind="소비품 (육상 전투)" />
 	  <item name="깃털달린 스페니시토크" price="20000" kind="장비품 (머리)" />
 	  <item name="스페니시토크" price="12400" kind="장비품 (머리)" />
-	  <item name="커치프" price="2300" kind="장비품 (머리)" />
-	  <item name="악톤" price="3800" kind="장비품 (몸)" />
+	  <item name="커치프♀" price="2300" kind="장비품 (머리)" />
+	  <item name="악톤♂" price="3800" kind="장비품 (몸)" />
 	  <item name="제독 코트(구입)" price="144000" era="16세기 : 3, 4, 5" kind="장비품 (몸)" />
 	  <item name="모드 디자인집 제1권" price="10000" progress="필요" kind="레시피 책 (봉제)" />
 	  <item name="직물 비법서-옷감에 관한 책" price="10000" progress="필요" kind="레시피 책 (봉제)" />
@@ -2368,7 +2368,7 @@
 	  <item name="프류트" price="410000" kind="선박 (모험용)" />
 	  <item name="2 마스트 코그" price="96000" kind="선박 (교역용)" />
 	  <item name="상업용 갤리온" price="4600000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 바사" price="5200" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 캐러벨" price="290000" kind="선박 (교역용)" />
@@ -2493,7 +2493,7 @@
 	  <item name="깃털달린 트리코른" option="*" price="33000" investment="" progress="필요" kind="장비품 (머리)" />
 	  <item name="트리코른" price="23000" kind="장비품 (머리)" />
 	  <item name="쉬르꼬" price="30000" kind="장비품 (몸)" />
-	  <item name="트위드제 페티코트" price="12300" kind="장비품 (몸)" />
+	  <item name="트위드제 페티코트♀" price="12300" kind="장비품 (몸)" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="연격 지침서 제 1권" option="*" price="10000" investment="120k" progress="12,000" kind="장비품 (장신구)" />
 	  <item name="활용 지침서 제 1권" option="*" price="10000" investment="120k" progress="12,000" kind="장비품 (장신구)" />
@@ -2544,7 +2544,7 @@
 	  <item name="프류트" price="410000" kind="선박 (모험용)" />
 	  <item name="2 마스트 코그" price="96000" kind="선박 (교역용)" />
 	  <item name="상업용 갤리온" price="4600000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 바사" price="5200" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 캐러벨" price="290000" kind="선박 (교역용)" />
@@ -2671,7 +2671,7 @@
 	  <item name="프류트" price="410000" kind="선박 (모험용)" />
 	  <item name="2 마스트 코그" price="96000" kind="선박 (교역용)" />
 	  <item name="상업용 갤리온" price="4600000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 바사" price="5200" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 캐러벨" price="290000" kind="선박 (교역용)" />
@@ -2804,9 +2804,9 @@
 	  <item name="해독제" price="100" kind="소비품 (육상 전투)" />
 	  <item name="깃털달린 베레모" price="3800" kind="장비품 (머리)" />
 	  <item name="제독 모자" price="6600" kind="장비품 (머리)" />
-	  <item name="커치프" price="2300" kind="장비품 (머리)" />
-	  <item name="린넬제 페티코트" price="8300" kind="장비품 (몸)" />
-	  <item name="펠트제 악톤" price="8300" kind="장비품 (몸)" />
+	  <item name="커치프♀" price="2300" kind="장비품 (머리)" />
+	  <item name="린넬제 페티코트♀" price="8300" kind="장비품 (몸)" />
+	  <item name="펠트제 악톤♂" price="8300" kind="장비품 (몸)" />
 	  <item name="글러브" price="6400" kind="장비품 (팔)" />
 	  <item name="부츠" price="100" kind="장비품 (다리)" />
 	  <item name="모드 디자인집 제1권" price="10000" kind="레시피 책 (봉제)" />
@@ -2863,7 +2863,7 @@
 	  <item name="상업용 갤리" price="650000" kind="선박 (교역용)" />
 	  <item name="상업용 갤리온" price="4600000" kind="선박 (교역용)" />
 	  <item name="상업용 대형 캐러벨" price="1632000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 바사" price="5200" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 캐러벨" price="290000" kind="선박 (교역용)" />
@@ -2977,7 +2977,7 @@
 	  <item name="터번" price="31500" kind="장비품 (머리)" />
 	  <item name="버커니어 조끼" price="11800" kind="장비품 (몸)" />
 	  <item name="쉬르꼬" price="30000" kind="장비품 (몸)" />
-	  <item name="펠트제 악톤" price="8300" kind="장비품 (몸)" />
+	  <item name="펠트제 악톤♂" price="8300" kind="장비품 (몸)" />
 	  <item name="모드 디자인집 제1권" price="10000" kind="레시피 책 (봉제)" />
 	  <item name="직물 비법서-옷감에 관한 책" price="10000" kind="레시피 책 (봉제)" />
 	  <item name="검 만들기 응용" price="50000" progress="12,000" kind="레시피 책 (주조)" />
@@ -3006,7 +3006,7 @@
 	  <item name="상업용 갤리" price="650000" kind="선박 (교역용)" />
 	  <item name="상업용 갤리온" price="4600000" kind="선박 (교역용)" />
 	  <item name="상업용 대형 캐러벨" price="1632000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 바사" price="5200" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 캐러벨" price="290000" kind="선박 (교역용)" />
@@ -3095,9 +3095,9 @@
 	  <item name="스페니시토크" price="12400" kind="장비품 (머리)" />
 	  <item name="제독 모자" price="6600" kind="장비품 (머리)" />
 	  <item name="브레스트 플레이트" option="*" price="104000" investment="" progress="필요" kind="장비품 (몸)" />
-	  <item name="수도의" price="3800" kind="장비품 (몸)" />
+	  <item name="수도의♂" price="3800" kind="장비품 (몸)" />
 	  <item name="저킨" price="12500" kind="장비품 (몸)" />
-	  <item name="페티코트" price="3800" kind="장비품 (몸)" />
+	  <item name="페티코트♀" price="3800" kind="장비품 (몸)" />
 	  <item name="항해자의 모피코트" price="40700" kind="장비품 (몸)" />
 	  <item name="버클부츠" price="100" kind="장비품 (다리)" />
 	  <item name="계략 지침서 제 1권" price="10000" kind="장비품 (장신구)" />
@@ -3198,7 +3198,7 @@
 	  <item name="상업용 갤리" price="650000" kind="선박 (교역용)" />
 	  <item name="상업용 갤리온" price="4600000" kind="선박 (교역용)" />
 	  <item name="상업용 대형 캐러벨" price="1632000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="상업용 바사" price="5200" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
@@ -3440,7 +3440,7 @@
 	  <item name="해독제" price="100" kind="소비품 (육상 전투)" />
 	  <item name="화승격발식 사격총" price="3000" kind="장비품 (총)" />
 	  <item name="나사제 항해자의 모피코트" price="63400" kind="장비품 (몸)" />
-	  <item name="린넬제 페티코트" price="8300" kind="장비품 (몸)" />
+	  <item name="린넬제 페티코트♀" price="8300" kind="장비품 (몸)" />
 	  <item name="항해자의 모피코트" price="40700" kind="장비품 (몸)" />
 	  <item name="스트랩슈즈" price="5200" kind="장비품 (다리)" />
 	  <item name="모드 디자인집 제1권" price="10000" kind="레시피 책 (봉제)" />
@@ -3495,7 +3495,7 @@
 	  <item name="상업용 갤리" price="650000" kind="선박 (교역용)" />
 	  <item name="상업용 갤리온" price="4600000" kind="선박 (교역용)" />
 	  <item name="상업용 대형 캐러벨" price="1632000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 바사" price="5200" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 캐러벨" price="290000" kind="선박 (교역용)" />
@@ -3652,7 +3652,7 @@
 	  <item name="깃털달린 스페니시토크" price="20000" kind="장비품 (머리)" />
 	  <item name="스페니시토크" price="12400" kind="장비품 (머리)" />
 	  <item name="터번" price="31500" kind="장비품 (머리)" />
-	  <item name="터키병사모자" price="32600" kind="장비품 (머리)" />
+	  <item name="터키병사모자♂" price="32600" kind="장비품 (머리)" />
 	  <item name="버커니어 조끼" price="11800" kind="장비품 (몸)" />
 	  <item name="펠트제 저킨" price="23000" kind="장비품 (몸)" />
 	  <item name="레이스업 부츠" price="17400" kind="장비품 (다리)" />
@@ -3720,7 +3720,7 @@
 	  <item name="치료약" price="300" kind="소비품 (육상 전투)" />
 	  <item name="해독제" price="100" kind="소비품 (육상 전투)" />
 	  <item name="샤프롱의 두건" option="*" price="53800" investment="180k" progress="18,000" kind="장비품 (머리)" />
-	  <item name="린넬제 페티코트" price="8300" kind="장비품 (몸)" />
+	  <item name="린넬제 페티코트♀" price="8300" kind="장비품 (몸)" />
 	  <item name="사슴가죽제 조끼" price="6700" kind="장비품 (몸)" />
 	  <item name="쁠렌느" price="14700" kind="장비품 (다리)" />
 	  <item name="향수" price="3000" kind="장비품 (장신구)" />
@@ -3774,7 +3774,7 @@
 	  <item name="상업용 갤리" price="650000" kind="선박 (교역용)" />
 	  <item name="상업용 갤리온" price="4600000" kind="선박 (교역용)" />
 	  <item name="상업용 대형 캐러벨" price="1632000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 바사" price="5200" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 캐러벨" price="290000" kind="선박 (교역용)" />
@@ -3955,11 +3955,11 @@
 	  <item name="치료약" price="300" kind="소비품 (육상 전투)" />
 	  <item name="해독제" price="100" kind="소비품 (육상 전투)" />
 	  <item name="터번" price="31500" kind="장비품 (머리)" />
-	  <item name="터키병사모자" price="32600" kind="장비품 (머리)" />
+	  <item name="터키병사모자♂" price="32600" kind="장비품 (머리)" />
 	  <item name="버커니어 조끼" price="11800" kind="장비품 (몸)" />
 	  <item name="소가죽 조끼" price="3800" kind="장비품 (몸)" />
 	  <item name="옐렉" price="58400" kind="장비품 (몸)" />
-	  <item name="펠트제 악톤" price="8300" kind="장비품 (몸)" />
+	  <item name="펠트제 악톤♂" price="8300" kind="장비품 (몸)" />
 	  <item name="의약 조합서" price="5000" kind="레시피 책 (공예)" />
 	  <item name="모드 디자인집 제1권" price="10000" kind="레시피 책 (봉제)" />
 	  <item name="직물 비법서-옷감에 관한 책" price="10000" kind="레시피 책 (봉제)" />
@@ -4128,11 +4128,11 @@
 	  <item name="깃털달린 솜브레로" option="*" price="27600" investment="" progress="필요" kind="장비품 (머리)" />
 	  <item name="솜브레로" price="19500" kind="장비품 (머리)" />
 	  <item name="제독 모자" price="6600" kind="장비품 (머리)" />
-	  <item name="코이프" price="800" kind="장비품 (머리)" />
+	  <item name="코이프♀" price="800" kind="장비품 (머리)" />
 	  <item name="브레스트 플레이트" option="*" price="104000" investment="" progress="필요" kind="장비품 (몸)" />
-	  <item name="악톤" price="3800" kind="장비품 (몸)" />
+	  <item name="악톤♂" price="3800" kind="장비품 (몸)" />
 	  <item name="저킨" price="12500" kind="장비품 (몸)" />
-	  <item name="페티코트" price="3800" kind="장비품 (몸)" />
+	  <item name="페티코트♀" price="3800" kind="장비품 (몸)" />
 	  <item name="항해자의 모피코트" price="40700" kind="장비품 (몸)" />
 	  <item name="레이스업 부츠" price="17400" kind="장비품 (다리)" />
 	  <item name="버클부츠" price="100" kind="장비품 (다리)" />
@@ -4229,7 +4229,7 @@
 	  <item name="상업용 갤리" price="650000" kind="선박 (교역용)" />
 	  <item name="상업용 갤리온" price="4600000" kind="선박 (교역용)" />
 	  <item name="상업용 대형 캐러벨" price="1632000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="상업용 바사" price="5200" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
@@ -4433,7 +4433,7 @@
 	  <item name="치료약" price="300" kind="소비품 (육상 전투)" />
 	  <item name="해독제" price="100" kind="소비품 (육상 전투)" />
 	  <item name="화승격발식 사격총" price="3000" kind="장비품 (총)" />
-	  <item name="꽃머리장식 (구입)" option="*" price="135000" investment="550k" progress="55,000" kind="장비품 (머리)" src="joy" at="2026-12-25" />
+	  <item name="꽃머리장식(구입)♀" option="*" price="135000" investment="550k" progress="55,000" kind="장비품 (머리)" src="joy" at="2026-12-25" />
 	  <item name="원로원 의원의 토가" option="*" price="360000" investment="390k" progress="39,000" kind="장비품 (몸)" />
 	  <item name="색다른 수제 소품" price="100000" progress="60,000" kind="레시피 책 (공예)" />
 	  <item name="모드 디자인집 제1권" price="10000" kind="레시피 책 (봉제)" />
@@ -4482,11 +4482,11 @@
 	  <item name="모리온헬름" option="*" price="90000" investment="" progress="필요" kind="장비품 (머리)" />
 	  <item name="볼러" option="*" price="40800" investment="" progress="필요" kind="장비품 (머리)" />
 	  <item name="브르통" price="3800" kind="장비품 (머리)" />
-	  <item name="헤어네트" option="*" price="53900" investment="" progress="필요" kind="장비품 (머리)" />
+	  <item name="헤어네트♀" option="*" price="53900" investment="" progress="필요" kind="장비품 (머리)" />
 	  <item name="브레스트 플레이트" option="*" price="104000" investment="" progress="필요" kind="장비품 (몸)" />
 	  <item name="원로원 의원의 토가" option="*" price="360000" investment="" progress="필요" kind="장비품 (몸)" />
 	  <item name="저킨" price="12500" kind="장비품 (몸)" />
-	  <item name="페티코트" price="3800" kind="장비품 (몸)" />
+	  <item name="페티코트♀" price="3800" kind="장비품 (몸)" />
 	  <item name="펠트제 튜닉" price="3800" kind="장비품 (몸)" />
 	  <item name="리본슈즈" price="10000" kind="장비품 (다리)" />
 	  <item name="버클부츠" price="100" kind="장비품 (다리)" />
@@ -4934,7 +4934,7 @@
 	  <item name="사제 지팡이" price="10900" kind="장비품 (곤봉 지팡이)" />
 	  <item name="신궁의 지팡이" price="13600" kind="장비품 (곤봉 지팡이)" />
 	  <item name="깃털달린 플랫캡" price="5100" kind="장비품 (머리)" />
-	  <item name="헤어네트" option="*" price="53900" investment="180k" progress="18,000" kind="장비품 (머리)" />
+	  <item name="헤어네트♀" option="*" price="53900" investment="180k" progress="18,000" kind="장비품 (머리)" />
 	  <item name="더블릿" price="90800" kind="장비품 (몸)" />
 	  <item name="벨벳제 튜닉" price="6700" kind="장비품 (몸)" />
 	  <item name="유럽 귀족남자 상의" option="*" price="123200" investment="120k" progress="12,000" kind="장비품 (몸)" />
@@ -5225,7 +5225,7 @@
 	  <item name="솔개의 날개" price="100" kind="소비품 (육상 전투)" />
 	  <item name="치료약" price="300" kind="소비품 (육상 전투)" />
 	  <item name="해독제" price="100" kind="소비품 (육상 전투)" />
-	  <item name="커치프" price="2300" kind="장비품 (머리)" />
+	  <item name="커치프♀" price="2300" kind="장비품 (머리)" />
 	  <item name="의약 조합서" price="5000" kind="레시피 책 (공예)" />
 	  <item name="모드 디자인집 제1권" price="10000" progress="필요" kind="레시피 책 (봉제)" />
 	  <item name="직물 비법서-옷감에 관한 책" price="10000" progress="필요" kind="레시피 책 (봉제)" />
@@ -5670,10 +5670,10 @@
 	  <item name="깃털달린 트리코른" option="*" price="33000" investment="120k" progress="12,000" kind="장비품 (머리)" />
 	  <item name="바이코르느해트" price="23000" kind="장비품 (머리)" />
 	  <item name="트리코른" price="23000" kind="장비품 (머리)" />
-	  <item name="린넬제 페티코트" price="8300" kind="장비품 (몸)" />
+	  <item name="린넬제 페티코트♀" price="8300" kind="장비품 (몸)" />
 	  <item name="버커니어 조끼" price="11800" kind="장비품 (몸)" />
 	  <item name="제독 코트(구입)" option="*" price="144000" investment="180k" progress="18,000" kind="장비품 (몸)" />
-	  <item name="코튼제 악톤" price="12300" kind="장비품 (몸)" />
+	  <item name="코튼제 악톤♂" price="12300" kind="장비품 (몸)" />
 	  <item name="가짜점" price="5000" kind="장비품 (장신구)" />
 	  <item name="가발의 제조법" option="*" price="300000" investment="120k" progress="12,000" kind="레시피 책 (공예)" />
 	  <item name="모드 디자인집 제1권" price="10000" progress="필요" kind="레시피 책 (봉제)" />
@@ -5925,12 +5925,12 @@
 	  <item name="단궁" price="32000" kind="장비품 (활)" src="joy" at="2026-12-25" />
 	  <item name="발레 무용수의 머리 장식" option="*" price="483000" investment="" progress="필요" kind="장비품 (머리)" />
 	  <item name="샤프롱의 두건" option="*" price="53800" investment="" progress="필요" kind="장비품 (머리)" />
-	  <item name="웽플" price="6600" kind="장비품 (머리)" />
+	  <item name="웽플♀" price="6600" kind="장비품 (머리)" />
 	  <item name="발레 무용수 의상" option="*" price="750000" investment="" progress="필요" kind="장비품 (몸)" />
 	  <item name="브레스트 플레이트" option="*" price="104000" investment="" progress="필요" kind="장비품 (몸)" />
-	  <item name="악톤" price="3800" kind="장비품 (몸)" />
+	  <item name="악톤♂" price="3800" kind="장비품 (몸)" />
 	  <item name="저킨" price="12500" kind="장비품 (몸)" />
-	  <item name="페티코트" price="3800" kind="장비품 (몸)" />
+	  <item name="페티코트♀" price="3800" kind="장비품 (몸)" />
 	  <item name="항해자의 모피코트" price="40700" kind="장비품 (몸)" />
 	  <item name="발레 무용수의 부츠" option="*" price="237000" investment="" progress="필요" kind="장비품 (다리)" />
 	  <item name="버클부츠" price="100" kind="장비품 (다리)" />
@@ -6275,10 +6275,10 @@
 	  <item name="쿠판쟈르" price="45000" kind="장비품 (던지는 나이프)" />
 	  <item name="깃털달린 볼러" option="*" price="53800" investment="180k" progress="필요" kind="장비품 (머리)" />
 	  <item name="볼러" option="*" price="40800" investment="120k" progress="필요" kind="장비품 (머리)" />
-	  <item name="린넬제 페티코트" price="8300" kind="장비품 (몸)" />
+	  <item name="린넬제 페티코트♀" price="8300" kind="장비품 (몸)" />
 	  <item name="버커니어 조끼" price="11800" kind="장비품 (몸)" />
 	  <item name="옐렉" price="58400" kind="장비품 (몸)" />
-	  <item name="펠트제 악톤" price="8300" kind="장비품 (몸)" />
+	  <item name="펠트제 악톤♂" price="8300" kind="장비품 (몸)" />
 	  <item name="크로스스트랩 샌들" price="7300" kind="장비품 (다리)" />
 	  <item name="리코더" price="5000" kind="장비품 (도구)" />
 	  <item name="모드 디자인집 제1권" price="10000" kind="레시피 책 (봉제)" />
@@ -6998,7 +6998,7 @@
 	  <item name="최루가루봉지" price="150" kind="소비품 (육상 전투)" />
 	  <item name="돌격의 군기" price="5000" kind="소비품 (해상 전투)" />
 	  <item name="화승격발식 사격총" price="3000" kind="장비품 (총)" />
-	  <item name="이슬람 장의" price="66100" kind="장비품 (몸)" />
+	  <item name="이슬람 장의♂" price="66100" kind="장비품 (몸)" />
 	  <item name="질레트" price="27500" kind="장비품 (몸)" />
 	  <item name="향수" price="3000" kind="장비품 (장신구)" />
 	</group>
@@ -7170,7 +7170,7 @@
 	  <item name="공작털장식터번" price="73400" kind="장비품 (머리)" />
 	  <item name="깃털달린 터번" price="48300" kind="장비품 (머리)" />
 	  <item name="터번" price="31500" kind="장비품 (머리)" />
-	  <item name="이슬람 장의" price="66100" kind="장비품 (몸)" />
+	  <item name="이슬람 장의♂" price="66100" kind="장비품 (몸)" />
 	  <item name="질레트" price="27500" kind="장비품 (몸)" />
 	  <item name="아라비안슈즈" price="28100" kind="장비품 (다리)" />
 	  <item name="향수" price="3000" kind="장비품 (장신구)" />
@@ -7387,11 +7387,11 @@
 	  <item name="깃털달린 터번" price="48300" kind="장비품 (머리)" />
 	  <item name="샤리아 서클릿" option="*" price="180000" investment="" progress="50,000" kind="장비품 (머리)" note="구입" src="joy" at="2026-12-25" />
 	  <item name="예니체리 모자(구입)" option="*" price="180000" investment="" progress="50,000" kind="장비품 (머리)" />
-	  <item name="오깔" price="25400" kind="장비품 (머리)" />
+	  <item name="오깔♂" price="25400" kind="장비품 (머리)" />
 	  <item name="샤리아 드레스" option="*" price="350000" investment="" progress="60,000" kind="장비품 (몸)" note="구입" src="joy" at="2026-12-25" />
-	  <item name="아랍해적셔츠" price="153900" kind="장비품 (몸)" />
+	  <item name="아랍해적셔츠♂" price="153900" kind="장비품 (몸)" />
 	  <item name="아미르 코트(구입)" option="*" price="350000" investment="" progress="60,000" kind="장비품 (몸)" />
-	  <item name="이슬람 장의" price="66100" kind="장비품 (몸)" />
+	  <item name="이슬람 장의♂" price="66100" kind="장비품 (몸)" />
 	  <item name="아라비안슈즈" price="28100" kind="장비품 (다리)" />
 	  <item name="스타 사파이어 헤어밴드" option="*" price="8000000" investment="" progress="65,000" kind="장비품 (장신구)" />
 	  <item name="향수" price="3000" kind="장비품 (장신구)" />
@@ -7666,8 +7666,8 @@
 	  <item name="최루가루봉지" price="150" kind="소비품 (육상 전투)" />
 	  <item name="큰 독수리의 날개" price="500" kind="소비품 (육상 전투)" />
 	  <item name="돌격의 군기" price="5000" kind="소비품 (해상 전투)" />
-	  <item name="차도르" price="37300" kind="장비품 (머리)" note="머리" />
-	  <item name="차도르" price="84700" kind="장비품 (몸)" />
+	  <item name="차도르♀" price="37300" kind="장비품 (머리)" note="머리" />
+	  <item name="차도르♀" price="84700" kind="장비품 (몸)" />
 	  <item name="향수" price="3000" kind="장비품 (장신구)" />
 	  <item name="실험기구 제작법" price="100000" progress="10,000" kind="레시피 책 (주조)" />
 	</group>
@@ -7935,10 +7935,10 @@
 	  <item name="돌격의 군기" price="5000" kind="소비품 (해상 전투)" />
 	  <item name="시미터" price="29000" kind="장비품 (검)" />
 	  <item name="캐러벨라" option="*" price="35500" investment="240k" progress="24,000" kind="장비품 (검)" />
-	  <item name="오깔" price="25400" kind="장비품 (머리)" />
+	  <item name="오깔♂" price="25400" kind="장비품 (머리)" />
 	  <item name="터번" price="31500" kind="장비품 (머리)" />
-	  <item name="터키병사모자" price="32600" kind="장비품 (머리)" />
-	  <item name="이슬람 장의" price="66100" kind="장비품 (몸)" />
+	  <item name="터키병사모자♂" price="32600" kind="장비품 (머리)" />
+	  <item name="이슬람 장의♂" price="66100" kind="장비품 (몸)" />
 	  <item name="글러브" price="6400" kind="장비품 (팔)" />
 	  <item name="가죽부츠" price="26200" kind="장비품 (다리)" />
 	  <item name="아라비안슈즈" price="28100" kind="장비품 (다리)" />
@@ -8204,8 +8204,8 @@
 	  <item name="이크르" option="*" price="35000" investment="300k" progress="30,000" kind="장비품 (던지는 나이프)" />
 	  <item name="시미터" price="29000" kind="장비품 (검)" />
 	  <item name="터번" price="31500" kind="장비품 (머리)" />
-	  <item name="터키병사모자" price="32600" kind="장비품 (머리)" />
-	  <item name="이슬람 장의" price="66100" kind="장비품 (몸)" />
+	  <item name="터키병사모자♂" price="32600" kind="장비품 (머리)" />
+	  <item name="이슬람 장의♂" price="66100" kind="장비품 (몸)" />
 	  <item name="향수" price="3000" kind="장비품 (장신구)" />
 	</group>
 	<group name="[인물]">
@@ -8359,8 +8359,8 @@
 	  <item name="지옥의 횃불" price="300" kind="소비품 (육상 전투)" />
 	  <item name="최루가루봉지" price="150" kind="소비품 (육상 전투)" />
 	  <item name="돌격의 군기" price="5000" kind="소비품 (해상 전투)" />
-	  <item name="석류나무색 아랍해적셔츠" option="*" price="167000" investment="500k" progress="50,000" kind="장비품 (몸)" />
-	  <item name="석류나무색 차도르" option="*" price="127200" investment="500k" progress="50,000" kind="장비품 (몸)" />
+	  <item name="석류나무색 아랍해적셔츠♂" option="*" price="167000" investment="500k" progress="50,000" kind="장비품 (몸)" />
+	  <item name="석류나무색 차도르♀" option="*" price="127200" investment="500k" progress="50,000" kind="장비품 (몸)" />
 	  <item name="향수" price="3000" kind="장비품 (장신구)" />
 	</group>
 	<group name="[공방]">
@@ -8519,9 +8519,9 @@
 	  <item name="돌격의 군기" price="5000" kind="소비품 (해상 전투)" />
 	  <item name="칼드" price="12800" kind="장비품 (던지는 나이프)" />
 	  <item name="쿠마" option="*" price="52000" investment="320k" progress="32,000" kind="장비품 (던지는 나이프)" />
-	  <item name="차도르" price="37300" kind="장비품 (머리)" note="머리" />
+	  <item name="차도르♀" price="37300" kind="장비품 (머리)" note="머리" />
 	  <item name="옐렉" price="58400" kind="장비품 (몸)" />
-	  <item name="차도르" price="84700" kind="장비품 (몸)" />
+	  <item name="차도르♀" price="84700" kind="장비품 (몸)" />
 	  <item name="향수" price="3000" kind="장비품 (장신구)" />
 	</group>
 	<group name="[공방]">
@@ -8676,8 +8676,8 @@
 	  <item name="최루가루봉지" price="150" kind="소비품 (육상 전투)" />
 	  <item name="돌격의 군기" price="5000" kind="소비품 (해상 전투)" />
 	  <item name="칼드" price="12800" kind="장비품 (던지는 나이프)" />
-	  <item name="차도르" price="37300" kind="장비품 (머리)" note="머리" />
-	  <item name="차도르" price="84700" kind="장비품 (몸)" />
+	  <item name="차도르♀" price="37300" kind="장비품 (머리)" note="머리" />
+	  <item name="차도르♀" price="84700" kind="장비품 (몸)" />
 	  <item name="향수" price="3000" kind="장비품 (장신구)" />
 	</group>
 	<group name="[공방]">
@@ -8789,11 +8789,11 @@
 	  <item name="염색가루" price="2000" kind="소비품 (꾸미기)" />
 	  <item name="재봉도구" price="10000" kind="소비품 (꾸미기)" />
 	  <item name="깃털달린 솜브레로" option="*" price="27600" investment="240k" progress="24,000" kind="장비품 (머리)" />
-	  <item name="무스에" price="13300" kind="장비품 (머리)" />
-	  <item name="부겐빌레아" price="14300" kind="장비품 (머리)" />
+	  <item name="무스에♀" price="13300" kind="장비품 (머리)" />
+	  <item name="부겐빌레아♀" price="14300" kind="장비품 (머리)" />
 	  <item name="솜브레로" price="19500" kind="장비품 (머리)" />
-	  <item name="스트로 햇" price="23300" kind="장비품 (머리)" />
-	  <item name="캐리비안 깃털장식" price="14500" kind="장비품 (머리)" />
+	  <item name="스트로 햇♂" price="23300" kind="장비품 (머리)" />
+	  <item name="캐리비안 깃털장식♂" price="14500" kind="장비품 (머리)" />
 	  <item name="캐리비안 샌들" price="5600" kind="장비품 (다리)" />
 	  <item name="광맥을 찾는 사람의 다우징로드" price="2500" kind="장비품 (장신구)" />
 	  <item name="나무 파이프" option="*" price="15000" investment="120k" progress="12,000" kind="장비품 (장신구)" />
@@ -8955,7 +8955,7 @@
 	<group name="[도구]">
 	  <item name="염색가루" price="2000" kind="소비품 (꾸미기)" />
 	  <item name="재봉도구" price="10000" kind="소비품 (꾸미기)" />
-	  <item name="부겐빌레아" price="14300" kind="장비품 (머리)" />
+	  <item name="부겐빌레아♀" price="14300" kind="장비품 (머리)" />
 	  <item name="광맥을 찾는 사람의 다우징로드" price="2500" kind="장비품 (장신구)" />
 	  <item name="명탐험가의 수기" price="8000" kind="장비품 (장신구)" />
 	  <item name="은 파이프" option="*" price="20000" investment="180k" progress="18,000" kind="장비품 (장신구)" />
@@ -8987,10 +8987,10 @@
 	<group name="[도구]">
 	  <item name="염색가루" price="2000" kind="소비품 (꾸미기)" />
 	  <item name="재봉도구" price="10000" kind="소비품 (꾸미기)" />
-	  <item name="무스에" price="13300" kind="장비품 (머리)" />
-	  <item name="부겐빌레아" price="14300" kind="장비품 (머리)" />
-	  <item name="스트로 햇" price="23300" kind="장비품 (머리)" />
-	  <item name="캐리비안 깃털장식" price="14500" kind="장비품 (머리)" />
+	  <item name="무스에♀" price="13300" kind="장비품 (머리)" />
+	  <item name="부겐빌레아♀" price="14300" kind="장비품 (머리)" />
+	  <item name="스트로 햇♂" price="23300" kind="장비품 (머리)" />
+	  <item name="캐리비안 깃털장식♂" price="14500" kind="장비품 (머리)" />
 	  <item name="캐리비안 샌들" price="5600" kind="장비품 (다리)" />
 	  <item name="광맥을 찾는 사람의 다우징로드" price="2500" kind="장비품 (장신구)" />
 	  <item name="마노 귀걸이" price="4000000" progress="필요" kind="장비품 (장신구)" />
@@ -10415,7 +10415,7 @@
 	</group>
 	<group name="[도구]">
 	  <item name="만취하게 하는 술" price="300" kind="소비품 (육상 전투)" />
-	  <item name="황토염색복" price="53200" kind="장비품 (몸)" />
+	  <item name="황토염색복♀" price="53200" kind="장비품 (몸)" />
 	</group>
 	<group name="[공방]">
 	  <item name="돛 도료" price="500" kind="소비품 (꾸미기)" />
@@ -10466,7 +10466,7 @@
 	<group name="[도구]">
 	  <item name="낚시밥" price="10" kind="소비품 (스킬)" />
 	  <item name="최루가루봉지" price="150" kind="소비품 (육상 전투)" />
-	  <item name="아프리카 깃털장식" price="26600" kind="장비품 (머리)" />
+	  <item name="아프리카 깃털장식♂" price="26600" kind="장비품 (머리)" />
 	  <item name="산호 귀걸이" option="*" price="4000000" investment="120k" progress="10,000" kind="장비품 (장신구)" />
 	  <item name="산호 머리장식" option="*" price="5000000" investment="120k" progress="12,000" kind="장비품 (장신구)" />
 	  <item name="산호 목걸이" option="*" price="8000000" investment="140k" progress="14,000" kind="장비품 (장신구)" />
@@ -10522,7 +10522,7 @@
 	  <item name="독약" price="250" kind="소비품 (육상 전투)" />
 	  <item name="마취약" price="500" kind="소비품 (육상 전투)" />
 	  <item name="부메랑" price="150" kind="소비품 (육상 전투)" />
-	  <item name="켄트" price="53400" kind="장비품 (몸)" />
+	  <item name="켄트♀" price="53400" kind="장비품 (몸)" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="모험가의 수기" price="2500" kind="장비품 (장신구)" />
 	  <item name="간이 망원경" price="500" kind="장비품 (도구)" />
@@ -10553,7 +10553,7 @@
 	  <item name="독약" price="250" kind="소비품 (육상 전투)" />
 	  <item name="마취약" price="500" kind="소비품 (육상 전투)" />
 	  <item name="부메랑" price="150" kind="소비품 (육상 전투)" />
-	  <item name="줄루족 전사의 의상" price="53200" kind="장비품 (몸)" />
+	  <item name="줄루족 전사의 의상♂" price="53200" kind="장비품 (몸)" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="다이아몬드 귀걸이" price="7000000" kind="장비품 (장신구)" />
 	  <item name="다이아몬드 목걸이" option="*" price="11000000" investment="150k" progress="15,000" kind="장비품 (장신구)" />
@@ -10611,7 +10611,7 @@
 	<group name="[도구]">
 	  <item name="만취하게 하는 술" price="300" kind="소비품 (육상 전투)" />
 	  <item name="나무 창" price="34400" kind="장비품 (창)" />
-	  <item name="황토염색복" price="53200" kind="장비품 (몸)" />
+	  <item name="황토염색복♀" price="53200" kind="장비품 (몸)" />
 	</group>
 	<group name="[공방]">
 	  <item name="돛 도료" price="500" kind="소비품 (꾸미기)" />
@@ -10700,7 +10700,7 @@
 	  <item name="낚시밥" price="10" kind="소비품 (스킬)" />
 	  <item name="특수 염색료8" price="5000" kind="소비품 (꾸미기)" />
 	  <item name="최루가루봉지" price="150" kind="소비품 (육상 전투)" />
-	  <item name="아프리카 깃털장식" price="26600" kind="장비품 (머리)" />
+	  <item name="아프리카 깃털장식♂" price="26600" kind="장비품 (머리)" />
 	</group>
 	<group name="[조선공]">
 	  <item name="조선공" option="~" price="항구 앞" />
@@ -10962,7 +10962,7 @@
 	  <item name="치료약" price="300" kind="소비품 (육상 전투)" />
 	  <item name="투척용 횃불" price="150" kind="소비품 (육상 전투)" />
 	  <item name="페즈" price="19000" kind="장비품 (머리)" />
-	  <item name="마사이 비즈" price="58900" kind="장비품 (몸)" />
+	  <item name="마사이 비즈♀" price="58900" kind="장비품 (몸)" />
 	  <item name="황금 귀걸이" price="4000000" kind="장비품 (장신구)" />
 	  <item name="황금 목걸이" option="*" price="8000000" investment="180k" progress="18,000" kind="장비품 (장신구)" />
 	  <item name="황금 반지" option="*" price="7000000" investment="130k" progress="13,000" kind="장비품 (장신구)" />
@@ -11485,8 +11485,8 @@
 	  <item name="잠비야" price="13400" kind="장비품 (던지는 나이프)" />
 	  <item name="터번형 두건" price="25400" kind="장비품 (머리)" />
 	  <item name="튤리팸" price="33000" kind="장비품 (머리)" />
-	  <item name="간드라" price="67400" kind="장비품 (몸)" />
-	  <item name="다마스크직물 아랍해적셔츠" price="181700" kind="장비품 (몸)" />
+	  <item name="간드라♀" price="67400" kind="장비품 (몸)" />
+	  <item name="다마스크직물 아랍해적셔츠♂" price="181700" kind="장비품 (몸)" />
 	  <item name="의상 염색법" price="50000" progress="12,000" kind="레시피 책 (봉제)" />
 	</group>
 	<group name="[공방]">
@@ -11675,8 +11675,8 @@
 	  <item name="작렬약" price="300" kind="소비품 (육상 전투)" />
 	  <item name="지옥의 횃불" price="300" kind="소비품 (육상 전투)" />
 	  <item name="터번형 두건" price="25400" kind="장비품 (머리)" />
-	  <item name="히잡" price="33200" kind="장비품 (머리)" />
-	  <item name="아라비아 망토" price="96000" kind="장비품 (몸)" />
+	  <item name="히잡♀" price="33200" kind="장비품 (머리)" />
+	  <item name="아라비아 망토♂" price="96000" kind="장비품 (몸)" />
 	  <item name="투르크멘의 팔찌" option="*" price="25000" investment="120k" progress="12,000" kind="장비품 (장신구)" />
 	</group>
 	<group name="[공방]">
@@ -11761,7 +11761,7 @@
 	  <item name="마취약" price="500" kind="소비품 (육상 전투)" />
 	  <item name="지옥의 횃불" price="300" kind="소비품 (육상 전투)" />
 	  <item name="특이한 향" price="3000" kind="소비품 (해상 전투)" />
-	  <item name="미트라프" option="*" price="304600" investment="210k" progress="21,000" kind="장비품 (몸)" />
+	  <item name="미트라프♂" option="*" price="304600" investment="210k" progress="21,000" kind="장비품 (몸)" />
 	  <item name="공작석 귀걸이" price="4000000" progress="10,000" kind="장비품 (장신구)" />
 	  <item name="공작석 목걸이" option="*" price="8000000" investment="180k" progress="18,000" kind="장비품 (장신구)" />
 	  <item name="공작석 반지" option="*" price="7000000" investment="180k" progress="18,000" kind="장비품 (장신구)" />
@@ -11876,8 +11876,8 @@
 	  <item name="작렬약" price="300" kind="소비품 (육상 전투)" />
 	  <item name="지옥의 횃불" price="300" kind="소비품 (육상 전투)" />
 	  <item name="터번형 두건" price="25400" kind="장비품 (머리)" />
-	  <item name="히잡" price="33200" kind="장비품 (머리)" />
-	  <item name="아라비아 망토" price="96000" kind="장비품 (몸)" />
+	  <item name="히잡♀" price="33200" kind="장비품 (머리)" />
+	  <item name="아라비아 망토♂" price="96000" kind="장비품 (몸)" />
 	  <item name="은 귀걸이" price="3000000" progress="필요" kind="장비품 (장신구)" />
 	  <item name="은 목걸이" option="*" price="7000000" investment="180k" progress="18,000" kind="장비품 (장신구)" />
 	  <item name="은 반지" option="*" price="6000000" investment="180k" progress="18,000" kind="장비품 (장신구)" />
@@ -11939,11 +11939,11 @@
 	  <item name="특이한 향" price="3000" kind="소비품 (해상 전투)" />
 	  <item name="지라하복크" option="*" price="60200" investment="300k" progress="30,000" kind="장비품 (던지는 나이프)" />
 	  <item name="바빌로니안 헤드밴드(구입)" price="20000" era="기원전" kind="장비품 (머리)" />
-	  <item name="차도르" price="37300" kind="장비품 (머리)" note="머리" />
+	  <item name="차도르♀" price="37300" kind="장비품 (머리)" note="머리" />
 	  <item name="바빌로니안 드레스(구입)" price="60000" era="기원전" kind="장비품 (몸)" />
 	  <item name="바빌로니안 튜닉(구입)" price="25000" era="기원전" kind="장비품 (몸)" />
-	  <item name="오스만 군복" option="*" price="133700" investment="110k" progress="11,000" kind="장비품 (몸)" />
-	  <item name="차도르" price="84700" kind="장비품 (몸)" />
+	  <item name="오스만 군복♂" option="*" price="133700" investment="110k" progress="11,000" kind="장비품 (몸)" />
+	  <item name="차도르♀" price="84700" kind="장비품 (몸)" />
 	  <item name="바빌로니안 샌들(구입)" price="5000" era="기원전" kind="장비품 (다리)" />
 	  <item name="백단부채" option="*" price="25000" investment="180k" progress="18,000" kind="장비품 (장신구)" />
 	</group>
@@ -11980,9 +11980,9 @@
 	  <item name="지옥의 횃불" price="300" kind="소비품 (육상 전투)" />
 	  <item name="특이한 향" price="3000" kind="소비품 (해상 전투)" />
 	  <item name="페슈카드" price="28000" kind="장비품 (던지는 나이프)" />
-	  <item name="히잡" price="33200" kind="장비품 (머리)" />
-	  <item name="차도르" price="84700" kind="장비품 (몸)" />
-	  <item name="페르시안 드레스" option="*" price="138600" investment="240k" progress="24,000" kind="장비품 (몸)" />
+	  <item name="히잡♀" price="33200" kind="장비품 (머리)" />
+	  <item name="차도르♀" price="84700" kind="장비품 (몸)" />
+	  <item name="페르시안 드레스♀" option="*" price="138600" investment="240k" progress="24,000" kind="장비품 (몸)" />
 	  <item name="터키석 귀걸이" price="4000000" progress="10,000" kind="장비품 (장신구)" />
 	  <item name="터키석 목걸이" option="*" price="8000000" investment="180k" progress="18,000" kind="장비품 (장신구)" />
 	  <item name="터키석 반지" option="*" price="7000000" investment="180k" progress="18,000" kind="장비품 (장신구)" />
@@ -12111,7 +12111,7 @@
 	  <item name="지옥의 횃불" price="300" kind="소비품 (육상 전투)" />
 	  <item name="나루나리" option="*" price="42000" investment="200k" progress="20,000" kind="장비품 (총)" />
 	  <item name="토라돌" option="*" price="58000" investment="" progress="필요" kind="장비품 (총)" />
-	  <item name="도티" price="95600" kind="장비품 (몸)" />
+	  <item name="도티♂" price="95600" kind="장비품 (몸)" />
 	  <item name="사파이어 귀걸이" price="4000000" kind="장비품 (장신구)" />
 	  <item name="사파이어 목걸이" option="*" price="8000000" investment="180k" progress="18,000" kind="장비품 (장신구)" />
 	  <item name="사파이어 반지" option="*" price="7000000" investment="180k" progress="18,000" kind="장비품 (장신구)" />
@@ -12353,7 +12353,7 @@
 	  <item name="비석의 독" price="400" kind="소비품 (육상 전투)" />
 	  <item name="지옥의 횃불" price="300" kind="소비품 (육상 전투)" />
 	  <item name="나루나리" option="*" price="42000" investment="200k" progress="20,000" kind="장비품 (총)" />
-	  <item name="마하라자터번" price="142700" kind="장비품 (머리)" />
+	  <item name="마하라자터번♂" price="142700" kind="장비품 (머리)" />
 	  <item name="루비 귀걸이" price="4000000" kind="장비품 (장신구)" />
 	  <item name="루비 목걸이" option="*" price="8000000" investment="180k" progress="18,000" kind="장비품 (장신구)" />
 	  <item name="루비 반지" option="*" price="7000000" investment="180k" progress="18,000" kind="장비품 (장신구)" />
@@ -12585,10 +12585,10 @@
 	  <item name="쵸라" option="*" price="21000" investment="120k" progress="12,000" kind="장비품 (던지는 나이프)" />
 	  <item name="카트라스" price="24200" kind="장비품 (검)" />
 	  <item name="나루나리" option="*" price="42000" investment="200k" progress="20,000" kind="장비품 (총)" />
-	  <item name="사리후드" price="28600" kind="장비품 (머리)" />
+	  <item name="사리후드♀" price="28600" kind="장비품 (머리)" />
 	  <item name="힌두 모자" price="76000" kind="장비품 (머리)" />
-	  <item name="사르와르" option="*" price="45600" investment="240k" progress="24,000" kind="장비품 (몸)" />
-	  <item name="파자마" option="*" price="284200" investment="240k" progress="24,000" kind="장비품 (몸)" />
+	  <item name="사르와르♀" option="*" price="45600" investment="240k" progress="24,000" kind="장비품 (몸)" />
+	  <item name="파자마♂" option="*" price="284200" investment="240k" progress="24,000" kind="장비품 (몸)" />
 	  <item name="인도민족의상의 봉제법" price="100000" kind="레시피 책 (봉제)" />
 	</group>
 	<group name="[인물]">
@@ -14427,7 +14427,7 @@
 	  <item name="일본식 관모(구입·생산)" price="102000" kind="장비품 (머리)" />
 	  <item name="일본식 비녀(구입)" price="102000" kind="장비품 (머리)" />
 	  <item name="소맷부리가 좁은 일본 의복(구입)" price="154000" kind="장비품 (몸)" />
-	  <item name="고초리 (구입)" price="48000" kind="장비품 (다리)" />
+	  <item name="고초리(구입)" price="48000" kind="장비품 (다리)" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="동아시아 소품(봉제편)" price="800000" kind="레시피 책 (봉제)" />
 	  <item name="초리(구입)" price="56000" kind="장비품 (다리)" />
@@ -14499,7 +14499,7 @@
 	  <item name="일본식 비녀(구입)" price="102000" kind="장비품 (머리)" />
 	  <item name="가문 문장을 수놓은 일본 옷(구입)" price="404000" kind="장비품 (몸)" />
 	  <item name="소맷부리가 좁은 일본 의복(구입)" price="154000" kind="장비품 (몸)" />
-	  <item name="고초리 (구입)" price="48000" kind="장비품 (다리)" />
+	  <item name="고초리(구입)" price="48000" kind="장비품 (다리)" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="동아시아 소품(공예편)" price="800000" kind="레시피 책 (공예)" />
 	  <item name="소맷부리가 좁은 일본 의복(구입)♀" price="154000" kind="장비품 (몸)" src="joy" at="2026-12-25" />
@@ -14558,7 +14558,7 @@
 	  <item name="일본식 관모(구입·생산)" price="102000" kind="장비품 (머리)" />
 	  <item name="일본식 비녀(구입)" price="102000" kind="장비품 (머리)" />
 	  <item name="소맷부리가 좁은 일본 의복(구입)" price="154000" kind="장비품 (몸)" />
-	  <item name="고초리 (구입)" price="48000" kind="장비품 (다리)" />
+	  <item name="고초리(구입)" price="48000" kind="장비품 (다리)" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="조미료 대전(비경편)" price="700000" kind="레시피 책 (공예)" />
 	  <item name="일본 명물 요리" price="350000" kind="레시피 책 (조리)" />
@@ -14644,10 +14644,10 @@
 	  <item name="강력 끈끈이 기름" price="200" kind="소비품 (육상 전투)" />
 	  <item name="비밀 치료약" price="600" kind="소비품 (육상 전투)" />
 	  <item name="투척용 횃불" price="150" kind="소비품 (육상 전투)" />
-	  <item name="사모(구입)" price="102000" kind="장비품 (머리)" />
+	  <item name="사모(구입)♂" price="102000" kind="장비품 (머리)" />
 	  <item name="아얌" price="102000" kind="장비품 (머리)" note="구입" />
 	  <item name="바지 저고리(구입)" price="154000" kind="장비품 (몸)" />
-	  <item name="갖신 (구입)" price="56000" kind="장비품 (다리)" />
+	  <item name="갖신(구입)" price="56000" kind="장비품 (다리)" />
 	  <item name="목화(구입·생산)" price="56000" kind="장비품 (다리)" />
 	  <item name="짚신" price="48000" kind="장비품 (다리)" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
@@ -14698,11 +14698,11 @@
 	  <item name="강력 끈끈이 기름" price="200" kind="소비품 (육상 전투)" />
 	  <item name="비밀 치료약" price="600" kind="소비품 (육상 전투)" />
 	  <item name="투척용 횃불" price="150" kind="소비품 (육상 전투)" />
-	  <item name="사모(구입)" price="102000" kind="장비품 (머리)" />
+	  <item name="사모(구입)♂" price="102000" kind="장비품 (머리)" />
 	  <item name="아얌" price="102000" kind="장비품 (머리)" note="구입" />
 	  <item name="전립" price="82000" kind="장비품 (머리)" note="구입" />
 	  <item name="바지 저고리(구입)" price="154000" kind="장비품 (몸)" />
-	  <item name="갖신 (구입)" price="56000" kind="장비품 (다리)" />
+	  <item name="갖신(구입)" price="56000" kind="장비품 (다리)" />
 	  <item name="목화(구입·생산)" price="56000" kind="장비품 (다리)" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="동아시아 소품(공예편)" price="800000" kind="레시피 책 (공예)" />
@@ -14770,12 +14770,12 @@
 	  <item name="치료약 꾸러미" price="900" kind="소비품 (육상 전투)" />
 	  <item name="투척용 횃불" price="150" kind="소비품 (육상 전투)" />
 	  <item name="장도" price="700000" kind="장비품 (던지는 나이프)" />
-	  <item name="사모(구입)" price="102000" kind="장비품 (머리)" />
+	  <item name="사모(구입)♂" price="102000" kind="장비품 (머리)" />
 	  <item name="아얌" price="102000" kind="장비품 (머리)" note="구입" />
-	  <item name="구군복" price="404000" kind="장비품 (몸)" note="구입" />
+	  <item name="구군복(구입)♂" price="404000" kind="장비품 (몸)" note="구입" />
 	  <item name="바지 저고리(구입)" price="154000" kind="장비품 (몸)" />
-	  <item name="치마 저고리(구입)" price="404000" kind="장비품 (몸)" />
-	  <item name="갖신 (구입)" price="56000" kind="장비품 (다리)" />
+	  <item name="치마 저고리(구입)♀" price="404000" kind="장비품 (몸)" />
+	  <item name="갖신(구입)" price="56000" kind="장비품 (다리)" />
 	  <item name="목화(구입·생산)" price="56000" kind="장비품 (다리)" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="조미료 대전(비경편)" price="700000" kind="레시피 책 (공예)" />
@@ -14866,10 +14866,10 @@
 	  <item name="비밀 치료약" price="600" kind="소비품 (육상 전투)" />
 	  <item name="투척용 횃불" price="150" kind="소비품 (육상 전투)" />
 	  <item name="두건(구입)" price="82000" kind="장비품 (머리)" />
-	  <item name="사방평정건" price="102000" kind="장비품 (머리)" note="구입" />
+	  <item name="사방평정건(구입)♂" price="102000" kind="장비품 (머리)" note="구입" />
 	  <item name="호복" price="154000" kind="장비품 (몸)" note="구입" />
 	  <item name="신" price="56000" kind="장비품 (다리)" note="구입" />
-	  <item name="신발" price="48000" kind="장비품 (다리)" note="구입" />
+	  <item name="신발(구입)" price="48000" kind="장비품 (다리)" note="구입" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="동아시아 소품(봉제편)" price="800000" kind="레시피 책 (봉제)" />
 	</group>
@@ -14917,12 +14917,12 @@
 	  <item name="투척용 횃불" price="150" kind="소비품 (육상 전투)" />
 	  <item name="언월도" price="700000" kind="장비품 (창)" />
 	  <item name="두건(구입)" price="82000" kind="장비품 (머리)" />
-	  <item name="사방평정건" price="102000" kind="장비품 (머리)" note="구입" />
-	  <item name="소수배자(구입)" price="404000" kind="장비품 (몸)" />
-	  <item name="한족 관복(구입)" price="404000" kind="장비품 (몸)" />
+	  <item name="사방평정건(구입)♂" price="102000" kind="장비품 (머리)" note="구입" />
+	  <item name="소수배자(구입)♀" price="404000" kind="장비품 (몸)" />
+	  <item name="한족 관복(구입)♂" price="404000" kind="장비품 (몸)" />
 	  <item name="호복" price="154000" kind="장비품 (몸)" note="구입" />
 	  <item name="신" price="56000" kind="장비품 (다리)" note="구입" />
-	  <item name="신발" price="48000" kind="장비품 (다리)" note="구입" />
+	  <item name="신발(구입)" price="48000" kind="장비품 (다리)" note="구입" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="조미료 대전(비경편)" price="700000" kind="레시피 책 (공예)" />
 	  <item name="화남 명물 요리" price="350000" kind="레시피 책 (조리)" />
@@ -15007,12 +15007,12 @@
 	  <item name="비밀 치료약" price="600" kind="소비품 (육상 전투)" />
 	  <item name="투척용 횃불" price="150" kind="소비품 (육상 전투)" />
 	  <item name="두건(구입)" price="82000" kind="장비품 (머리)" />
-	  <item name="매화잠" price="102000" kind="장비품 (머리)" note="구입" />
-	  <item name="사방평정건" price="102000" kind="장비품 (머리)" note="구입" />
-	  <item name="한족 관복(구입)" price="404000" kind="장비품 (몸)" />
+	  <item name="매화잠(구입)♀" price="102000" kind="장비품 (머리)" note="구입" />
+	  <item name="사방평정건(구입)♂" price="102000" kind="장비품 (머리)" note="구입" />
+	  <item name="한족 관복(구입)♂" price="404000" kind="장비품 (몸)" />
 	  <item name="호복" price="154000" kind="장비품 (몸)" note="구입" />
 	  <item name="신" price="56000" kind="장비품 (다리)" note="구입" />
-	  <item name="신발" price="48000" kind="장비품 (다리)" note="구입" />
+	  <item name="신발(구입)" price="48000" kind="장비품 (다리)" note="구입" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="동아시아 소품(공예편)" price="800000" kind="레시피 책 (공예)" />
 	</group>
@@ -15073,10 +15073,10 @@
 	  <item name="비밀 치료약" price="600" kind="소비품 (육상 전투)" />
 	  <item name="투척용 횃불" price="150" kind="소비품 (육상 전투)" />
 	  <item name="두건(구입)" price="82000" kind="장비품 (머리)" />
-	  <item name="사방평정건" price="102000" kind="장비품 (머리)" note="구입" />
+	  <item name="사방평정건(구입)♂" price="102000" kind="장비품 (머리)" note="구입" />
 	  <item name="호복" price="154000" kind="장비품 (몸)" note="구입" />
 	  <item name="신" price="56000" kind="장비품 (다리)" note="구입" />
-	  <item name="신발" price="48000" kind="장비품 (다리)" note="구입" />
+	  <item name="신발(구입)" price="48000" kind="장비품 (다리)" note="구입" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="동아시아 소품(봉제편)" price="800000" kind="레시피 책 (봉제)" />
 	</group>
@@ -15121,10 +15121,10 @@
 	  <item name="비밀 치료약" price="600" kind="소비품 (육상 전투)" />
 	  <item name="투척용 횃불" price="150" kind="소비품 (육상 전투)" />
 	  <item name="두건(구입)" price="82000" kind="장비품 (머리)" />
-	  <item name="사방평정건" price="102000" kind="장비품 (머리)" note="구입" />
+	  <item name="사방평정건(구입)♂" price="102000" kind="장비품 (머리)" note="구입" />
 	  <item name="호복" price="154000" kind="장비품 (몸)" note="구입" />
 	  <item name="신" price="56000" kind="장비품 (다리)" note="구입" />
-	  <item name="신발" price="48000" kind="장비품 (다리)" note="구입" />
+	  <item name="신발(구입)" price="48000" kind="장비품 (다리)" note="구입" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="동아시아 소품(봉제편)" price="800000" kind="레시피 책 (봉제)" />
 	</group>
@@ -15183,10 +15183,10 @@
 	  <item name="비밀 치료약" price="600" kind="소비품 (육상 전투)" />
 	  <item name="투척용 횃불" price="150" kind="소비품 (육상 전투)" />
 	  <item name="보요" price="102000" kind="장비품 (머리)" note="구입" />
-	  <item name="통천관" price="102000" kind="장비품 (머리)" note="구입" />
-	  <item name="욕군" price="154000" kind="장비품 (몸)" note="구입" />
+	  <item name="통천관(구입)♂" price="102000" kind="장비품 (머리)" note="구입" />
+	  <item name="욕군(구입)" price="154000" kind="장비품 (몸)" note="구입" />
 	  <item name="신" price="56000" kind="장비품 (다리)" note="구입" />
-	  <item name="신발" price="48000" kind="장비품 (다리)" note="구입" />
+	  <item name="신발(구입)" price="48000" kind="장비품 (다리)" note="구입" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="동아시아 소품(공예편)" price="800000" kind="레시피 책 (공예)" />
 	  <item name="동아시아 소품(봉제편)" price="800000" kind="레시피 책 (봉제)" />
@@ -15237,12 +15237,12 @@
 	  <item name="투척용 횃불" price="150" kind="소비품 (육상 전투)" />
 	  <item name="극" price="700000" kind="장비품 (창)" />
 	  <item name="보요" price="102000" kind="장비품 (머리)" note="구입" />
-	  <item name="통천관" price="102000" kind="장비품 (머리)" note="구입" />
-	  <item name="욕군" price="154000" kind="장비품 (몸)" note="구입" />
+	  <item name="통천관(구입)♂" price="102000" kind="장비품 (머리)" note="구입" />
+	  <item name="욕군(구입)" price="154000" kind="장비품 (몸)" note="구입" />
 	  <item name="직거심의" price="404000" kind="장비품 (몸)" note="구입" />
 	  <item name="착수삼유(구입)" price="404000" kind="장비품 (몸)" />
 	  <item name="신" price="56000" kind="장비품 (다리)" note="구입" />
-	  <item name="신발" price="48000" kind="장비품 (다리)" note="구입" />
+	  <item name="신발(구입)" price="48000" kind="장비품 (다리)" note="구입" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="조미료 대전(비경편)" price="700000" kind="레시피 책 (공예)" />
 	  <item name="대만 명물 요리" price="350000" kind="레시피 책 (조리)" />
@@ -15399,7 +15399,7 @@
 	  <item name="프류트" price="410000" kind="선박 (모험용)" />
 	  <item name="핀네스" price="950000" kind="선박 (모험용)" />
 	  <item name="2 마스트 코그" price="96000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 프류트" price="420000" kind="선박 (교역용)" />
@@ -15587,7 +15587,7 @@
 	  <item name="탐험용 대형 카락" price="3360000" kind="선박 (모험용)" />
 	  <item name="푸카" price="220000" kind="선박 (모험용)" />
 	  <item name="상업용 갤리온" price="4600000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
 	  <item name="상업용 캐러벨" price="290000" kind="선박 (교역용)" />
@@ -15740,8 +15740,8 @@
 	  <item name="개량 갤런트 스테이 세일" price="8000" kind="보조돛 (복합돛)" npc="금괴 감정인" />
 	  <item name="대 스퀘어세일" price="8000" kind="선박 재료 (돛)" npc="금괴 감정인" />
 	  <item name="구입 발주서(카테고리 4)" price="500" kind="소비품 (교역)" npc="금괴 감정인" />
-	  <item name="공작의 깃털세공 (최고급)" price="14000" kind="소비품 (생산)" npc="금괴 감정인" />
-	  <item name="중장선미루" price="45000" kind="특수장비" npc="금괴 감정인" src="joy" at="2026-12-25" />
+	  <item name="공작의 깃털세공(최고급)" price="14000" kind="소비품 (생산)" npc="금괴 감정인" />
+	  <item name="중장 선미루" price="45000" kind="특수장비" npc="금괴 감정인" src="joy" at="2026-12-25" />
 	  <item name="특수 강화 강철판" price="15000" kind="추가장갑" npc="금괴 감정인" />
 	  <item name="카우보이 부츠(금괴교환)" price="12000" kind="장비품 (다리)" npc="금괴 감정인" />
 	  <item name="두통약" price="20000" kind="소비품 (항해)" npc="금괴 감정인" />
@@ -16173,7 +16173,7 @@
 	  <item name="돌" price="-1" />
 	  <item name="모래" price="-1" />
 	  <item name="식물성 기름" price="-1" />
-	  <item name="흰색광석" price="-1" />
+	  <item name="흰색 광석" price="-1" />
 	  <item name="로즈힙" price="-1" />
 	  <item name="커민" price="-1" />
 	  <item name="돌" price="-2" />
@@ -16198,7 +16198,7 @@
 	  <item name="모래" price="-1" />
 	  <item name="식물성 기름" price="-1" />
 	  <item name="노란색 광석" price="-1" />
-	  <item name="흰색광석" price="-1" />
+	  <item name="흰색 광석" price="-1" />
 	  <item name="모래" price="-2" />
 	  <item name="버섯" price="-2" />
 	  <item name="나무 열매" price="-2" />
@@ -16423,7 +16423,7 @@
 	  <item name="검은색 진흙" price="-1" />
 	  <item name="통나무" price="-1" />
 	  <item name="검은색 광석" price="-1" />
-	  <item name="흰색광석" price="-1" />
+	  <item name="흰색 광석" price="-1" />
 	  <item name="석재" price="-1" />
 	  <item name="돌" price="-2" />
 	  <item name="풀" price="-2" />
@@ -16437,7 +16437,7 @@
 	  <item name="통나무" price="-1" />
 	  <item name="검은색 진흙" price="-1" />
 	  <item name="검은색 광석" price="-1" />
-	  <item name="흰색광석" price="-1" />
+	  <item name="흰색 광석" price="-1" />
 	  <item name="석재" price="-1" />
 	  <item name="거대한 바위" price="-1" />
 	  <item name="꿀" price="-1" />
@@ -16823,7 +16823,7 @@
 	  <item name="푸른색 광석" price="-1" />
 	  <item name="붉은색 광석" price="-1" />
 	  <item name="노란색 광석" price="-1" />
-	  <item name="흰색광석" price="-1" />
+	  <item name="흰색 광석" price="-1" />
 	  <item name="녹색 광석" price="-1" />
 	  <item name="풀" price="-2" />
 	  <item name="순무" price="-2" />
@@ -16983,7 +16983,7 @@
 	<group name="[교역]">
 	  <item name="모래" price="-1" />
 	  <item name="통나무" price="-1" />
-	  <item name="흰색광석" price="-1" />
+	  <item name="흰색 광석" price="-1" />
 	  <item name="철광석" price="-1" />
 	  <item name="동광석" price="-1" />
 	  <item name="모래" price="-2" />
@@ -17376,7 +17376,7 @@
 	  <item name="돌" price="-1" />
 	  <item name="모래" price="-1" />
 	  <item name="검은색 진흙" price="-1" />
-	  <item name="흰색광석" price="-1" />
+	  <item name="흰색 광석" price="-1" />
 	  <item name="푸른색 광석" price="-1" />
 	  <item name="돌" price="-2" />
 	  <item name="모래" price="-2" />
@@ -17404,7 +17404,7 @@
 	  <item name="빨간 꽃" price="-1" />
 	  <item name="검은색 진흙" price="-1" />
 	  <item name="검은색 광석" price="-1" />
-	  <item name="흰색광석" price="-1" />
+	  <item name="흰색 광석" price="-1" />
 	  <item name="석재" price="-1" />
 	  <item name="돌" price="-2" />
 	  <item name="모래" price="-2" />
@@ -17438,7 +17438,7 @@
 	  <item name="식물성 기름" price="-1" />
 	  <item name="통나무" price="-1" />
 	  <item name="검은색 광석" price="-1" />
-	  <item name="흰색광석" price="-1" />
+	  <item name="흰색 광석" price="-1" />
 	  <item name="석재" price="-1" />
 	  <item name="돌" price="-2" />
 	  <item name="풀" price="-2" />
@@ -17455,7 +17455,7 @@
 	  <item name="무녀의 치차" price="30000" kind="소비품 (해상 전투)" />
 	  <item name="나무 창" price="34400" kind="장비품 (창)" />
 	  <item name="사냥꾼의 창" price="38700" kind="장비품 (창)" />
-	  <item name="잉카 의복 (빨간색)" price="200000" kind="장비품 (몸)" />
+	  <item name="잉카 의복(빨간색)♀" price="200000" kind="장비품 (몸)" />
 	  <item name="잉카 튜닉(쿠스코구입)" price="200000" kind="장비품 (몸)" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	</group>
@@ -17492,8 +17492,8 @@
 	  <item name="무녀의 치차" price="30000" kind="소비품 (해상 전투)" />
 	  <item name="나무 창" price="34400" kind="장비품 (창)" />
 	  <item name="사냥꾼의 창" price="38700" kind="장비품 (창)" />
-	  <item name="금세공 머리 장식" price="300000" kind="장비품 (머리)" />
-	  <item name="잉카 커치프" price="200000" kind="장비품 (머리)" />
+	  <item name="금세공 머리 장식♂" price="300000" kind="장비품 (머리)" />
+	  <item name="잉카 커치프♀" price="200000" kind="장비품 (머리)" />
 	  <item name="잉카의 민족 모자" price="200000" kind="장비품 (머리)" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	</group>
@@ -18703,7 +18703,7 @@
 	  <item name="돌" price="-1" />
 	  <item name="통나무" price="-1" />
 	  <item name="크랜베리" price="-1" />
-	  <item name="흰색광석" price="-1" />
+	  <item name="흰색 광석" price="-1" />
 			<item name="거대한 바위" price="-1" />
 	
 	</group>
@@ -18717,7 +18717,7 @@
 	  <item name="풀" price="-1" />
 	  <item name="통나무" price="-1" />
 	  <item name="노란색 광석" price="-1" />
-	  <item name="흰색광석" price="-1" />
+	  <item name="흰색 광석" price="-1" />
 			<item name="거대한 바위" price="-1" />
 	
 	</group>
@@ -18907,11 +18907,11 @@
 	  <item name="에스토크" price="19000" kind="장비품 (검)" />
 	  <item name="깃털달린 스페니시토크" price="20000" kind="장비품 (머리)" />
 	  <item name="스페니시토크" price="12400" kind="장비품 (머리)" />
-	  <item name="웽플" price="6600" kind="장비품 (머리)" />
-	  <item name="커치프" price="2300" kind="장비품 (머리)" />
+	  <item name="웽플♀" price="6600" kind="장비품 (머리)" />
+	  <item name="커치프♀" price="2300" kind="장비품 (머리)" />
 	  <item name="벨벳제 튜닉" price="6700" kind="장비품 (몸)" />
 	  <item name="카발리에 재킷" price="26400" kind="장비품 (몸)" />
-	  <item name="페티코트" price="3800" kind="장비품 (몸)" />
+	  <item name="페티코트♀" price="3800" kind="장비품 (몸)" />
 	  <item name="항해자의 모피코트" price="40700" kind="장비품 (몸)" />
 	  <item name="쁠렌느" price="14700" kind="장비품 (다리)" />
 	  <item name="외눈안경" price="500" kind="장비품 (장신구)" />
@@ -18940,7 +18940,7 @@
 	  <item name="깃털달린 브르통" price="8400" kind="장비품 (머리)" />
 	  <item name="브르통" price="3800" kind="장비품 (머리)" />
 	  <item name="저킨" price="12500" kind="장비품 (몸)" />
-	  <item name="페티코트" price="3800" kind="장비품 (몸)" />
+	  <item name="페티코트♀" price="3800" kind="장비품 (몸)" />
 	  <item name="펠트제 튜닉" price="3800" kind="장비품 (몸)" />
 	  <item name="리본슈즈" price="10000" kind="장비품 (다리)" />
 	  <item name="버클부츠" price="100" kind="장비품 (다리)" />
@@ -18961,7 +18961,7 @@
 	  <item name="쉬르꼬" price="30000" kind="장비품 (몸)" />
 	  <item name="질레트" price="27500" kind="장비품 (몸)" />
 	  <item name="튜닉" price="100" kind="장비품 (몸)" />
-	  <item name="페티코트" price="3800" kind="장비품 (몸)" />
+	  <item name="페티코트♀" price="3800" kind="장비품 (몸)" />
 	  <item name="버클부츠" price="100" kind="장비품 (다리)" />
 	  <item name="다우징 로드" price="500" kind="장비품 (장신구)" />
 	  <item name="여행자의 수기" price="500" kind="장비품 (장신구)" />
@@ -18991,7 +18991,7 @@
 	  <item name="청교도모자" price="26000" kind="장비품 (머리)" />
 	  <item name="버커니어 조끼" price="11800" kind="장비품 (몸)" />
 	  <item name="쉬르꼬" price="30000" kind="장비품 (몸)" />
-	  <item name="페티코트" price="3800" kind="장비품 (몸)" />
+	  <item name="페티코트♀" price="3800" kind="장비품 (몸)" />
 	  <item name="레이스업 부츠" price="17400" kind="장비품 (다리)" />
 	  <item name="다우징 로드" price="500" kind="장비품 (장신구)" />
 	  <item name="조사용 외눈안경" price="2500" kind="장비품 (장신구)" />
@@ -19015,7 +19015,7 @@
 	  <item name="사제 지팡이" price="10900" kind="장비품 (곤봉 지팡이)" />
 	  <item name="화승격발식 사격총" price="3000" era="15세기 2기" kind="장비품 (총)" />
 	  <item name="쉬르꼬" price="30000" kind="장비품 (몸)" />
-	  <item name="에이프런 드레스" price="5100" kind="장비품 (몸)" />
+	  <item name="에이프런 드레스♀" price="5100" kind="장비품 (몸)" />
 	  <item name="펠트제 튜닉" price="3800" kind="장비품 (몸)" />
 	  <item name="리본슈즈" price="10000" kind="장비품 (다리)" />
 	  <item name="다우징 로드" price="500" kind="장비품 (장신구)" />
@@ -19050,14 +19050,14 @@
 	  <item name="고급가구" option="*" price="2150" investment="400k" progress="37,000" kind="교역품 (공예품)" src="joy" at="2026-12-25" />
 	</group>
 	<group name="[도구]">
-	  <item name="에이프런 드레스" price="5100" kind="장비품 (몸)" />
+	  <item name="에이프런 드레스♀" price="5100" kind="장비품 (몸)" />
 	  <item name="스냅록식 사격총" price="8000" kind="장비품 (총)" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="독약" price="250" kind="소비품 (육상 전투)" />
 	  <item name="해독제" price="100" kind="소비품 (육상 전투)" />
 	  <item name="창만들기 응용" price="50000" kind="레시피 책 (주조)" />
-	  <item name="스웨덴 민족 의상(구입·♂)" price="76000" era="17세기 : 1, 2, 3, 4 / 18세기 : 1" kind="장비품 (몸)" src="joy" at="2026-12-25" />
-	  <item name="스웨덴 민족 의상(구입·♀)" price="76000" era="17세기 : 1, 2, 3, 4 / 18세기 : 1" kind="장비품 (몸)" src="joy" at="2026-12-25" />
+	  <item name="스웨덴 민족 의상(구입)♂" price="76000" era="17세기 : 1, 2, 3, 4 / 18세기 : 1" kind="장비품 (몸)" src="joy" at="2026-12-25" />
+	  <item name="스웨덴 민족 의상(구입)♀" price="76000" era="17세기 : 1, 2, 3, 4 / 18세기 : 1" kind="장비품 (몸)" src="joy" at="2026-12-25" />
 	  <item name="나막신(구입)" price="18600" era="17세기 : 1, 2, 3, 4 / 18세기 : 1" kind="장비품 (다리)" />
 	  <item name="고대의 명요리" option="*" price="100000" investment="8500k" progress="80,000" kind="레시피 책 (조리)" />
 	</group>
@@ -19084,7 +19084,7 @@
 	  <item name="전투용 카락" price="720000" progress="15,000" kind="선박 (전투용)" />
 	  <item name="상업용 카락" price="728000" progress="15,000" kind="선박 (교역용)" />
 	  <item name="대형 카락" price="1800000" progress="15,000" kind="선박 (모험용)" />
-	  <item name="상업용 대형카락" price="1840000" progress="15,000" kind="선박 (교역용)" src="joy" at="2026-12-25" />
+	  <item name="상업용 대형 카락" price="1840000" progress="15,000" kind="선박 (교역용)" src="joy" at="2026-12-25" />
 	  <item name="전투용 프류트" price="400000" progress="20,000" kind="선박 (전투용)" />
 	  <item name="상업용 프류트" price="420000" progress="20,000" kind="선박 (교역용)" />
 	  <item name="프류트" price="410000" progress="20,000" kind="선박 (모험용)" />
@@ -19182,7 +19182,7 @@
 	  <item name="상아" option="*" price="1690" investment="240k" progress="24,000" kind="교역품 (보석)" />
 	</group>
 	<group name="[도구]">
-	  <item name="켄트" price="53400" kind="장비품 (몸)" />
+	  <item name="켄트♀" price="53400" kind="장비품 (몸)" />
 	  <item name="다이아몬드 브로치" option="*" price="9000000" investment="120k" progress="12,000" kind="장비품 (장신구)" />
 	  <item name="다이아몬드 반지" option="*" price="10000000" investment="180k" progress="18,000" kind="장비품 (장신구)" />
 	  <item name="다이아몬드 귀걸이" price="7000000" kind="장비품 (장신구)" />
@@ -19428,7 +19428,7 @@
 	  <item name="작렬약" price="300" kind="소비품 (육상 전투)" />
 	  <item name="강력 끈끈이 기름" price="200" kind="소비품 (육상 전투)" />
 	  <item name="마취약" price="500" kind="소비품 (육상 전투)" />
-	  <item name="다마스크직물 아랍해적셔츠" price="181700" kind="장비품 (몸)" />
+	  <item name="다마스크직물 아랍해적셔츠♂" price="181700" kind="장비품 (몸)" />
 	</group>
 	<group name="[배]">
 	  <item name="바사" price="2000" kind="선박 (모험용)" />
@@ -19484,7 +19484,7 @@
 	  <item name="강력 끈끈이 기름" price="200" kind="소비품 (육상 전투)" />
 	  <item name="마취약" price="500" kind="소비품 (육상 전투)" />
 	  <item name="특이한 향" price="3000" kind="소비품 (해상 전투)" />
-	  <item name="페르시안 드레스" price="138600" kind="장비품 (몸)" />
+	  <item name="페르시안 드레스♀" price="138600" kind="장비품 (몸)" />
 	</group>
 	<group name="[할 일]">
 	  <item name="투자 500,000" option="~" price="행운권(NO.13)" kind="투자" />
@@ -19505,8 +19505,8 @@
 	  <item name="황동 세공" option="*" price="1435" investment="320k" progress="32,000" kind="교역품 (공예품)" />
 	</group>
 	<group name="[도구]">
-	  <item name="쿠르타" price="83500" kind="장비품 (몸)" />
-	  <item name="살리" price="106100" kind="장비품 (몸)" />
+	  <item name="쿠르타♂" price="83500" kind="장비품 (몸)" />
+	  <item name="살리♀" price="106100" kind="장비품 (몸)" />
 	  <item name="에메랄드 귀걸이" price="4000000" kind="장비품 (장신구)" />
 	  <item name="강력 끈끈이 기름" price="200" kind="소비품 (육상 전투)" />
 	  <item name="비석의 독" price="400" kind="소비품 (육상 전투)" />
@@ -19634,8 +19634,8 @@
 	  <item name="붉은색 광석" option="*" price="-1" investment="8500k" progress="필요" kind="교역품 (광석)" src="joy" at="2026-12-25" />
 	</group>
 	<group name="[도구]">
-	  <item name="파자마" price="284200" kind="장비품 (몸)" />
-	  <item name="사르와르" price="45600" kind="장비품 (몸)" />
+	  <item name="파자마♂" price="284200" kind="장비품 (몸)" />
+	  <item name="사르와르♀" price="45600" kind="장비품 (몸)" />
 	  <item name="나루나리" option="*" price="42000" investment="240k" kind="장비품 (총)" />
 	  <item name="강력 끈끈이 기름" price="200" kind="소비품 (육상 전투)" />
 	  <item name="비석의 독" price="400" kind="소비품 (육상 전투)" />
@@ -19780,7 +19780,7 @@
 	  <item name="수송용 갤리온" price="840000" kind="선박 (교역용)" />
 	  <item name="프리깃" price="1080000" kind="선박 (전투용)" />
 	  <item name="대형 카락" price="1800000" kind="선박 (모험용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="탐험용 대형 카락" price="3360000" kind="선박 (모험용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="갤리온" price="4500000" kind="선박 (모험용)" src="joy" at="2026-12-25" />
@@ -19873,7 +19873,7 @@
 	  <item name="탐험용 나오" price="1704000" kind="선박 (모험용)" />
 	  <item name="강습용 중 캐러벨" price="1872000" kind="선박 (전투용)" />
 	  <item name="대형 카락" price="1800000" kind="선박 (모험용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="탐험용 대형 카락" price="3360000" kind="선박 (모험용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="중 카락" price="3000000" kind="선박 (전투용)" />
@@ -20044,7 +20044,7 @@
 	  <item name="수송용 갤리온" price="840000" kind="선박 (교역용)" />
 	  <item name="프리깃" price="1080000" kind="선박 (전투용)" />
 	  <item name="대형 카락" price="1800000" kind="선박 (모험용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="탐험용 대형 카락" price="3360000" kind="선박 (모험용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="중 카락" price="3000000" kind="선박 (전투용)" />
@@ -20514,7 +20514,7 @@
 	  <item name="핀네스" price="950000" kind="선박 (모험용)" />
 	  <item name="2 마스트 코그" price="96000" kind="선박 (교역용)" />
 	  <item name="상업용 갤리온" price="4600000" kind="선박 (교역용)" />
-	  <item name="상업용 대형카락" price="1840000" kind="선박 (교역용)" />
+	  <item name="상업용 대형 카락" price="1840000" kind="선박 (교역용)" />
 	  <item name="상업용 무장 카락" price="4000000" kind="선박 (교역용)" />
 	  <item name="상업용 바사" price="5200" kind="선박 (교역용)" />
 	  <item name="상업용 카락" price="728000" kind="선박 (교역용)" />
@@ -20876,8 +20876,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21016,8 +21016,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21156,8 +21156,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21296,8 +21296,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21436,8 +21436,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21576,8 +21576,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21716,8 +21716,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21856,8 +21856,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21996,8 +21996,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22136,8 +22136,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22276,8 +22276,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22416,8 +22416,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22556,8 +22556,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22696,8 +22696,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22836,8 +22836,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22976,8 +22976,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -23116,8 +23116,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -23256,8 +23256,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -23396,8 +23396,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -23536,8 +23536,8 @@
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
-	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 개틀링 포 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="급습 조명탄 · 개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="아테나 동상" price="10000" kind="선수상" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="무지의 깃발" price="50000" kind="선박 데코" npc="해양조합 사무원" src="joy" at="2026-12-25" />

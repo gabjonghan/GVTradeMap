@@ -12,7 +12,7 @@ tools 의 스크립트는 경로를 여기서 가져다 쓴다. 앱 쪽 경로�
       item/       items.xml  itemtype.xml  recipebook.xml
       ship/       ship.xml  shipparts.xml
       guide/      NN_이름.xml(글로 된 자료: 부관, 이벤트 …)
-      manual/     extra.xml(손으로 적는 자료)
+      manual/     extra.xml(손으로 적는 자료)  renames.xml(이름이 바뀐 자료)
 
 webicons.txt 만 텍스트다(서버에서 받는 파일과 같은 형식이어야 한다).
 """
@@ -46,6 +46,7 @@ ITEMS = p("item", "items.xml")
 RECIPEBOOK = p("item", "recipebook.xml")
 SHIP = p("ship", "ship.xml")
 EXTRA = p("manual", "extra.xml")
+DONE_RENAMES = p("manual", "renames.xml")      # 이름이 바뀐 자료(앱이 끝냄 기록을 새 이름으로 옮긴다)
 
 HEAD = '<?xml version="1.0" encoding="utf-8"?>'
 
@@ -91,6 +92,7 @@ FILE_STAMPS = {
     "ship/ship.xml": ("dhosql", "2025-10"),
     "ship/shipparts.xml": ("original", "unknown"),
     "manual/extra.xml": ("manual", "2026-12-22"),
+    "manual/renames.xml": ("joy", "2026-12-26"),
 }
 for _n in ("01_shipwreck", "02_fishing", "03_weather", "04_astronomy", "11_city_discovery", "12_treasure_map", "13_resurvey_reward",
            "14_entry_quest", "15_dungeon", "16_treasure_hunt", "17_pursuit", "18_legacy"):
@@ -124,7 +126,8 @@ LEGENDS = {
         "  id       조이 쪽 번호 (0 = 번호 없음)",
         "  status   상태: 등록 = 조이에 있는 이름, 미등록 = 조이에 없는 이름",
         "  type     분류",
-        "  name     이름 (쉼표를 쓰지 않는다)"] + _SRC,
+        "  name     게임 속 이름 (쉼표를 쓰지 않는다)",
+        "  sub      부기명: 게임에서 이름이 같은 아이템을 가르는 꼬리표(괄호·♂♀. 조이의 표기). 앱은 name 뒤에 붙여 한 이름으로 쓴다"] + _SRC,
     "gameinfo": [
         "gameinfo  분류 하나",
         "  name     분류 이름 (화면에 나오는 이름)",
@@ -147,6 +150,11 @@ LEGENDS = {
         "  id       조이 쪽 번호",
         "  name     이름",
         "  short    배 탭에 쓰는 값: 모험/교역/전투 필요 레벨;건조 일수"] + _SRC,
+    "renames": [
+        "rename    이름이 바뀐 자료 하나. 앱이 사용자의 끝냄 기록을 새 이름으로 옮긴다(끝냄은 이름으로 기록한다)",
+        "  kind     끝냄 기록의 분류: 퀘스트, 서고 지도, 또는 게임 자료의 분류 이름(기상현상 등)",
+        "  old      옛 이름",
+        "  name     새 이름 (옛 이름 하나가 둘로 나뉘었으면 줄을 둘 적는다)"] + _SRC,
     "info_root": [
         "info      지도의 장소 하나",
         "  name     장소 이름",
@@ -235,6 +243,23 @@ def write(path, lines):
 
 
 # ---------------------------------------------------------------- 아이템
+def add_done_renames(pairs, day=None):
+    """이름이 바뀐 것을 manual/renames.xml 에 적는다. pairs = [(분류, 옛 이름, 새 이름)]. 이미 있는 줄은 두고 새 것만 더한다 -> 더한 수"""
+    lines = []
+    if os.path.exists(DONE_RENAMES):
+        lines = [l.rstrip("\r\n") for l in io.open(DONE_RENAMES, encoding="utf-8-sig") if "<rename " in l]
+    n = 0
+    for kind, old, new in pairs:
+        head = "  <rename kind=%s old=%s name=%s" % (attr(kind), attr(old), attr(new))
+        if old == new or any(l.startswith(head) for l in lines):
+            continue
+        lines.append(head + (' at=%s' % attr(day) if day else "") + " />")
+        n += 1
+    if n or not os.path.exists(DONE_RENAMES):
+        write(DONE_RENAMES, ['<?xml version="1.0" encoding="utf-8"?>', "<renames>"] + lines + ["</renames>"])
+    return n
+
+
 def read_items():
     """items.xml 을 [{id,status,type,name,desc(,src,at)}] 로. desc 의 줄바꿈은 쉼표로 돌려준다(옛 item_db.txt 와 같은 값)"""
     import xml.etree.ElementTree as ET
@@ -242,7 +267,7 @@ def read_items():
     for e in ET.parse(ITEMS).getroot().iter("item"):
         rows.append({"id": e.get("id", "0"), "status": e.get("status", ""), "type": e.get("type", ""),
                      "name": e.get("name", ""), "desc": (e.text or "").replace("\r", "").replace("\n", ",")})
-        for k in ("src", "at"):        # 줄에 따로 적힌 출처·수집한 날은 그대로 지닌다
+        for k in ("sub", "src", "at"):        # 부기명과 줄에 따로 적힌 출처·수집한 날은 그대로 지닌다
             if e.get(k):
                 rows[-1][k] = e.get(k)
     return rows
@@ -251,7 +276,7 @@ def read_items():
 def write_items(rows):
     out = [HEAD, "<!-- 아이템. 상태 '등록' 은 tools/import_dhosql.py 가 dhoSQL 에서 만든다(손으로 고치지 말 것). '미등록' 은 손으로 고친다. 설명의 줄바꿈이 그대로 줄바꿈이다 -->", "<items>"]
     for r in rows:
-        stamp = "".join(" %s=%s" % (k, attr(r[k])) for k in ("src", "at") if r.get(k))
+        stamp = "".join(" %s=%s" % (k, attr(r[k])) for k in ("sub", "src", "at") if r.get(k))
         out.append("  <item id=%s status=%s type=%s name=%s%s>%s</item>" % (
             attr(r["id"]), attr(r["status"]), attr(r["type"]), attr(r["name"]), stamp, text(r["desc"].replace(",", "\n"))))
     out.append("</items>")

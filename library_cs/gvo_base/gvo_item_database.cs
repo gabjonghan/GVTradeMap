@@ -29,6 +29,7 @@ namespace gvo_base
 	{
 		private Dictionary<string, string>		m_ajust_name_list;		// 미묘한 이름 오류 보정용
 		private Dictionary<string, Data>		m_normalized_list;		// 표기 차이를 무시한 검색용, 겹치는 키는 null
+		private Dictionary<string, List<Data>>	m_bare_list;			// 괄호 안까지 뺀 이름 → 그 이름의 아이템들(이름이 다른 것만)
 
 		/*-------------------------------------------------------------------------
 		 
@@ -88,6 +89,7 @@ namespace gvo_base
 		{
 			base.Clear();
 			m_normalized_list	= new Dictionary<string, Data>();
+			m_bare_list			= new Dictionary<string, List<Data>>();
 			try{
 				if(fname.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)){
 					load_xml(fname);
@@ -119,7 +121,7 @@ namespace gvo_base
 
 		/*-------------------------------------------------------------------------
 		 items.xml 을 읽는다
-		 <items><item id="번호" status="등록|미등록" type="분류" name="이름">설명</item></items>
+		 <items><item id="번호" status="등록|미등록" type="분류" name="이름" sub="부기명">설명</item></items>
 		 옛 형식의 한 줄(ID,상태,분류,이름,설명. 설명의 줄바꿈은 쉼표)로 바꿔 같은 해석을 거친다
 		---------------------------------------------------------------------------*/
 		private void load_xml(string fname)
@@ -130,7 +132,8 @@ namespace gvo_base
 					string	head	= (r.GetAttribute("id") ?? "0") + ",";
 					string	status	= r.GetAttribute("status") ?? "";
 					if(status != "")	head	+= status + ",";
-					head			+= (r.GetAttribute("type") ?? "") + "," + (r.GetAttribute("name") ?? "") + ",";
+					// name = 게임 속 이름, sub = 부기명(이름이 같은 아이템을 가르는 꼬리표). 붙여서 한 이름으로 쓴다
+					head			+= (r.GetAttribute("type") ?? "") + "," + (r.GetAttribute("name") ?? "") + (r.GetAttribute("sub") ?? "") + ",";
 					string	doc		= r.IsEmptyElement? "": r.ReadElementContentAsString();
 					Data	_data	= new Data();
 					if(_data.CreateFromString(head + doc.Replace("\r", "").Replace("\n", ","))){
@@ -224,6 +227,16 @@ namespace gvo_base
 		---------------------------------------------------------------------------*/
 		private void add_normalized(Data d)
 		{
+			// 게임에서 이름이 같은 아이템을 자료는 괄호·성별 기호로 구분한다("로드 아머(전투)", "차도르♀").
+			// 판매 목록 등은 괄호 없는 이름으로 적혀 있기도 하므로 괄호를 뺀 이름으로도 찾게 한다
+			string		bare	= bare_name(d.Name);
+			List<Data>	same;
+			if(!m_bare_list.TryGetValue(bare, out same)){
+				same	= new List<Data>();
+				m_bare_list.Add(bare, same);
+			}
+			if(!same.Exists(x => x.Name == d.Name))	same.Add(d);
+
 			string	key	= normalize_name(d.Name);
 			Data	old;
 			if(m_normalized_list.TryGetValue(key, out old)){
@@ -240,8 +253,49 @@ namespace gvo_base
 		{
 			if(m_normalized_list == null)	return null;
 			Data	d;
-			if(m_normalized_list.TryGetValue(normalize_name(name), out d))	return d;
-			return null;
+			if(m_normalized_list.TryGetValue(normalize_name(name), out d) && (d != null))	return d;
+			return find_bare(name);
+		}
+
+		/*-------------------------------------------------------------------------
+		 괄호(부기명)를 뺀 이름으로 검색
+		 그 이름의 아이템이 하나일 때, 또는 여럿 가운데 "(구입)" 이 하나일 때만 찾은 것으로 한다
+		 (판매 목록에서 부르는 이름이므로). 성별 기호를 적어 찾으면 그 성별의 것만 본다.
+		 정할 수 없으면 null: 엉뚱한 아이템의 설명·파는 곳이 붙는 것보다 낫다
+		---------------------------------------------------------------------------*/
+		private Data find_bare(string name)
+		{
+			List<Data>	list;
+			if(!m_bare_list.TryGetValue(bare_name(name), out list))	return null;
+			if(list.Count == 1)	return list[0];
+
+			bool	is_m	= name.IndexOf('♂') >= 0;
+			bool	is_f	= name.IndexOf('♀') >= 0;
+			Data	found	= null;
+			foreach(Data i in list){
+				if(i.Name.IndexOf("(구입)") < 0)				continue;
+				if(is_m && (i.Name.IndexOf('♀') >= 0))		continue;
+				if(is_f && (i.Name.IndexOf('♂') >= 0))		continue;
+				if(found != null)	return null;
+				found	= i;
+			}
+			return found;
+		}
+
+		/*-------------------------------------------------------------------------
+		 괄호와 그 안의 글까지 뺀 비교용 이름
+		---------------------------------------------------------------------------*/
+		static private string bare_name(string name)
+		{
+			StringBuilder	sb		= new StringBuilder(name.Length);
+			int				depth	= 0;
+			foreach(char c in name){
+				if((c == '(') || (c == '（'))		depth++;
+				else if((c == ')') || (c == '）')){	if(depth > 0)	depth--;	}
+				else if(depth == 0)					sb.Append(c);
+			}
+			string	s	= normalize_name(sb.ToString());
+			return (s != "")? s: normalize_name(name);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -381,6 +435,7 @@ namespace gvo_base
 			case "중대형갤리":
 			case "대형갤리":
 			case "대형 갤리":
+			case "선박":			// 크기를 모르는 배(조이 목록에서 넣은 것)
 				return TypeGroup.Ship;
 			case "선수상":
 			case "추가장갑":
@@ -466,6 +521,7 @@ namespace gvo_base
 				case "중대형갤리":
 				case "대형갤리":
 				case "대형 갤리":
+				case "선박":
 					return TypeGroup2.Ship;
 				case "선수상":
 				case "추가장갑":

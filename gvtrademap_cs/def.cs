@@ -56,6 +56,7 @@ namespace gvtrademap_cs {
 		// 관리 창의 상세 정보(퀘스트, 지도, 발견물). tools/make_details.py 가 만든다
 		public static readonly string[] DETAILS_FULLNAMES = new string[] { DB_PATH + "quest\\quest.xml", DB_PATH + "discovery\\treasuremap.xml", DB_PATH + "discovery\\discovery.xml" };
 		public const string SEA_REGIONS_MAP_FULLNAME = "map\\worldmap_sea_regions.png";			// 해역의 범위(픽셀 값이 해역 번호)
+		public const string DONE_RENAMES_FULLNAME = DB_PATH + "manual\\renames.xml";	// 이름이 바뀐 자료(끝냄 기록을 새 이름으로 옮긴다)
 		public const string EXTRA_INFOS_FULLNAME = DB_PATH + "manual\\extra.xml";		// 스크립트가 만들지 않는 장소의 자료(손으로 적는다)
 		// city.xml 뒤에 덧붙여 읽는 파일(던전·유적·보상, 서고 지도, 퀘스트 목록). tools/make_place_info.py 가 만든다
 		public static readonly string[] PLACE_INFOS_FULLNAMES = new string[] { DB_PATH + "place\\place.xml", DB_PATH + "discovery\\library_maps.xml", DB_PATH + "quest\\quest_list.xml" };
