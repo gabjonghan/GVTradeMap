@@ -824,6 +824,7 @@
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="단풍나무제 바이올린" option="*" price="17000" investment="180k" progress="18,000" kind="장비품 (도구)" />
 	  <item name="창만들기 응용" price="50000" progress="12,000" kind="레시피 책 (주조)" />
+	  <item name="스웨덴 민족 의상(구입)♂" price="76000" era="17세기 : 1, 2, 3, 4 / 18세기 : 1" kind="장비품 (몸)" src="joy" at="2026-12-25" />
 	</group>
 	<group name="[공방]">
 	  <item name="망향의 카리욘벨" price="200" kind="소비품 (항해)" />
@@ -7579,6 +7580,7 @@
 	  <item name="약단지" price="300" kind="소비품 (육상 전투)" npc="해양조합 마스터" />
 	  <item name="철수의 연막탄" price="3000" kind="소비품 (해상 전투)" npc="해양조합 마스터" />
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 마스터" />
+	  <item name="전염병 특효약" price="-1" kind="소비품 (항해)" npc="행상인" src="joy" at="2026-12-25" />
 	</group>
 	<group name="[부관]">
 	  <item name="라시드" option="~" price="직업 도적 / 보조 탐색, 자물쇠 따기, 미술, 보물 감정, 미술품 거래, 바디 랭귀지, 검술, 수탈 / 언어 터키어 / 부관 중재, 동지중해 회항, 정찰, 기습, 오스만 투르크 교신, 적재화물 강탈" />
@@ -11636,7 +11638,7 @@
 	  <item name="우유" option="*" price="259" investment="630k" progress="63,000" kind="교역품 (식료품)" />
 	  <item name="꿀" price="766" kind="교역품 (조미료)" />
 	  <item name="소" price="288" kind="교역품 (가축)" />
-	  <item name="동광석" option="*" price="696" investment="150k" progress="15,000" kind="교역품 (광석)" src="joy" at="2026-12-25" />
+	  <item name="동광석" option="*" price="696" investment="180k" progress="15,000" kind="교역품 (광석)" />
 	  <item name="피스타치오" option="*" price="287" investment="420k" progress="42,000" kind="교역품 (기호품)" />
 	  <item name="야자섬유" price="129" kind="교역품 (섬유)" />
 	  <item name="유향" price="1318" kind="교역품 (향료)" />
@@ -14429,6 +14431,7 @@
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="동아시아 소품(봉제편)" price="800000" kind="레시피 책 (봉제)" />
 	  <item name="초리(구입)" price="56000" kind="장비품 (다리)" />
+	  <item name="소맷부리가 좁은 일본 의복(구입)♀" price="154000" kind="장비품 (몸)" src="joy" at="2026-12-25" />
 	</group>
 	<group name="[공방]">
 	  <item name="망향의 카리욘벨" price="200" kind="소비품 (항해)" />
@@ -14499,6 +14502,7 @@
 	  <item name="고초리 (구입)" price="48000" kind="장비품 (다리)" />
 	  <item name="낚시도구" price="2500" kind="장비품 (장신구)" />
 	  <item name="동아시아 소품(공예편)" price="800000" kind="레시피 책 (공예)" />
+	  <item name="소맷부리가 좁은 일본 의복(구입)♀" price="154000" kind="장비품 (몸)" src="joy" at="2026-12-25" />
 	</group>
 	<group name="[공방]">
 	  <item name="망향의 카리욘벨" price="200" kind="소비품 (항해)" />
@@ -14559,6 +14563,7 @@
 	  <item name="조미료 대전(비경편)" price="700000" kind="레시피 책 (공예)" />
 	  <item name="일본 명물 요리" price="350000" kind="레시피 책 (조리)" />
 	  <item name="검의 장인의 비전" price="2500000" kind="레시피 책 (주조)" />
+	  <item name="소맷부리가 좁은 일본 의복(구입)♀" price="154000" kind="장비품 (몸)" src="joy" at="2026-12-25" />
 	</group>
 	<group name="[공방]">
 	  <item name="망향의 카리욘벨" price="200" kind="소비품 (항해)" />
@@ -15753,7 +15758,7 @@
 	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="종합 조합 모험가조합 마스터" />
 	  <item name="밀리오네어 수트" price="40000" kind="장비품 (몸)" npc="종합 조합 상인조합 마스터" />
 	  <item name="신비한 향신료" price="1000" kind="소비품 (스킬)" npc="종합 조합 상인조합 마스터" />
-	  <item name="한자 동맹 인장" price="5000" kind="소비품 (스킬)" npc="종합 조합 상인조합 마스터" src="joy" at="2026-12-25" />
+	  <item name="한자 동맹 인장" price="400" kind="소비품 (스킬)" npc="종합 조합 상인조합 마스터" />
 	  <item name="강욕상인의 철쇄" price="300" kind="소비품 (스킬)" npc="종합 조합 상인조합 마스터" />
 	  <item name="토박이해적용 상납품" price="800" kind="소비품 (해상 전투)" npc="종합 조합 상인조합 마스터" />
 	  <item name="고급벨벳" price="8000" kind="소비품 (생산)" npc="종합 조합 상인조합 마스터" />
@@ -19052,7 +19057,7 @@
 	  <item name="해독제" price="100" kind="소비품 (육상 전투)" />
 	  <item name="창만들기 응용" price="50000" kind="레시피 책 (주조)" />
 	  <item name="스웨덴 민족 의상(구입·♂)" price="76000" era="17세기 : 1, 2, 3, 4 / 18세기 : 1" kind="장비품 (몸)" src="joy" at="2026-12-25" />
-	  <item name="스웨덴 민족 의상(구입·♀)" price="76000" kind="장비품 (몸)" />
+	  <item name="스웨덴 민족 의상(구입·♀)" price="76000" era="17세기 : 1, 2, 3, 4 / 18세기 : 1" kind="장비품 (몸)" src="joy" at="2026-12-25" />
 	  <item name="나막신(구입)" price="18600" era="17세기 : 1, 2, 3, 4 / 18세기 : 1" kind="장비품 (다리)" />
 	  <item name="고대의 명요리" option="*" price="100000" investment="8500k" progress="80,000" kind="레시피 책 (조리)" />
 	</group>
@@ -19953,6 +19958,7 @@
 	  <item name="몽골 갑옷(구입)" price="20000" era="14세기" kind="장비품 (몸)" />
 	  <item name="부스테 델(구입)" price="20000" era="14세기" kind="장비품 (몸)" />
 	  <item name="고탈(구입)" price="20000" era="14세기" kind="장비품 (다리)" />
+	  <item name="부스테 델(구입)♀" price="20000" era="14세기" kind="장비품 (몸)" src="joy" at="2026-12-25" />
 	</group>
   </cityinfo>
   <cityinfo name="맨체스터">
@@ -20755,8 +20761,6 @@
 	  <item name="뱡뱡면" price="2" kind="소비품 (음식)" npc="육상교역 관리인" src="joy" at="2026-12-25" />
 	</group>
   </cityinfo>
-  <cityinfo name="사마르칸드">
-  </cityinfo>
   <cityinfo name="아크로폴리스">
 	<group name="[행상인]">
 	  <item name="프로토스 프루하(구입)♀" price="50000" kind="장비품 (몸)" npc="도구점" src="joy" at="2026-12-25" />
@@ -20767,6 +20771,7 @@
 	  <item name="지옥의 횃불" price="300" kind="소비품 (육상 전투)" npc="도구점" src="joy" at="2026-12-25" />
 	  <item name="상처용 약" price="150" kind="소비품 (육상 전투)" npc="도구점" src="joy" at="2026-12-25" />
 	  <item name="프루하(구입)" price="5000" kind="장비품 (몸)" npc="도구점" src="joy" at="2026-12-25" />
+	  <item name="프로토스 프루하(구입)♂" price="50000" kind="장비품 (몸)" npc="도구점" src="joy" at="2026-12-25" />
 	  <item name="재봉도구" price="10000" kind="소비품 (꾸미기)" npc="도구점" src="joy" at="2026-12-25" />
 	</group>
   </cityinfo>
@@ -20836,6 +20841,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -20859,6 +20865,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -20867,6 +20875,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -20972,6 +20981,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -20995,6 +21005,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21003,6 +21015,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21108,6 +21121,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -21131,6 +21145,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21139,6 +21155,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21244,6 +21261,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -21267,6 +21285,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21275,6 +21295,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21380,6 +21401,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -21403,6 +21425,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21411,6 +21435,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21516,6 +21541,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -21539,6 +21565,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21547,6 +21575,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21652,6 +21681,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -21675,6 +21705,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21683,6 +21715,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21788,6 +21821,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -21811,6 +21845,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21819,6 +21855,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21924,6 +21961,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -21947,6 +21985,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -21955,6 +21995,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22060,6 +22101,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -22083,6 +22125,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22091,6 +22135,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22196,6 +22241,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -22219,6 +22265,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22227,6 +22275,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22332,6 +22381,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -22355,6 +22405,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22363,6 +22415,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22468,6 +22521,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -22491,6 +22545,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22499,6 +22555,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22604,6 +22661,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -22627,6 +22685,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22635,6 +22695,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22740,6 +22801,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -22763,6 +22825,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22771,6 +22835,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22876,6 +22941,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -22899,6 +22965,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -22907,6 +22975,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -23012,6 +23081,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -23035,6 +23105,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -23043,6 +23115,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -23148,6 +23221,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -23171,6 +23245,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -23179,6 +23255,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -23284,6 +23361,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -23307,6 +23385,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -23315,6 +23395,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -23420,6 +23501,7 @@
 	  <item name="샘물" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="수지" price="400" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="버핑가죽" price="1000" kind="소비품 (생산)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 1)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 2)" price="100" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="구입 발주서(카테고리 3)" price="150" kind="소비품 (교역)" npc="상인조합 사무원" src="joy" at="2026-12-25" />
@@ -23443,6 +23525,8 @@
 	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우걸" src="joy" at="2026-12-25" />
 	  <item name="웨스턴 재킷(길개지구입)♂" price="300000" kind="장비품 (몸)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="웨스턴 햇(길개지구입)" price="150000" kind="장비품 (머리)" npc="카우보이" src="joy" at="2026-12-25" />
+	  <item name="드라이제 피스톨" price="150000" kind="장비품 (권총)" npc="카우보이" src="joy" at="2026-12-25" />
 	  <item name="코멘더 플레이트" price="40000" kind="장비품 (몸)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="목공도구" price="20" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="명인 목수의 목공도구" price="50" kind="소비품 (항해)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
@@ -23451,6 +23535,7 @@
 	  <item name="비약 꾸러미" price="300" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="약단지" price="250" kind="소비품 (육상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="철수의 연막탄" price="1000" kind="소비품 (해상 전투)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
+	  <item name="부관의 육전 기록" price="10000" kind="소비품 (부관)" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 개틀링 포·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="급습 조명탄·개" price="10000" kind="특수장비" npc="해양조합 사무원" src="joy" at="2026-12-25" />
 	  <item name="특별 주문한 강력한 강판" price="10000" kind="추가장갑" npc="해양조합 사무원" src="joy" at="2026-12-25" />

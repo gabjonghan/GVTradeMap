@@ -2,6 +2,8 @@
 <!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
   group     묶음. name = 묶음 이름 (fish_rank 등)
   item      항목 하나. name = 이름, rank = 랭크
+    src      이 줄의 출처 (없으면 파일의 src 와 같다)
+    at       이 줄을 수집한 날 (없으면 파일의 at 과 같다)
   맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
     src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
     at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
@@ -359,7 +361,7 @@
 		<item name="타네가시마 총" rank="0" />
 		<item name="붓꽃" rank="0" />
 		<item name="간장" rank="0" />
-		<item name="풋고추" rank="0" />
+		<item name="풋고추" rank="0" src="joy" at="2026-12-25" />
 		<item name="모시" rank="0" />
 		<item name="서진 직물" rank="0" />
 		<item name="청주" rank="0" />

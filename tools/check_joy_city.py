@@ -35,6 +35,89 @@ def knum(s):
     return int(s[:-1]) * 1000 if s.endswith("k") else num(s)
 
 
+PRIMARY = set(NPC_GROUP)      # 묶음의 기본 판매자. 앱의 줄에 npc 가 없으면 이들이다
+SAME_NPC = {u"대장장이 도제": u"대장장이"}      # 같은 판매자로 치는 이름(사용자 결정 2026-12-25: 도제를 따로 적지 않는다)
+gkey = lambda s: re.sub(u"[\\s()（）·,，]", "", s)
+
+
+def keys(name):
+    """이름을 견주는 세 단계: 그대로 / 입수 방법 꼬리표((구입) 등)를 뗀 것 / 성별 기호까지 뗀 것
+    성별만 다른 품목(♂·♀)이 서로 다른 줄이므로 성별을 무시하는 것은 마지막에만 쓴다"""
+    g = "".join(re.findall(u"[♂♀]", name))
+    base = nkey(SUFFIX.sub("", re.sub(u"[♂♀]", "", name).strip()))
+    return (gkey(name), base + g, base)
+
+
+def joy_price(g, price):
+    """교역소 가격은 조이 값(세금 포함)을 1.143 으로 나눈 기본가로 견준다"""
+    p = num(price)
+    if g == "[교역]" and p:
+        p = int(round(p / 1.143))
+    return p
+
+
+def diff(d, g, row):
+    """앱의 줄 d 와 조이의 줄 row(판매자, 분류, 아이템, 발전도, 투자, 시대, 가격) -> [(항목, 앱, 조이)]"""
+    npc, kind, item, prog, inv, era, price = row
+    r = []
+    jp = joy_price(g, price)
+    ap = num(d.get("price", "")) if d.get("price", "-1") != "-1" else None
+    if ap != jp and jp is not None:        # 조이에 값이 없으면 견줄 수 없다
+        r.append((u"가격", d.get("price", ""), "%s (기본가 %s)" % (price, jp) if g == "[교역]" else price))
+    if knum(d.get("investment")) != num(inv):
+        r.append((u"투자", d.get("investment", ""), inv))
+    pa = d.get("progress", "")
+    if (num(pa), bool(pa)) != (num(prog), bool(prog)) and not (pa == u"필요" and prog):
+        r.append((u"발전도", pa, prog))
+    if re.sub(r"[\s/]", "", d.get("era", "")) != re.sub(r"[\s/]", "", era):
+        r.append((u"시대", d.get("era", ""), era))
+    return r
+
+
+def npc_ok(d, npc):
+    """앱의 줄이 그 판매자의 것인가. npc 가 없는 줄은 묶음의 판매자 누구의 것일 수도 있다"""
+    a = d.get("npc", "").replace(" ", "")
+    return not a or a == npc.replace(" ", "")
+
+
+def match(app, rows, g):
+    """한 묶음에서 앱의 줄과 조이의 줄을 하나씩 짝짓는다 -> (짝 [(앱 번호, 조이 번호)], 앱에만 [번호], 조이에만 [번호])
+    판매자가 같은 줄끼리만 짝짓는다(같은 이름을 판매자마다 다른 값으로 판다).
+    이름이 정확히 같은 것부터, 그 안에서는 값까지 같은 것부터 짝지어 다른 줄의 짝을 빼앗지 않게 한다"""
+    ak = [keys(d.get("name", "")) for d in app]
+    rk = [keys(r[2]) for r in rows]
+    fa, fr, pairs = set(range(len(app))), set(range(len(rows))), []
+    for lv in range(3):
+        for exact in (True, False):
+            for ri in sorted(fr):
+                for ai in sorted(fa):
+                    if ak[ai][lv] == rk[ri][lv] and npc_ok(app[ai], rows[ri][0]) and not (exact and diff(app[ai], g, rows[ri])):
+                        pairs.append((ai, ri))
+                        fa.discard(ai)
+                        fr.discard(ri)
+                        break
+    return sorted(pairs, key=lambda x: x[1]), sorted(fa), sorted(fr)
+
+
+def merge_sellers(sellers):
+    """같은 판매자로 치는 이름(SAME_NPC)의 표를 하나로 합친다. 도제의 줄은 대장장이에 없는 품목만 더한다
+    (도제의 표는 발전도 칸이 빈 같은 품목이라 그대로 더하면 줄이 겹친다)"""
+    r = dict((k, list(v)) for k, v in sellers.items())
+    for alias, main in SAME_NPC.items():
+        if alias in r:
+            have = set(gkey(x[1]) for x in r.get(main, []))
+            r.setdefault(main, []).extend(x for x in r.pop(alias) if gkey(x[1]) not in have)
+    return r
+
+
+def uniq(rows):
+    r = []
+    for x in rows:
+        if x not in r:
+            r.append(x)
+    return r
+
+
 def is_head(l):
     return "\t" in l and u"아이템" in l.split("\t") and u"분류" in l.split("\t")
 
@@ -67,12 +150,12 @@ def parse_page(path):
     ls = [l.rstrip("\r") for l in ls]
     m = re.search(r"opened (\S+)", ls[0])
     at = m.group(1) if m else ""
+    # 본문은 "정보 등록" 까지다(그 뒤는 댓글이고 댓글에도 표나 "판매 아이템" 이라는 줄이 있을 수 있다)
+    e = next((k for k in range(len(ls)) if ls[k].startswith(u"정보 등록")), len(ls))
     try:
-        i = next(k for k, l in enumerate(ls) if l.strip() == u"판매 아이템")
+        i = next(k for k in range(e) if ls[k].strip() == u"판매 아이템")
     except StopIteration:
         return at, {}, ""
-    # 보이는 부분은 "정보 등록" 까지다(그 뒤는 댓글이고 댓글에도 표가 붙어 있을 수 있다)
-    e = next((k for k in range(i, len(ls)) if ls[k].startswith(u"정보 등록")), len(ls))
     h = next((k for k in range(e, len(ls)) if ls[k].startswith(u"=====숨은 표")), len(ls))
     tabs = []
     k = i + 1
@@ -89,7 +172,7 @@ def parse_page(path):
 
 
 def app_sales():
-    """-> {도시: {(묶음, 이름 키): [줄 속성]}}"""
+    """-> {도시: {묶음: [줄 속성]}}"""
     r = {}
     for c in ET.parse(dblayout.CITY).getroot().iter("cityinfo"):
         d = r.setdefault(c.get("name"), {})
@@ -99,14 +182,19 @@ def app_sales():
             for it in g.iter("item"):
                 if it.get("option") not in (None, "", "*"):
                     continue
-                d.setdefault((g.get("name"), nkey(it.get("name"))), []).append(it.attrib)
+                d.setdefault(g.get("name"), []).append(dict(it.attrib))
     return r
+
+
+def is_guild_npc(d):
+    """조합 판매처(모험가조합 등)는 도시 쪽이 아니라 건물 쪽에 있다"""
+    return bool(re.match(u"(모험|상인|해양|종합)", d.get("npc", "")))
 
 
 def main():
     app = app_sales()
     out = [u"종류\t도시 번호\t도시\t묶음\t품목\t항목\t앱\t조이\t조이 수집 시각"]
-    stat = {"같음": 0, "다름": 0, "조이에만": 0, "앱에만": 0}
+    stat = {"같음": 0, "다름": 0, "조이에만": 0, "앱에만": 0, "앱 중복": 0}
     cities = nocity = 0
     notes = []
     lst = io.open(os.path.join(RAW, "city", "list.tsv"), encoding="utf-8-sig").read().split("\n")
@@ -120,8 +208,9 @@ def main():
             notes.append("쪽 없음: %s %s" % (cid, city))
             continue
         at, sellers, bad = parse_page(p)
-        if bad:
-            notes.append("%s %s: %s" % (cid, city, bad))
+        if bad:        # 탭과 표가 맞지 않으면 어느 판매자의 표인지 모른다. 견주지 않는다
+            notes.append("견주지 않음 %s %s: %s" % (cid, city, bad))
+            continue
         cities += 1
         if city == u"길드 개척도시" and u"뉴네덜란드1" in app:     # 지도의 개척도시 자리 모두에 같은 내용을 넣는다. 하나로 견준다
             city = u"뉴네덜란드1"
@@ -130,66 +219,42 @@ def main():
             n = sum(len(v) for v in sellers.values())
             if n:
                 notes.append("앱에 없는 도시: %s %s (조이 판매 품목 %d 줄)" % (cid, city, n))
-        mine = dict(app.get(city, {}))
-        alias = {}
-        for (g0, k0), rs0 in mine.items():
-            b0 = nkey(SUFFIX.sub("", rs0[0].get("name", "")))
-            if b0 != k0:
-                alias.setdefault((g0, b0), k0)
-        seen = set()
-        for npc, rows in sellers.items():
-            g = NPC_GROUP.get(npc, "[행상인]")
-            for kind, item, prog, inv, era, price in rows:
-                key = nkey(item)
-                if (g, key) not in mine:
-                    # 입수 방법이 붙은 이름: 조이 "스웨덴 민족 의상(구입)♀" = 앱 "스웨덴 민족 의상", 앱 "드라이제 피스톨(구입)" = 조이 "드라이제 피스톨"
-                    b = nkey(SUFFIX.sub("", re.sub(u"[♂♀]", "", item).strip()))
-                    key = b if (g, b) in mine else alias.get((g, b), alias.get((g, key), key))
-                if (g, key) not in mine:
-                    stat["조이에만"] += 1
-                    out.append("\t".join([u"조이에만", cid, city, g, item, npc, "", price, at]))
+        mine = app.get(city, {})
+        joy = {}
+        for npc, rows in merge_sellers(sellers).items():
+            for r in rows:
+                joy.setdefault(NPC_GROUP.get(npc, "[행상인]"), []).append((npc,) + tuple(r))
+        for g in sorted(set(mine) | set(joy)):
+            ds, rows = mine.get(g, []), uniq(joy.get(g, []))
+            pairs, only_app, only_joy = match(ds, rows, g)
+            for ai, ri in pairs:
+                d = diff(ds[ai], g, rows[ri])
+                stat["다름" if d else "같음"] += 1
+                for f, x, y in d:
+                    out.append("\t".join([u"다름", cid, city, g, rows[ri][2], f, x, y, at]))
+            for ri in only_joy:
+                stat["조이에만"] += 1
+                out.append("\t".join([u"조이에만", cid, city, g, rows[ri][2], rows[ri][0], "", rows[ri][6], at]))
+            for ai in only_app:
+                d = ds[ai]
+                if is_guild_npc(d) and not any(is_guild_npc({"npc": r[0]}) for r in rows):
                     continue
-                seen.add((g, key))
-                rs = mine[(g, key)]
-                jp = num(price)
-                if g == "[교역]" and jp:
-                    jp = int(round(jp / 1.143))
-                best = None
-                for r in rs:
-                    d = []
-                    ap = num(r.get("price", "")) if r.get("price", "-1") != "-1" else None
-                    if ap != jp and jp is not None:        # 조이에 값이 없으면 견줄 수 없다
-                        d.append((u"가격", r.get("price", ""), "%s (기본가 %s)" % (price, jp) if g == "[교역]" else price))
-                    if knum(r.get("investment")) != num(inv):
-                        d.append((u"투자", r.get("investment", ""), inv))
-                    pa, pj = r.get("progress", ""), prog
-                    if (num(pa), bool(pa)) != (num(pj), bool(pj)) and not (pa == u"필요" and pj):
-                        d.append((u"발전도", pa, pj))
-                    if re.sub(r"[\s/]", "", r.get("era", "")) != re.sub(r"[\s/]", "", era):
-                        d.append((u"시대", r.get("era", ""), era))
-                    if best is None or len(d) < len(best):
-                        best = d
-                if not best:
-                    stat["같음"] += 1
-                else:
-                    stat["다름"] += 1
-                    for f, x, y in best:
-                        out.append("\t".join([u"다름", cid, city, g, item, f, x, y, at]))
-        for (g, key), rs in mine.items():
-            if (g, key) in seen:
-                continue
-            r = rs[0]
-            # 조합 판매처(모험가조합 등)는 도시 쪽이 아니라 건물 쪽에 있다
-            if re.match(u"(모험|상인|해양|종합)", r.get("npc", "")):
-                continue
-            stat["앱에만"] += 1
-            out.append("\t".join([u"앱에만", cid, city, g, r.get("name", ""), r.get("npc", ""), r.get("price", ""), "", at]))
+                stat["앱에만"] += 1
+                out.append("\t".join([u"앱에만", cid, city, g, d.get("name", ""), d.get("npc", ""), d.get("price", ""), "", at]))
+            # 출처 말고는 모두 같은 줄이 둘
+            seen = []
+            for d in ds:
+                k = sorted((x, y) for x, y in d.items() if x not in ("src", "at"))
+                if k in seen:
+                    stat["앱 중복"] += 1
+                    out.append("\t".join([u"앱 중복", cid, city, g, d.get("name", ""), d.get("npc", ""), d.get("price", ""), "", at]))
+                seen.append(k)
     rep = os.path.join(RAW, "_report")
     if not os.path.isdir(rep):
         os.makedirs(rep)
     io.open(os.path.join(rep, "city_sale.tsv"), "w", encoding="utf-8-sig", newline="\n").write("\n".join(out) + "\n")
     print("도시 쪽 %d (앱에 없는 도시 %d)" % (cities, nocity))
-    print("판매 품목  같음 %(같음)d  다름 %(다름)d  조이에만 %(조이에만)d  앱에만 %(앱에만)d" % stat)
+    print("판매 품목  같음 %(같음)d  다름 %(다름)d  조이에만 %(조이에만)d  앱에만 %(앱에만)d  앱 중복 %(앱 중복)d" % stat)
     for n in notes:
         print("  " + n)
 

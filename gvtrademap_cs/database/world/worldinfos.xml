@@ -1093,7 +1093,7 @@
 		<position x="1230" y="1965" />
 		<name_offset1 x="1" y="1" />
 		<name_offset2 x="1" y="1" />
-		<city_detail index="10" city_type="Capital" alliance_type="Capital" cultural_sphere="Russia" has_name_image="True" default_country="Russia" lang1="노르웨이어" lang2="북극어" bar_flags="7" />
+		<city_detail index="59391" city_type="Capital" alliance_type="Capital" cultural_sphere="Russia" has_name_image="True" default_country="Russia" lang1="노르웨이어" lang2="북극어" bar_flags="7" />
 	</info>
 	<info name="코콜라" url_index="" info_type="City" angle="0">
 		<position x="991" y="1709" />

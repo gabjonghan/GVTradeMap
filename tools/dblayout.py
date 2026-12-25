@@ -124,7 +124,7 @@ LEGENDS = {
         "  id       조이 쪽 번호 (0 = 번호 없음)",
         "  status   상태: 등록 = 조이에 있는 이름, 미등록 = 조이에 없는 이름",
         "  type     분류",
-        "  name     이름 (쉼표를 쓰지 않는다)"],
+        "  name     이름 (쉼표를 쓰지 않는다)"] + _SRC,
     "gameinfo": [
         "gameinfo  분류 하나",
         "  name     분류 이름 (화면에 나오는 이름)",
@@ -146,7 +146,7 @@ LEGENDS = {
         "item      아이템에 덧붙는 글 하나. 본문 = 글",
         "  id       조이 쪽 번호",
         "  name     이름",
-        "  short    배 탭에 쓰는 값: 모험/교역/전투 필요 레벨;건조 일수"],
+        "  short    배 탭에 쓰는 값: 모험/교역/전투 필요 레벨;건조 일수"] + _SRC,
     "info_root": [
         "info      지도의 장소 하나",
         "  name     장소 이름",
@@ -197,7 +197,7 @@ LEGENDS = {
         "detail    얻는 방법. Citys 도시, Materials 재료, NPC, Price 가격, ShipType 배 종류, Skill 필요 스킬"],
     "itemtype_db_root": [
         "group     묶음. name = 묶음 이름 (fish_rank 등)",
-        "item      항목 하나. name = 이름, rank = 랭크"],
+        "item      항목 하나. name = 이름, rank = 랭크"] + _SRC,
 }
 
 
@@ -236,20 +236,24 @@ def write(path, lines):
 
 # ---------------------------------------------------------------- 아이템
 def read_items():
-    """items.xml 을 [{id,status,type,name,desc}] 로. desc 의 줄바꿈은 쉼표로 돌려준다(옛 item_db.txt 와 같은 값)"""
+    """items.xml 을 [{id,status,type,name,desc(,src,at)}] 로. desc 의 줄바꿈은 쉼표로 돌려준다(옛 item_db.txt 와 같은 값)"""
     import xml.etree.ElementTree as ET
     rows = []
     for e in ET.parse(ITEMS).getroot().iter("item"):
         rows.append({"id": e.get("id", "0"), "status": e.get("status", ""), "type": e.get("type", ""),
                      "name": e.get("name", ""), "desc": (e.text or "").replace("\r", "").replace("\n", ",")})
+        for k in ("src", "at"):        # 줄에 따로 적힌 출처·수집한 날은 그대로 지닌다
+            if e.get(k):
+                rows[-1][k] = e.get(k)
     return rows
 
 
 def write_items(rows):
     out = [HEAD, "<!-- 아이템. 상태 '등록' 은 tools/import_dhosql.py 가 dhoSQL 에서 만든다(손으로 고치지 말 것). '미등록' 은 손으로 고친다. 설명의 줄바꿈이 그대로 줄바꿈이다 -->", "<items>"]
     for r in rows:
-        out.append("  <item id=%s status=%s type=%s name=%s>%s</item>" % (
-            attr(r["id"]), attr(r["status"]), attr(r["type"]), attr(r["name"]), text(r["desc"].replace(",", "\n"))))
+        stamp = "".join(" %s=%s" % (k, attr(r[k])) for k in ("src", "at") if r.get(k))
+        out.append("  <item id=%s status=%s type=%s name=%s%s>%s</item>" % (
+            attr(r["id"]), attr(r["status"]), attr(r["type"]), attr(r["name"]), stamp, text(r["desc"].replace(",", "\n"))))
     out.append("</items>")
     write(ITEMS, out)
 

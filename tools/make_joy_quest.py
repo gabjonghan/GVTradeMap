@@ -35,8 +35,11 @@ def read(path):
 
 
 def save(path, s):
+    if s is None:      # 넣을 자리를 찾지 못했다. 파일을 열기 전에 멈춘다(열고 나서 실패하면 파일이 비워진다)
+        raise SystemExit("넣을 자리를 찾지 못함: " + path)
+    body = dblayout.put_legend(s, path).replace("\n", "\r\n")
     with io.open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(dblayout.put_legend(s, path).replace("\n", "\r\n"))
+        f.write(body)
 
 
 def strip_joy(s):
@@ -162,7 +165,7 @@ def main():
                  for name, body, kind, qid, at in by_city[city]]
         r = insert_before(s, "  <cityinfo name=%s>\n\t<group name=\"[퀘스트]\">\n" % A(city), "\t</group>\n", lines)
         if r is None:
-            r = insert_before(s, "<cityinfo_root>", "</cityinfo_root>",
+            r = insert_before(s, "<cityinfo_root", "</cityinfo_root>",      # 뿌리에는 src·at 이 붙어 있다
                               ["  <cityinfo name=%s>" % A(city), "\t<group name=\"[퀘스트]\">"] + lines + ["\t</group>", "  </cityinfo>"])
         s = r
     save(dblayout.QUEST_LIST, s)

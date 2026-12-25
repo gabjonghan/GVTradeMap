@@ -4,6 +4,8 @@
 #   python tools/make_joy_city.py --write    파일을 고친다(다시 돌려도 같다)
 #
 # 규칙(사용자 결정 2026-12-25):
+#   - 앱의 줄과 조이의 줄은 판매자가 같은 것끼리 하나씩 짝짓는다(check_joy_city.match. 같은 이름을 판매자마다
+#     다른 값으로 팔고, ♂·♀ 는 다른 품목이다). 짝이 없는 앱의 줄은 건드리지 않는다.
 #   - 값이 다르면 조이 값으로 바꾼다. 조이 쪽 칸이 비어 있으면 지금 값을 그대로 둔다.
 #   - 조이에만 있는 품목은 그 묶음 끝에 넣는다. 묶음이 없으면 만든다.
 #   - 같은 도시·묶음에서 조이에만 있는 것 하나와 앱에만 있는 것 하나가 가격이 같고, 조이의 이름이 item/items.xml 에 없으면
@@ -18,6 +20,7 @@ import io
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 from xml.sax.saxutils import unescape
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -26,13 +29,13 @@ import check_joy_city as cj
 
 RAW = cj.RAW
 ORDER = ["[교역]", "[도구]", "[공방]", "[인물]", "[배]", "[조선공]", "[대포]", "[추가장갑]", "[돛]", "[선수상]", "[행상인]", "[부관]", "[할 일]"]
-ATTR = re.compile(r'([\w]+)="([^"]*)"')
 ATTR_ORDER = ["name", "option", "price", "investment", "progress", "era", "kind", "npc", "note", "src", "at"]
 UN = {"&quot;": '"', "&apos;": "'"}
 num, knum, nkey = cj.num, cj.knum, cj.nkey
 
 
 KINDS = {}
+FIELD = {"가격": "price", "투자": "investment", "발전도": "progress", "시대": "era", "분류": "kind"}
 
 
 def kfmt(v):
@@ -54,7 +57,8 @@ def date_of(at):
 
 
 def parse_item(line):
-    return dict((k, unescape(v, UN)) for k, v in ATTR.findall(line))
+    """<item … /> 한 줄 -> 속성(적힌 순서 그대로). 값에 따옴표가 있으면 작은따옴표로 적히므로 XML 로 읽는다"""
+    return dict(ET.fromstring(line.strip()).attrib)
 
 
 def item_line(d):
@@ -88,10 +92,10 @@ def joy_cities():
             print("  건너뜀 %s: %s" % (a[4], bad))
             continue
         rows = []
-        for npc, rs in sellers.items():
+        for npc, rs in cj.merge_sellers(sellers).items():
             g = cj.NPC_GROUP.get(npc, "[행상인]")
-            for kind, item, prog, inv, era, price in rs:
-                rows.append((g, npc, kind, item, prog, inv, era, price))
+            for x in rs:
+                rows.append((g, npc) + tuple(x))
         r[a[4].strip()] = (date_of(at), rows)
     # 조이의 "길드 개척도시" 한 쪽이 지도의 개척도시 자리(뉴네덜란드1 등) 모두의 내용이다
     if GUILD in r:
@@ -109,11 +113,7 @@ def guild_cities():
     return re.findall(r'<info name="([^"]+)"[^>]*info_type="GuildCity"', t)
 
 
-def joy_price(g, price):
-    p = num(price)
-    if g == "[교역]" and p:
-        p = int(round(p / 1.143))
-    return p
+joy_price = cj.joy_price
 
 
 def update(d, g, row, day):
@@ -162,7 +162,7 @@ def new_item(g, row, day, kinds):
         d["era"] = era_text(era)
     if kind:
         d["kind"] = kinds.get(re.sub(r"[\s()]", "", kind), kind)
-    if g == "[행상인]" or npc not in cj.NPC_GROUP:
+    if g == "[행상인]" or npc not in cj.PRIMARY:
         d["npc"] = npc
     d["src"], d["at"] = "joy", day
     return d
@@ -191,7 +191,7 @@ def main():
         lines[end:end] = ['  <cityinfo name="%s">' % n, "  </cityinfo>"]
         end += 2
     log = []
-    stat = {"고침": 0, "이름 바꿈": 0, "넣음": 0, "그대로 둔 앱에만": 0, "값이 엇갈려 둠": 0}
+    stat = {"고침": 0, "이름 바꿈": 0, "넣음": 0, "그대로 둔 앱에만": 0}
     out = []
     i = 0
     while i < len(lines):
@@ -223,75 +223,42 @@ def main():
             ls = gd[g]
             items = [parse_item(l) if "<item " in l else None for l in ls]
             sale = [k for k, d in enumerate(items) if d is not None and d.get("option") in (None, "", "*")]
-            by = {}
-            for k in sale:
-                by.setdefault(nkey(items[k]["name"]), []).append(k)
-            alias = {}
-            for k in sale:
-                b = nkey(cj.SUFFIX.sub("", items[k]["name"]))
-                alias.setdefault(b, nkey(items[k]["name"]))
-            jrows = {}
-            order = []
-            for r in rows:
-                if r[0] != g:
-                    continue
-                key = nkey(r[3])
-                if key not in by:
-                    b = nkey(cj.SUFFIX.sub("", re.sub(u"[♂♀]", "", r[3]).strip()))
-                    key = b if b in by else alias.get(b, alias.get(key, key))
-                if key not in jrows:
-                    order.append(key)
-                jrows.setdefault(key, []).append(r)
-            seen = set()
-            only_joy = []
-            for key in order:
-                rs = jrows[key]
-                if key not in by:
-                    only_joy.append(rs)
-                    continue
-                seen.add(key)
-                # 판매자 둘이 같은 품목을 다른 값으로 팔면 어느 줄인지 알 수 없다
-                vals = set((joy_price(g, r[7]), num(r[5]), r[4], r[6]) for r in rs)
-                if len(vals) > 1 and len(by[key]) != len(rs):
-                    stat["값이 엇갈려 둠"] += 1
-                    log.append("\t".join(["엇갈림", city, g, rs[0][3], "", ""]))
-                    continue
-                for n, r in enumerate(rs):
-                    k = by[key][min(n, len(by[key]) - 1)] if len(vals) > 1 else by[key][0]
-                    before = dict(items[k])
-                    ch = update(items[k], g, r, day)
-                    if ch:
-                        stat["고침"] += 1
-                        for c in ch:
-                            f = {"가격": "price", "투자": "investment", "발전도": "progress", "시대": "era", "분류": "kind"}[c]
-                            log.append("\t".join(["고침", city, g, items[k]["name"], c, before.get(f, ""), items[k][f]]))
-                    if len(vals) == 1:
-                        break
-            only_app = [k for key, ks in by.items() if key not in seen for k in ks]
-            # 이름이 바뀐 것: 가격이 같은 한 쌍
-            for rs in list(only_joy):
-                jp = joy_price(g, rs[0][7])
-                cand = [k for k in only_app if jp is not None and num(items[k].get("price", "")) == jp]
-                same = [x for x in only_joy if joy_price(g, x[0][7]) == jp]
-                if len(cand) == 1 and len(same) == 1 and nkey(rs[0][3]) not in known:
+            ds = [items[k] for k in sale]
+            jr = cj.uniq([r[1:] for r in rows if r[0] == g])
+            pairs, oa, oj = cj.match(ds, jr, g)
+            for ai, ri in pairs:
+                d = ds[ai]
+                before = dict(d)
+                for c in update(d, g, (g,) + jr[ri], day):
+                    f = FIELD[c]
+                    log.append("\t".join(["고침", city, g, d["name"], c, before.get(f, ""), d[f]]))
+                if d != before:
+                    stat["고침"] += 1
+            only_app = [sale[ai] for ai in oa]
+            only_joy = [(g,) + jr[ri] for ri in oj]
+            # 이름이 바뀐 것: 판매자와 가격이 같은 한 쌍이고 조이의 이름이 아직 없는 아이템일 때
+            for r in list(only_joy):
+                jp = joy_price(g, r[7])
+                cand = [k for k in only_app if jp is not None and num(items[k].get("price", "")) == jp and cj.npc_ok(items[k], r[1])]
+                same = [x for x in only_joy if joy_price(g, x[7]) == jp and x[1] == r[1]]
+                if len(cand) == 1 and len(same) == 1 and nkey(r[3]) not in known:
                     k = cand[0]
                     old = items[k]["name"]
-                    items[k]["name"] = re.sub(r"\s*,\s*", "·", rs[0][3])
-                    update(items[k], g, rs[0], day)
+                    items[k]["name"] = re.sub(r"\s*,\s*", "·", r[3])
+                    update(items[k], g, r, day)
                     items[k]["src"], items[k]["at"] = "joy", day
                     only_app.remove(k)
-                    only_joy.remove(rs)
+                    only_joy.remove(r)
                     stat["이름 바꿈"] += 1
                     log.append("\t".join(["이름 바꿈", city, g, old, "이름", old, items[k]["name"]]))
-            for rs in only_joy:
-                for r in rs[:1]:
-                    d = new_item(g, r, day, kinds)
-                    items.append(d)
-                    ls.append("")
-                    stat["넣음"] += 1
-                    log.append("\t".join(["넣음", city, g, d["name"], r[1], "", d["price"]]))
+            for r in only_joy:
+                d = new_item(g, r, day, kinds)
+                items.append(d)
+                ls.append("")
+                stat["넣음"] += 1
+                log.append("\t".join(["넣음", city, g, d["name"], r[1], "", d["price"]]))
             for k in only_app:
-                if re.match(u"(모험|상인|해양|종합)", items[k].get("npc", "")):
+                if cj.is_guild_npc(items[k]):
                     continue
                 stat["그대로 둔 앱에만"] += 1
                 log.append("\t".join(["앱에만(둠)", city, g, items[k]["name"], items[k].get("npc", ""), items[k].get("price", ""), ""]))

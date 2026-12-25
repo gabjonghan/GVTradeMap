@@ -20,611 +20,1219 @@
   <text>메모리얼 앨범(항목을 모아 넣으면 보상을 받는 수집). 앨범마다 넣어야 하는 항목을 늘어놓았습니다. 모은 항목에 체크하세요. 지도에는 표시되지 않습니다.
 구역 이름의 화살표 뒤는 앨범을 완성했을 때의 보상과 보상을 주는 인물입니다. "(일부)"는 항목을 아직 다 모으지 못한 앨범입니다.
 출처: 대항해시대 조이 https://www.ssjoy.org/dho/memorialAlbum (2026-12 수집)</text>
-  <group name="바다에 사는 거대 물고기 (일부) → 숙련된 어부의 수기">
+  <group name="바다에 사는 거대 물고기 → 숙련된 어부의 수기 (콜리탄 (모잠비크))">
     <point name="개복치" />
     <point name="나일파치" />
     <point name="백상어" />
+    <point name="유럽메기" />
+    <point name="철갑상어" />
+    <point name="청상아리" />
+    <point name="청새치" />
   </group>
-  <group name="팽개쳐진 명검 (일부) → 플람베르그">
+  <group name="팽개쳐진 명검 → 플람베르그 (기사 마르티넹고 (아테네))">
     <point name="녹슨 숏소드" />
     <point name="녹슨 에스토크" />
     <point name="이가 빠진 시미터" />
+    <point name="이빠진 롱소드" />
+    <point name="이빠진 카트라스" />
   </group>
-  <group name="바다에 잠든 항해자의 의지 (일부) → 대제독의 아스트롤…">
+  <group name="바다에 잠든 항해자의 의지 → 대제독의 아스트롤라베 (셰익스피어 (런던))">
     <point name="디바이더" />
     <point name="명의의 메스" />
     <point name="불가사의한 나침반" />
+    <point name="비운의 황금 빗" />
+    <point name="아스트롤라베" />
+    <point name="제독의 디바이더" />
+    <point name="제독의 아스트롤라베" />
+    <point name="제독의 직각기" />
+    <point name="죄과의 아스트롤라베" />
+    <point name="직각기" />
   </group>
-  <group name="유색 광석 (일부) → 딩카 반지">
+  <group name="유색 광석 → 딩카 반지 (갈릴레오 갈릴레이 (피사))">
     <point name="검은색 광석" />
     <point name="노란색 광석" />
     <point name="녹색 광석" />
+    <point name="붉은색 광석" />
+    <point name="푸른색 광석" />
+    <point name="흰색 광석" />
   </group>
-  <group name="초보 보물탐험(NO.1) (일부) → 지리학입문">
+  <group name="초보 보물탐험(NO.1) → 지리학입문 (갈릴레오 갈릴레이 (피사))">
     <point name="침몰선의 항해도 (3개)" />
+    <point name="해적문서 (4개)" />
   </group>
-  <group name="초보 보물탐험(NO.2) (일부) → 역사서">
+  <group name="초보 보물탐험(NO.2) → 역사서 (파르네제 공작 (세비야))">
     <point name="성직자의 문서 (2개)" />
-    <point name="탐험가의 문서" />
+    <point name="탐험가의 문서 (3개)" />
+    <point name="탐험가의 문서(수탈)" />
   </group>
-  <group name="피라미드에 잠든 보물 (일부) → 피라미드 탐험 포상">
+  <group name="피라미드에 잠든 보물 → 피라미드 탐험 포상 (칸사우프 (카이로))">
     <point name="고대 이집트 도끼" />
     <point name="수정 스카라베" />
     <point name="아홉 신의 서장" />
+    <point name="청동 팔찌" />
+    <point name="토토의 호부" />
+    <point name="피라미드 부적" />
+    <point name="피라미드 부조" />
+    <point name="호루스 부적" />
   </group>
-  <group name="화남 명물 요리 (일부) → 호복(메모리얼 앨범)">
+  <group name="화남 명물 요리 → 호복(메모리얼 앨범) (마테오 리치 (마카오))">
     <point name="만두" />
     <point name="월병" />
     <point name="중국 찐만두" />
+    <point name="지마구" />
+    <point name="행인두부" />
   </group>
-  <group name="조선 명물 요리 (일부) → 바지 저고리(메모리얼 앨범)">
+  <group name="조선 명물 요리 → 바지 저고리(메모리얼 앨범) (유성룡 (한양))">
     <point name="구절판" />
     <point name="대구탕" />
     <point name="불고기" />
+    <point name="약식" />
+    <point name="육개장" />
   </group>
-  <group name="대만 명물 요리 (일부) → 욕군(메모리얼 앨범)">
+  <group name="대만 명물 요리 → 욕군(메모리얼 앨범) (하빈 (안평))">
     <point name="권완탕" />
     <point name="디콰초" />
     <point name="로켄" />
+    <point name="오아첸" />
+    <point name="추세가오" />
   </group>
-  <group name="대자연의 강에 (일부) → 갈릴레오식 망원경">
+  <group name="대자연의 강에 → 갈릴레오식 망원경 (메르카토르 (암스테르담))">
     <point name="갑옷메기" />
     <point name="아로와나" />
     <point name="플레코스토무스" />
+    <point name="피라니아" />
+    <point name="피라루크" />
   </group>
-  <group name="동지중해의 명산품 (일부) → 청금석 브로치">
+  <group name="동지중해의 명산품 → 청금석 브로치 (샤일록 대표 (베네치아))">
     <point name="대리석" />
     <point name="말린 자두" />
     <point name="벨벳" />
+    <point name="양피지" />
+    <point name="오크모스" />
+    <point name="워드" />
+    <point name="월계수" />
+    <point name="유리세공" />
+    <point name="크로스보우" />
   </group>
-  <group name="신들의 화신 (일부) → 고고학자의 모자">
+  <group name="신들의 화신 → 고고학자의 모자 (산타 크루즈 후작 (세비야))">
     <point name="바스테트상" />
     <point name="아르테미스상" />
     <point name="아폴론상" />
+    <point name="아프로디테상" />
+    <point name="안마상" />
+    <point name="오시리스상" />
+    <point name="이시스상" />
+    <point name="제우스상" />
+    <point name="포세이돈상" />
+    <point name="호루스상" />
   </group>
-  <group name="전설의 고대 유적 (일부) → 고고학자의 로브">
+  <group name="전설의 고대 유적 → 고고학자의 로브 (산타 크루즈 후작 (세비야))">
     <point name="기자 피라미드" />
     <point name="룩소르 카르낙" />
     <point name="브리하티슈바라" />
+    <point name="스톤헨지" />
+    <point name="아부심벨 신전" />
+    <point name="코나라크 태양신 사원" />
+    <point name="파간유적" />
+    <point name="팔렌케" />
   </group>
-  <group name="연금술의 약 (일부) → 연금술 개량 실험대">
+  <group name="연금술의 약 → 연금술 개량 실험대 (파라셀수스 (베네치아))">
     <point name="무색 승화약" />
     <point name="아쿠아의 농축액" />
     <point name="웬투스의 환원액" />
+    <point name="이그니스의 원액" />
+    <point name="적색연금약액" />
+    <point name="테라의 추출액" />
+    <point name="흑색연금약액" />
+    <point name="흰색연금약액" />
   </group>
-  <group name="동양에서 거래되는 물건(No.7) (일부) → 장포(메모리얼 앨범)">
+  <group name="동양에서 거래되는 물건(No.7) → 장포(메모리얼 앨범) (발디 은행장 (리스본))">
     <point name="동충하초" />
     <point name="두반장" />
     <point name="로카오" />
+    <point name="소흥주" />
+    <point name="스타아니스" />
+    <point name="운남 은" />
+    <point name="중국비단" />
+    <point name="중국차" />
+    <point name="중화면" />
+    <point name="파초" />
   </group>
-  <group name="알도 맛있는 생선 (일부) → 현인의 낡은 지팡이">
+  <group name="알도 맛있는 생선 → 현인의 낡은 지팡이 (대상인 다켓 (런던))">
     <point name="대구" />
     <point name="블랙 피쉬" />
     <point name="숭어" />
+    <point name="연어" />
+    <point name="철갑상어" />
+    <point name="청어" />
   </group>
-  <group name="러시아의 의상 문화 → 쥬얼리 글러브(메모리얼)">
+  <group name="러시아의 의상 문화 → 쥬얼리 글러브(메모리얼) (다이고쿠야 코다로 (상트 페테르부르크))">
     <point name="러시안 부츠(생산)" />
     <point name="사라판(시대 한정 생산)♀" />
     <point name="페레즈&amp;반 카프탄(시대 한정 생산)♂" />
   </group>
-  <group name="카리브 해적의 의상 문화 → 파이렛 소드">
+  <group name="카리브 해적의 의상 문화 → 파이렛 소드 (존 디 (런던))">
     <point name="버커니어 드레스(생산)♀" />
     <point name="토르투가 파이렛(시대 한정 생산)" />
     <point name="파이렛 부츠(시대 한정 생산)" />
   </group>
-  <group name="별 하늘의 이야기 (NO.1) (일부) → 천체 망원경">
+  <group name="별 하늘의 이야기 (NO.1) → 천체 망원경 (루크레치아 (베네치아))">
     <point name="게자리 펜던트" />
     <point name="사자자리 펜던트" />
     <point name="산양자리 펜던트" />
+    <point name="쌍둥이자리 펜던트" />
+    <point name="처녀자리 펜던트" />
+    <point name="황소자리 펜던트" />
   </group>
-  <group name="세계 각지의 명품 디저트 (일부) → 후르츠 나이프">
+  <group name="세계 각지의 명품 디저트 → 후르츠 나이프 (마르그리트 공주 (낭트))">
     <point name="가렛트" />
+    <point name="꿀이 들어간 팬 케이크" />
     <point name="단팥죽" />
+    <point name="디콰초" />
+    <point name="마카롱" />
+    <point name="아몬드 셔벗" />
+    <point name="약식" />
+    <point name="지마구" />
+    <point name="체" />
+    <point name="폰당 밀크레이프" />
   </group>
-  <group name="일본 명물 요리 (일부) → 가문 문장을 수놓은…(메모리얼 앨범)">
+  <group name="일본 명물 요리 → 가문 문장을 수놓은 일본 옷(메모리얼 앨범) (윌리엄 애덤스 (나가사키))">
     <point name="단팥죽" />
+    <point name="된장 양념 알감자꼬치구이" />
     <point name="두부" />
+    <point name="주먹밥" />
+    <point name="해초와 두부의 된장국" />
   </group>
-  <group name="몸가짐 (일부) → 변신 도구">
+  <group name="몸가짐 → 변신 도구 (콩데 공작 (마르세이유))">
     <point name="가짜점" />
     <point name="검은 가루" />
     <point name="변장도구" />
+    <point name="향수" />
+    <point name="향유" />
+    <point name="흰 가루" />
   </group>
-  <group name="지하 무덤에 잠든 보물(NO.2) (일부) → 프레스테 조안의 완갑">
+  <group name="지하 무덤에 잠든 보물(NO.2) → 프레스테 조안의 완갑 (제임스 왕자 (시라쿠사))">
     <point name="망자의 목걸이" />
     <point name="망자의 부적" />
     <point name="망자의 지팡이" />
+    <point name="부장품 팔찌" />
+    <point name="신기한 숏소드" />
+    <point name="예쁜 보석상자" />
   </group>
-  <group name="지하 무덤에 잠든 보물(NO.3) (일부) → 프레스테 조안의 투구">
+  <group name="지하 무덤에 잠든 보물(NO.3) → 프레스테 조안의 투구 (제임스 왕자 (시라쿠사))">
     <point name="명품 잉카 튜닉♂" />
     <point name="잉카 호족의 드레스♀" />
     <point name="잉카 호족의 모자" />
+    <point name="잉카 호족의 의복♂" />
+    <point name="흑진주 헤어밴드" />
   </group>
-  <group name="격전 끝의 영광 (일부) → 파르티잔">
+  <group name="격전 끝의 영광 → 파르티잔 (라스 카사스 (베라크루스))">
     <point name="레이스 장갑" />
     <point name="리걸 부츠" />
     <point name="리볼버 라이플" />
+    <point name="셔츠 &amp; 청바지(수탈)" />
+    <point name="스케터 건" />
+    <point name="스타 사파이어 귀걸이" />
+    <point name="흰 털 보야르" />
   </group>
-  <group name="전설의 신성수 (일부) → 바하무트상">
+  <group name="전설의 신성수 → 바하무트상 (디아스 제독 (리스본))">
     <point name="드래곤" />
     <point name="사자" />
     <point name="유니콘" />
+    <point name="페가수스" />
+    <point name="피닉스" />
   </group>
-  <group name="부처의 옆에 잠든 보물 (일부) → 구겸도">
+  <group name="부처의 옆에 잠든 보물 → 구겸도 (마테오 리치 (마카오))">
     <point name="당삼채의 말" />
     <point name="둔갑천서" />
     <point name="산해경" />
+    <point name="쌍수도" />
+    <point name="육도삼략" />
+    <point name="음부경" />
+    <point name="이광의 활" />
+    <point name="춘추 단도" />
+    <point name="후한서" />
   </group>
-  <group name="모두가 연주하는 멜로디 (일부) → 흑단제 바이올린">
+  <group name="모두가 연주하는 멜로디 → 흑단제 바이올린 (악사 제즈아르도 (나폴리))">
     <point name="류트" />
     <point name="리코더" />
     <point name="바이올린" />
+    <point name="탬버린" />
   </group>
-  <group name="검투사라 칭할 권리 (일부) → 라니스타 그라디우스">
+  <group name="국군 공용 선박재료 → 전용함 건조 허가증 (기사 마르티넹고 (아테네))">
+    <point name="네덜란드군 공용 선박재료" />
+    <point name="베네치아군 공용 선박재료" />
+    <point name="에스파니아군 공용 선박재료" />
+    <point name="오스만 투르크군 공용 선박재료" />
+    <point name="잉글랜드군 공용 선박재료" />
+    <point name="포르투갈군 공용 선박재료" />
+    <point name="프랑스군 공용 선박재료" />
+  </group>
+  <group name="검투사라 칭할 권리 → 라니스타 그라디우스 (몽모랑시 총사령관 (마르세이유))">
     <point name="레가투스 그리브" />
     <point name="레가투스 글러브" />
     <point name="로리카 하마타" />
+    <point name="코류스(로마코인포상)" />
   </group>
-  <group name="금에 홀린 사람 (일부) → 개척자의 엽총">
+  <group name="금에 홀린 사람 → 개척자의 엽총 (레스터 백작 (런던))">
     <point name="보안관 코트(금괴교환)" />
     <point name="셔츠 &amp; 청바지(금괴교환)" />
     <point name="웨스턴 드레스(금괴교환)♀" />
+    <point name="웨스턴 보닛(금괴교환)♀" />
+    <point name="중절모(금괴교환)" />
   </group>
-  <group name="별 하늘의 이야기 (NO.2) (일부) → 천문학자 의상 봉제법">
+  <group name="별 하늘의 이야기 (NO.2) → 천문학자 의상 봉제법 (갈릴레오 갈릴레이 (피사))">
     <point name="궁수자리 펜던트" />
     <point name="물고기자리 펜던트" />
     <point name="물병자리 펜던트" />
+    <point name="산양자리 펜던트(염소자리)" />
+    <point name="전갈자리 펜던트" />
+    <point name="천칭자리 펜던트" />
   </group>
-  <group name="인도 명산품(NO.1) (일부) → 금실 자수 파자마♂">
+  <group name="인도 명산품(NO.1) → 금실 자수 파자마♂ (대상인 쿠쟈라트 (캘리컷))">
     <point name="가람 마사라" />
     <point name="가르다몬" />
     <point name="계피" />
+    <point name="인도 꼭두서니" />
+    <point name="인도 쪽" />
+    <point name="터메릭" />
+    <point name="홍차" />
+    <point name="후추" />
   </group>
-  <group name="고도의 육상전 지침 (일부) → 날붙이 토시">
+  <group name="고도의 육상전 지침 → 날붙이 토시 (메흐메드 샤낙 (알렉산드리아))">
     <point name="계략 지침서 제 5권" />
     <point name="기수 지침서 제 5권" />
     <point name="맹공 지침서 제 5권" />
+    <point name="연격 지침서 제 5권" />
+    <point name="활용 지침서 제 5권" />
   </group>
-  <group name="소문의 진실 (NO.5) (일부) → 상아 해양 시계">
+  <group name="소문의 진실 (NO.5) → 상아 해양 시계 (미켈란젤로 (베네치아))">
+    <point name="느부갓네살의 원통인장" />
     <point name="물 아핀 점토판" />
     <point name="브르타뉴 암사자의 검" />
+    <point name="생 제르맹의 비전서" />
+    <point name="의적의 장궁" />
+    <point name="허풍쟁이 남작의 모험" />
   </group>
-  <group name="북미 바다에서 침몰한 꿈 (일부) → 특제 보안관 코트">
+  <group name="북미 바다에서 침몰한 꿈 → 특제 보안관 코트 (라스 카사스 (베라크루스))">
     <point name="건 슬링거의 옷(침몰선)♂" />
     <point name="건 슬링거의 조끼(침몰선)♀" />
     <point name="멕시칸 부츠(침몰선)" />
+    <point name="멕시칸 솜브레로(침몰선)" />
+    <point name="셔츠 &amp; 청바지(침몰선)" />
+    <point name="워크 부츠(침몰선)" />
+    <point name="중절모(침몰선)" />
+    <point name="카우보이 부츠(침몰선)" />
+    <point name="트라헤 드 바케로(침몰선)" />
   </group>
-  <group name="지혜가 담긴 서적(NO.2) (일부) → 유럽사전 제조법">
+  <group name="지혜가 담긴 서적(NO.2) → 유럽사전 제조법 (존 디 (런던))">
     <point name="게르만어 번역메모" />
     <point name="남방어 번역메모" />
     <point name="동유럽어 번역메모" />
+    <point name="로망어 번역메모" />
+    <point name="아메리카어 번역메모" />
+    <point name="아프로아시아어 번역메모" />
+    <point name="아프리카어 번역메모" />
+    <point name="알타이어 번역메모" />
+    <point name="인도양어 번역메모" />
+    <point name="켈트어 번역메모" />
   </group>
-  <group name="나그네를 지켜보는 꽃 (일부) → 콘설코트(메모리얼)">
+  <group name="사람을 본딴 가구 → 공예 장인의 코트 (기사 마르티넹고 (아테네))">
+    <point name="마네킹(근육질 남성형)" />
+    <point name="마네킹(근육질 여성형)" />
+    <point name="마네킹(뚱뚱한 남성형)" />
+    <point name="마네킹(마른 남성형)" />
+    <point name="마네킹(마른 여성형)" />
+    <point name="마네킹(보통 남성형)" />
+    <point name="마네킹(보통 여성형)" />
+    <point name="마네킹(작은 체형의 여성형)" />
+  </group>
+  <group name="나그네를 지켜보는 꽃 → 콘설코트(메모리얼) (악사 제즈아르도 (나폴리))">
     <point name="라디아의 선물" />
     <point name="로잘리오의 선물" />
     <point name="안젤라의 선물" />
+    <point name="에레오노라의 선물" />
+    <point name="요한나의 선물" />
+    <point name="일레느의 선물" />
+    <point name="크리스티나의 선물" />
   </group>
-  <group name="세계의 쌀 요리 (일부) → 마이어스 솜브레로">
+  <group name="세계의 쌀 요리 → 마이어스 솜브레로 (로페스 데 레가스피 (마닐라))">
     <point name="고이쿠온" />
     <point name="나시고렝" />
     <point name="닭고기빠에야" />
+    <point name="디콰초" />
+    <point name="러시아풍 미트볼" />
+    <point name="매치부스" />
+    <point name="모힌가" />
+    <point name="주먹밥" />
+    <point name="즈키니 마쉬위" />
+    <point name="포" />
   </group>
-  <group name="룩소르에 잠든 보물 (일부) → 룩소르 탐험 포상">
+  <group name="룩소르에 잠든 보물 → 룩소르 탐험 포상 (칸사우프 (카이로))">
     <point name="네페르티티의 드레스♀" />
     <point name="산 자의 도시 서장" />
     <point name="신전 부적" />
+    <point name="아멘호테프 3세의 투구" />
+    <point name="안케세나멘의 가슴장식♀" />
+    <point name="왕가의 계곡의 손거울" />
+    <point name="이시스 부적" />
+    <point name="죽은 자의 도시 서장" />
+    <point name="힉소스의 소검" />
   </group>
-  <group name="신화의 증명 (NO.1) (일부) → 미노스 왕의 귀걸이">
+  <group name="신화의 증명 (NO.1) → 미노스 왕의 귀걸이 (엘그레코 (세비야))">
     <point name="고대의 지도" />
     <point name="넥타르" />
     <point name="미노스 왕의 부적" />
+    <point name="오래된 팔찌" />
   </group>
-  <group name="초문명과의 교류 (일부) → 로렐리스">
+  <group name="국군 목제 공용 선박재료 → 스웨덴군 목제 선박재료 (라 바레테 (아테네))">
+    <point name="네덜란드군 목제 선박재료" />
+    <point name="베네치아군 목제 선박재료" />
+    <point name="에스파니아군 목제 선박재료" />
+    <point name="오스만 투르크군 목제 선박재료" />
+    <point name="잉글랜드군 목제 선박재료" />
+    <point name="포르투갈군 목제 선박재료" />
+    <point name="프랑스군 목제 선박재료" />
+  </group>
+  <group name="초문명과의 교류 → 로렐리스 (토메 피레스 (세비야))">
     <point name="이상한 광석" />
     <point name="이상한 무기" />
     <point name="이상한 식료품" />
+    <point name="이상한 의약품" />
+    <point name="이상한 직물" />
   </group>
-  <group name="유목민족의 의상 문화 → 맹수 발톱 부적">
+  <group name="유목민족의 의상 문화 → 맹수 발톱 부적 (베로니카 프랑코 (라구사))">
     <point name="고탈(생산)" />
     <point name="부스테 델(자택생산)♀" />
     <point name="부스테 델(자택생산)♂" />
   </group>
-  <group name="전설의 신전에 잠든 보물 → 푸른 보석 목걸이">
+  <group name="전설의 신전에 잠든 보물 → 푸른 보석 목걸이 (뒤러 (뤼베크))">
     <point name="영목관" />
     <point name="워리어 샌들" />
     <point name="적금 헤드드레스♀" />
   </group>
-  <group name="목숨을 지키는 견고한 갑옷 (일부) → 제련강철 갑옷">
+  <group name="목숨을 지키는 견고한 갑옷 → 제련강철 갑옷 (디아스 제독 (리스본))">
     <point name="근위 기사의 갑옷" />
     <point name="금박장식 갑옷" />
     <point name="백은식 갑옷" />
+    <point name="성채 기사 갑옷" />
+    <point name="적동제 갑옷" />
+    <point name="편력 기사의 갑옷" />
+    <point name="흑태자의 갑옷" />
   </group>
-  <group name="미궁에 잠든 보물 (일부) → 고대 그리스의 부적">
+  <group name="미궁에 잠든 보물 → 고대 그리스의 부적 (뒤러 (뤼베크))">
+    <point name="미케네 병사의 다리 보호대" />
     <point name="미케네 병사의 방호복" />
     <point name="워리어 크레스트" />
+    <point name="크레타의 판탈로니아(유적 던전)♀" />
+    <point name="황녀의 머리 장식♀" />
   </group>
-  <group name="미궁에 남겨진 문명 → 크레타 왕족의 팔장식">
+  <group name="미궁에 남겨진 문명 → 크레타 왕족의 팔장식 (마리아 왕비 (앤트워프))">
     <point name="코르슬렛 드레스(유적던전)♀" />
     <point name="크레타의 로인크로스(유적 던전)♂" />
     <point name="크레타의 헤드드레스(유적 던전)" />
   </group>
-  <group name="사람의 능력을 초월한 힘(NO.2) (일부) → 제너럴 로브♀">
+  <group name="사람의 능력을 초월한 힘(NO.2) → 제너럴 로브♀ (노스트라다무스 (마르세이유))">
     <point name="기후신 차크의 표주박" />
+    <point name="여신 사라스바티의 보석" />
+    <point name="재거노트신의 저주거울" />
+    <point name="저승신 아누비스의 앵크" />
+    <point name="지니의 램프" />
+    <point name="코끼리머리 신 가네샤의 가호" />
+    <point name="태양신 라의 원반" />
+    <point name="파괴신 시바의 화살" />
   </group>
-  <group name="유적군에 잠든 보물(NO.2) (일부) → 징비록">
+  <group name="유적군에 잠든 보물(NO.2) → 징비록 (유성룡 (한양))">
     <point name="구군복(유적 던전)♂" />
     <point name="목화(유적 던전)" />
     <point name="묘지기의 돌도끼" />
+    <point name="바지 저고리(유적 던전 (채집 / 탐색))" />
+    <point name="바지 저고리(유적 던전(검술 / 응용검술))" />
+    <point name="비갑(유적 던전)" />
+    <point name="비단 각반(유적 던전)" />
+    <point name="아얌(유적 던전)♀" />
+    <point name="전립(유적 던전)♂" />
+    <point name="치마 저고리(유적 던전)♀" />
   </group>
-  <group name="부처의 옆에 잠든 보물(NO.2) (일부) → 유럽 실록서">
+  <group name="부처의 옆에 잠든 보물(NO.2) → 유럽 실록서 (마테오 리치 (마카오))">
     <point name="고장신(유적 던전)" />
     <point name="두건(유적 던전)" />
     <point name="두발 창" />
+    <point name="사방평정건(유적 던전)♂" />
+    <point name="삼십육계 병법서" />
+    <point name="소수배자(유적 던전)♀" />
+    <point name="신(유적 던전)" />
+    <point name="인도자의 법의" />
+    <point name="한족 관복(유적 던전)♂" />
+    <point name="호복(유적 던전)" />
   </group>
-  <group name="차가운 바다에 사는 물고기 (일부) → 수호의 장갑">
+  <group name="차가운 바다에 사는 물고기 → 수호의 장갑 (콜리탄 (모잠비크))">
     <point name="꼬치고기" />
     <point name="등가시치" />
     <point name="명태" />
+    <point name="바다빙어" />
+    <point name="열빙어" />
+    <point name="왕연어" />
+    <point name="은대구" />
   </group>
-  <group name="오레이칼코스의 힘 (일부) → 니그레드 글러브">
+  <group name="오레이칼코스의 힘 → 니그레드 글러브 (팔레 (보르도))">
     <point name="바롤로소" />
     <point name="블리츠" />
     <point name="상크투스" />
+    <point name="아트로미토스" />
+    <point name="에그자곤" />
+    <point name="페네트랄" />
+    <point name="플루크번" />
   </group>
-  <group name="연금술 실험의 성과(NO.1) (일부) → 연금술의 금서">
+  <group name="연금술 실험의 성과(NO.1) → 연금술의 금서 (에라스무스 (암스테르담))">
     <point name="백광색 반지" />
     <point name="심람색 반지" />
     <point name="아데프트 로브" />
+    <point name="아데프트 비레타" />
+    <point name="염홍색 반지" />
+    <point name="제련 로즈우드판" />
+    <point name="제련 철판" />
+    <point name="청벽색 반지" />
+    <point name="황금 단검" />
+    <point name="황금 도검" />
   </group>
-  <group name="고성에 잠든 보물(NO.2) (일부) → 극동항해기록">
+  <group name="고성에 잠든 보물(NO.2) → 극동항해기록 (윌리엄 애덤스 (나가사키))">
+    <point name="가문 문장을 수놓은 일본 옷(유적 던전)" />
     <point name="고초리(유적 던전)" />
     <point name="남만품 목록서" />
+    <point name="대궁" />
+    <point name="무예가의 철모" />
+    <point name="문장을 수놓은 일본옷(남색)" />
+    <point name="소맷부리가 좁은 일본 의복(유적 던전)♀" />
+    <point name="소맷부리가 좁은 일본 의복(유적 던전)♂" />
+    <point name="일본식 관모(유적 던전)♂" />
+    <point name="일본식 비녀(유적 던전)♀" />
   </group>
-  <group name="오레이칼코스의 진가 (일부) → 니그레드 부츠">
+  <group name="오레이칼코스의 진가 → 니그레드 부츠 (베사리우스 (발렌시아))">
     <point name="바롤로소 EX" />
     <point name="블리츠 EX" />
     <point name="상크투스 EX" />
+    <point name="아트로미토스 EX" />
+    <point name="에그자곤 EX" />
+    <point name="페네트랄 EX" />
+    <point name="플루크번 EX" />
   </group>
-  <group name="바다에 사는 커다란 물고기 (일부) → 숙련된 어부의 튼튼…">
+  <group name="부관에게 주는 포상 → 부관실 (몽모랑시 총사령관 (마르세이유))">
+    <point name="몸에 좋은 가정요리 셋트" />
+    <point name="시골풍의 스프요리 셋트" />
+    <point name="어부의 간단한 식사 셋트" />
+    <point name="여러가지 재료가 들어간 스프요리" />
+    <point name="파이와 큰 접시의 과일 셋트" />
+    <point name="해물마리네와 두종류의 빵" />
+  </group>
+  <group name="바다에 사는 커다란 물고기 → 숙련된 어부의 튼튼한 낚시도구 (루이스 데 레옹 (바르셀로나))">
     <point name="날새기" />
     <point name="만새기" />
     <point name="부시리" />
+    <point name="붉은개복치" />
+    <point name="큰양놀래기" />
+    <point name="타폰" />
   </group>
-  <group name="지역공헌의 증명 (일부) → 컨트리뷰트 코트">
+  <group name="지역공헌의 증명 → 컨트리뷰트 코트 (다이고쿠야 코다로 (상트 페테르부르크))">
     <point name="특별주문 골드 링" />
     <point name="특별주문 루비 반지" />
     <point name="특별주문 산호 반지" />
+    <point name="특별주문 실버 링" />
+    <point name="특별주문 에메랄드 반지" />
+    <point name="특별주문 진주 반지" />
+    <point name="특별주문 터키석 반지" />
+    <point name="특별주문 황금 반지" />
   </group>
-  <group name="무기의 새로운 시대 → 레인저스 리볼버">
+  <group name="무기의 새로운 시대 → 레인저스 리볼버 (후앙 디아스 데 소리스 (부에노스아이레스))">
     <point name="샘즈 리볼버" />
     <point name="올디스트 리볼버" />
     <point name="플린트락 피스톨" />
   </group>
-  <group name="최신기술 신장비 (NO.1) (일부) → 강화 개틀링건">
+  <group name="최신기술 신장비 (NO.1) → 강화 개틀링건 (알리베이 (소팔라))">
     <point name="광역형 중개틀링건" />
+    <point name="선미 광역형 중개틀링건" />
     <point name="선미 중개틀링건" />
+    <point name="선미 집중형 중개틀링건" />
+    <point name="선수 광역형 중개틀링건" />
+    <point name="선수 중개틀링건" />
+    <point name="선수 집중형 중개틀링건" />
+    <point name="중개틀링건" />
+    <point name="집중형 중개틀링건" />
   </group>
-  <group name="최신기술 신장비 (NO.2) (일부) → 강화 화염방사기">
+  <group name="최신기술 신장비 (NO.2) → 강화 화염방사기 (왼손잡이 아마드 (아덴))">
     <point name="광역형 중화염방사기" />
+    <point name="선미 광역형 중화염방사기" />
     <point name="선미 중화염방사기" />
+    <point name="선미 집중형 중화염방사기" />
+    <point name="선수 광역형 중화염방사기" />
+    <point name="선수 중화염방사기" />
+    <point name="선수 집중형 중화염방사기" />
+    <point name="중화염방사기" />
+    <point name="집중형 중화염방사기" />
   </group>
-  <group name="전통기술의 혁신 (일부) → 삼국 궁노무예서">
+  <group name="전통기술의 혁신 → 삼국 궁노무예서 (시난 파샤 (트리폴리))">
     <point name="가스트라페테스" />
     <point name="라이트 크로스보우" />
     <point name="스트롭 크로스보우" />
+    <point name="제갈궁노" />
   </group>
-  <group name="자유와 창조의 대지에서 (일부) → 페퍼 박스 피스톨">
-    <point name="경찰 유니폼(생산" />
-    <point name="빨강) (2개)" />
-    <point name="경찰의 제모(생산" />
+  <group name="자유와 창조의 대지에서 → 페퍼 박스 피스톨 (두아르테 로페스 (포르투))">
+    <point name="경찰 유니폼(생산,빨강)" />
+    <point name="경찰의 제모(생산,빨강)" />
     <point name="드라이제 피스톨" />
+    <point name="실크 모자(봉제명인생산)" />
+    <point name="웨스턴 걸 의상(구입)♀" />
+    <point name="웨스턴 재킷(길개지구입)♂" />
+    <point name="웨스턴 햇(길개지구입)" />
+    <point name="채굴자의 방호복(길개지구입)" />
+    <point name="프록 코트(봉제명인생산)" />
   </group>
-  <group name="이민자 유치의 공적 (NO.1) (일부) → 에미 그랜트 부츠">
+  <group name="이민자 유치의 공적 (NO.1) → 에미 그랜트 부츠 (토메 피레스 (세비야))">
     <point name="매입 의뢰권 (NO.1)" />
     <point name="매입 의뢰권 (NO.2)" />
     <point name="매입 의뢰권 (NO.3)" />
+    <point name="매입 의뢰권 (NO.4)" />
+    <point name="매입 의뢰권 (NO.5)" />
+    <point name="매입 의뢰권 (NO.6)" />
   </group>
-  <group name="기계로 제작한 의상 (일부) → 대형직물 대형방추…">
+  <group name="기계로 제작한 의상 → 대형직물 대형방추의재단법 (롯사나 (이스탄불))">
     <point name="레이스 브림(생산)♀" />
     <point name="메이드드레스(생산)♀" />
     <point name="버틀러 수트(생산)♂" />
+    <point name="워킹 베스트(생산)" />
+    <point name="워킹 캡(생산)" />
   </group>
-  <group name="대형 특수장비 (일부) → 중장 선미루">
+  <group name="대형 특수장비 → 중장 선미루 (발보아 (포르토벨로))">
     <point name="대형 선미루" />
     <point name="대형 선수루" />
     <point name="대형 조교" />
+    <point name="대형 충각" />
+    <point name="추가 대 스팽커" />
+    <point name="추가 대 스프릿" />
+    <point name="특대 충각" />
   </group>
-  <group name="유력자의 답례품(NO.1) (일부) → 동아시아의 방어구 …">
+  <group name="유력자의 답례품(NO.1) → 동아시아의 방어구 비법서 (몽모랑시 총사령관 (마르세이유))">
     <point name="동아시아 조선 기법서" />
     <point name="일본 의상 봉제법" />
     <point name="조선 의상 봉제법" />
+    <point name="천재주부" />
+    <point name="한족 의상(내륙편)" />
+    <point name="한족 의상(제도편)" />
   </group>
-  <group name="유력자의 답례품(NO.2) (일부) → 일본 의상 봉제법 2권">
+  <group name="유력자의 답례품(NO.2) → 일본 의상 봉제법 2권 (파르네제 공작 (세비야))">
+    <point name="가문 문장을 수놓은 일본 옷(답례품)" />
+    <point name="남만풍의 일본 전통 옷(답례품)" />
     <point name="다테 가의 깃발" />
+    <point name="두꺼운 편백나무판" />
+    <point name="마상통" />
+    <point name="마키에 그릇" />
+    <point name="방적사 조끼♂" />
+    <point name="칠기 약통" />
+    <point name="토란대 된장 조림" />
+    <point name="향도구" />
   </group>
-  <group name="유력자의 답례품(NO.3) (일부) → 조선 의상 봉제법 2권">
+  <group name="유력자의 답례품(NO.3) → 조선 의상 봉제법 2권 (프랑소와 라블레 (마르세이유))">
     <point name="경옥고" />
     <point name="구군복(답례품)♂" />
     <point name="나전 가야금" />
+    <point name="두석린갑♂" />
+    <point name="법주" />
+    <point name="약수" />
+    <point name="전라좌수영기" />
+    <point name="조선 수군의 활" />
+    <point name="치마 저고리(답례품)♀" />
+    <point name="현자총통 16문" />
   </group>
-  <group name="유력자의 답례품(NO.4) (일부) → 한족 의상(제도편) …">
+  <group name="유력자의 답례품(NO.4) → 한족 의상(제도편) 2권 (레스터 백작 (런던))">
     <point name="등나무 방패" />
     <point name="매실장아찌" />
     <point name="옥하포" />
+    <point name="월금" />
+    <point name="정군 군기" />
+    <point name="정식대포 14문" />
+    <point name="직거심의(답례품)♂" />
+    <point name="착수삼유(답례품)♀" />
+    <point name="철인왜도" />
+    <point name="청포 철갑♂" />
   </group>
-  <group name="유력자의 답례품(NO.5) (일부) → 한족 의상(내륙편) …">
+  <group name="유력자의 답례품(NO.5) → 한족 의상(내륙편) 2권 (레스터 백작 (런던))">
     <point name="녹용 영지" />
     <point name="동발" />
     <point name="백간" />
+    <point name="백간 어린갑♀" />
+    <point name="백간병의 깃발" />
+    <point name="소수배자(답례품)♀" />
+    <point name="용머리 선수상" />
+    <point name="청백자 향로" />
+    <point name="토우강 녹색 돌벼루" />
+    <point name="한족 관복(답례품)♂" />
   </group>
-  <group name="초보 낚시꾼 (일부) → 숙련된 어부의 낚시…">
+  <group name="초보 낚시꾼 → 숙련된 어부의 낚시도구 (메르카토르 (암스테르담))">
     <point name="고등어" />
     <point name="꽁치" />
     <point name="쏨뱅이" />
+    <point name="오징어" />
+    <point name="전갱이" />
+    <point name="정어리" />
+    <point name="청어" />
   </group>
-  <group name="오세아니아의 명산품 (일부) → 남국 상인의 반지">
+  <group name="오세아니아의 명산품 → 남국 상인의 반지 (콩데 공작 (마르세이유))">
     <point name="레몬머틀" />
     <point name="마카다미아넛트" />
     <point name="미모사" />
+    <point name="유칼리" />
+    <point name="캥거루고기" />
+    <point name="티트리" />
+    <point name="핑크 다이아몬드" />
   </group>
-  <group name="이민자 유치의 공적 (NO.2) (일부) → 에미그랜트 햇">
+  <group name="이민자 유치의 공적 (NO.2) → 에미그랜트 햇 (토메 피레스 (세비야))">
     <point name="매화잠(길개지생산)♀" />
     <point name="방랑자의 수납상자" />
     <point name="욕군(이민자생산)" />
+    <point name="작업복(이민자생산)" />
+    <point name="홍식장도" />
   </group>
-  <group name="기차로 여행한 일품들 (일부) → 드라군 리볼버">
+  <group name="기차로 여행한 일품들 → 드라군 리볼버 (존 케이 (맨체스터))">
+    <point name="날개 장식이 달린 튜닉" />
     <point name="사슴 가죽 부츠" />
     <point name="수호자의 모자" />
+    <point name="수호자의 코트" />
+    <point name="여행자의 빗" />
+    <point name="용기의 날개관" />
+    <point name="워 액스" />
+    <point name="프론티어즈 셔츠" />
   </group>
-  <group name="메인 마스트에 다는 돛 (일부) → 강화 풀 리그드 세일">
+  <group name="메인 마스트에 다는 돛 → 강화 풀 리그드 세일 (카브랄 (바이아))">
     <point name="메인 갤런트 보닛" />
+    <point name="메인 갤런트 스테이 세일" />
+    <point name="메인 로얄 갤런트 세일" />
+    <point name="메인 로얄 스테이 세일" />
+    <point name="메인 스테이 세일" />
+    <point name="메인 톱 갤런트 세일" />
+    <point name="메인 톱 로얄 세일" />
+    <point name="메인 톱 스테이 세일" />
+    <point name="메인 풀 리그드 세일" />
   </group>
-  <group name="아부심벨에 잠든 보물 (일부) → 아부심벨 탐험 포상">
+  <group name="아부심벨에 잠든 보물 → 아부심벨 탐험 포상 (칸사우프 (카이로))">
     <point name="나일강의 오브" />
     <point name="네프티스의 지팡이" />
     <point name="누비아 역사서" />
+    <point name="쿠슈 왕국의 호부" />
+    <point name="헬리오폴리스신화에 대한 책" />
+    <point name="히타이트 전투의 창" />
   </group>
-  <group name="장인의 손을 거친 다문 대포 (일부) → 16문포 주조법">
+  <group name="장인의 손을 거친 다문 대포 → 16문포 주조법 (발보아 (포르토벨로))">
+    <point name="명장 칼로네이드포 14문" />
     <point name="명장 캐논포 14문" />
     <point name="명품 발칸포 14문" />
+    <point name="명품 세라핌포 14문" />
+    <point name="명품 슈미네포 14문" />
+    <point name="명품 칼로네이드포 14문" />
+    <point name="명품 캐논포 14문" />
+    <point name="명품 페리에포 14문" />
+    <point name="명품 하이페리에포 14문" />
   </group>
-  <group name="선택받은 자의 옷 (일부) → 제독옷의 염색법">
+  <group name="선택받은 자의 옷 → 제독옷의 염색법 (콩데 공작 (마르세이유))">
     <point name="감독관 토가" />
+    <point name="교황청 보초 코트아르디♂" />
     <point name="번왕의 아랍해적셔츠♂" />
+    <point name="성대신의 토가" />
+    <point name="원로원 의원의 토가" />
+    <point name="원수 보좌관의 토가" />
+    <point name="함대 사관용 코트아르디♂" />
   </group>
-  <group name="북미 개척자의 의상 (일부) → 북미 개척자 의상 …">
+  <group name="북미 개척자의 의상 → 북미 개척자 의상 봉제법 1권 (브래넌 (샌프란시스코))">
     <point name="건 슬링거의 옷(구입)♂" />
     <point name="건 슬링거의 조끼(구입)♀" />
     <point name="셔츠 &amp; 청바지(시대 한정 구입)" />
+    <point name="웨스턴 걸 의상(지도)♀" />
+    <point name="웨스턴 글러브(검정)" />
+    <point name="웨스턴 부츠(검정)" />
+    <point name="웨스턴 재킷(지도)♂" />
+    <point name="웨스턴 햇(검정)" />
+    <point name="카우보이 의상(시대 한정 생산)" />
   </group>
-  <group name="복구된 갑옷 (일부) → 복각 제련강철 갑옷">
+  <group name="복구된 갑옷 → 복각 제련강철 갑옷 (파라셀수스 (베네치아))">
     <point name="복각 근위기사의 갑옷" />
     <point name="복각 백은식 갑옷" />
     <point name="복각 성채기사 갑옷" />
+    <point name="복각 적동제 갑옷" />
+    <point name="복각 편력기사의 갑옷" />
+    <point name="복각 흑태자의 갑옷" />
+    <point name="정제 금박장식 갑옷" />
   </group>
-  <group name="고급 생산 기술의 성과(NO.1) (일부) → 장인의 장갑">
+  <group name="고급 생산 기술의 성과(NO.1) → 장인의 장갑 (존 케이 (맨체스터))">
     <point name="고산지대 사람의 모자" />
     <point name="고산지대 사람의 옷" />
     <point name="구르즈" />
+    <point name="레 매트 리볼버" />
+    <point name="북극 사람의 모자" />
+    <point name="북극 사람의 신발" />
+    <point name="북극 사람의 옷" />
+    <point name="초원 사람의 모자" />
+    <point name="초원 사람의 옷" />
+    <point name="크레인 퀸 크로스보우" />
   </group>
-  <group name="보석 가공 기술의 증거(NO.1) (일부) → 광부의 수트">
+  <group name="보석 가공 기술의 증거(NO.1) → 광부의 수트 (트라젯 후작 부인 (제노바))">
     <point name="백금 거울" />
     <point name="백금 브로치" />
     <point name="보석 거울" />
+    <point name="보석 목걸이" />
+    <point name="보석 상자" />
+    <point name="보석 시계" />
+    <point name="보석 오브" />
+    <point name="보석 펜던트" />
   </group>
-  <group name="바다에 잠든 무수한 보물 (일부) → 칠흑 팔찌">
+  <group name="연금술의 심오한 → 현자의 모자 (팔레 (보르도))">
+    <point name="사대원소 펜던트 (땅)" />
+    <point name="사대원소 펜던트 (물)" />
+    <point name="사대원소 펜던트 (바람)" />
+    <point name="사대원소 펜던트 (불)" />
+    <point name="엘릭실제" />
+  </group>
+  <group name="바다에 잠든 무수한 보물 → 칠흑 팔찌 (셰익스피어 (런던))">
     <point name="가넷트 귀걸이" />
     <point name="가넷트 반지" />
     <point name="가넷트 브로치" />
+    <point name="스타 루비 귀걸이" />
+    <point name="스타 루비 브로치" />
+    <point name="스타 루비 헤어밴드" />
+    <point name="오닉스 브로치" />
+    <point name="오팔 귀걸이" />
+    <point name="자수정 헤어밴드" />
+    <point name="칠흑의 단검" />
   </group>
-  <group name="최신기술 신장비 (NO.3) (일부) → 강화 방벽">
+  <group name="최신기술 신장비 (NO.3) → 강화 방벽 (로버트 보일 (옥스포드))">
     <point name="개량 방벽" />
     <point name="내탄 방벽" />
     <point name="내화 방벽" />
+    <point name="방벽" />
   </group>
-  <group name="소문의 진실 (NO.6) (일부) → 축제의 류튼">
+  <group name="바이킹의 영웅 → 마레샬퀴래스(메모리얼 앨범) (디아스 제독 (리스본))">
+    <point name="과부 그즈리즈르의 갑옷" />
+    <point name="뚜껑이 부서진 소르피누르의 갑옷" />
+    <point name="마른 체형인 헤르키의 갑옷" />
+    <point name="빨간 털을 한 소르스틴의 갑옷" />
+    <point name="빨간 털을 한 에이리크의 갑옷" />
+    <point name="사려깊은 아우즈르의 갑옷" />
+    <point name="열부 프레이디스의 갑옷" />
+    <point name="의협심이 강한 카를루세비니의 갑옷" />
+    <point name="행운의 레이브 갑옷" />
+  </group>
+  <group name="소문의 진실 (NO.6) → 축제의 류튼 (프랑소와 라블레 (마르세이유))">
+    <point name="다이달로스의 도구 상자" />
     <point name="아리아드네의 실 구슬" />
     <point name="이카로스의 날개" />
+    <point name="청동 톱니바퀴" />
+    <point name="크레타 성각문자 인장" />
   </group>
-  <group name="산업혁명을 떠받치는 소재 (일부) → 엔지니어 캡">
+  <group name="산업혁명을 떠받치는 소재 → 엔지니어 캡 (존 케이 (맨체스터))">
     <point name="니켈 광석" />
     <point name="벽돌" />
     <point name="보크사이트" />
+    <point name="스테인레스 스틸" />
+    <point name="알루미늄 합금" />
+    <point name="주석(소비품)" />
+    <point name="주철" />
+    <point name="중유" />
+    <point name="코크스" />
+    <point name="크롬 광석" />
   </group>
-  <group name="경화가공된 장갑 (일부) → 명장 강화 철판">
+  <group name="경화가공된 장갑 → 명장 강화 철판 (라 바레테 (아테네))">
     <point name="강화 너도밤나무판" />
     <point name="강화 느릅나무판" />
     <point name="강화 동판" />
+    <point name="강화 떡갈나무판" />
+    <point name="강화 로즈우드판" />
+    <point name="강화 마호가니판" />
+    <point name="강화 붉은 소나무판" />
+    <point name="강화 삼나무판" />
+    <point name="강화 철판" />
+    <point name="강화 티크판" />
   </group>
-  <group name="초보 보물탐험(NO.4) (일부) → 그림감정술">
+  <group name="초보 보물탐험(NO.4) → 그림감정술 (다빈치 (마르세이유))">
     <point name="미술품 납품기록 (2개)" />
-    <point name="보물지도" />
+    <point name="보물지도 (5개)" />
   </group>
-  <group name="바다를 헤엄치는 맛있는 생물(NO.2) (일부) → 숙련된 어부의 조리…">
+  <group name="바다를 헤엄치는 맛있는 생물(NO.2) → 숙련된 어부의 조리 비법 (콜리탄 (모잠비크))">
     <point name="가자미" />
     <point name="도루묵" />
     <point name="도미" />
+    <point name="방어" />
+    <point name="백미돔" />
+    <point name="벤자리" />
+    <point name="볼락" />
+    <point name="성대" />
+    <point name="은어" />
+    <point name="카우아이" />
   </group>
-  <group name="신앙가의 성의 (일부) → 프레스테 조안의 갑옷">
+  <group name="신앙가의 성의 → 프레스테 조안의 갑옷 (산타 크루즈 후작 (세비야))">
     <point name="베네딕트파 수녀의 옷♀" />
     <point name="베네딕트파 수도의♂" />
     <point name="시트파 수녀의 옷♀" />
+    <point name="시트파 수도의♂" />
+    <point name="프란시스코파 수녀의 옷♀" />
+    <point name="프란시스코파 수도의♂" />
   </group>
-  <group name="머리 위에 빛나는 보석 (일부) → 수정 장식 옥관">
+  <group name="머리 위에 빛나는 보석 → 수정 장식 옥관 (다빈치 (마르세이유))">
     <point name="백은장식의 보석왕관" />
     <point name="오렌지색 왕관" />
     <point name="인도쪽색 왕관" />
+    <point name="진한 주홍의 보석왕관" />
+    <point name="짙은 녹색 왕관" />
+    <point name="짙은 보라색의 보석왕관" />
+    <point name="칠흑의 보석왕관" />
+    <point name="황금장식의 보석왕관" />
   </group>
-  <group name="인도 명산품(NO.2) (일부) → 편사 사르와르♀">
+  <group name="인도 명산품(NO.2) → 편사 사르와르♀ (대상인 쿠쟈라트 (캘리컷))">
     <point name="루비" />
     <point name="백단" />
     <point name="사금석" />
+    <point name="사파이어" />
+    <point name="인도 편사" />
+    <point name="자스민" />
+    <point name="캣아이" />
   </group>
-  <group name="카리브 명산품 (일부) → 파랗게 물들인 캐리…♂">
+  <group name="카리브 명산품 → 파랗게 물들인 캐리비안 헌터♂ (발레오 추장 (하바나))">
     <point name="담배" />
     <point name="데킬라" />
     <point name="땅콩" />
+    <point name="치클" />
+    <point name="카카오" />
+    <point name="파인애플" />
   </group>
-  <group name="환상항해록 (일부) → 백은 펜던트">
+  <group name="환상항해록 → 백은 펜던트 (레오 아프리카누스 (튀니스))">
     <point name="기억 답파자의 모자" />
     <point name="기억 답파자의 부츠" />
     <point name="기억 답파자의 코트" />
+    <point name="등대 귀걸이" />
+    <point name="등대의 도끼" />
   </group>
-  <group name="붉은 성에 잠든 보물 (일부) → 창">
+  <group name="붉은 성에 잠든 보물 → 창 (하빈 (안평))">
+    <point name="네덜란드의 돛 조종 지침서" />
     <point name="단수이 해상전기" />
     <point name="비취 장식" />
+    <point name="에스파니아 장군의 지팡이" />
+    <point name="왜도" />
+    <point name="장극" />
+    <point name="정성공 군의 활" />
+    <point name="정성공의 수기" />
   </group>
-  <group name="붉은 성에 잠든 보물(NO.2) (일부) → 대남어보지도">
+  <group name="붉은 성에 잠든 보물(NO.2) → 대남어보지도 (하빈 (안평))">
     <point name="보요(유적 던전)♀" />
     <point name="선장" />
     <point name="스타 사파이어 목걸이" />
+    <point name="신발(유적 던전)" />
+    <point name="욕군(유적 던전)" />
+    <point name="융복개갑(유적 던전)" />
+    <point name="정성공의 병법서" />
+    <point name="직거심의(유적 던전)♂" />
+    <point name="착수삼유(유적 던전)♀" />
+    <point name="통천관(유적 던전)♂" />
   </group>
-  <group name="바다를 헤엄치는 맛있는 생물 (일부) → 숙련된 어부의 조리…">
+  <group name="바다를 헤엄치는 맛있는 생물 → 숙련된 어부의 조리 비법 (메르카토르 (암스테르담))">
     <point name="가다랑어" />
     <point name="갯장어" />
     <point name="다랑어" />
+    <point name="달고기" />
+    <point name="물치 다랑어" />
+    <point name="뱀장어" />
+    <point name="삼치" />
+    <point name="연어" />
+    <point name="잿방어" />
+    <point name="혀가자미" />
   </group>
-  <group name="환상의 바다에 사는 용 (일부) → 해룡의 반지">
+  <group name="환상의 바다에 사는 용 → 해룡의 반지 (프랑소와 라블레 (마르세이유))">
     <point name="리바이어던" />
     <point name="해룡 깃발" />
     <point name="해룡의 송곳니(하양)" />
+    <point name="해룡의 지느러미(파랑)" />
   </group>
-  <group name="신화의 증명 (NO.2) (일부) → 빛나는 지팡이">
+  <group name="신화의 증명 (NO.2) → 빛나는 지팡이 (엘그레코 (세비야))">
+    <point name="시간의 신 카이로스의 부적" />
     <point name="신이 제작한 팔찌" />
     <point name="휴기에이아 잔" />
   </group>
-  <group name="환상의 바다에 사는 물고기 (일부) → 해수의 반지">
+  <group name="환상의 바다에 사는 물고기 → 해수의 반지 (엘그레코 (세비야))">
     <point name="케토스" />
     <point name="해수의 깃발" />
     <point name="해수의 로브(생산)" />
+    <point name="해수의 마창" />
+    <point name="해수의 송곳니" />
+    <point name="해수의 후드(생산)" />
+    <point name="환상의 비늘 선박재료" />
   </group>
-  <group name="사람의 능력을 초월한 힘(NO.1) (일부) → 제너럴 망토♂">
+  <group name="사람의 능력을 초월한 힘(NO.1) → 제너럴 망토♂ (노스트라다무스 (마르세이유))">
     <point name="대사자의 이" />
     <point name="마신 로키의 잔" />
+    <point name="바다의 신 포세이돈의 항아리" />
+    <point name="방랑신 에시의 마주" />
+    <point name="번개신 토르의 번개" />
+    <point name="여신 아테나의 성목" />
+    <point name="여신 프레이아의 신주" />
+    <point name="천마(페가수스)의 깃털" />
   </group>
-  <group name="친구와의 발자국(NO.2) (일부) → 일류 상인의 조련술">
+  <group name="친구와의 발자국(NO.2) → 일류 상인의 조련술 (마리아 왕비 (앤트워프))">
+    <point name="고급 고래수염 낚시도구" />
     <point name="고양이수염 부적" />
     <point name="공작깃털 귀걸이" />
+    <point name="뱀허물 부적" />
+    <point name="별갑 부적" />
+    <point name="운철 부적" />
+    <point name="유니콘의 뿔" />
+    <point name="조개껍데기 목걸이" />
   </group>
-  <group name="온화한 여인의 그림 (일부) → 공작 드레스(메모리얼 앨범)♀">
+  <group name="온화한 여인의 그림 → 공작 드레스(메모리얼 앨범)♀ (다빈치 (마르세이유))">
     <point name="검은방울새의 성모" />
     <point name="성모자와 성요한" />
     <point name="성모피승천" />
+    <point name="암굴의 성모" />
+    <point name="화환의 성모" />
   </group>
-  <group name="북동 항로에 가라앉은 꿈 (일부) → 명품 코사크 카프탄">
+  <group name="북동 항로에 가라앉은 꿈 → 명품 코사크 카프탄 (다이고쿠야 코다로 (상트 페테르부르크))">
     <point name="강철 비늘 갑옷" />
     <point name="강철 시크렛" />
     <point name="모피 상인의 보야르" />
+    <point name="바르디슈" />
+    <point name="보석 상인의 글러브" />
+    <point name="부자의 샤프카" />
+    <point name="항로 개척단의 신발" />
+    <point name="항로 개척단의 우샨카" />
+    <point name="항로 개척자의 부츠" />
   </group>
-  <group name="서지중해의 명산품 (일부) → 캣아이 브로치">
+  <group name="특별한 배를 만드는 선체 → 델핀 스톰 세일 (라 바레테 (아테네))">
+    <point name="강화선각 2층 대형선체" />
+    <point name="공용 2층 갑판형 대형선체" />
+    <point name="공용 3층 갑판형 대형선체" />
+    <point name="공용 대형 2층 도선" />
+    <point name="공용 대형 3층 도선" />
+    <point name="공용 대형 도선" />
+    <point name="장관용 2층갑판형 중형선체" />
+    <point name="장관용 중형도선" />
+    <point name="장관용 평갑판형 중형선체" />
+  </group>
+  <group name="서지중해의 명산품 → 캣아이 브로치 (발디 은행장 (리스본))">
     <point name="고블랭 직물" />
     <point name="라일락" />
     <point name="말린 사과" />
+    <point name="머스켓총" />
+    <point name="베르가못" />
+    <point name="사과식초" />
+    <point name="사프란" />
+    <point name="쉐리" />
+    <point name="후르츠 브랜디" />
   </group>
-  <group name="중남미 동쪽 연안의 명산품 (일부) → 파랗게 물들인 캐리…♀">
+  <group name="중남미 동쪽 연안의 명산품 → 파랗게 물들인 캐리비안 드레스♀ (발레오 추장 (하바나))">
     <point name="마야블루" />
     <point name="사이잘마" />
     <point name="선인장" />
+    <point name="오팔" />
+    <point name="올스파이스" />
+    <point name="캄프치나무" />
+    <point name="토파즈" />
   </group>
-  <group name="고성에 잠든 보물 (일부) → 가네모토">
+  <group name="고성에 잠든 보물 → 가네모토 (윌리엄 애덤스 (나가사키))">
     <point name="가신의 주술서" />
     <point name="남만통" />
     <point name="사카이 화승총" />
+    <point name="이나도메 포술서" />
+    <point name="일본 환도" />
+    <point name="적색 옻을 칠한 빗" />
+    <point name="천목 찻잔" />
+    <point name="천평의 향목" />
+    <point name="쿠니시게" />
+    <point name="쿠니토모의 화승총" />
   </group>
-  <group name="오스만권의 명산품 (일부) → 흑옥 브로치">
+  <group name="오스만권의 명산품 → 흑옥 브로치 (대상인 쿠쟈라트 (캘리컷))">
     <point name="다마스커스 소드" />
     <point name="다마스크 직물" />
     <point name="말린 무화과" />
+    <point name="몰약" />
+    <point name="수선화" />
+    <point name="잇꽃" />
+    <point name="캐비아" />
+    <point name="콜치캄" />
+    <point name="터키 융단" />
+    <point name="파피루스" />
   </group>
-  <group name="북미 명산품 (일부) → 백랍 반지">
+  <group name="북미 명산품 → 백랍 반지 (브래넌 (샌프란시스코))">
     <point name="나탈인디고" />
     <point name="라즈베리" />
     <point name="메이플 시럽" />
+    <point name="민족의상" />
+    <point name="백랍" />
+    <point name="블루베리" />
+    <point name="아이스와인" />
+    <point name="크랜베리" />
+    <point name="토르마린" />
   </group>
-  <group name="숫자에 관한 학문 기록 (일부) → 수학 대전">
+  <group name="숫자에 관한 학문 기록 → 수학 대전 (미켈란젤로 (베네치아))">
     <point name="샹들리에" />
     <point name="선원용 간단 계산기" />
     <point name="수학자의 반지" />
+    <point name="예지의 달력 시계" />
+    <point name="예지의 육분의" />
+    <point name="특수 도장 금속 재료(검보라색)" />
+    <point name="특수 도장 목재 재료(검보라색)" />
   </group>
-  <group name="새우의 모든 것 (일부) → 성녀의 미튼">
+  <group name="새우의 모든 것 → 성녀의 미튼 (악사 제즈아르도 (나폴리))">
     <point name="나시고렝" />
     <point name="새우 허브마리네" />
     <point name="세비체" />
+    <point name="시니간" />
+    <point name="어패류 그릴" />
+    <point name="타카카" />
+    <point name="톰양쿵" />
+    <point name="힌" />
   </group>
-  <group name="동양에서 거래되는 물건(No.8) (일부) → 경극 의상(메모리얼 앨범)">
+  <group name="동양에서 거래되는 물건(No.8) → 경극 의상(메모리얼 앨범) (발디 은행장 (리스본))">
     <point name="금목서" />
     <point name="단안총" />
     <point name="당나귀" />
+    <point name="대나무" />
+    <point name="송백자" />
+    <point name="양지백옥" />
+    <point name="적동광" />
+    <point name="중국 서적" />
+    <point name="중국 서화" />
+    <point name="청룡도" />
   </group>
-  <group name="동양에서 거래되는 물건(No.6) (일부) → 파이완 민족 의상(메모리얼 앨범)">
+  <group name="동양에서 거래되는 물건(No.6) → 파이완 민족 의상(메모리얼 앨범) (샤일록 대표 (베네치아))">
     <point name="각 세공" />
     <point name="대만 목각" />
     <point name="대만 사파이어" />
+    <point name="덩굴 갑옷" />
+    <point name="동권총" />
+    <point name="등" />
+    <point name="등 세공" />
+    <point name="물소" />
+    <point name="북투석" />
+    <point name="해당화" />
   </group>
-  <group name="동양에서 거래되는 물건(No.5) (일부) → 단수이 여장(메모리얼 앨범)">
+  <group name="동양에서 거래되는 물건(No.5) → 단수이 여장(메모리얼 앨범) (샤일록 대표 (베네치아))">
     <point name="굴조개" />
     <point name="대만 미주" />
     <point name="마직물" />
+    <point name="사다장" />
+    <point name="사슴 가죽" />
+    <point name="쇼로우" />
+    <point name="숭어알 젓갈" />
+    <point name="애옥" />
+    <point name="진과스 금" />
+    <point name="홍두" />
   </group>
-  <group name="동양에서 거래되는 물건(No.3) (일부) → 처용의(메모리얼 앨범)">
+  <group name="동양에서 거래되는 물건(No.3) → 처용의(메모리얼 앨범) (대상인 비케르 (암스테르담))">
     <point name="명주" />
     <point name="산초" />
     <point name="산초 된장" />
+    <point name="안동소주" />
+    <point name="인삼" />
+    <point name="자근" />
+    <point name="조선 은" />
+    <point name="조선차" />
+    <point name="참다시마" />
+    <point name="호피" />
   </group>
-  <group name="동양에서 거래되는 물건(No.2) (일부) → 시라뵤시 의상(메모리얼 앨범)">
+  <group name="동양에서 거래되는 물건(No.2) → 시라뵤시 의상(메모리얼 앨범) (대상인 다켓 (런던))">
     <point name="멧돼지" />
     <point name="백자광석" />
     <point name="일본 서적" />
+    <point name="일본도" />
+    <point name="일본화" />
+    <point name="자수정" />
+    <point name="치자나무" />
+    <point name="칠기" />
+    <point name="타네가시마 총" />
+    <point name="화지" />
   </group>
-  <group name="유적군에 잠든 보물 (일부) → 대장궁">
+  <group name="유적군에 잠든 보물 → 대장궁 (유성룡 (한양))">
     <point name="고구려 궁술서" />
     <point name="명심보감" />
     <point name="백제 단검" />
+    <point name="백제왕의 호부" />
+    <point name="백제의 염주" />
+    <point name="옻칠한 각궁" />
+    <point name="청자 꽃병" />
+    <point name="환목궁" />
   </group>
-  <group name="북미 원주민 상 (일부) → 북미 원주민 의상 …">
+  <group name="북미 원주민 상 → 북미 원주민 의상 봉제법 3권 (브래넌 (샌프란시스코))">
     <point name="가죽 망토" />
     <point name="가죽 튜닉(탐색)♂" />
     <point name="모피 튜닉(탐색)" />
+    <point name="새시 튜닉(탐색)" />
+    <point name="아메리칸 비즈(지도)♀" />
+    <point name="아메리칸 비즈(지도)♂" />
+    <point name="워리어 페더(탐색)" />
+    <point name="판초 드레스(탐색)♀" />
+    <point name="헌터 튜닉(구입)" />
   </group>
-  <group name="동물을 본딴 선수상 (일부) → 일루얀카스상">
+  <group name="동물을 본딴 선수상 → 일루얀카스상 (칼라 메흐메드 (이스탄불))">
     <point name="거북상" />
     <point name="불사조상" />
     <point name="사자상" />
+    <point name="천룡상" />
+    <point name="표범상" />
+    <point name="해수상" />
+    <point name="호랑이상" />
   </group>
-  <group name="인지를 초월한 힘(NO.3) (일부) → 지모신의 부적">
+  <group name="인지를 초월한 힘(NO.3) → 지모신의 부적 (노스트라다무스 (마르세이유))">
     <point name="마조의 날개옷" />
     <point name="신농의 약초" />
     <point name="천조의 거울" />
+    <point name="환웅의 쑥" />
   </group>
-  <group name="신비한 말이 적힌 인장 (일부) → 군신의 부적">
+  <group name="신비한 말이 적힌 인장 → 군신의 부적 (메흐메드 샤낙 (알렉산드리아))">
     <point name="단죄의 부적" />
     <point name="땅의 요정의 부적" />
     <point name="마술 부적" />
+    <point name="물의 요정의 부적" />
+    <point name="바람의 요정의 부적" />
+    <point name="불도마뱀의 부적" />
+    <point name="소녀전사의 부적" />
   </group>
-  <group name="손쉽게 구할 수 있는 다문 대포 (일부) → 포술가의 수기">
+  <group name="손쉽게 구할 수 있는 다문 대포 → 포술가의 수기 (발보아 (포르토벨로))">
     <point name="데미 컬버린포 12문" />
     <point name="데미 컬버린포 14문" />
     <point name="데미캐논포 12문" />
+    <point name="드라코니스포 12문" />
+    <point name="카프리스포 12문" />
+    <point name="캐논페드로포 12문" />
+    <point name="컬버린포 12문" />
+    <point name="파일로포 12문" />
+    <point name="파일로포 14문" />
   </group>
-  <group name="거상의 잔영 (일부) → 태양신 헬리오스의 …">
+  <group name="거상의 잔영 → 태양신 헬리오스의 반지 (알리레이스 (호르무즈))">
     <point name="거상의 초상화" />
     <point name="불의 창" />
     <point name="선원용 대형 횃불" />
+    <point name="스페이드(녹색)" />
+    <point name="카레스의 건축 기술서" />
+    <point name="태양신 헬리오스의 상" />
+    <point name="헬리오스의 귀걸이" />
   </group>
-  <group name="바다의 패자들의 비보(NO.2) (일부) → 레전더리 슈즈">
+  <group name="바다의 패자들의 비보(NO.2) → 레전더리 슈즈 (운징가 운벵바 (리스본))">
     <point name="광복의 격문" />
     <point name="레케리미엔토" />
     <point name="목마 설계도" />
+    <point name="연평왕 군략서" />
+    <point name="제피로스의 바람 주머니" />
+    <point name="황금 아크" />
   </group>
-  <group name="바다의 패자들의 비보(NO.1) (일부) → 레전더리 코트">
+  <group name="바다의 패자들의 비보(NO.1) → 레전더리 코트 (운징가 운벵바 (리스본))">
     <point name="로열 이스터 에그" />
     <point name="모노마흐의 모자" />
     <point name="백만일심의 깃발" />
+    <point name="아우랑제브의 반지" />
+    <point name="투전경" />
+    <point name="해적왕의 코인" />
   </group>
-  <group name="바다의 패자들의 비보(NO.3) (일부) → 레전더리 글러브">
+  <group name="바다의 패자들의 비보(NO.3) → 레전더리 글러브 (하이르베이 (베이루트))">
     <point name="냉혹한 자의 보검" />
     <point name="술탄 위임장" />
     <point name="여걸 카트라스" />
+    <point name="정직한 자의 도끼" />
+    <point name="최고의 한 대" />
+    <point name="커먼 센스" />
   </group>
   <group name="친구와의 발자국(NO.1) → 일류 모험가의 조련술 (마리아 왕비 (앤트워프))">
     <point name="고래뼈 나이프" />
