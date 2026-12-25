@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  sea       해역 하나
+    id       해역 번호 (map/worldmap_sea_regions.png 의 픽셀 값)
+    name     해역 이름
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
 <!-- 해역 번호와 이름. tools/make_sea_regions.py 가 만든다(손으로 고치지 말 것). 그림은 map/worldmap_sea_regions.png -->
-<seas>
+<seas src="map" at="2026-12-21">
   <sea id="1" name="노르웨이 해" />
   <sea id="2" name="유틀란드 반도 앞바다" />
   <sea id="3" name="북해" />

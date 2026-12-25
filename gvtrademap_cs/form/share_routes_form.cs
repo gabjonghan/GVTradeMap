@@ -53,6 +53,8 @@ namespace gvtrademap_cs
 			m_selected_position			= new Point(-1, -1);
 	
 			InitializeComponent();
+	
+			Useful.SetDoubleBuffered(this);		// 목록이 깜박이지 않게
 			Useful.SetFontMeiryo(this, def.MEIRYO_POINT);
 
 			label2.Text					= String.Format("{0}인", list.Count);

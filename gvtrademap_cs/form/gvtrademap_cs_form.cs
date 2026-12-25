@@ -211,6 +211,7 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		public gvtrademap_cs_form() {
 			InitializeComponent();
+			Useful.SetDoubleBuffered(this);		// 목록이 깜박이지 않게
 			openpathlogToolStripMenuItem.Visible = false;		// 한국판 게임은 채팅 로그 폴더가 없다(사용자 요청 2026-12-25)
 			init_manual_menu();
 

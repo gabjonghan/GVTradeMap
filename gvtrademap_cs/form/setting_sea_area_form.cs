@@ -45,6 +45,8 @@ namespace gvtrademap_cs
 			m_sea_area		= area;
 	
 			InitializeComponent();
+	
+			Useful.SetDoubleBuffered(this);		// 목록이 깜박이지 않게
 			Useful.SetFontMeiryo(this, def.MEIRYO_POINT);
 
 			// tooltip

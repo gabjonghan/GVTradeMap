@@ -1,5 +1,17 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
-<ship_parts_root>
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  ship_part 선박 부품 하나
+    name     이름
+    PartsType       종류 (선체, 돛, 대포, 병기)
+    ShipSizeType    배 크기 (소형, 중형, 대형, 전부)
+    IsGeneralPurpose  범용 부품인지
+  data_values  성능 값 하나. name = 성능 이름, Min·Max = 범위
+  detail    얻는 방법. Citys 도시, Materials 재료, NPC, Price 가격, ShipType 배 종류, Skill 필요 스킬
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
+<ship_parts_root src="original" at="unknown">
   <ship_part name="평갑판형소형선체" PartsType="선체" ShipSizeType="소형" IsGeneralPurpose="False">
 	<data_values name="내구" Min="10" Max="30" />
 	<data_values name="세로돛" Min="0" Max="0" />

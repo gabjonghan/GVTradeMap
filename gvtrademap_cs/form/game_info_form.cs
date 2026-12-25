@@ -145,6 +145,7 @@ namespace gvtrademap_cs
 			MinimumSize		= new Size((int)(520 * dpi), (int)(320 * dpi));
 
 			m_tree				= new TreeView();
+			Useful.SetDoubleBuffered(m_tree);		// 깜박이지 않게
 			m_tree.Dock			= DockStyle.Left;
 			m_tree.Width		= (int)(215 * dpi);
 			m_tree.HideSelection	= false;
@@ -221,6 +222,7 @@ namespace gvtrademap_cs
 			m_text.LinkClicked	+= new LinkClickedEventHandler(text_LinkClicked);
 
 			m_points				= new ListView();
+			Useful.SetDoubleBuffered(m_points);		// 깜박이지 않게
 			m_points.Dock			= DockStyle.Fill;
 			m_points.View			= View.Details;
 			m_points.FullRowSelect	= true;
@@ -264,6 +266,7 @@ namespace gvtrademap_cs
 			m_split.Panel2.Controls.Add(m_detail);
 			// Dock 은 나중에 넣은 것부터 자리를 잡는다: 제목 - 있는 곳 - 설명
 			m_places				= new ListView();
+			Useful.SetDoubleBuffered(m_places);		// 깜박이지 않게
 			m_places.Dock			= DockStyle.Top;
 			m_places.Height			= (int)(150 * dpi);
 			m_places.View			= View.Details;
@@ -328,7 +331,7 @@ namespace gvtrademap_cs
 			add_node(m_tree.Nodes, "전체 검색", new node_tag(node_kind.search, null, ""));
 			TreeNode	points	= add_node(m_tree.Nodes, "발견물", new node_tag(node_kind.points_all, null, ""));
 			foreach(game_info.category c in m_info.categories){
-				if(c.points.Count <= 0)	continue;
+				if((c.points.Count <= 0) || !c.is_check)	continue;
 				add_node(points.Nodes, c.name, new node_tag(node_kind.points, c, ""));
 			}
 			// 퀘스트의 계열·종류는 위의 분류 상자로 고른다(사용자 요청 2026-12: 왼쪽 나무는 알기 어렵다)
@@ -354,8 +357,9 @@ namespace gvtrademap_cs
 
 			TreeNode	texts	= add_node(m_tree.Nodes, "자료", new node_tag(node_kind.group, null, ""));
 			foreach(game_info.category c in m_info.categories){
-				if(c.points.Count > 0)	continue;
-				add_node(texts.Nodes, c.name, new node_tag(node_kind.text, c, ""));
+				// 글만 있는 분류와, 끝냄을 기록하지 않는 표(목록으로 보인다)
+				if(c.points.Count <= 0)		add_node(texts.Nodes, c.name, new node_tag(node_kind.text, c, ""));
+				else if(!c.is_check)		add_node(texts.Nodes, c.name, new node_tag(node_kind.points, c, ""));
 			}
 
 			// 가지가 많아 접어 두고, 발견물과 고른 것만 편다
@@ -404,13 +408,16 @@ namespace gvtrademap_cs
 			foreach(TreeNode n in nodes){
 				node_tag	t	= n.Tag as node_tag;
 				if(t != null){
-					if(t.kind == node_kind.points){
+					if((t.kind == node_kind.points) && !t.c.is_check){
+						n.Text	= String.Format("{0}  {1}", t.c.name, t.c.points.Count);
+					}else if(t.kind == node_kind.points){
 						int	done	= 0;
 						foreach(game_info.point p in t.c.points){	if(m_info.IsDone(t.c, p))	done++;	}
 						n.Text	= String.Format("{0}  {1}/{2}", t.c.name, done, t.c.points.Count);
 					}else if(t.kind == node_kind.points_all){
 						int	done	= 0, total	= 0;
 						foreach(game_info.category c in m_info.categories){
+							if(!c.is_check)	continue;
 							foreach(game_info.point p in c.points){	total++;	if(m_info.IsDone(c, p))	done++;	}
 						}
 						n.Text	= String.Format("발견물  {0}/{1}", done, total);
@@ -461,7 +468,7 @@ namespace gvtrademap_cs
 				rows.AddRange(m_search_rows);
 				break;
 			case node_kind.points_all:
-				foreach(game_info.category c in m_info.categories)	add_point_rows(rows, c);
+				foreach(game_info.category c in m_info.categories){	if(c.is_check)	add_point_rows(rows, c);	}
 				break;
 			case node_kind.points:
 				add_point_rows(rows, t.c);
@@ -511,8 +518,8 @@ namespace gvtrademap_cs
 				r.name			= p.name;
 				r.kind			= c.name;
 				r.place			= p.group;
-				r.text			= p.has_pos? String.Format("{0}, {1}", p.gpos.X, p.gpos.Y): "자리 모름";
-				r.is_checkable	= true;
+				r.text			= p.has_pos? String.Format("{0}, {1}", p.gpos.X, p.gpos.Y): ((p.note != "")? p.note: (c.is_check? "자리 모름": ""));
+				r.is_checkable	= c.is_check;
 				r.c				= c;
 				r.p				= p;
 				r.has_pos		= p.has_pos;
@@ -895,8 +902,14 @@ namespace gvtrademap_cs
 			sb.AppendLine(r.name);
 			if(r.kind != "")	sb.AppendLine("분류: " + r.kind);
 			if(r.place != "")	sb.AppendLine(((r.done_kind != null)? "받는 곳·얻는 곳: ": "장소: ") + r.place);
-			if(r.p != null)		sb.AppendLine(r.has_pos? "좌표: " + r.text: "자리를 모릅니다(지도에 표시되지 않음)");
-			else if(r.text != "")	sb.AppendLine(r.text.Replace(" / ", "\n"));
+			if((r.p != null) && r.has_pos)	sb.AppendLine("좌표: " + r.text);
+			else if((r.p != null) && (r.p.note != ""))	sb.AppendLine(r.p.note.Replace(" / ", "\n"));
+			else if((r.p != null) && r.c.is_check && (r.p.detail == ""))	sb.AppendLine("자리를 모릅니다(지도에 표시되지 않음)");
+			else if((r.p == null) && (r.text != ""))	sb.AppendLine(r.text.Replace(" / ", "\n"));
+			if((r.p != null) && (r.p.detail != "")){
+				sb.AppendLine();
+				sb.AppendLine(r.p.detail);
+			}
 
 			// 종류에 맞는 것부터 찾는다
 			string[]	kinds;
@@ -932,7 +945,7 @@ namespace gvtrademap_cs
 				sb.AppendLine();
 				sb.AppendLine(info.Name + " (인벤 지리 DB): " + def.INVEN_AREACITY_URL + info.UrlIndex.ToString());
 			}
-			if((text == null) && (r.item == null)){
+			if((text == null) && (r.item == null) && !((r.p != null) && (r.p.detail != ""))){
 				sb.AppendLine();
 				sb.AppendLine("이 항목의 자세한 자료는 없습니다.");
 			}
@@ -1023,7 +1036,7 @@ namespace gvtrademap_cs
 			item.Tag				= r;
 			// VirtualMode 에서는 한 번 켰다 꺼야 빈 체크 상자가 그려진다
 			// 끝냄을 기록하지 않는 줄(교역품, 장비품 같은 아이템과 장소)에는 체크 상자를 두지 않는다(사용자 요청 2026-12-25)
-			if(r.is_checkable || (r.p != null) || (r.done_kind != null)){
+			if(r.is_checkable || (r.done_kind != null)){
 				item.Checked			= true;
 				if(!fin)	item.Checked	= false;
 			}
@@ -1183,7 +1196,8 @@ namespace gvtrademap_cs
 					r.name			= p.name;
 					r.kind			= c.name;
 					r.place			= p.group;
-					r.text			= p.has_pos? String.Format("{0}, {1}", p.gpos.X, p.gpos.Y): "자리 모름";
+					r.text			= p.has_pos? String.Format("{0}, {1}", p.gpos.X, p.gpos.Y): ((p.note != "")? p.note: "자리 모름");
+					r.is_checkable	= c.is_check;
 					r.c				= c;
 					r.p				= p;
 					r.has_pos		= p.has_pos;

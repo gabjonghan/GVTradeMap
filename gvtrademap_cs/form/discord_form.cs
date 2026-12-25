@@ -256,6 +256,7 @@ namespace gvtrademap_cs
 			Controls.Add(note);
 
 			m_list	= new ListView();
+			Useful.SetDoubleBuffered(m_list);
 			m_list.View				= View.Details;
 			m_list.FullRowSelect	= true;
 			m_list.MultiSelect		= false;

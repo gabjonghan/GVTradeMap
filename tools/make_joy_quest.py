@@ -5,12 +5,15 @@
 
 읽는 것: tools/_raw/joy/quest/new.tsv(목록에서 dhoSQL 에 없는 줄), pages/<번호>.txt(상세 쪽의 글)
          (수집은 .claude/skills/joy-collect 의 절차대로. 원본은 git 에 넣지 않는다)
-만드는 파일:
-    quest/quest_list_new.xml   받는 도시의 [퀘스트] 목록(quest_list.xml 뒤에 덧붙여 읽는다)
-    quest/quest_new.xml        상세 글(의뢰 내용, 필요·보상, 공략, 진행)
-    discovery/16_트레져 헌트_추가.xml, 17_추구_추가.xml   받는 도시가 없는 퀘스트(목적지의 점)
-dhoSQL 로 만드는 파일(make_place_info.py, make_details.py)은 건드리지 않는다. 손으로 고치지 말 것.
+끼워 넣는 파일(따로 파일을 만들지 않고 dhoSQL 로 만든 파일에 합친다. 사용자 결정 2026-12-25):
+    quest/quest_list.xml       받는 도시의 [퀘스트] 목록
+    quest/quest.xml            상세 글(의뢰 내용, 필요·보상, 공략, 진행)
+    discovery/16_treasure_hunt.xml, 17_pursuit.xml   받는 도시가 없는 퀘스트(목적지의 점)
+끼워 넣은 줄에는 src="joy" 와 at="수집한 날"을 붙인다. 다시 돌리면 src="joy" 인 줄을 지우고 새로 넣으므로 몇 번 돌려도 같다.
+make_place_info.py·make_details.py 가 그 파일들을 새로 만들면 조이의 줄이 사라지므로 이 도구를 뒤에 다시 돌린다.
+원본(조이에서 받은 그대로)은 tools/_raw/joy/quest/ 에 따로 둔다.
 """
+import datetime
 import io
 import os
 import re
@@ -22,10 +25,36 @@ import dblayout
 
 RAW = os.path.join(ROOT, "tools", "_raw", "joy", "quest")
 SRC = "대항해시대 조이 https://www.ssjoy.org/dho/quest (2026-12 수집)"
-LIST_NEW = os.path.join(os.path.dirname(dblayout.QUEST_LIST), "quest_list_new.xml")
-DETAIL_NEW = os.path.join(os.path.dirname(dblayout.DETAIL_QUEST), "quest_new.xml")
+MARK = 'src="joy"'
 LABELS = ("특징", "의뢰 장소", "기한", "목적지", "발견물")
-POINT_FILES = {"트레져 헌트": ("16_트레져 헌트_추가.xml", "트레져 헌트"), "추구": ("17_추구_추가.xml", "추구")}
+POINT_FILES = {"트레져 헌트": ("16_트레져 헌트", "트레져 헌트"), "추구": ("17_추구", "추구")}
+
+
+def read(path):
+    return io.open(path, encoding="utf-8", newline="").read().replace("\r\n", "\n")
+
+
+def save(path, s):
+    with io.open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(dblayout.put_legend(s, path).replace("\n", "\r\n"))
+
+
+def strip_joy(s):
+    """앞서 끼워 넣은 줄(src="joy")과 그것만 있던 빈 묶음을 지운다"""
+    s = re.sub(r'[ \t]*<(?:item|point)\b[^>]*\ssrc="joy"[^>]*/>\n', "", s)
+    s = re.sub(r'[ \t]*<entry\b[^>]*\ssrc="joy"[^>]*>.*?</entry>\n', "", s, flags=re.S)
+    s = re.sub(r'[ \t]*<group name="[^"]*">\n[ \t]*</group>\n', "", s)
+    s = re.sub(r'[ \t]*<cityinfo name="[^"]*">\n[ \t]*</cityinfo>\n', "", s)
+    return s
+
+
+def insert_before(s, start, close, lines):
+    """start 로 시작하는 묶음의 첫 close 줄 앞에 lines 를 넣는다. 묶음이 없으면 None"""
+    i = s.find(start)
+    if i < 0:
+        return None
+    j = s.index(close, i)
+    return s[:j] + "".join(l + "\n" for l in lines) + s[j:]
 
 
 def flat(s, limit):
@@ -79,7 +108,11 @@ def main():
     by_city, details, points, unknown = {}, [], {}, {}
     for no, series, diff, name, url, cities, _skills, list_dest, _disc in [x[:9] for x in rows]:
         qid = url.rsplit("/", 1)[1]
-        p = parse_page(io.open(os.path.join(RAW, "pages", qid + ".txt"), encoding="utf-8").read().replace("\r", ""))
+        page = io.open(os.path.join(RAW, "pages", qid + ".txt"), encoding="utf-8").read().replace("\r", "")
+        p = parse_page(page)
+        # 수집한 날: 쪽의 첫 줄 "주소<탭>opened 2026-12-24 11:19:24 …", 없으면 파일의 시각
+        m = re.search(r"opened (\d{4}-\d\d-\d\d)", page.split("\n", 1)[0])
+        at = m.group(1) if m else datetime.date.fromtimestamp(os.path.getmtime(os.path.join(RAW, "pages", qid + ".txt"))).isoformat()
         if p["name"] != name:
             raise SystemExit("이름이 다르다: %s / %s" % (name, p["name"]))
         cat = p["category"]
@@ -101,14 +134,14 @@ def main():
             parts.append("보수: " + ", ".join(rw))
         for city in [x.strip() for x in p.get("의뢰 장소", "").split(",") if x.strip()]:
             if city in pos or city in world:
-                by_city.setdefault(city, []).append((name, flat(" / ".join(parts), 160), kind, qid))
+                by_city.setdefault(city, []).append((name, flat(" / ".join(parts), 160), kind, qid, at))
             else:
                 unknown[city] = unknown.get(city, 0) + 1
         if cat in POINT_FILES:
             label = "%s (%s)" % (name, ", ".join(x for x in ("★" + diff, series, p["skills"]) if x))
             if disc:
                 label += " 발견물: " + disc
-            points.setdefault(cat, {}).setdefault(dest if dest in pos else None, []).append(flat(label, 90))
+            points.setdefault(cat, {}).setdefault(dest if dest in pos else None, []).append((flat(label, 90), at))
         head = ["★%s %s%s" % (diff, series, "" if cat == "일반" else " · " + cat)]
         for lab, key in (("받는 곳", "의뢰 장소"), ("목적지", "목적지"), ("발견물", "발견물"), ("특징", "특징"), ("기한", "기한")):
             if p.get(key):
@@ -117,36 +150,45 @@ def main():
         for title, key in (("의뢰 내용", "request"), ("필요·보상", "need"), ("공략", "guide"), ("진행", "progress")):
             if p[key]:
                 text += "\n\n[%s]\n%s" % (title, p[key])
-        details.append((name, qid, text))
+        details.append((name, qid, text, at))
 
-    out = [dblayout.HEAD, "<cityinfo_root>",
-           "  <!-- dhoSQL 에 없는 새 퀘스트. tools/make_joy_quest.py 가 만든다(손으로 고치지 말 것). 출처: %s -->" % SRC]
+    A = dblayout.attr
+    # 퀘스트 목록: 그 도시의 [퀘스트] 묶음 끝에 넣고, 도시가 없으면 파일 끝에 묶음을 만든다
+    s = strip_joy(read(dblayout.QUEST_LIST))
     for city in world:
         if city not in by_city:
             continue
-        out.append("  <cityinfo name=%s>" % dblayout.attr(city))
-        out.append("\t<group name=\"[퀘스트]\">")
-        for name, body, kind, qid in by_city[city]:
-            out.append("\t  <item name=%s option=\"~\" price=%s kind=%s id=%s />" % (dblayout.attr(name), dblayout.attr(body), dblayout.attr(kind), dblayout.attr(qid)))
-        out.append("\t</group>")
-        out.append("  </cityinfo>")
-    out.append("</cityinfo_root>")
-    dblayout.write(LIST_NEW, out)
-    dblayout.write_details(DETAIL_NEW, "퀘스트", details)
-    for cat, (fname, cname) in POINT_FILES.items():
-        groups = []
+        lines = ["\t  <item name=%s option=\"~\" price=%s kind=%s id=%s %s at=%s />" % (A(name), A(body), A(kind), A(qid), MARK, A(at))
+                 for name, body, kind, qid, at in by_city[city]]
+        r = insert_before(s, "  <cityinfo name=%s>\n\t<group name=\"[퀘스트]\">\n" % A(city), "\t</group>\n", lines)
+        if r is None:
+            r = insert_before(s, "<cityinfo_root>", "</cityinfo_root>",
+                              ["  <cityinfo name=%s>" % A(city), "\t<group name=\"[퀘스트]\">"] + lines + ["\t</group>", "  </cityinfo>"])
+        s = r
+    save(dblayout.QUEST_LIST, s)
+    # 상세 글
+    s = strip_joy(read(dblayout.DETAIL_QUEST))
+    s = insert_before(s, "<details", "</details>", ["  <entry name=%s id=%s %s at=%s>%s</entry>" % (A(name), A(qid), MARK, A(at), dblayout.text(text.strip()))
+                                                   for name, qid, text, at in details])
+    save(dblayout.DETAIL_QUEST, s)
+    # 받는 도시가 없는 퀘스트: 목적지의 점
+    for cat, (base, cname) in POINT_FILES.items():
+        path = os.path.join(dblayout.DISCOVERY_DIR, dblayout.gameinfo_file(base) + ".xml")
+        s = strip_joy(read(path))
         got = points.get(cat, {})
-        for place in world:
-            if place in got:
-                groups.append((place, [(x, int(pos[place][0]), int(pos[place][1])) for x in got[place]]))
-        if None in got:
-            groups.append(("목적지 미상", [(x, None, None) for x in got[None]]))
-        path = os.path.join(dblayout.DISCOVERY_DIR, fname)
-        if groups:
-            dblayout.write_gameinfo(path, cname, ["조이에서 새로 모은 %s 퀘스트. 지도의 점은 목적지입니다." % cname, "출처: " + SRC], groups)
-        elif os.path.exists(path):
-            os.remove(path)
-        print("%s %d 건 (목적지 미상 %d)" % (fname, sum(len(v) for v in got.values()), len(got.get(None, []))))
+        for place in world + [None]:
+            if place not in got:
+                continue
+            if place is None:
+                g, lines = "목적지 미상", ["    <point name=%s %s at=%s />" % (A(x), MARK, A(at)) for x, at in got[None]]
+            else:
+                g, lines = place, ["    <point name=%s x=\"%d\" y=\"%d\" %s at=%s />" % (A(x), int(pos[place][0]), int(pos[place][1]), MARK, A(at)) for x, at in got[place]]
+            r = insert_before(s, "  <group name=%s>\n" % A(g), "  </group>\n", lines)
+            if r is None:
+                r = insert_before(s, "<gameinfo", "</gameinfo>", ["  <group name=%s>" % A(g)] + lines + ["  </group>"])
+            s = r
+        save(path, s)
+        print("%s %d 건 (목적지 미상 %d)" % (base, sum(len(v) for v in got.values()), len(got.get(None, []))))
     print("퀘스트 %d 건, 목록 %d 줄(도시 %d 곳), 상세 %d 건" % (len(rows), sum(len(v) for v in by_city.values()), len(by_city), len(details)))
     if unknown:
         print("지도에 없는 받는 곳:", unknown)

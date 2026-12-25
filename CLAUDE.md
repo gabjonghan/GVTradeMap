@@ -76,20 +76,25 @@ msbuild gvtrademap_cs\gvtrademap_cs.sln /p:Configuration=Debug /p:Platform="Any 
 database/
   world/      worldinfos.xml  sea_regions.xml  links.xml  joy_pages.xml  domaininfo.xml  webicons.txt
   place/      city.xml(옛 cityinfos.xml)  place.xml(던전·유적·보상)  fieldmaps/(그림 + index.xml)
-  discovery/  NN_이름.xml(지도의 점: 침몰선, 낚시, 보물지도 …)  library_maps.xml(도시 서고의 지도)
+  discovery/  NN_name.xml(지도의 점: 01_shipwreck, 02_fishing, 12_treasure_map …)  library_maps.xml(도시 서고의 지도)
               discovery.xml  treasuremap.xml(상세 글)
   quest/      quest_list.xml(도시별 퀘스트 목록)  quest.xml(상세 글: 의뢰 내용·공략)
   item/       items.xml(옛 item_db.txt)  itemtype.xml  recipebook.xml
   ship/       ship.xml  shipparts.xml
-  guide/      NN_이름.xml(글로 된 자료: 부관, 이벤트 …)
+  guide/      NN_name.xml(글로 된 자료: 09_aide, 10_event …)
   manual/     extra.xml(손으로 적는 자료)
 ```
 
+- **파일 이름은 영문으로 통일한다**(사용자 결정 2026-12-25. 한글 이름과 영문 이름이 섞여 있었다). 게임 자료 파일은 `NN_영문.xml` 이고 분류의 한글 이름은 파일 안의 `<gameinfo name>` 이다(화면과 끝냄 기록은 이 이름을 쓴다). 도구에서는 종전처럼 `"NN_한글 이름"` 으로 부르고 `dblayout.GAMEINFO_FILES` 가 실제 파일 이름으로 바꾼다. 새 분류를 넣으면 이 표에도 넣는다.
 - `world/webicons.txt` 만 텍스트다(서버에서 받는 파일과 같은 형식). 나머지는 XML(UTF-8, CRLF).
 - `place/city.xml`·`place/place.xml`·`discovery/library_maps.xml`·`quest/quest_list.xml`·`manual/extra.xml` 은 모두 같은 형식(`<cityinfo name><group name><item …/>`)이고 앱이 이 순서로 덧붙여 읽는다(`def.PLACE_INFOS_FULLNAMES`).
 - `item/items.xml`: `<item id status type name>설명</item>`. 앱은 이것을 옛 형식의 한 줄(ID,상태,분류,이름,설명)로 바꿔 같은 해석을 거친다(`ItemDatabase.load_xml`). 그래서 이름에 쉼표를 쓰면 안 된다. 옛 `item_db.txt` 도 읽는다.
 - 게임 자료(`discovery/NN_*.xml`, `guide/NN_*.xml`): `<gameinfo name><text>설명</text><group name="구역"><point name x y /></group></gameinfo>`. `x`·`y` 가 없는 point 는 자리를 모르는 항목이다. 앱은 `discovery`, `guide`, `gameinfo`(옛 `.txt` 를 넣는 폴더. 사용자가 만든 옛 파일용) 세 폴더에서 뿌리가 `<gameinfo>` 인 파일을 파일 이름(번호) 순으로 읽는다. 좌표가 있는 분류는 `discovery/`, 글만 있는 분류는 `guide/` 에 둔다. 도구에서는 `dblayout.write_gameinfo_lines` 가 옛 텍스트 줄(`이름=x,y`, `이름=-`, `// 구역`)을 받아 XML 로 쓴다.
-- 조이에서 새로 모은 것은 dhoSQL 로 만드는 파일과 섞지 않고 따로 둔다: `quest/quest_list_new.xml`·`quest/quest_new.xml`·`discovery/NN_이름_추가.xml`(`python tools/make_joy_quest.py` 가 `tools/_raw/joy/quest/` 에서 만든다. 원본은 git 제외라 수집한 PC 에서만 다시 만들 수 있다). 게임 자료는 이름(`<gameinfo name>`)이 같은 분류를 하나로 합쳐 읽는다.
+- **자료는 분류마다 파일 하나다**(사용자 결정 2026-12-25): 조이에서 새로 모은 것을 `_new`·`_추가` 파일로 따로 두지 않고 같은 파일에 합친다. 합친 줄에는 `src="joy"` 와 `at="수집한 날"` 을 붙인다(`python tools/make_joy_quest.py` 가 `tools/_raw/joy/quest/` 에서 `quest/quest_list.xml`·`quest/quest.xml`·`discovery/16_treasure_hunt.xml`·`17_pursuit.xml` 에 끼워 넣는다. 다시 돌려도 같다). `make_place_info.py`·`make_details.py` 로 그 파일을 새로 만들면 조이의 줄이 사라지므로 뒤에 `make_joy_quest.py` 를 다시 돌린다. 받은 그대로의 원본은 `tools/_raw/joy/`(git 제외)에 따로 둔다.
+- **도시의 판매 품목은 조이의 도시 상세로 맞춘다**(사용자 결정 2026-12-25): `python tools/check_joy_city.py` 가 `tools/_raw/joy/city/pages` 와 `place/city.xml` 을 대조하고(고치지 않음), `python tools/make_joy_city.py --write` 가 반영한다(다시 돌려도 같다). 값이 다르면 조이 값, 조이 칸이 비었으면 지금 값을 두고, 조이에만 있는 품목은 넣고, 앱에만 있는 품목은 지우지 않는다. 고친 줄에 `src="joy"`·`at` 이 붙는다. 조이의 이름이 `item/items.xml` 에 없고 가격이 같은 한 쌍이면 이름이 바뀐 것으로 본다. 그때는 `items.xml`·`ship.xml`·`recipebook.xml` 등의 이름도 함께 바꾸고 `tools/item_renames.tsv` 에 적는다(2026-12-25: 엑스플로더포 8문→익스플로더포 8문, 전투선→판옥선, 파란고추→풋고추). `import_dhosql.py --write` 로 `city.xml` 을 새로 만들면 이 반영이 사라지므로 뒤에 다시 돌린다. 서안·사마르칸드는 조이에 좌표가 없어 실제 경위도에서 어림한 자리에 내륙 도시로 넣었다(사용자 결정 2026-12-25. `worldinfos.xml` 의 그 줄에 `src="manual"`. 길은 `make_links.py` 의 `EXTRA`). 조이의 "길드 개척도시" 한 쪽은 지도의 개척도시 자리 20곳(`info_type="GuildCity"`. 뉴네덜란드1 등) 모두에 같은 내용으로 넣는다(사용자 지적 2026-12-25. `make_joy_city.py` 의 `GUILD`, `joy_pages.xml` 도 20곳 모두 11782). 작전본부·가나돌 사령부는 지도에 없어 넣지 않았다. 조이 교역품 목록에만 있던 교역품 23건(특선·엄선·극상 등)은 `items.xml` 에 조이 번호로 넣었다(`import_dhosql.py` 로 다시 만들면 빠진다).
+- **칸 이름은 영문, 뜻은 머리 주석**(사용자 결정 2026-12-25): 파일·요소·속성 이름은 영문으로만 쓰고, 한글 뜻은 파일 머리의 `<!-- [칸 이름] … -->` 주석에 둔다. 주석은 `tools/dblayout.py` 의 `LEGENDS`(뿌리 요소별)가 넣는다. 칸을 더하면 거기를 고치고 `python tools/put_legend.py` 를 돌린다(`dblayout.write` 로 쓰는 도구는 저절로 넣는다. 파일에서 직접 고치지 말 것).
+- **모든 자료에 출처와 수집한 날이 있다**(사용자 결정 2026-12-25): 맨 위 요소의 `src`·`at` 이 파일 전체의 값이고(`dblayout.FILE_STAMPS`. `src`: joy, dhosql, inven, original, map, manual. `at`: 연-월-일 또는 기준 달, 모르면 unknown), 줄에 `src`·`at` 이 따로 있으면 그 줄은 그것을 따른다. 조이 자료로 바꾼 파일은 `FILE_STAMPS` 를 joy 와 그날로 고친다.
+- **dhoSQL 은 1차 자료다**(사용자 결정 2026-12-25): 지금 파일의 대부분은 dhoSQL(2025-10)에서 왔지만 최종 기준은 조이에서 직접 수집한 자료다. 수집·대조가 끝난 분류부터 조이 자료로 바꾼다. 문서와 설명은 중간 단계(무엇에서 만들었나)가 아니라 최종 구조 기준으로 쓴다.
 - 새 분류를 넣을 때는 이 구조에 맞는 폴더에 XML 로 두고, `def.cs`·`dblayout.py`·`csproj`(폴더마다 `*.xml` 로 들어가 있다)·이 문서를 함께 고친다.
 
 - `place/place.xml`(던전·보상)·`discovery/library_maps.xml`(서고 지도)·`quest/quest_list.xml`(퀘스트) — 장소의 던전·유적·진입 퀘스트·재조사 보상. `place/city.xml` 과 같은 형식이고 `[할 일]`·`[서고 지도]`·`[퀘스트]` 그룹이 있다. `python tools/make_place_info.py <dhoDatabase.sqlite3>` 가 dhoSQL 의 `dungeon`·`field`·`quest` 표에서 만들고, 앱은 `place/city.xml` 을 읽은 뒤 덧붙인다(`load_items_xml` 의 `is_append`). 던전은 입구를 거슬러 올라가 지도에 있는 장소에 붙인다. dhoSQL 의 DB 파일은 저장소의 `sql/input.sql`(2025-09 갱신)을 sqlite3 로 읽어 만든다. **이 DB 로 `import_dhosql.py --write` 를 다시 돌리면 `place/city.xml`·`item/items.xml` 등이 크게 달라진다**(2026-12 확인. 원인은 따지지 않았다). 그래서 새 자료는 따로 만든 파일로 덧붙였다. 전체를 다시 만들기 전에 차이를 먼저 볼 것.
@@ -120,10 +125,26 @@ database/
 - 검색은 백과사전에 합쳤다(사용자 결정 2026-12-24): 검색 단추·단축키(`setting_window_button_12`)는 백과사전의 맨 위 "전체 검색" 마디를 연다(`ShowSearch`. 장소·발견물·퀘스트·서고 지도·아이템·인물의 줄을 모두 모은 `m_search_rows` 에서 찾고, 찾는 말이 없으면 줄이 없다. "x,y" 를 적고 Enter 면 그 좌표로 간다). 위쪽의 "장소 표시" 체크 상자는 지금 목록에 나온 줄의 장소를 지도에 밝힌다(`spot.SetSpotList`, `spot.type.list`). 옛 검색 창(`find_form2`)은 장소 목록 창으로만 남아 있고, 표시 메뉴의 "장소 표시 때 장소 목록 창 띄우기"(`show_spot_list`, 기본 꺼짐)를 켰을 때만 저절로 뜬다. 화면 확인은 `--show-linked 검색:<말>`.
 - 백과사전의 아이템 묶음(사용자 요청 2026-12-24): 아이템 DB 전체를 묶음(교역품, 장비품, 선박, 선박 부품, 조선 재료, 레시피, 스킬·테크닉, 소비품·그 밖. `game_info_form.DICT_GROUPS` 가 `items.xml` 의 type 을 묶는다)으로 보이고, 장소 칸은 파는 곳이다. 더블클릭하면 "연결"로 가고 거기서 더블클릭하면 도시 창이 열린다(도시 창 ↔ 백과사전을 오간다). 인물에게서 얻는 것(스킬 배우는 곳, 우대 보고, 레시피)도 여기 있고, "연결"은 인물 이름으로도 찾는다. 화면 확인은 `--show-linked 백과:<묶음>`.
 - 도시 창의 칩 아래에는 필터 줄이 있다(`item_window` 의 `m_filter_*`): 목록 안 검색, 퀘스트의 계열, 서고 지도의 "발견물이 있는 것만", "끝낸 것 제외". 퀘스트·서고 지도·발견물 목록에는 체크 상자가 있다.
-- `gameinfo` 파일의 `이름=-` 는 자리를 모르는 항목이다(`point.has_pos` 가 false. 지도에는 나오지 않고 목록에만 나온다). `16_트레져 헌트`·`17_추구`(목적지의 자리)·`18_레거시`(자리 없음)는 `make_place_info.py` 가 만든다. `place/place.xml`(던전·보상)·`discovery/library_maps.xml`(서고 지도)·`quest/quest_list.xml`(퀘스트) 의 퀘스트·서고 지도 항목의 `id` 는 조이의 페이지 번호다. 퀘스트의 `kind` 는 일반이면 계열(모험·상인·해양), 아니면 종류(칙명, 전직 등)다.
+- `gameinfo` 파일의 `이름=-` 는 자리를 모르는 항목이다(`point.has_pos` 가 false. 지도에는 나오지 않고 목록에만 나온다). `16_treasure_hunt`·`17_pursuit`(트레져 헌트·추구. 목적지의 자리)·`18_legacy`(레거시. 자리 없음)는 `make_place_info.py` 가 만든다. `place/place.xml`(던전·보상)·`discovery/library_maps.xml`(서고 지도)·`quest/quest_list.xml`(퀘스트) 의 퀘스트·서고 지도 항목의 `id` 는 조이의 페이지 번호다. 퀘스트의 `kind` 는 일반이면 계열(모험·상인·해양), 아니면 종류(칙명, 전직 등)다.
 - `database/place/fieldmaps/` — 필드·던전 지도 그림 311 장과 `index.xml`(장소, 제목, 파일, 지도 출처). 도시 창의 "지도" 단추가 연다(`form/field_map_form.cs`, `database/field_maps.cs`. 창 아래에 지도 출처와 조이를 표시한다). `python tools/make_field_maps.py <dhoDatabase.sqlite3> <pages.tsv> --download` 가 만든다. `pages.tsv` 는 조이의 필드·던전 페이지에서 모은 그림 주소(imgur)다. 그림을 만든 사람의 허락은 받지 않았고 출처만 표시한다(사용자 결정 2026-12-22). 화면 확인은 `--show-linked 지도:<장소>`.
-- `database/discovery/NN_이름.xml`, `database/guide/NN_이름.xml` — 게임 자료 창의 분류. 파일을 추가하면 분류가 늘고 코드 수정은 필요 없다(형식은 위 "자리와 형식"). 옛 텍스트 형식(`이름=x,y` 는 지도 표시 좌표, `// 제목` 은 이후 좌표의 구역명, 나머지는 설명문. UTF-8 BOM)은 `database/gameinfo/*.txt` 에 넣으면 읽는다.
+- `database/discovery/NN_name.xml`, `database/guide/NN_name.xml` — 게임 자료 창의 분류. 파일을 추가하면 분류가 늘고 코드 수정은 필요 없다(형식은 위 "자리와 형식"). 옛 텍스트 형식(`이름=x,y` 는 지도 표시 좌표, `// 제목` 은 이후 좌표의 구역명, 나머지는 설명문. UTF-8 BOM)은 `database/gameinfo/*.txt` 에 넣으면 읽는다.
 - 런타임 생성 폴더: `temp\`(항로도·해역), `memo\`, `SS\`, `map\`. 설정은 `gvtrademap_cs.ini`에 `IIniSaveLoad.IniLoad/IniSave` 구현(`GlobalSettings`, `KeyAssignManager`)으로 저장된다.
+
+### 게임 화면 읽기·시세·공유 (2026-12-25 추가)
+
+- **화면 읽기**(`gvo/gvo_screen_reader.cs`, 설정 `read_game_screen`): 캡처한 게임 창에서 도시 이름·동맹국, 교역소 구입·매각 창의 줄(화살표 색으로 줄과 등락을 찾는다), 대화의 대폭락·폭락·남돌을 읽는다. 약 1초에 한 번 돈다. 거래 창이 도시 이름 줄을 가리므로 마지막으로 읽은 도시를 기억한다(`m_game_city`).
+  - 품목 이름은 **그림 비교가 먼저**다(`gvo/gvo_text_match.cs`): 게임 글꼴은 굴림 14px(안티에일리어싱 없음)이라 교역품 이름을 같은 글꼴로 그려 밝은 픽셀과 맞춘다. 안 맞으면(띄어쓰기가 있는 이름 등) Windows 글자 인식(`library_cs/utility/win_ocr.cs`, 리플렉션으로 부르므로 SDK 참조가 없다)으로 읽고 `MatchName` 이 비슷한 자모(ㅁ/ㅇ 등)를 봐준다. 둘 다 쓰는 것은 사용자 결정이다.
+  - 재고 0 인 줄은 화살표와 글자가 절반 밝기다(`DIM`). 가격은 "17 500"처럼 띄어 읽히기도 한다.
+  - 실제 게임 화면이 있어야 확인된다. 저장해 둔 캡처로 돌리는 시험 프로그램은 저장소에 없다(작업 PC 의 임시 폴더에만 있었다).
+- **시세**(`database/market_price.cs`, `temp\market_price.txt`): 도시·품목별 최신 값 + 변한 내역(12개까지, 누가 올렸는지 포함). 7일 보관. 도시 창의 "시세" 쪽 필터: 매입/매각, 3시간 넘은 것 감추기, 공유받은 것 제외(`LatestMine`). 도시의 대폭락·폭락·남돌(`database/market_state.cs`)은 3시간 뒤 지워지고 그동안 배경색이 흐려진다.
+- **가격 자료가 없는 품목**: 기본가가 0 이하이면 칸을 비운다(-1 을 보이지 않는다. 사용자 결정). 화면에서 읽은 시세로 100% 가격을 구해 `temp\learned_price.txt` 에 두고 채운다(`learned_price`). 자료에 가격이 있는 품목은 건드리지 않는다.
+- **관세**: 따로 입력받지 않고 기본가와 실제 가격의 차이로 어림한다(사용자 결정). 국가 순위·개척도시(`database/nation_rank.cs`)는 공식 홈페이지 첫 쪽에서 시작할 때 한 번 받는다. 내성항은 넣지 않는다.
+- **디스코드 공유**(`discord_share.cs`, `form/discord_form.cs`): 웹훅 주소 하나로 쓰고 읽는다(봇 토큰을 쓰지 않는다). 웹훅 이름은 "교역Map#번호" 형식이다. 주소는 ini 에 DPAPI 로 암호화해 둔다. **웹훅 주소를 저장소·문서·커밋에 적지 말 것.** 올린 사람별로 서버를 고치거나 받지 않게 할 수 있다(`setting.GetServerFix`).
+- **알림**(`add_toast`): 읽거나 받은 것을 지도 아래에 잠깐 띄운다(설정 `show_toast`). 글머리는 서버의 긴 이름이다. 짧은 이름(폴섭·헬섭·엘섭, `GetServerShortString`)은 자리가 좁은 오른쪽 아래 정보 창에만 쓴다(사용자 결정). 정보 창의 "서버·지금 있는 곳" 막대는 이자일수 위에 쌓이고 있는 곳 이름은 큰 글자(`font_type.ui_big`)로 쓴다. 표시 메뉴에서 끈다(`show_where`).
+- **키보드 할당**(`lib.cs` 의 `init_key_assign`): 묶음은 지도 / 열기 / 표시 / 게임 연동 / 도시 창 / 창 / 폴더·사이트. ini 에는 `KeyFunction` 이름으로 저장하므로 화면의 이름·묶음은 바꿔도 된다. enum 값을 지우거나 이름을 바꾸면 사용자의 할당이 사라진다. 일본 서버용 `setting_window_button_01/02` 는 목록에서만 뺐다.
+- **백과사전의 "있는 곳"**: "연결" 마디는 없앴다(사용자 결정, 설계안 A). 줄을 고르면 상세 칸 위의 목록(`m_places`)에 같은 이름이 있는 장소가 나오고, 도시 창에서 더블클릭하면 전체 검색에서 그 이름의 줄이 골라진다(`ShowLinked`). 체크 상자는 끝냄을 기록하는 줄(발견물, 퀘스트, 서고 지도, 메모리얼 앨범)에만 있다.
+- **메모리얼 앨범**(`discovery/19_memorial_album.xml`): `python tools/make_joy_memorial.py` 가 조이 목록(`tools/_raw/joy/memorialAlbum/list.tsv`)에서 만든다. 앨범이 구역, 넣을 항목이 점(자리 없음)이다. 목록은 항목을 3개까지만 보여 주므로 잘린 앨범은 "(일부)"다. 상세 쪽을 받으면 그것으로 다시 만들 것(항목 이름이 바뀌면 사용자의 체크가 풀린다).
+- 분류 이름: 화면에서는 교역소주인→교역품, 도구점주인→도구점, 대장장이→공방 등으로 부른다(`GetGroupName`). 파일의 그룹 이름(`m_group_name_tbl`)은 그대로다.
 
 ### library_cs
 
@@ -153,7 +174,7 @@ database/
 - **지도의 점은 모양이 종류, 색이 세부 분류다**(사용자 결정 2026-12, `docs/design/legend_recommend.png`). 도시는 네모·겹원·별(빨강, 이슬람권 파랑. 내륙 도시는 작은 자홍 네모, 개척도시는 작은 초록 네모), 걸어 들어가는 곳은 원(상륙지 하늘, 교외 주황, 2차 필드는 내륙 도시와 같은 자홍, 농장은 개척도시와 같은 초록), 게임 자료는 그 밖의 모양 + 짙은 색이다.
 - **게임 자료의 점**(`database/game_info.cs`): 분류 이름에 들어 있는 말로 모양·색·글자를 정한다(`STYLES`: 침몰선 마름모, 낚시 역삼각형, 기상 삼각형, 천문 별, 발견물 십자, 보물지도 가위표, 재조사 깃발, 퀘스트 핀, 던전 아치. 모르는 분류는 `EXTRA_COLORS` 를 차례로 받는다). 흰 모양(`icons.map_shape_*`, `make_icons.py` 의 `SHAPES` 와 같은 순서) 위에 색을 입힌 모양을 겹쳐 그리므로 색마다 그림을 두지 않는다. 지도를 200% 이상 키우면 같은 색 원에 글자 하나를 쓴 배지로 바뀐다(`BADGE_ZOOM`). 도시·상륙지 아이콘이나 다른 분류의 점과 같은 자리에 오면 그 둘레의 대각선 자리에 비켜 놓고(`get_layout`. 아이콘 범위는 `draw_infonames.GetIconBoxes`), 같은 자리의 같은 분류는 점 하나로 묶어 툴팁에 이름을 모두 적는다. 한 자리 둘레에 붙이는 점의 수는 배율에 따라 줄이고(`get_badge_max`: 100% 미만 1, 145% 미만 2, 200% 미만 3, 그 위 6), 넘치는 분류는 작은 회색 "그 밖" 점 하나로 모은다(사용자 요청 2026-12: 너무 겹친다). 좌표가 있는 분류는 표시 메뉴에도 모양·색과 함께 나와 바로 켜고 끄며, 메뉴의 "범례"가 전체를 보여 준다.
 - **끝낸 것 표시**: 게임 자료의 점은 지도 우클릭 메뉴나 게임 자료 창의 체크 상자로 "끝냄"을 표시한다. 끝낸 점에는 초록 체크(`icons.map_check`)가 붙고, 표시 메뉴의 "끝낸 것은 숨기기"를 켜면 그리지 않는다. `temp\game_info_done.txt` 에 `분류<탭>이름<탭>x,y` 로 저장한다(첫 줄 `#hide_done` 은 숨기기 설정). 자료 파일의 이름·좌표가 바뀌면 그 표시는 풀린다.
-- **재조사 보상·진입 퀘스트·던전의 점**: `discovery/13~15_*.xml` 는 `make_place_info.py` 가 `place/place.xml`(던전·보상)·`discovery/library_maps.xml`(서고 지도)·`quest/quest_list.xml`(퀘스트) 과 함께 만든다(장소의 좌표에 찍힌다. 손으로 고치지 말 것).
+- **재조사 보상·진입 퀘스트·던전의 점**: `discovery/13~15_*.xml`(`13_resurvey_reward`, `14_entry_quest`, `15_dungeon`) 는 `make_place_info.py` 가 `place/place.xml`(던전·보상)·`discovery/library_maps.xml`(서고 지도)·`quest/quest_list.xml`(퀘스트) 과 함께 만든다(장소의 좌표에 찍힌다. 손으로 고치지 말 것).
 - **지도 위 아이콘의 방식**: 지도에 그리는 것(도시 기호, 장소 점, 메모·배·재해 아이콘)은 검은 테두리를 쓰지 않는다(작게 그리면 깨져 보인다). 흰 바깥 테두리 + 옅은 그림자이고, 그림이 있는 아이콘은 도형과 같은 색의 진한 테두리를 쓴다(`make_icons.py` 의 `SOFT`, `icon(..., soft=True)`). 창 안에 그리는 아이콘(단추 줄, 도시 창)은 검은 테두리 그대로다. 도시는 지도를 줄였을 때도 같은 기호를 쓴다.
 - **도시 기호는 이름보다 위에 그린다**(`draw_citytop_proc`). 본거지 기호는 조합 도시보다 조금만 크게 그린다(`SetCityIcon` 의 0.82). 이름은 다른 아이콘과 위아래로도 간격을 두고 놓는다.
 - **이름과 기호의 겹침**: 도시 이름은 아이콘 바로 옆에 바짝 붙여 둔다(간격은 화면 배율 픽셀). 빈 자리 가운데서도 다른 도시의 기호가 가까이에 없는 자리를 먼저 고른다(두 기호 사이에 낀 이름은 어느 쪽 것인지 알 수 없다). 작은 도시의 이름은 다른 도시의 기호를 덮지 않고 숨긴다. 바로 놓을 자리가 없으면 옆에서 기울이고(`place_tilted` 의 far 0), 그것도 안 되면 멀리 보내지 않고 다른 아이콘을 덮는다(상륙지의 점 먼저, 없으면 다른 도시 기호. 사용자 결정 2026-12: 이름이 멀어지는 것보다 겹치는 편이 낫다). 확대해도 글자는 설정 크기의 1.5 배까지만 커진다(`draw_infonames.NAME_ZOOM_MAX`).

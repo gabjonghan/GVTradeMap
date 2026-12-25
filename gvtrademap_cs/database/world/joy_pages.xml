@@ -1,5 +1,14 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<pages>
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  page      장소의 조이 쪽 하나
+    name     장소 이름
+    kind     조이의 분류 (city, field, sea …)
+    id       조이 쪽 번호
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
+<pages src="dhosql" at="2025-10">
 	<page name="가봉" kind="city" id="1909426" />
 	<page name="간디아" kind="city" id="11650" />
 	<page name="간디아 서쪽" kind="field" id="11936" />
@@ -413,4 +422,26 @@
 	<page name="히바오아" kind="city" id="11765" />
 	<page name="히살리크 언덕" kind="field" id="11931" />
 	<page name="히혼" kind="city" id="11617" />
+	<page name="서안" kind="city" id="3949948" />
+	<page name="사마르칸드" kind="city" id="4095612" />
+	<page name="누벨프랑스1" kind="city" id="11782" />
+	<page name="누벨프랑스2" kind="city" id="11782" />
+	<page name="누벨프랑스3" kind="city" id="11782" />
+	<page name="누벨프랑스4" kind="city" id="11782" />
+	<page name="뉴잉글랜드1" kind="city" id="11782" />
+	<page name="뉴잉글랜드2" kind="city" id="11782" />
+	<page name="뉴잉글랜드3" kind="city" id="11782" />
+	<page name="뉴잉글랜드4" kind="city" id="11782" />
+	<page name="뉴네덜란드1" kind="city" id="11782" />
+	<page name="뉴네덜란드2" kind="city" id="11782" />
+	<page name="버지니아1" kind="city" id="11782" />
+	<page name="버지니아2" kind="city" id="11782" />
+	<page name="캐롤라이나1" kind="city" id="11782" />
+	<page name="캐롤라이나2" kind="city" id="11782" />
+	<page name="조지아1" kind="city" id="11782" />
+	<page name="조지아2" kind="city" id="11782" />
+	<page name="플로리다1" kind="city" id="11782" />
+	<page name="플로리다2" kind="city" id="11782" />
+	<page name="루이지애나1" kind="city" id="11782" />
+	<page name="루이지애나2" kind="city" id="11782" />
 </pages>

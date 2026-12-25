@@ -256,6 +256,8 @@ namespace gvtrademap_cs {
 			m_key_assign_list = assign_list.DeepClone();
 
 			InitializeComponent();
+
+			Useful.SetDoubleBuffered(this);		// 목록이 깜박이지 않게
 			Useful.SetFontMeiryo(this, 8f);
 			Useful.SetFontMeiryo(listBox1, 9f);
 

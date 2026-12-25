@@ -28,12 +28,12 @@ description: 대항해시대 조이(ssjoy.org)에서 게임 자료(퀘스트, �
 
 | 분류 | 조이 주소 `/dho/<이름>` | dhoSQL | 앱 데이터 | 만드는 스크립트 |
 |---|---|---|---|---|
-| 도시, 판매 품목 | `city`, `sellerNpc` | `city`, `npcsale` | `place/city.xml` | `import_dhosql.py` |
+| 도시, 판매 품목 | `city`, `sellerNpc` | `city`, `npcsale` | `place/city.xml` | `import_dhosql.py`(1차). 조이의 도시 상세로 맞추기: `check_joy_city.py`(대조) → `make_joy_city.py --write`(반영) |
 | 퀘스트 | `quest` | `quest` | `place/place.xml`(던전·보상)·`discovery/library_maps.xml`(서고 지도)·`quest/quest_list.xml`(퀘스트) `[퀘스트]`, `quest/quest.xml`·`discovery/treasuremap.xml`·`discovery/discovery.xml` | `make_place_info.py`, `make_details.py` |
 | 보물지도 | `treasureMap` | `treasuremap` | `place/place.xml`(던전·보상)·`discovery/library_maps.xml`(서고 지도)·`quest/quest_list.xml`(퀘스트) `[서고 지도]`, `quest/quest.xml`·`discovery/treasuremap.xml`·`discovery/discovery.xml` | 위와 같음 |
 | 발견물 | `discovery` | `discovery` | `quest/quest.xml`·`discovery/treasuremap.xml`·`discovery/discovery.xml` | `make_details.py` |
 | 필드·던전 | `field`, `dungeon` | `field`, `dungeon` | `place/place.xml`(던전·보상)·`discovery/library_maps.xml`(서고 지도)·`quest/quest_list.xml`(퀘스트), `world/links.xml`, `fieldmaps/` | `make_place_info.py`, `make_links.py`, `make_field_maps.py` |
-| 트레져 헌트·추구·레거시(이름만) | `quest`, `legacy` | `quest`, `discovery` | `gameinfo/16~18_*.txt` | `make_place_info.py` |
+| 트레져 헌트·추구·레거시(이름만) | `quest`, `legacy` | `quest`, `discovery` | `discovery/16~18_*.xml`(`16_treasure_hunt`, `17_pursuit`, `18_legacy`) | `make_place_info.py` |
 | 배, 레시피 책 | `ship`, `recipeBook`, `recipe` | `ship`, `recipebook`, `recipe` | `ship/ship.xml`·`item/recipebook.xml` | `make_item_extra.py` |
 | 아이템(교역품·장비·소비품) | `tradeGoods`, `equipment`, `consumable` | 같은 이름 | `item/items.xml` | `import_dhosql.py` |
 
@@ -51,6 +51,9 @@ tools/_raw/joy/<분류>/list.tsv        목록(쪽 번호<탭>번호<탭>이름<
 tools/_raw/joy/<분류>/progress.txt    끝낸 목록 쪽 번호(한 줄에 하나). 이어서 할 때 본다
 tools/_raw/joy/<분류>/pages/<번호>.txt  상세 쪽의 본문 전체. 첫 줄에 주소와 연 날짜
 tools/_raw/joy/<분류>/botlog.txt      봇 검증이 나온 쪽, 건너뛴 쪽
+tools/_raw/joy/<분류>/head.txt        목록의 머리줄(칸 이름). 분류마다 칸이 다르다
+tools/_raw/joy/_report/<분류>.tsv     대조 결과(check_joy.py, check_joy_city.py)
+tools/_raw/joy/_tools/page.js         쪽을 저장하는 스크립트(상세 쪽은 보이지 않는 탭의 표를 "=====숨은 표=====" 아래에 붙인다)
 ```
 
 순서:
@@ -81,6 +84,7 @@ python tools/smoke/compare.py tools/smoke/baseline <폴더> --strict --check-sea
 python tools/build_run.py <빈 폴더> --release        # 배포본에 새 파일이 들어갔는지
 ```
 
+- **대조**: `python tools/check_joy.py <DB> <분류…>`(목록의 칸), `python tools/check_joy_city.py`(도시의 판매 품목). 고치지 않고 `_report/` 에 줄별 차이를 적는다. 반영은 사용자가 정한 뒤에 한다(규칙은 `docs/data-design.md` 의 "반영 규칙").
 - 관리 창·지도 창은 `gvtrademap_cs.exe --ignore-mouse --show-linked <이름>`(지도는 `지도:<장소>`)으로 띄워 화면을 본다.
 - 장소·품목이 바뀌어 화면이 달라졌으면 기준 화면(`tools/smoke/baseline`)을 다시 찍어 함께 커밋한다.
 - `docs/work-status.md` 에 무엇을 언제 모았는지, 건수, 빠진 것을 적는다. 커밋은 요청이 있을 때 하고 메시지에 출처를 적는다.
@@ -90,4 +94,8 @@ python tools/build_run.py <빈 폴더> --release        # 배포본에 새 파�
 - 목록은 최근순이 아니다. 새 자료를 찾으려면 목록 전체를 봐야 한다.
 - 원본 폴더를 임시 폴더에 두면 재부팅 때 지워진다. 오래 걸리는 수집은 `tools/_raw/joy/` 에 둔다.
 - 두 수집을 함께 돌리면 시간당 100 쪽을 넘는다.
+- 탭이 있는 쪽(도시의 판매자 등)은 보이는 탭만 글로 나온다. 숨은 표를 함께 저장해야 하고, 숨은 표에는 탭 이름이 없어 순서로 맞춘다. 탭 수와 표 수가 맞는지 본다.
+- 쪽이 다 뜨기 전에 저장되면 내용이 잘린다. 연 뒤 몇 초 기다리고, 꼬리말("사이트 안내")이 없는 파일은 버리고 다시 받는다.
+- 댓글에 표를 붙여 넣은 쪽이 있다. 본문은 "정보 등록" 줄까지다.
+- 조이의 값이 늘 맞는 것은 아니다(한 도시만 가격의 자릿수가 다른 경우 등). 반영한 뒤 눈에 띄는 것은 사용자에게 알린다.
 - KR v2.0.4(연이v)의 자료를 섞지 않는다.

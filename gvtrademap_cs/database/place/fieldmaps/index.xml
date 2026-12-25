@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  map       필드·던전 지도 그림 하나
+    place    장소 이름
+    title    그림 제목
+    file     그림 파일
+    source   그림을 만든 사람(출처)
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
 <!-- 필드·던전 지도 그림. tools/make_field_maps.py 가 만든다(손으로 고치지 말 것) -->
 <!-- 그림: 대항해시대 조이(https://www.ssjoy.org/dho)의 필드·던전 페이지에 실린 것. source 가 페이지에 적힌 지도 출처 -->
-<maps>
+<maps src="joy" at="2026-12-22">
   <map place="보르도" title="보르도 교회 상계층 (1/2)" file="34514_1.jpg" source="락키" />
   <map place="보르도" title="보르도 교회 상계층 (2/2)" file="34514_2.jpg" source="락키" />
   <map place="보르도" title="보르도 교회 중계층 (1/3)" file="34516_1.jpg" source="락키" />

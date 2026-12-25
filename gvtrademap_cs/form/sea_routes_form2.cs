@@ -47,6 +47,8 @@ namespace gvtrademap_cs {
 
 			InitializeComponent();
 
+			Useful.SetDoubleBuffered(this);		// 목록이 깜박이지 않게
+
 			Useful.SetFontMeiryo(this, def.MEIRYO_POINT);
 
 			m_disable_update_select = false;

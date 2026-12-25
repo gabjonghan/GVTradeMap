@@ -54,11 +54,11 @@ namespace gvtrademap_cs {
 		public const string WORLDINFOS_FULLNAME = DB_PATH + "world\\worldinfos.xml";
 		public const string SEA_REGIONS_FULLNAME = DB_PATH + "world\\sea_regions.xml";			// 해역 번호와 이름. tools/make_sea_regions.py 가 만든다
 		// 관리 창의 상세 정보(퀘스트, 지도, 발견물). tools/make_details.py 가 만든다
-		public static readonly string[] DETAILS_FULLNAMES = new string[] { DB_PATH + "quest\\quest.xml", DB_PATH + "discovery\\treasuremap.xml", DB_PATH + "discovery\\discovery.xml", DB_PATH + "quest\\quest_new.xml" };
+		public static readonly string[] DETAILS_FULLNAMES = new string[] { DB_PATH + "quest\\quest.xml", DB_PATH + "discovery\\treasuremap.xml", DB_PATH + "discovery\\discovery.xml" };
 		public const string SEA_REGIONS_MAP_FULLNAME = "map\\worldmap_sea_regions.png";			// 해역의 범위(픽셀 값이 해역 번호)
 		public const string EXTRA_INFOS_FULLNAME = DB_PATH + "manual\\extra.xml";		// 스크립트가 만들지 않는 장소의 자료(손으로 적는다)
 		// city.xml 뒤에 덧붙여 읽는 파일(던전·유적·보상, 서고 지도, 퀘스트 목록). tools/make_place_info.py 가 만든다
-		public static readonly string[] PLACE_INFOS_FULLNAMES = new string[] { DB_PATH + "place\\place.xml", DB_PATH + "discovery\\library_maps.xml", DB_PATH + "quest\\quest_list.xml", DB_PATH + "quest\\quest_list_new.xml" };
+		public static readonly string[] PLACE_INFOS_FULLNAMES = new string[] { DB_PATH + "place\\place.xml", DB_PATH + "discovery\\library_maps.xml", DB_PATH + "quest\\quest_list.xml" };
 		public const string FIELD_MAPS_PATH = DB_PATH + "place\\fieldmaps";		// 필드·던전 지도 그림. tools/make_field_maps.py 가 만든다
 		public const string JOY_PAGES_FULLNAME = DB_PATH + "world\\joy_pages.xml";	// 장소의 조이 페이지 번호. tools/make_joy_pages.py 가 만든다
 		public const string PLACE_LINKS_FULLNAME = DB_PATH + "world\\links.xml";		// 장소 사이의 육로 연결. tools/make_links.py 가 만든다

@@ -25,8 +25,8 @@ $SCENES = [ordered]@{
 	mixed        = @{ x = 15784; y = 3205; scale = 1.5;  city = ""; mixed = $true }                # 이름을 지도 그림에 합성하는 설정
 	resize       = @{ x = 15784; y = 3205; scale = 1.5;  city = ""; resize = @(1300, 800) }        # 창 크기를 바꿔 그리기 장치를 다시 만든 뒤
 	ship         = @{ x = 15000; y = 3600; scale = 1.0;  city = ""; ship = $true }                # 가짜 게임 창을 캡처해 배 위치와 각도선을 그린다
-	spot         = @{ x = 15784; y = 3205; scale = 1.0;  city = "리스본"; click = @(19, 25); dim = $true }     # 국기를 누르면 동맹 도시를 밝힌다
-	shipspot     = @{ x = 15000; y = 3600; scale = 1.0;  city = "리스본"; click = @(19, 25); dim = $true; ship = $true; bright = @(702, 516, 762, 556) }   # 장소를 강조해도 배는 어두워지지 않는다
+	spot         = @{ x = 15784; y = 3205; scale = 1.0;  city = "리스본"; click = @(22, 58); dim = $true }     # 시설(주점)을 누르면 주점이 있는 도시를 밝힌다(국기는 2026-12-25 부터 장소 표시를 하지 않는다)
+	shipspot     = @{ x = 15000; y = 3600; scale = 1.0;  city = "리스본"; click = @(22, 58); dim = $true; ship = $true; bright = @(702, 516, 762, 556) }   # 장소를 강조해도 배는 어두워지지 않는다
 	zoomin       = @{ x = 15784; y = 3205; scale = 5.0;  city = "" }                                # 확대 한계
 	city_icon    = @{ x = 16330; y = 2560; scale = 4.0;  city = ""; click = @(856, 407) }            # 도시가 모인 곳에서 아이콘을 누른다. 로테르담이 선택돼야 한다(암스테르담이 가리던 자리)
 	city_name    = @{ x = 16330; y = 2560; scale = 4.0;  city = ""; click = @(860, 358) }            # 이름을 누른다. 헤르데르가 선택돼야 한다

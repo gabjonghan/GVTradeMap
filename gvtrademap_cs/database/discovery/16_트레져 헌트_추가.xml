@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<gameinfo name="트레져 헌트">
-  <text>조이에서 새로 모은 트레져 헌트 퀘스트. 지도의 점은 목적지입니다.
-출처: 대항해시대 조이 https://www.ssjoy.org/dho/quest (2026-12 수집)</text>
-  <group name="황토고원">
-    <point name="예로부터 번영했던 도시 (★9, 모험, 탐색 13, 고고학 15, 중국어 1*)" x="5227" y="3189" />
-  </group>
-</gameinfo>

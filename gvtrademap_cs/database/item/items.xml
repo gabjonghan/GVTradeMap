@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  item      아이템 하나. 본문 = 설명
+    id       조이 쪽 번호 (0 = 번호 없음)
+    status   상태: 등록 = 조이에 있는 이름, 미등록 = 조이에 없는 이름
+    type     분류
+    name     이름 (쉼표를 쓰지 않는다)
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
 <!-- 아이템. 상태 '등록' 은 tools/import_dhosql.py 가 dhoSQL 에서 만든다(손으로 고치지 말 것). '미등록' 은 손으로 고친다. 설명의 줄바꿈이 그대로 줄바꿈이다 -->
-<items>
+<items src="dhosql" at="2025-10">
   <item id="8776" status="등록" type="선측포" name="칼로네이드포 14문">가볍지만 파괴력이 있는 대포.
 선측에 14문이 달린다.
 탄종:통상탄　내구:90　포문 수:14　공격력:64　사정:340　탄속:9　장전 속도:3　작렬 범위:4</item>
@@ -115,7 +125,7 @@
   <item id="8813" status="등록" type="선측포" name="엑스플로더포 6문">포도탄을 쓰는 굵은 대포.
 선측에 6문이 달린다.
 탄종:포도탄　내구:85　포문 수:6　공격력:9　사정:440　탄속:5　장전 속도:5　작렬 범위:2</item>
-  <item id="8814" status="등록" type="선측포" name="엑스플로더포 8문">포도탄을 쓰는 굵은 대포.
+  <item id="8814" status="등록" type="선측포" name="익스플로더포 8문">포도탄을 쓰는 굵은 대포.
 선측에 8문이 달린다.
 탄종:포도탄　내구:85　포문 수:8　공격력:9　사정:440　탄속:5　장전 속도:5　작렬 범위:2</item>
   <item id="8815" status="등록" type="선측포" name="엑스플로더포 10문"></item>
@@ -11370,7 +11380,7 @@
   <item id="14303" status="등록" type="중소형범선" name="바그라">아라비아 해에서 볼 수 있는 범선. 다우와 비슷하다.</item>
   <item id="14304" status="등록" type="대형범선" name="조사용 샴선">해상을 조사하기 위해 항해 성능을 높인 샴선.</item>
   <item id="14305" status="등록" type="대형갤리" name="돌격용 오스만 갤리">돌격을 주요 전략에 이용하는 오스만 터키 갤리.</item>
-  <item id="14306" status="등록" type="대형갤리" name="전투선">병력의 수송 능력을 향상시킨 조선의 군함.</item>
+  <item id="14306" status="등록" type="대형갤리" name="판옥선">병력의 수송 능력을 향상시킨 조선의 군함.</item>
   <item id="14307" status="등록" type="소형범선" name="운송용 소형 캐러벨">소형 캐러벨. 창고 용량을 넉넉하게 만들었다.</item>
   <item id="14308" status="등록" type="대형범선" name="순항형 티클리퍼">보다 빠른 항해가 가능하도록 개조한 티클리퍼.</item>
   <item id="14309" status="등록" type="대형갤리" name="안택선">넓은 갑판을 갖춤으로써，백병전 능력을 중시한 군함.</item>
@@ -13749,7 +13759,7 @@
 특수한 섬에서만 재배가 되기 때문에 희소.</item>
   <item id="2927" status="등록" type="향신료" name="크로브">동남아시아 원산의 향신료.
 특유하게 달콤한 향기가 나며 희소.</item>
-  <item id="2928" status="등록" type="향신료" name="파란고추">빨갛게 익기 전에 수확된 고추.</item>
+  <item id="2928" status="등록" type="향신료" name="풋고추">빨갛게 익기 전에 수확된 고추.</item>
   <item id="2929" status="등록" type="의약품" name="디기탈리스">보라색 꽃잎이 특징인 약초.
 강정에 효과가 있다.</item>
   <item id="2930" status="등록" type="의약품" name="코뿔소뿔">코뿔소의 뿔을 가루로 만들어
@@ -14492,7 +14502,6 @@
   <item id="0" status="등록" type="선측포" name="드라코니스포 12문"></item>
   <item id="0" status="등록" type="선측포" name="카프리스포 12문"></item>
   <item id="0" status="등록" type="몸 장비품" name="장식 퀴래스(시대 한정 구입)"></item>
-  <item id="0" status="등록" type="향신료" name="풋고추"></item>
   <item id="0" status="등록" type="몸 장비품" name="착수삼유(구입)"></item>
   <item id="0" status="등록" type="머리 장비품" name="베르메르의 터번(시대 한정 구입)"></item>
   <item id="0" status="등록" type="머리 장비품" name="포렌담 모자(시대 한정 구입)"></item>
@@ -14581,6 +14590,29 @@
   <item id="0" status="등록" type="레시피" name="고대의 명요리"></item>
   <item id="0" status="등록" type="식료품" name="유럽 가재"></item>
   <item id="0" status="등록" type="공예품" name="달라헤스트"></item>
+  <item id="3983436" status="등록" type="공업품" name="극상 화지"></item>
+  <item id="3983434" status="등록" type="총포류" name="명품 타네가시마 총"></item>
+  <item id="3983432" status="등록" type="무기류" name="명품 일본도"></item>
+  <item id="3983430" status="등록" type="잡화" name="극상 고묵"></item>
+  <item id="3983428" status="등록" type="미술품" name="걸작 중국 서화"></item>
+  <item id="3983426" status="등록" type="공예품" name="걸작 송백자"></item>
+  <item id="3983422" status="등록" type="보석" name="엄선 양지백옥"></item>
+  <item id="3983418" status="등록" type="광석" name="엄선 북투석"></item>
+  <item id="3983416" status="등록" type="귀금속" name="엄선 사마 은"></item>
+  <item id="3983414" status="등록" type="직물" name="극상 중국비단"></item>
+  <item id="3983412" status="등록" type="향료" name="엄선 해당화"></item>
+  <item id="3983410" status="등록" type="염료" name="엄선 자근"></item>
+  <item id="3983406" status="등록" type="섬유" name="엄선 사슴 가죽"></item>
+  <item id="3983404" status="등록" type="의약품" name="특선 조선인삼"></item>
+  <item id="3983402" status="등록" type="향신료" name="특선 홍두"></item>
+  <item id="3983400" status="등록" type="기호품" name="특선 중국차"></item>
+  <item id="3983398" status="등록" type="조미료" name="특선 라한과"></item>
+  <item id="3983396" status="등록" type="식료품" name="특선 양주 밤"></item>
+  <item id="3983394" status="등록" type="가축" name="특선 한우"></item>
+  <item id="3983392" status="등록" type="주류" name="특선 소흥주"></item>
+  <item id="3431779" status="등록" type="식료품" name="차이니즈 바바바"></item>
+  <item id="3430551" status="등록" type="식료품" name="소하르 탱"></item>
+  <item id="3430508" status="등록" type="식료품" name="아스퍼"></item>
   <item id="1600001" status="미등록" type="보고" name="사적">사적의 보고</item>
   <item id="1600002" status="미등록" type="보고" name="종교 건축">종교 건축의 보고</item>
   <item id="1600003" status="미등록" type="보고" name="역사유물">역사유물의 보고</item>

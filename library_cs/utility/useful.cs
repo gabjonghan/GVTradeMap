@@ -776,6 +776,34 @@ namespace Utility
 
 		//-------------------------------------------------------------------------
 		/// <summary>
+		/// 목록(ListView)과 나무(TreeView)를 이중 버퍼로 그리게 한다. root 아래의 것을 모두 찾아 켠다.
+		/// 켜지 않으면 줄을 다시 그릴 때마다 지웠다 그려 깜박인다(사용자 요청 2026-12-25).
+		/// 컨트롤을 모두 만든 뒤에 부를 것
+		/// </summary>
+		static public void SetDoubleBuffered(Control root)
+		{
+			if(root == null)	return;
+			try{
+				if(root is ListView){
+					typeof(Control).GetProperty("DoubleBuffered", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(root, true, null);
+				}else if(root is TreeView){
+					// TVM_SETEXTENDEDSTYLE, TVS_EX_DOUBLEBUFFER. 창 핸들이 다시 만들어지면 풀리므로 그때마다 다시 켠다
+					TreeView	tree	= (TreeView)root;
+					EventHandler	set	= delegate{
+						send_message(tree.Handle, 0x112C, (IntPtr)0x0004, (IntPtr)0x0004);
+					};
+					tree.HandleCreated	+= set;
+					if(tree.IsHandleCreated)	set(tree, EventArgs.Empty);
+				}
+			}catch{
+			}
+			foreach(Control c in root.Controls)	SetDoubleBuffered(c);
+		}
+		[System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessage")]
+		private static extern IntPtr send_message(IntPtr hwnd, int msg, IntPtr wparam, IntPtr lparam);
+
+		//-------------------------------------------------------------------------
+		/// <summary>
 		/// DPI 스케일링 배율을 얻는다
 		/// </summary>
 		/// <returns>배율</returns>

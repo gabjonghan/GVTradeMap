@@ -149,6 +149,8 @@ namespace gvtrademap_cs
 			public string	group;
 			public Point	gpos;		// 게임 좌표
 			public bool		has_pos	= true;		// false 면 자리를 모르는 항목(이름=- 로 적는다. 목록에만 나온다)
+			public string	note	= "";		// 목록의 내용 칸에 쓰는 한 줄(얻는 곳, 수치 등)
+			public string	detail	= "";		// 상세 칸에 쓰는 글
 		}
 
 		/*-------------------------------------------------------------------------
@@ -168,6 +170,8 @@ namespace gvtrademap_cs
 			public string		text;
 			public List<point>	points	= new List<point>();
 			public bool			visible;
+			// false 면 끝냄을 기록하지 않는 표(보조 돛, 문화권 같은 참고 자료. <gameinfo check="0">). 백과사전의 "자료" 아래에 목록으로 나온다
+			public bool			is_check	= true;
 
 			/*-------------------------------------------------------------------------
 			 읽기
@@ -189,6 +193,7 @@ namespace gvtrademap_cs
 				XmlNode		root	= doc.DocumentElement;
 				category	c	= new category();
 				c.name			= Useful.XmlGetAttribute(root, "name", Regex.Replace(Path.GetFileNameWithoutExtension(fname), @"^[0-9]+_", ""));
+				c.is_check		= Useful.XmlGetAttribute(root, "check", "1") != "0";
 				foreach(XmlNode g in root.ChildNodes){
 					if(g.Name == "text"){
 						c.text	= g.InnerText.Replace("\r", "").Trim();
@@ -199,6 +204,9 @@ namespace gvtrademap_cs
 							point	p	= new point();
 							p.name		= Useful.XmlGetAttribute(n, "name", "");
 							p.group		= group;
+							// <point name note="한 줄">상세 글</point>
+							p.note		= Useful.XmlGetAttribute(n, "note", "");
+							p.detail	= n.InnerText.Replace("\r", "").Trim();
 							string	x	= Useful.XmlGetAttribute(n, "x", "");
 							string	y	= Useful.XmlGetAttribute(n, "y", "");
 							if((x == "") || (y == "")){
@@ -399,7 +407,7 @@ namespace gvtrademap_cs
 				try{
 					category	c	= f.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)? category.LoadXml(f): category.Load(f);
 					if(c == null)	continue;
-					// 같은 이름의 분류는 하나로 합친다(조이에서 덧붙인 파일: NN_이름_추가.xml)
+					// 같은 이름의 분류는 하나로 합친다(사용자가 넣은 옛 파일 등)
 					category	same	= m_categories.Find(delegate(category x){ return x.name == c.name; });
 					if(same != null){
 						same.points.AddRange(c.points);
