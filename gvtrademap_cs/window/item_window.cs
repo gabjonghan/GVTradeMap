@@ -77,7 +77,8 @@ namespace gvtrademap_cs {
 		private const int TAB_REPORT = 19;		// 우대 보고
 		private const int TAB_RECIPE = 20;		// 레시피·물건
 		private const int TAB_PRICE = 21;		// 시세. 그룹이 아니라 읽거나 공유받은 시세(market_price)를 보인다
-		private const int TAB_MAX = 22;
+		private const int TAB_VIA = 22;			// 경유 퀘스트. 다른 곳에서 받아 이 장소를 거쳐 가는 퀘스트(GroupIndex.via. 퀘스트의 via 에서 만든다)
+		private const int TAB_MAX = 23;
 		private const string DONE_KIND_QUEST = "퀘스트";	// 끝낸 퀘스트를 기록하는 이름(game_info.IsDoneName)
 
 		// 아래쪽 탭은 목적별로 묶은 쪽(page)이고, 목록 위의 칩이 쪽 안의 그룹이다
@@ -90,14 +91,14 @@ namespace gvtrademap_cs {
 			new int[] { 4, 2, 6, 7, 8, 9 },					// 선박, 공방, 대포, 추가장갑, 돛, 선수상
 			new int[] { TAB_PERSON, TAB_SKILL, TAB_REPORT, TAB_RECIPE, 11, 12 },	// 인물 목록(맨 앞. 사용자 요청), 스킬, 우대 보고, 레시피, 주점 종업원, 부관. 조선공(5)은 시설 줄에 있다
 			new int[] { TAB_FOUND, TAB_LIBRARY },
-			new int[] { TAB_QUEST, TAB_TODO },
+			new int[] { TAB_QUEST, TAB_VIA, TAB_TODO },
 			new int[] { TAB_MEMO },
 		};
 		// 칩이 많은 쪽이 있어 이름을 짧게 쓴다
 		private static readonly string[] CHIP_NAMES = new string[] {
 			"교역품", "도구점", "공방", "인물 목록", "배", "조선공", "대포", "장갑",
 			"돛", "선수상", "행상인", "종업원", "부관", "보상·던전", "서고 지도", "퀘스트", "발견물", "메모",
-			"스킬", "우대보고", "레시피", "시세",
+			"스킬", "우대보고", "레시피", "시세", "경유 퀘스트",
 		};
 		private const int CHIPS_MAX = 5;		// 이보다 칩이 많은 쪽은 항목이 있는 칩만 보인다
 
@@ -871,11 +872,30 @@ namespace gvtrademap_cs {
 				}
 				return n;
 			}
-			return info.GetCount(GvoWorldInfo.Info.GroupIndex._0 + index);
+			if ((index == 0) && (info.InfoType != GvoWorldInfo.InfoType.City)) {
+				// 채집·조달·낚시로 얻는 같은 품목은 목록에서 한 줄로 묶으므로 개수도 묶은 뒤로 센다
+				int n = 0;
+				int max = info.GetCount(GvoWorldInfo.Info.GroupIndex._0);
+				Dictionary<string, bool> seen = new Dictionary<string, bool>();
+				for (int i = 0; i < max; i++) {
+					GvoWorldInfo.Info.Group.Data d = info.GetData(GvoWorldInfo.Info.GroupIndex._0, i);
+					if (!is_skill_price(d.Price)) { n++; continue; }
+					if (seen.ContainsKey(d.Name)) continue;
+					seen.Add(d.Name, true);
+					n++;
+				}
+				return n;
+			}
+			return info.GetCount(GvoWorldInfo.Info.GroupIndex._0 + data_group(index));
+		}
+		// 얻는 방법(스킬)을 적은 줄인가: "채집R1", "조달R3", "낚시R2", "탐색"
+		static private bool is_skill_price(string price) {
+			return price.StartsWith("채집R") || price.StartsWith("조달R") || price.StartsWith("낚시R") || (price == "탐색");
 		}
 		// 탭이 읽는 그룹 번호. 스킬·우대 보고·레시피 탭은 [인물] 그룹을 나눠 보인다
 		static private int data_group(int tab) {
 			if (tab == TAB_PRICE) return 0;		// 그룹이 없다. 교역소 그룹을 가리키게 해 둔다
+			if (tab == TAB_VIA) return (int)GvoWorldInfo.Info.GroupIndex.via;
 			return (person_option(tab) != null) ? TAB_PERSON : tab;
 		}
 		static private string person_option(int tab) {
@@ -1137,6 +1157,10 @@ namespace gvtrademap_cs {
 			ajust_tab_index(groups[i]);
 		}
 
+		// "발견물" 쪽을 연다(지도에서 게임 자료의 점을 눌렀을 때)
+		public void ShowFound() {
+			ajust_tab_index(TAB_FOUND);
+		}
 		/*-------------------------------------------------------------------------
 		 탭 위치 설정과 조정
 		---------------------------------------------------------------------------*/
@@ -1505,6 +1529,7 @@ namespace gvtrademap_cs {
 			if (g == TAB_PRICE) return "시세 (게임 화면에서 읽었거나 공유로 받은 매입·매각 시세)\n3시간이 넘은 값은 흐리게 보이고, 이레가 지나면 빠집니다";
 			if (g == TAB_FOUND) return "발견물 (이 장소·해역의 침몰선, 낚시, 기상, 천문, 발견물, 보물지도 등 지도에 점으로 나오는 것)\n체크하면 끝낸 것으로 표시됩니다";
 			if (g == TAB_QUEST) return "퀘스트 (이 도시에서 받는 퀘스트)\n체크하면 끝낸 것으로 표시됩니다";
+			if (g == TAB_VIA) return "경유 퀘스트 (다른 곳에서 받아 이 장소를 거쳐 가는 퀘스트. 공략에 이 장소가 나오는 것)\n내용의 처음이 받는 곳과 경로입니다. 체크하면 끝낸 것으로 표시됩니다";
 			if (g == TAB_SKILL) return "이 도시의 사람에게서 배우는 스킬\n더블클릭하면 그 스킬을 배우는 모든 곳이 관리 창에 나옵니다";
 			if (g == TAB_REPORT) return "발견물을 보고하면 우대받는 사람과 그 종류\n더블클릭하면 같은 종류를 우대하는 모든 곳이 관리 창에 나옵니다";
 			if (g == TAB_RECIPE) return "이 도시의 사람에게서 얻는 레시피·물건\n더블클릭하면 같은 것을 얻는 모든 곳이 관리 창에 나옵니다";
@@ -1592,7 +1617,11 @@ namespace gvtrademap_cs {
 		private const string DONE_KIND_LIBRARY = "서고 지도";
 
 		private bool is_checkable_tab {
-			get { return (m_tab_index == TAB_FOUND) || (m_tab_index == TAB_QUEST) || (m_tab_index == TAB_LIBRARY); }
+			get { return (m_tab_index == TAB_FOUND) || (is_quest_tab) || (m_tab_index == TAB_LIBRARY); }
+		}
+		// 퀘스트의 줄을 보이는 칩(받는 퀘스트, 경유 퀘스트). 끝냄·계열 필터가 같다
+		private bool is_quest_tab {
+			get { return (m_tab_index == TAB_QUEST) || (m_tab_index == TAB_VIA); }
 		}
 		private string done_kind {
 			get { return (m_tab_index == TAB_LIBRARY) ? DONE_KIND_LIBRARY : DONE_KIND_QUEST; }
@@ -1607,7 +1636,7 @@ namespace gvtrademap_cs {
 		// 목록에 보일 줄인지
 		private bool is_filtered_in(GvoWorldInfo.Info.Group.Data d) {
 			if (!match_text(d.Name, d.Price, d.Kind, d.Npc, d.Type)) return false;
-			if (m_tab_index == TAB_QUEST) {
+			if (is_quest_tab) {
 				if (m_filter_series != "") {
 					// 계열은 구분 칸이거나(일반 퀘스트) 내용의 "모험 · 칙명" 에 있다
 					string series = "";
@@ -1619,15 +1648,17 @@ namespace gvtrademap_cs {
 				}
 			}
 			if ((m_tab_index == TAB_LIBRARY) && m_filter_discovery_only && !d.Price.TrimEnd().EndsWith(")")) return false;
-			if (m_filter_hide_done && ((m_tab_index == TAB_QUEST) || (m_tab_index == TAB_LIBRARY))
+			// 퀘스트는 내용에 "발견물: 이름" 이 있다
+			if (is_quest_tab && m_filter_discovery_only && (d.Price.IndexOf("발견물: ", StringComparison.Ordinal) < 0)) return false;
+			if (m_filter_hide_done && ((is_quest_tab) || (m_tab_index == TAB_LIBRARY))
 				&& m_db.GameInfo.IsDoneName(done_kind, d.Name)) return false;
 			return true;
 		}
 		private string filter_text() {
 			List<string> parts = new List<string>();
 			if (m_filter_text != "") parts.Add("\"" + m_filter_text + "\"");
-			if ((m_tab_index == TAB_QUEST) && (m_filter_series != "")) parts.Add(m_filter_series + "만");
-			if ((m_tab_index == TAB_LIBRARY) && m_filter_discovery_only) parts.Add("발견물 있는 것만");
+			if ((is_quest_tab) && (m_filter_series != "")) parts.Add(m_filter_series + "만");
+			if (((m_tab_index == TAB_LIBRARY) || is_quest_tab) && m_filter_discovery_only) parts.Add("발견물 있는 것만");
 			if ((m_tab_index == TAB_PRICE) && (m_filter_trade != 0)) parts.Add((m_filter_trade == 1) ? "매입만" : "매각만");
 			if ((m_tab_index == TAB_PRICE) && m_filter_recent) parts.Add("3시간 안의 것만");
 			if ((m_tab_index == TAB_PRICE) && m_filter_mine) parts.Add("내가 읽은 것만");
@@ -1664,11 +1695,13 @@ namespace gvtrademap_cs {
 				if (e.KeyCode == Keys.Enter) m_filter_menu.Close();
 			};
 			items.Add(box);
-			if (m_tab_index == TAB_QUEST) {
+			if (is_quest_tab) {
 				items.Add(new ToolStripSeparator());
 				add_filter_series(items, "모든 퀘스트", "");
 				foreach (string s in QUEST_SERIES) add_filter_series(items, s + " 퀘스트만", s);
 				add_filter_series(items, "그 밖의 것만 (공통, 계열 없는 것)", SERIES_ETC);
+				items.Add(new ToolStripSeparator());
+				add_filter_check(items, "발견물이 있는 퀘스트만", m_filter_discovery_only, delegate { m_filter_discovery_only = !m_filter_discovery_only; });
 			}
 			if (m_tab_index == TAB_PRICE) {
 				items.Add(new ToolStripSeparator());
@@ -1770,7 +1803,7 @@ namespace gvtrademap_cs {
 		}
 		private void list_view_ItemChecked(object sender, ItemCheckedEventArgs e) {
 			if (m_is_updating_list) return;
-			if ((m_tab_index == TAB_QUEST) || (m_tab_index == TAB_LIBRARY)) {
+			if ((is_quest_tab) || (m_tab_index == TAB_LIBRARY)) {
 				// 퀘스트·서고 지도는 이름으로 기록한다(여러 도시에 있는 같은 것은 함께 끝난다)
 				GvoWorldInfo.Info.Group.Data d = e.Item.Tag as GvoWorldInfo.Info.Group.Data;
 				if (d == null) return;
@@ -1832,7 +1865,7 @@ namespace gvtrademap_cs {
 						m_list_view.Columns.Add("가격", (int)(50 * dpi), HorizontalAlignment.Right);
 						m_list_view.Columns.Add("추이", (int)(44 * dpi), HorizontalAlignment.Right);
 					} else {
-						m_list_view.Columns.Add("스킬", (int)(60 * dpi), HorizontalAlignment.Center);
+						m_list_view.Columns.Add("스킬", (int)(110 * dpi), HorizontalAlignment.Center);		// "채집R1, 조달R3" 이 들어가게
 					}
 					break;
 				case TAB_SKILL:
@@ -1865,6 +1898,7 @@ namespace gvtrademap_cs {
 				case TAB_TODO:
 				case TAB_LIBRARY:
 				case TAB_QUEST:
+				case TAB_VIA:
 					m_list_view.Columns.Add("명칭", (int)(110 * dpi));
 					m_list_view.Columns.Add("구분", (int)(38 * dpi), HorizontalAlignment.Center);
 					m_list_view.Columns.Add("내용", (int)(95 * dpi));
@@ -1937,15 +1971,26 @@ namespace gvtrademap_cs {
 					m_list_view.Items.Add(item);
 				}
 			}
+			// 채집·조달·낚시로 얻는 같은 품목은 한 줄로 묶고 스킬을 쉼표로 잇는다("채집R1, 조달R3". 사용자 요청 2026-12-26)
+			Dictionary<string, ListViewItem> skill_rows = new Dictionary<string, ListViewItem>();
 			for (int i = 0; i < count; i++) {
 				GvoWorldInfo.Info.Group.Data d = g.GetData(i);
 				if ((option != null) && (d.Option != option)) continue;
 				if (!is_filtered_in(d)) { m_filter_hidden++; continue; }
+				bool is_skill_row = (m_tab_index == 0) && (info.InfoType != GvoWorldInfo.InfoType.City)
+									&& is_skill_price(d.Price);
+				ListViewItem same;
+				if (is_skill_row && skill_rows.TryGetValue(d.Name, out same)) {
+					ListViewItem.ListViewSubItem cell = same.SubItems[same.SubItems.Count - 1];
+					if ((", " + cell.Text + ", ").IndexOf(", " + d.Price + ", ", StringComparison.Ordinal) < 0) cell.Text += ", " + d.Price;
+					continue;
+				}
 				ListViewItem item = new ListViewItem(d.Name, 0);
+				if (is_skill_row) skill_rows.Add(d.Name, item);
 				item.UseItemStyleForSubItems = false;
 				item.ForeColor = d.Color;
 				item.Tag = d;
-				if (((m_tab_index == TAB_QUEST) || (m_tab_index == TAB_LIBRARY)) && m_db.GameInfo.IsDoneName(done_kind, d.Name)) {
+				if (((is_quest_tab) || (m_tab_index == TAB_LIBRARY)) && m_db.GameInfo.IsDoneName(done_kind, d.Name)) {
 					// 끝낸 것
 					item.Checked = true;
 					item.ForeColor = Color.Gray;
@@ -1959,7 +2004,7 @@ namespace gvtrademap_cs {
 				}
 				if (m_tab_index == 10) {
 					item.SubItems.Add(d.Npc, Color.DimGray, item.BackColor, font);
-				} else if ((m_tab_index == TAB_TODO) || (m_tab_index == TAB_LIBRARY) || (m_tab_index == TAB_QUEST)) {
+				} else if ((m_tab_index == TAB_TODO) || (m_tab_index == TAB_LIBRARY) || (is_quest_tab)) {
 					item.SubItems.Add(d.Kind, Color.DimGray, item.BackColor, font);
 				}
 				if (m_tab_index == 4) {

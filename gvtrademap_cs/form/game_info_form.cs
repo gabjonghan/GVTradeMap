@@ -69,6 +69,7 @@ namespace gvtrademap_cs
 			public string				place	= "";		// 구역, 도시
 			public string				text	= "";		// 내용, 좌표
 			public string				discovery	= "";	// 얻는 발견물
+			public string				via	= "";			// 퀘스트의 중간 목적지("알렉산드리아 → 바스라")
 			public bool					is_checkable;
 			public game_info.category	c;					// 발견물이면 분류와 점
 			public game_info.point		p;
@@ -242,6 +243,7 @@ namespace gvtrademap_cs
 			m_points.Columns.Add("분류", (int)(80 * dpi));
 			m_points.Columns.Add("장소", (int)(100 * dpi));
 			m_points.Columns.Add("발견물", (int)(110 * dpi));
+			m_points.Columns.Add("중간 목적지", (int)(150 * dpi));
 			m_points.Columns.Add("내용", (int)(190 * dpi));
 
 			m_menu	= new ContextMenuStrip();
@@ -331,12 +333,16 @@ namespace gvtrademap_cs
 			add_node(m_tree.Nodes, "전체 검색", new node_tag(node_kind.search, null, ""));
 			TreeNode	points	= add_node(m_tree.Nodes, "발견물", new node_tag(node_kind.points_all, null, ""));
 			foreach(game_info.category c in m_info.categories){
-				if((c.points.Count <= 0) || !c.is_check)	continue;
+				if((c.points.Count <= 0) || !c.is_check || is_album(c))	continue;
 				add_node(points.Nodes, c.name, new node_tag(node_kind.points, c, ""));
 			}
 			// 퀘스트의 계열·종류는 위의 분류 상자로 고른다(사용자 요청 2026-12: 왼쪽 나무는 알기 어렵다)
 			add_node(m_tree.Nodes, "퀘스트", new node_tag(node_kind.quests, null, ""));
 			add_node(m_tree.Nodes, "서고 지도", new node_tag(node_kind.library, null, ""));
+			// 메모리얼 앨범은 발견물이 아니라 모으는 목록이므로 퀘스트와 같은 층에 둔다(사용자 요청 2026-12-26)
+			foreach(game_info.category c in m_info.categories){
+				if((c.points.Count > 0) && c.is_check && is_album(c))	add_node(m_tree.Nodes, c.name, new node_tag(node_kind.points, c, ""));
+			}
 			// 백과사전(사용자 요청 2026-12-24): 아이템 DB 전체를 묶음별로, 사람에게서 얻는 것(스킬·우대 보고·레시피)
 			// 도시 창의 목록과 서로 오간다(도시 창 더블클릭 → 연결, 여기 더블클릭 → 그것이 있는 곳)
 			if(m_dict_rows == null)	m_dict_rows	= collect_dict_rows();
@@ -410,6 +416,11 @@ namespace gvtrademap_cs
 				if(t != null){
 					if((t.kind == node_kind.points) && !t.c.is_check){
 						n.Text	= String.Format("{0}  {1}", t.c.name, t.c.points.Count);
+					}else if((t.kind == node_kind.points) && is_album(t.c)){
+						// 메모리얼 앨범은 다 채운 앨범의 수만 적는다(수집품의 수는 목록 위에 함께 나온다)
+						int	done, total;
+						count_albums(t.c, out done, out total);
+						n.Text	= String.Format("{0}  {1}/{2}", t.c.name, done, total);
 					}else if(t.kind == node_kind.points){
 						int	done	= 0;
 						foreach(game_info.point p in t.c.points){	if(m_info.IsDone(t.c, p))	done++;	}
@@ -417,7 +428,7 @@ namespace gvtrademap_cs
 					}else if(t.kind == node_kind.points_all){
 						int	done	= 0, total	= 0;
 						foreach(game_info.category c in m_info.categories){
-							if(!c.is_check)	continue;
+							if(!c.is_check || is_album(c))	continue;
 							foreach(game_info.point p in c.points){	total++;	if(m_info.IsDone(c, p))	done++;	}
 						}
 						n.Text	= String.Format("발견물  {0}/{1}", done, total);
@@ -459,6 +470,7 @@ namespace gvtrademap_cs
 						m_search_rows.Add(r);
 					}
 					m_search_rows.AddRange(get_rows(new node_tag(node_kind.points_all, null, "")));
+					foreach(game_info.category c in m_info.categories){	if(c.is_check && is_album(c))	add_point_rows(m_search_rows, c);	}
 					m_search_rows.AddRange(get_rows(new node_tag(node_kind.quests, null, "")));
 					m_search_rows.AddRange(get_rows(new node_tag(node_kind.library, null, "")));
 					if(m_dict_rows == null)	m_dict_rows	= collect_dict_rows();
@@ -468,7 +480,7 @@ namespace gvtrademap_cs
 				rows.AddRange(m_search_rows);
 				break;
 			case node_kind.points_all:
-				foreach(game_info.category c in m_info.categories){	if(c.is_check)	add_point_rows(rows, c);	}
+				foreach(game_info.category c in m_info.categories){	if(c.is_check && !is_album(c))	add_point_rows(rows, c);	}
 				break;
 			case node_kind.points:
 				add_point_rows(rows, t.c);
@@ -525,6 +537,15 @@ namespace gvtrademap_cs
 				r.has_pos		= p.has_pos;
 				r.gpos			= p.gpos;
 				r.discovery		= get_discovery(r);
+				if(p.g.is_album){
+					// 메모리얼 앨범: 구역은 장소가 아니라 앨범(콜렉션) 이름이다. 분류 칸에 앨범 이름을,
+					// 장소 칸에는 완성 보상을 주는 사람이 있는 곳을 적는다(사용자 요청 2026-12-26)
+					r.kind		= p.group;
+					r.place		= p.g.place;
+					if((p.g.place != "") && (m_db.World.FindInfo(p.g.place) != null))	r.place_name	= p.g.place;
+					r.page_id	= p.g.id;
+					r.text		= "보상: " + p.g.reward + ((p.g.npc != "")? " (" + p.g.npc + ")": "") + ((p.note != "")? " / 얻는 곳: " + p.note: "");
+				}
 				rows.Add(r);
 			}
 		}
@@ -607,6 +628,25 @@ namespace gvtrademap_cs
 			});
 			return rows;
 		}
+		// 앨범(구역)의 수와, 항목을 모두 끝낸 앨범의 수
+		private void count_albums(game_info.category c, out int done, out int total)
+		{
+			Dictionary<game_info.group_info, bool>	full	= new Dictionary<game_info.group_info, bool>();
+			foreach(game_info.point p in c.points){
+				bool	fin	= m_info.IsDone(c, p);
+				bool	old;
+				if(!full.TryGetValue(p.g, out old))	full.Add(p.g, fin);
+				else if(old && !fin)				full[p.g]	= false;
+			}
+			total	= full.Count;
+			done	= 0;
+			foreach(bool f in full.Values){	if(f)	done++;	}
+		}
+		// 메모리얼 앨범: 발견물 묶음에 넣지 않고 맨 위 층에 따로 둔다
+		static private bool is_album(game_info.category c)
+		{
+			return c.name.Contains("메모리얼");
+		}
 		// 모든 장소의 한 그룹을 이름으로 모은다. 같은 것(이름·내용)은 장소를 이어 적는다
 		private List<row> collect_rows(GvoWorldInfo.Info.GroupIndex group, string done_kind)
 		{
@@ -635,6 +675,7 @@ namespace gvtrademap_cs
 					r.gpos			= new Point(i.position.X * 4, i.position.Y * 4);
 					r.page_id		= d.PageId;
 					r.discovery		= get_discovery(r);
+					r.via			= d.Via;
 					map.Add(key, r);
 					rows.Add(r);
 				}
@@ -730,7 +771,7 @@ namespace gvtrademap_cs
 				text	= "지도에 점으로 나오는 것 전부입니다. 체크하면 끝낸 것으로 표시되고(지도와 도시 창의 \"발견물\" 탭에도 같이 표시), 더블클릭하면 그 자리로 지도를 옮깁니다.";
 				break;
 			case node_kind.quests:
-				text	= "도시에서 받는 퀘스트입니다. 장소 칸은 받는 도시이고, 더블클릭하면 첫 도시로 지도를 옮깁니다. 우클릭으로 조이의 퀘스트 페이지를 엽니다.\n출처: dhoSQL(오프라인 조이) https://github.com/dhosql/dhoSQL";
+				text	= "도시에서 받는 퀘스트입니다. 장소 칸은 받는 도시, 중간 목적지 칸은 공략에 나오는 장소(차례대로)이고, 더블클릭하면 첫 도시로 지도를 옮깁니다. 우클릭으로 조이의 퀘스트 페이지를 엽니다.\n출처: dhoSQL(오프라인 조이) https://github.com/dhosql/dhoSQL";
 				break;
 			case node_kind.library:
 				text	= "도시의 서고에서 얻는 지도입니다. 내용은 필요 스킬 → 목적지 (발견물).\n출처: dhoSQL(오프라인 조이) https://github.com/dhosql/dhoSQL";
@@ -787,6 +828,7 @@ namespace gvtrademap_cs
 					&& (r.name.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0)
 					&& (r.place.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0)
 					&& (r.kind.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0)
+					&& (r.via.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0)		// 중간 목적지로도 찾는다(도시 이름을 적으면 거쳐 가는 퀘스트가 나온다)
 					&& (r.text.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0))	continue;
 				shown.Add(r);
 			}
@@ -803,6 +845,30 @@ namespace gvtrademap_cs
 			}
 			m_is_updating	= true;
 			m_points.SelectedIndices.Clear();
+			// 머리글의 "(체크: 끝냄)" 은 체크 상자가 있는 줄이 있을 때만 쓴다(교역품 같은 목록에는 체크 상자가 없다)
+			// 체크할 것이 없는 목록에는 체크 상자 자리, "끝낸 것 제외", 끝냄 수도 두지 않는다(사용자 요청 2026-12-26)
+			bool	has_check	= m_hide_done.Checked;		// 끝낸 것을 감춰서 줄이 없을 수도 있다
+			bool	has_disc	= false, has_via = false;
+			foreach(row r0 in shown){
+				if(r0.is_checkable || (r0.done_kind != null))	has_check	= true;
+				if(!String.IsNullOrEmpty(r0.discovery))		has_disc	= true;
+				if(!String.IsNullOrEmpty(r0.via))				has_via		= true;
+				if(has_check && has_disc && has_via)	break;
+			}
+			// CheckBoxes 를 바꾸면 목록의 창이 다시 만들어진다. 줄이 있는 채로 바꾸면 예외가 나므로 비우고 바꾼다
+			m_shown					= new List<row>();
+			m_points.VirtualListSize	= 0;
+			if(m_points.CheckBoxes != has_check){
+				// VirtualMode 인 채로 CheckBoxes 를 바꾸면 예외가 난다(선택한 항목 컬렉션을 건드린다). 잠깐 풀고 바꾼다
+				m_points.VirtualMode	= false;
+				m_points.CheckBoxes		= has_check;
+				m_points.VirtualMode	= true;
+			}
+			m_hide_done.Enabled		= has_check;
+			m_points.Columns[0].Text	= has_check? "이름 (체크: 끝냄)": "이름";
+			// 이 목록에 값이 하나도 없는 칸(발견물, 중간 목적지)은 감춘다(사용자 요청 2026-12-26)
+			set_column(3, has_disc);
+			set_column(4, has_via);
 			m_shown					= shown;
 			m_points.VirtualListSize	= shown.Count;
 			m_points.Invalidate();
@@ -813,6 +879,13 @@ namespace gvtrademap_cs
 			if((t.kind == node_kind.text) || (t.kind == node_kind.group))	m_count.Text	= "";
 			else if(t.kind == node_kind.linked)	m_count.Text	= String.Format("{0} 곳", shown_count);
 			else if(is_search)					m_count.Text	= (find == "")? "찾을 말을 적으세요": String.Format("{0} 건", shown_count);
+			else if((t.kind == node_kind.points) && is_album(t.c)){
+				// 수집품(항목)의 수와 다 채운 앨범의 수를 따로 적는다(사용자 요청 2026-12-26)
+				int	a_done, a_total;
+				count_albums(t.c, out a_done, out a_total);
+				m_count.Text	= String.Format("{0} 줄 표시 · 수집품 {1} / {2} · 완성한 앨범 {3} / {4}", shown_count, done, total, a_done, a_total);
+			}
+			else if(!has_check)					m_count.Text	= String.Format("{0} 줄", shown_count);
 			else								m_count.Text	= String.Format("{0} 줄 표시 · 끝냄 {1} / {2}", shown_count, done, total);
 			update_spot();
 		}
@@ -902,9 +975,29 @@ namespace gvtrademap_cs
 
 			System.Text.StringBuilder	sb	= new System.Text.StringBuilder();
 			sb.AppendLine(r.name);
-			if(r.kind != "")	sb.AppendLine("분류: " + r.kind);
-			if(r.place != "")	sb.AppendLine(((r.done_kind != null)? "받는 곳·얻는 곳: ": "장소: ") + r.place);
+			bool	is_album	= (r.p != null) && r.p.g.is_album;
+			if(is_album){
+				sb.AppendLine("메모리얼 앨범: " + r.p.group + ((r.p.g.kind != "")? "  (" + r.p.g.kind + ")": ""));
+				if(r.p.g.note != "")	sb.AppendLine(r.p.g.note);
+				if(r.p.note != "")		sb.AppendLine("얻는 곳: " + r.p.note);
+				sb.AppendLine();
+				sb.AppendLine("── 앨범을 완성하면 ──");
+				if(r.p.g.reward != "")	sb.AppendLine("보상: " + r.p.g.reward);
+				if(r.p.g.npc != "")		sb.AppendLine("보상을 주는 사람: " + r.p.g.npc);
+				if(r.p.g.place != "")	sb.AppendLine("보상을 받는 곳: " + r.p.g.place);
+				// 같은 앨범의 다른 항목
+				System.Text.StringBuilder	others	= new System.Text.StringBuilder();
+				foreach(game_info.point p in r.c.points){
+					if(p.g != r.p.g)	continue;
+					others.Append((others.Length > 0)? ", ": "").Append(m_info.IsDone(r.c, p)? "✓": "").Append(p.name);
+				}
+				sb.AppendLine("넣을 것: " + others.ToString());
+			}
+			if(!is_album && (r.kind != ""))	sb.AppendLine("분류: " + r.kind);
+			if(!is_album && (r.place != ""))	sb.AppendLine(((r.done_kind != null)? "받는 곳·얻는 곳: ": "장소: ") + r.place);
+			if(r.via != "")		sb.AppendLine("중간 목적지: " + r.via);
 			if((r.p != null) && r.has_pos)	sb.AppendLine("좌표: " + r.text);
+			else if(is_album)	{}
 			else if((r.p != null) && (r.p.note != ""))	sb.AppendLine(r.p.note.Replace(" / ", "\n"));
 			else if((r.p != null) && r.c.is_check && (r.p.detail == ""))	sb.AppendLine("자리를 모릅니다(지도에 표시되지 않음)");
 			else if((r.p == null) && (r.text != ""))	sb.AppendLine(r.text.Replace(" / ", "\n"));
@@ -1013,6 +1106,12 @@ namespace gvtrademap_cs
 		private void tree_AfterSelect(object sender, TreeViewEventArgs e)
 		{
 			if(m_is_updating)	return;
+			// 다른 마디로 옮기면 찾는 말을 비운다(사용자 요청 2026-12-26: 남아 있으면 옮긴 곳의 목록이 걸러져 불편하다)
+			if(m_find.Text != ""){
+				m_is_updating	= true;
+				m_find.Text		= "";
+				m_is_updating	= false;
+			}
 			update_contents();
 		}
 
@@ -1020,6 +1119,24 @@ namespace gvtrademap_cs
 		{
 			if(m_is_updating)	return;
 			update_points();
+		}
+
+		/*-------------------------------------------------------------------------
+		 목록의 칸을 보이거나 감춘다(너비 0). 감추기 전의 너비를 기억해 둔다
+		---------------------------------------------------------------------------*/
+		private Dictionary<int, int>	m_col_width	= new Dictionary<int, int>();
+		private void set_column(int index, bool is_show)
+		{
+			ColumnHeader	c	= m_points.Columns[index];
+			if(is_show){
+				if(c.Width > 0)	return;
+				int	w;
+				c.Width	= m_col_width.TryGetValue(index, out w)? w: 100;
+			}else{
+				if(c.Width <= 0)	return;
+				m_col_width[index]	= c.Width;
+				c.Width				= 0;
+			}
 		}
 
 		/*-------------------------------------------------------------------------
@@ -1034,6 +1151,7 @@ namespace gvtrademap_cs
 			item.SubItems.Add(r.kind);
 			item.SubItems.Add(r.place);
 			item.SubItems.Add(r.discovery);
+			item.SubItems.Add(r.via);
 			item.SubItems.Add(r.text);
 			item.Tag				= r;
 			// VirtualMode 에서는 한 번 켰다 꺼야 빈 체크 상자가 그려진다
@@ -1188,6 +1306,25 @@ namespace gvtrademap_cs
 						r.item			= d.ItemDb;
 						rows.Add(r);
 					}
+				}
+			}
+			// 퀘스트가 거쳐 가는 곳(중간 목적지)
+			foreach(GvoWorldInfo.Info i in m_db.World.World){
+				int	count	= i.GetCount(GvoWorldInfo.Info.GroupIndex.via);
+				for(int k=0; k<count; k++){
+					GvoWorldInfo.Info.Group.Data	d	= i.GetData(GvoWorldInfo.Info.GroupIndex.via, k);
+					if((d == null) || (d.Name != name))	continue;
+					if(rows.Exists(x => (x.place == i.Name) && (x.kind == "경유")))	continue;
+					row	r			= new row();
+					r.name			= d.Name;
+					r.kind			= "경유";
+					r.place			= i.Name;
+					r.text			= d.Price;
+					r.place_name	= i.Name;
+					r.has_pos		= true;
+					r.gpos			= new Point(i.position.X * 4, i.position.Y * 4);
+					r.page_id		= d.PageId;
+					rows.Add(r);
 				}
 			}
 			// 지도의 점(트레져 헌트, 보물지도 등)에도 같은 이름이 있으면 넣는다

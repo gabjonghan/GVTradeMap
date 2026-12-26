@@ -82,22 +82,32 @@ namespace gvtrademap_cs
 			panel.AutoSizeMode		= AutoSizeMode.GrowAndShrink;
 			panel.Padding			= new Padding((width > 0)? (int)(4 * dpi): (int)(12 * dpi));
 
-			panel.Controls.Add(make_label("게임 화면에서 읽은 동맹국, 폭락·폭등을 같은 디스코드 채널을 쓰는 사람들과 자동으로 나눕니다.\n"
-										+ "채널 설정 > 연동 > 웹후크에서 웹후크를 만들고, 그 주소를 방 사람들이 똑같이 넣으면 됩니다.", w));
+			// 글은 짧게 쓰고 자세한 것은 툴팁에 둔다(사용자 요청 2026-12-26: 내용이 너무 길다)
+			ToolTip	tip			= new ToolTip();
+			tip.AutoPopDelay	= 30 * 1000;
+			panel.Controls.Add(make_label("같은 디스코드 채널 내 정보를 공유합니다.", w));
 			m_enable.Text		= "디스코드로 공유하기";
 			m_enable.AutoSize	= true;
 			m_enable.Checked	= setting.discord_enable;
 			m_enable.Margin		= new Padding(3, (int)(10 * dpi), 3, 3);
 			panel.Controls.Add(m_enable);
 
-			panel.Controls.Add(make_label("웹후크 주소 (아는 사람은 누구나 이 채널에 쓰고 지울 수 있으니 방 밖에 알리지 마세요)", w));
+			Label	url_label	= make_label("웹후크 주소 (방 밖에 알리지 마세요)", w);
+			panel.Controls.Add(url_label);
+			string	url_tip		= "디스코드의 채널 설정 > 연동 > 웹후크에서 만든 주소입니다. 방 사람들이 같은 주소를 넣습니다.\n주소를 아는 사람은 누구나 이 채널에 쓰고 지울 수 있습니다.";
+			tip.SetToolTip(url_label, url_tip);
+			tip.SetToolTip(m_url, url_tip);
 			m_url.Width			= w;
 			m_url.Text			= setting.discord_webhook;
 			m_url.UseSystemPasswordChar	= true;		// 화면을 찍어 올려도 주소가 보이지 않게
 			panel.Controls.Add(m_url);
 
 			// 내 공유 ID. 올린 글에 이름 대신 붙는다. 바꿀 수 있다(사용자 요청 2026-12-25)
-			panel.Controls.Add(make_label("내 공유 ID (올린 글 끝에 붙습니다. 원하는 이름으로 바꿀 수 있고, 캐릭터 이름은 따로 보내지 않습니다)", w));
+			Label	id_label	= make_label("내 공유 ID (올린 글에 붙는 이름)", w);
+			panel.Controls.Add(id_label);
+			string	id_tip		= "올린 글 끝에 붙습니다. 원하는 이름으로 바꿀 수 있습니다.\n캐릭터 이름은 보내지 않습니다.";
+			tip.SetToolTip(id_label, id_tip);
+			tip.SetToolTip(m_user_id, id_tip);
 			FlowLayoutPanel	id_row	= new FlowLayoutPanel();
 			id_row.AutoSize		= true;
 			id_row.Margin		= new Padding(0);
@@ -105,13 +115,13 @@ namespace gvtrademap_cs
 			m_user_id.MaxLength	= 12;
 			m_user_id.Text		= setting.discord_user_id;
 			Button	new_id		= new Button();
-			new_id.Text			= "무작위로 다시 만들기";
+			new_id.Text			= "새로 만들기";
 			new_id.AutoSize		= true;
 			new_id.Click		+= delegate { m_user_id.Text = GlobalSettings.NewUserId(); };
 			id_row.Controls.Add(m_user_id);
 			id_row.Controls.Add(new_id);
 			panel.Controls.Add(id_row);
-			m_receive.Text		= "받기: 다른 사람이 올린 것을 내 지도에 반영 (동맹국, 폭락·폭등, 해역 변동)";
+			m_receive.Text		= "받기: 다른 사람이 올린 것을 내 지도에 반영";
 			m_receive.AutoSize	= true;
 			m_receive.Checked	= setting.discord_receive;
 			m_receive.Margin	= new Padding(3, (int)(8 * dpi), 3, 3);
@@ -124,10 +134,12 @@ namespace gvtrademap_cs
 			mode.FlowDirection		= FlowDirection.TopDown;
 			mode.AutoSize			= true;
 			mode.Margin				= new Padding((int)(18 * dpi), 0, 0, 0);
-			m_auto.Text			= "자동: 게임 화면에서 읽은 것은 바로 보내기 (손으로 바꾼 것은 \"지금 보내기\"를 눌러야 나갑니다. 3분에 한 번까지)";
+			m_auto.Text			= "자동: 게임 화면에서 읽으면 바로";
+			tip.SetToolTip(m_auto, "게임 화면에서 읽은 것은 바로 보냅니다(3분에 한 번까지).\n손으로 바꾼 것은 표시 메뉴의 \"디스코드로 지금 보내기\"를 눌러야 나갑니다.");
 			m_auto.AutoSize		= true;
 			m_auto.Checked		= setting.discord_auto;
-			m_manual.Text		= "수동: 모아 두었다가 표시 메뉴의 \"디스코드로 지금 보내기\"를 누를 때 보내기";
+			m_manual.Text		= "수동: \"디스코드로 지금 보내기\"를 누를 때";
+			tip.SetToolTip(m_manual, "모아 두었다가 표시 메뉴의 \"디스코드로 지금 보내기\"를 누를 때 보냅니다.");
 			m_manual.AutoSize	= true;
 			m_manual.Checked	= !setting.discord_auto;
 			mode.Controls.Add(m_auto);
@@ -135,28 +147,27 @@ namespace gvtrademap_cs
 			panel.Controls.Add(mode);
 			m_send.CheckedChanged	+= delegate { update_state(); };
 
-			m_post_text.Text	= "바뀐 내용을 채널에 글로도 올리기 (예: [헬레네] 칼비 동맹국: 베네치아)";
+			m_post_text.Text	= "바뀐 내용을 채널에 글로도 올리기";
+			tip.SetToolTip(m_post_text, "예: [헬레네] 칼비 동맹국: 베네치아");
 			m_post_text.AutoSize	= true;
 			m_post_text.Checked	= setting.discord_post_text;
 			panel.Controls.Add(m_post_text);
 
-			Label	note	= make_label("알림: 공유되는 값은 다른 사용자가 올린 것이며 틀리거나 낡았을 수 있습니다. 교역MAP 과 만든 사람은 "
-										+ "그 정확성을 보증하지 않고, 이를 믿고 한 거래·항해의 손해에 책임지지 않습니다. "
-										+ "시세의 가격은 올린 사람의 나라·적대도·작위·투자 순위에 따른 관세가 들어간 값이라 내 가격과 다를 수 있습니다(올린 사람의 나라를 함께 적습니다). "
-										+ "보내는 것은 서버 이름, 도시 이름, 읽은 값, 시각뿐이며 캐릭터 이름은 보내지 않습니다. "
-										+ "같은 값이 5분 안에 이미 올라와 있으면 다시 보내지 않습니다.", w);
-			note.Margin			= new Padding(3, (int)(10 * dpi), 3, 3);
-			panel.Controls.Add(note);
-			m_agree.Text		= "위 내용을 읽었고 동의합니다";
-			m_agree.AutoSize	= true;
+			// 안내문과 동의는 쪽에 늘어놓지 않고 "디스코드로 공유하기"를 켤 때 물어본다(사용자 요청 2026-12-26: 한 화면에 들어오게)
 			m_agree.Checked		= setting.discord_enable;
-			panel.Controls.Add(m_agree);
-
-			m_status.AutoSize		= true;
-			m_status.MaximumSize	= new Size(w, 0);
-			m_status.ForeColor		= Color.DimGray;
-			m_status.Margin			= new Padding(3, (int)(8 * dpi), 3, (int)(8 * dpi));
-			panel.Controls.Add(m_status);
+			m_enable.CheckedChanged	+= delegate {
+				if(!m_enable.Checked){	m_agree.Checked	= false;	return;	}
+				if(m_agree.Checked)		return;
+				DialogResult	res	= MessageBox.Show(this,
+										"디스코드 공유를 켭니다.\n\n"
+										+ "· 공유받은 값은 다른 사용자가 올린 것이라 틀리거나 낡았을 수 있습니다. 정확성을 보증하지 않으며, 이를 믿고 한 거래·항해의 손해에 책임지지 않습니다.\n"
+										+ "· 시세는 올린 사람의 관세가 들어간 값이라 내 가격과 다를 수 있습니다.\n"
+										+ "· 보내는 것은 서버·도시·읽은 값·시각뿐입니다(캐릭터 이름은 보내지 않습니다).\n\n"
+										+ "동의하고 켤까요?",
+										"디스코드 공유", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+				if(res == DialogResult.Yes)	m_agree.Checked		= true;
+				else						m_enable.Checked	= false;
+			};
 
 			FlowLayoutPanel	buttons	= new FlowLayoutPanel();
 			buttons.AutoSize		= true;

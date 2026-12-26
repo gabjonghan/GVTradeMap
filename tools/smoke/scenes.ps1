@@ -184,6 +184,8 @@ foreach ($name in $names) {
 		"ss_format=1", "is_mixed_info_names=$([int][bool]$s.mixed)",
 		"tude_interval=$(if ($s.routes) { 2 } else { 3 })",
 		"[icon]", "center_myship=0", "save_searoutes=$([int][bool]$s.ship)", "draw_sea_routes=1", "draw_popup_day_interval=1", "draw_accident=1", "draw_icons=1",
+		# 지도별 표시는 처음이면 모두 끈 것이 기본값이다. 풀 수 없는 값을 적어 두면 기본값을 넣지 않고 지금 설정대로 그린다
+		"[map_view]", "map0=keep", "map1=keep", "map2=keep", "map3=keep",
 		"[key_assign]", "setting_window_button_10=120",
 		"[map]", "select_info=$($s.city)",
 		"map_pos_x=$($ox.ToString($inv))", "map_pos_y=$($oy.ToString($inv))", "map_scale=$($s.scale.ToString($inv))"

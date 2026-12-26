@@ -1520,18 +1520,18 @@
 			this.label1.Name = "label1";
 			this.label1.Size = new System.Drawing.Size(399, 12);
 			this.label1.TabIndex = 17;
-			this.label1.Text = "에 공개된 교역MAP C#판을 모험가용으로 기능 확장한 것입니다";
+			this.label1.Text = "이 프로그램은 원본을 한국 서버에 맞게 옮기고 기능을 더한 한국어판입니다.";
 			// 
 			// linkLabel2
 			// 
 			this.linkLabel2.AutoSize = true;
-			this.linkLabel2.LinkArea = new System.Windows.Forms.LinkArea(9, 18);
+			this.linkLabel2.LinkArea = new System.Windows.Forms.LinkArea(4, 18);
 			this.linkLabel2.Location = new System.Drawing.Point(7, 15);
 			this.linkLabel2.Name = "linkLabel2";
 			this.linkLabel2.Size = new System.Drawing.Size(276, 19);
 			this.linkLabel2.TabIndex = 16;
 			this.linkLabel2.TabStop = true;
-			this.linkLabel2.Text = "본 소프트웨어는 대항해시대 Online 툴 배포처";
+			this.linkLabel2.Text = "원본: 대항해시대 Online 툴 배포처 의 교역MAP C#";
 			this.linkLabel2.UseCompatibleTextRendering = true;
 			this.linkLabel2.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel2_LinkClicked);
 			// 
@@ -1553,7 +1553,7 @@
 			this.label2.Name = "label2";
 			this.label2.Size = new System.Drawing.Size(251, 12);
 			this.label2.TabIndex = 22;
-			this.label2.Text = "Copyright (C) 2009-2011  cookie@Zephyros";
+			this.label2.Text = "원작자: cookie@Zephyros";
 			// 
 			// label5
 			// 

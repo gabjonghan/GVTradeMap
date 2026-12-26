@@ -6,6 +6,8 @@
   text      분류 설명
   group     구역 (해역, 장소, 테마, 앨범 …)
     name     구역 이름
+    reward, npc, place  (메모리얼 앨범) 완성 보상 아이템, 보상을 주는 사람, 그 사람이 있는 곳
+    kind, note, id      (메모리얼 앨범) 앨범의 분류, 앨범 설명, 조이 쪽 번호
   point     항목 하나. 본문 = 상세 글
     name     이름
     x, y     게임 좌표 (없으면 자리를 모르는 항목: 목록에만 나온다)
@@ -18,9 +20,9 @@
 -->
 <gameinfo name="메모리얼 앨범" src="joy" at="2026-12-25">
   <text>메모리얼 앨범(항목을 모아 넣으면 보상을 받는 수집). 앨범마다 넣어야 하는 항목을 늘어놓았습니다. 모은 항목에 체크하세요. 지도에는 표시되지 않습니다.
-구역 이름의 화살표 뒤는 앨범을 완성했을 때의 보상과 보상을 주는 인물입니다. "(일부)"는 항목을 아직 다 모으지 못한 앨범입니다.
+분류 칸은 앨범 이름, 장소 칸은 앨범을 완성했을 때 보상을 주는 사람이 있는 곳입니다. 내용 칸에 보상과 항목을 얻는 곳이 있습니다.
 출처: 대항해시대 조이 https://www.ssjoy.org/dho/memorialAlbum (2026-12 수집)</text>
-  <group name="바다에 사는 거대 물고기 → 숙련된 어부의 수기 (콜리탄 (모잠비크))">
+  <group name="바다에 사는 거대 물고기" reward="숙련된 어부의 수기" npc="콜리탄" place="모잠비크" kind="낚시" note="사람 키를 넘을 정도로 거대한 물고기의 기록." id="24775">
     <point name="개복치" />
     <point name="나일파치" />
     <point name="백상어" />
@@ -29,14 +31,14 @@
     <point name="청상아리" />
     <point name="청새치" />
   </group>
-  <group name="팽개쳐진 명검 → 플람베르그 (기사 마르티넹고 (아테네))">
+  <group name="팽개쳐진 명검" reward="플람베르그" npc="기사 마르티넹고" place="아테네" kind="장비품" note="녹이 슬거나 이가 빠져 지금은 빛을 잃은 무기를 모은 기록." id="24810">
     <point name="녹슨 숏소드" />
     <point name="녹슨 에스토크" />
     <point name="이가 빠진 시미터" />
     <point name="이빠진 롱소드" />
     <point name="이빠진 카트라스" />
   </group>
-  <group name="바다에 잠든 항해자의 의지 → 대제독의 아스트롤라베 (셰익스피어 (런던))">
+  <group name="바다에 잠든 항해자의 의지" reward="대제독의 아스트롤라베" npc="셰익스피어" place="런던" kind="장비품" note="바다에 잠긴 침몰선에서 발견되는 항해 도구를 모은 기록" id="24813">
     <point name="디바이더" />
     <point name="명의의 메스" />
     <point name="불가사의한 나침반" />
@@ -48,7 +50,7 @@
     <point name="죄과의 아스트롤라베" />
     <point name="직각기" />
   </group>
-  <group name="유색 광석 → 딩카 반지 (갈릴레오 갈릴레이 (피사))">
+  <group name="유색 광석" reward="딩카 반지" npc="갈릴레오 갈릴레이" place="피사" kind="교역품" note="유색 광물에 관한 기록." id="31181">
     <point name="검은색 광석" />
     <point name="노란색 광석" />
     <point name="녹색 광석" />
@@ -56,109 +58,109 @@
     <point name="푸른색 광석" />
     <point name="흰색 광석" />
   </group>
-  <group name="초보 보물탐험(NO.1) → 지리학입문 (갈릴레오 갈릴레이 (피사))">
-    <point name="침몰선의 항해도 (3개)" />
-    <point name="해적문서 (4개)" />
+  <group name="초보 보물탐험(NO.1)" reward="지리학입문" npc="갈릴레오 갈릴레이" place="피사" kind="지도" note="대모험자를 지망하는 수습 모험가가 서고에서 또는 해적들로부터 모은 보물 지도에 관한 기록. 지리학 대상." id="24823">
+    <point name="침몰선의 항해도 (3개)" note="런던 서고의 지리학 장서 (목적지: 지브롤터 해협)" />
+    <point name="해적문서 (4개)" note="북동대서양/비스케이만의 가르시아 해적 (1척) 수탈 (목적지: 카나리아 앞바다)" />
   </group>
-  <group name="초보 보물탐험(NO.2) → 역사서 (파르네제 공작 (세비야))">
-    <point name="성직자의 문서 (2개)" />
-    <point name="탐험가의 문서 (3개)" />
-    <point name="탐험가의 문서(수탈)" />
+  <group name="초보 보물탐험(NO.2)" reward="역사서" npc="파르네제 공작" place="세비야" kind="지도" note="대모험자를 지망하는 수습 모험가가 서고에서 또는 해적들로부터 모은 보물 지도에 관한 기록. 고고학, 종교" id="24824">
+    <point name="성직자의 문서 (2개)" note="리스본 서고의 종교학 장서 (목적지: 튀니스 모스크)" />
+    <point name="탐험가의 문서 (3개)" note="비스케이만의 노르만 해적 (1척) 수탈 (목적지: 남 지중해 아프리카 북쪽 해안)" />
+    <point name="탐험가의 문서(수탈)" note="아드리아 해의 우스코크 해적 (기습) 수탈 (목적지: 아테네 서쪽)" />
   </group>
-  <group name="피라미드에 잠든 보물 → 피라미드 탐험 포상 (칸사우프 (카이로))">
-    <point name="고대 이집트 도끼" />
-    <point name="수정 스카라베" />
-    <point name="아홉 신의 서장" />
-    <point name="청동 팔찌" />
-    <point name="토토의 호부" />
-    <point name="피라미드 부적" />
-    <point name="피라미드 부조" />
-    <point name="호루스 부적" />
+  <group name="피라미드에 잠든 보물" reward="피라미드 탐험 포상" npc="칸사우프" place="카이로" kind="유적" note="피라미드의 유적던전에 잠든 보물을 모은 기록" id="24801">
+    <point name="고대 이집트 도끼" note="15층 보물상자" />
+    <point name="수정 스카라베" note="8층 클리어 보상" />
+    <point name="아홉 신의 서장" note="15층 클리어 보상" />
+    <point name="청동 팔찌" note="14층 보물상자" />
+    <point name="토토의 호부" note="3층 클리어 보상" />
+    <point name="피라미드 부적" note="3층 보물상자" />
+    <point name="피라미드 부조" note="15층 보물상자" />
+    <point name="호루스 부적" note="8층 보물상자" />
   </group>
-  <group name="화남 명물 요리 → 호복(메모리얼 앨범) (마테오 리치 (마카오))">
-    <point name="만두" />
-    <point name="월병" />
-    <point name="중국 찐만두" />
-    <point name="지마구" />
-    <point name="행인두부" />
+  <group name="화남 명물 요리" reward="호복(메모리얼 앨범)" npc="마테오 리치" place="마카오" kind="음식" note="화남 지방에서 먹을 수 있는 명물 요리를 모은 기록." id="24808">
+    <point name="만두" note="항주 주점의 판매원 구입" />
+    <point name="월병" note="항주 주점의 판매원 구입" />
+    <point name="중국 찐만두" note="항주 주점의 판매원 구입" />
+    <point name="지마구" note="항주 주점의 판매원 구입" />
+    <point name="행인두부" note="항주 주점의 판매원 구입" />
   </group>
-  <group name="조선 명물 요리 → 바지 저고리(메모리얼 앨범) (유성룡 (한양))">
-    <point name="구절판" />
-    <point name="대구탕" />
-    <point name="불고기" />
-    <point name="약식" />
-    <point name="육개장" />
+  <group name="조선 명물 요리" reward="바지 저고리(메모리얼 앨범)" npc="유성룡" place="한양" kind="음식" note="조선 지방에서 먹을 수 있는 명물 요리를 모은 기록." id="24807">
+    <point name="구절판" note="한양 주점의 판매원 구입" />
+    <point name="대구탕" note="한양 주점의 판매원 구입" />
+    <point name="불고기" note="한양 주점의 판매원 구입" />
+    <point name="약식" note="한양 주점의 판매원 구입" />
+    <point name="육개장" note="한양 주점의 판매원 구입" />
   </group>
-  <group name="대만 명물 요리 → 욕군(메모리얼 앨범) (하빈 (안평))">
-    <point name="권완탕" />
-    <point name="디콰초" />
-    <point name="로켄" />
-    <point name="오아첸" />
-    <point name="추세가오" />
+  <group name="대만 명물 요리" reward="욕군(메모리얼 앨범)" npc="하빈" place="안평" kind="음식" note="대만 지방에서 먹을 수 있는 명물 요리를 모은 기록." id="24806">
+    <point name="권완탕" note="안평 주점의 판매원 구입" />
+    <point name="디콰초" note="안평 주점의 판매원 구입" />
+    <point name="로켄" note="안평 주점의 판매원 구입" />
+    <point name="오아첸" note="안평 주점의 판매원 구입" />
+    <point name="추세가오" note="안평 주점의 판매원 구입" />
   </group>
-  <group name="대자연의 강에 → 갈릴레오식 망원경 (메르카토르 (암스테르담))">
-    <point name="갑옷메기" />
-    <point name="아로와나" />
-    <point name="플레코스토무스" />
-    <point name="피라니아" />
-    <point name="피라루크" />
+  <group name="대자연의 강에" reward="갈릴레오식 망원경" npc="메르카토르" place="암스테르담" kind="낚시" note="아마존 강에 서식하는 독특한 물고기들에 대한 발견 기록. 희귀한 물고기도 서식하는 모양이다" id="24771">
+    <point name="갑옷메기" note="아마존강 유역에서 낚시" />
+    <point name="아로와나" note="아마존강 유역에서 낚시" />
+    <point name="플레코스토무스" note="아마존강 유역에서 낚시" />
+    <point name="피라니아" note="아마존강 유역에서 낚시" />
+    <point name="피라루크" note="아마존강 유역에서 낚시" />
   </group>
-  <group name="동지중해의 명산품 → 청금석 브로치 (샤일록 대표 (베네치아))">
-    <point name="대리석" />
-    <point name="말린 자두" />
-    <point name="벨벳" />
-    <point name="양피지" />
-    <point name="오크모스" />
-    <point name="워드" />
-    <point name="월계수" />
-    <point name="유리세공" />
-    <point name="크로스보우" />
+  <group name="동지중해의 명산품" reward="청금석 브로치" npc="샤일록 대표" place="베네치아" kind="교역품" note="동지중해에서 거래되는 명산 교역품을 모은 기록" id="24755">
+    <point name="대리석" note="아테네, 살로니카 교역소에서 구입" />
+    <point name="말린 자두" note="마르세이유 교역소에서 구입" />
+    <point name="벨벳" note="(투자 18만 이상)제노바 교역소에서 구입, (투자 24만 이상)피사 교역소에서 구입" />
+    <point name="양피지" note="아테네 교역소에서 구입" />
+    <point name="오크모스" note="(투자 24만 이상)아테네, 살로니카 교역소에서 구입" />
+    <point name="워드" note="라구사 교역소에서 구입" />
+    <point name="월계수" note="파마구스타 교역소에서 구입" />
+    <point name="유리세공" note="나폴리, 베네치아, (투자 67만원 이상)더블린 교역소에서 구입" />
+    <point name="크로스보우" note="피사 교역소에서 구입" />
   </group>
-  <group name="신들의 화신 → 고고학자의 모자 (산타 크루즈 후작 (세비야))">
-    <point name="바스테트상" />
-    <point name="아르테미스상" />
-    <point name="아폴론상" />
-    <point name="아프로디테상" />
-    <point name="안마상" />
-    <point name="오시리스상" />
-    <point name="이시스상" />
-    <point name="제우스상" />
-    <point name="포세이돈상" />
-    <point name="호루스상" />
+  <group name="신들의 화신" reward="고고학자의 모자" npc="산타 크루즈 후작" place="세비야" kind="장식물" note="숭배 대상이 되는 신들의 조각상을 모은 기록." id="24821">
+    <point name="바스테트상" note="[제작]마르세이유 [지도]이집트 여신상의 지도 - 나폴리, 마르세이유, 아테네, 알렉산드리아 서고" />
+    <point name="아르테미스상" note="[제작]살로니카 [퀘스트]달의 여신상 - 런던, 리스본, 마르세이유, 세비야, 스톡홀름, 암스테르담" />
+    <point name="아폴론상" note="[제작]살로니카 [퀘스트]태양신의 상 - 나폴리, 마르세이유, 베네치아, 제노바" />
+    <point name="아프로디테상" note="[제작]파마구스타 [퀘스트]미의 여신상 - 나폴리, 마르세이유, 베네치아, 제노바" />
+    <point name="안마상" note="[제작]카보베르데 [퀘스트]도곤의 신화 - 세인트조지스" />
+    <point name="오시리스상" note="[제작]말라가 [퀘스트]잃어버린 명부의 신 - 아테네, 이스탄불, 튀니스" />
+    <point name="이시스상" note="[제작]튀니스 [퀘스트]이집트의 여신 - 아테네, 알렉산드리아, 이스탄불, 튀니스" />
+    <point name="제우스상" note="[제작]파마구스타 [퀘스트]그리스 최고신상 - 나폴리, 마르세이유, 베네치아, 아테네, 제노바" />
+    <point name="포세이돈상" note="[제작]리스본 [퀘스트]해신상 = 나폴리, 아테네, 알렉산드리아, 이스탄불, 튀니스" />
+    <point name="호루스상" note="[제작]나폴리 [퀘스트]이집트의 천공신 - 나폴리, 이스탄불, 튀니스" />
   </group>
-  <group name="전설의 고대 유적 → 고고학자의 로브 (산타 크루즈 후작 (세비야))">
-    <point name="기자 피라미드" />
-    <point name="룩소르 카르낙" />
-    <point name="브리하티슈바라" />
-    <point name="스톤헨지" />
-    <point name="아부심벨 신전" />
-    <point name="코나라크 태양신 사원" />
-    <point name="파간유적" />
-    <point name="팔렌케" />
+  <group name="전설의 고대 유적" reward="고고학자의 로브" npc="산타 크루즈 후작" place="세비야" kind="장식물" note="전설로 전해지는 고대유적을 발견하여, 그 형태를 남긴 기록. 여러 유적을 조사해보자." id="24820">
+    <point name="기자 피라미드" note="[제작]제노바 [퀘스트]기자 피라미드 조사 (인식 1, 종교학 2, 아라비아어 1) - 마르세이유, 이스탄불, 제노바, 튀니스" />
+    <point name="룩소르 카르낙" note="[제작]튀니스 [퀘스트]산 자의 도시 (인식 2, 종교학 4, 아라비아어 1) - 튀니스" />
+    <point name="브리하티슈바라" note="[제작]나폴리 [퀘스트]시바에게 바쳐지는 사원 (인식 2, 종교학 4, 인도어 1) - 마르세이유" />
+    <point name="스톤헨지" note="[제작]앤트워프 [퀘스트]스톤헨지 조사 (인식 1, 종교학 1, 영어 1) - 런던" />
+    <point name="아부심벨 신전" note="[제작]살로니카 [퀘스트]람세스 2세의 신전 (인식 5, 종교학 7, 아라비아어 1) - 이스탄불" />
+    <point name="코나라크 태양신 사원" note="[제작]말라가 [퀘스트]태양신을 모시는 사원 (인식 1, 종교학 3, 인도어 1) - 리스본, 세비야" />
+    <point name="파간유적" note="[제작]말린디 [퀘스트]탑이 늘어서 있는 대지 (인식 6, 종교학 8, 인도어 1) - 캘리컷" />
+    <point name="팔렌케" note="[제작]각국 개척도시 [퀘스트]별의 전쟁 (인식 10, 고고학 12, 마야어 1) - 산토도밍고" />
   </group>
-  <group name="연금술의 약 → 연금술 개량 실험대 (파라셀수스 (베네치아))">
-    <point name="무색 승화약" />
-    <point name="아쿠아의 농축액" />
-    <point name="웬투스의 환원액" />
-    <point name="이그니스의 원액" />
-    <point name="적색연금약액" />
-    <point name="테라의 추출액" />
-    <point name="흑색연금약액" />
-    <point name="흰색연금약액" />
+  <group name="연금술의 약" reward="연금술 개량 실험대" npc="파라셀수스" place="베네치아" kind="아이템" note="연금술을 사용해 만든 약의 기록. 색색별로 다양하지만, 개중에는 무색인 것도 있다고 한다." id="24787">
+    <point name="무색 승화약" note="연금술 3 (플라스크 1, 바람의 요정의 부적 1, 녹색 광석 10)" />
+    <point name="아쿠아의 농축액" note="연금술 3 (시험관 1, 증류기 1, 흰색연금약액 1)" />
+    <point name="웬투스의 환원액" note="연금술 3 (시험관 1, 증류기 1, 무색 승화약 1)" />
+    <point name="이그니스의 원액" note="연금술 3 (시험관 1, 증류기 1, 적색연금약액 1)" />
+    <point name="적색연금약액" note="연금술 1 (불도마뱀의 부적 1, 수은 5, 붉은색 광석 10)" />
+    <point name="테라의 추출액" note="연금술 3 (시험관 1, 증류기 1, 흑색연금약액 1)" />
+    <point name="흑색연금약액" note="연금술 1 (땅의 요정의 부적 1, 유황 5, 검은색 광석 10)" />
+    <point name="흰색연금약액" note="연금술 1 (물의 요정의 부적 1, 소금 10, 흰색 광석 10)" />
   </group>
-  <group name="동양에서 거래되는 물건(No.7) → 장포(메모리얼 앨범) (발디 은행장 (리스본))">
-    <point name="동충하초" />
-    <point name="두반장" />
-    <point name="로카오" />
-    <point name="소흥주" />
-    <point name="스타아니스" />
-    <point name="운남 은" />
-    <point name="중국비단" />
-    <point name="중국차" />
-    <point name="중화면" />
-    <point name="파초" />
+  <group name="동양에서 거래되는 물건(No.7)" reward="장포(메모리얼 앨범)" npc="발디 은행장" place="리스본" kind="교역품" note="동양에서 취급되는 교역품의 기록" id="24764">
+    <point name="동충하초" note="화남 무역, 낙산대불" />
+    <point name="두반장" note="화남 무역" />
+    <point name="로카오" note="화남 무역, 낙산대불" />
+    <point name="소흥주" note="화남 무역" />
+    <point name="스타아니스" note="화남 무역" />
+    <point name="운남 은" note="화남 무역, 낙산대불" />
+    <point name="중국비단" note="화남 무역, 낙산대불, 침몰선" />
+    <point name="중국차" note="화남 무역, 낙산대불" />
+    <point name="중화면" note="화남 무역" />
+    <point name="파초" note="화남 무역, 낙산대불" />
   </group>
-  <group name="알도 맛있는 생선 → 현인의 낡은 지팡이 (대상인 다켓 (런던))">
+  <group name="알도 맛있는 생선" reward="현인의 낡은 지팡이" npc="대상인 다켓" place="런던" kind="낚시" note="알이 맛있는 생선에 관한 기록." id="24776">
     <point name="대구" />
     <point name="블랙 피쉬" />
     <point name="숭어" />
@@ -166,100 +168,100 @@
     <point name="철갑상어" />
     <point name="청어" />
   </group>
-  <group name="러시아의 의상 문화 → 쥬얼리 글러브(메모리얼) (다이고쿠야 코다로 (상트 페테르부르크))">
-    <point name="러시안 부츠(생산)" />
-    <point name="사라판(시대 한정 생산)♀" />
-    <point name="페레즈&amp;반 카프탄(시대 한정 생산)♂" />
+  <group name="러시아의 의상 문화" reward="쥬얼리 글러브(메모리얼)" npc="다이고쿠야 코다로" place="상트 페테르부르크" kind="장비품" note="러시아의 의상 문화에 관한 기록" id="138765">
+    <point name="러시안 부츠(생산)" note="18-3세기 호칭 필요. 상트 페테르부르크 여행자상인 고정레시피" />
+    <point name="사라판(시대 한정 생산)♀" note="18-3세기 호칭 필요. 상트 페테르부르크 도시아가씨 고정레시피" />
+    <point name="페레즈&amp;반 카프탄(시대 한정 생산)♂" note="18-3세기 호칭 필요. 상트 페테르부르크 도시아가씨 고정레시피" />
   </group>
-  <group name="카리브 해적의 의상 문화 → 파이렛 소드 (존 디 (런던))">
-    <point name="버커니어 드레스(생산)♀" />
-    <point name="토르투가 파이렛(시대 한정 생산)" />
-    <point name="파이렛 부츠(시대 한정 생산)" />
+  <group name="카리브 해적의 의상 문화" reward="파이렛 소드" npc="존 디" place="런던" kind="장비품" note="카리브 해적의 의상 문화에 관한 기록" id="139016">
+    <point name="버커니어 드레스(생산)♀" note="17-4세기 칭호 필요. 포트 로얄 주점 여성 취객 고정레시피" />
+    <point name="토르투가 파이렛(시대 한정 생산)" note="17-4세기 칭호 필요. 포트 로얄 주점 여성 취객 고정레시피" />
+    <point name="파이렛 부츠(시대 한정 생산)" note="17-4세기 칭호 필요. 포트 로얄 저택 해적선 선원 고정레시피" />
   </group>
-  <group name="별 하늘의 이야기 (NO.1) → 천체 망원경 (루크레치아 (베네치아))">
-    <point name="게자리 펜던트" />
-    <point name="사자자리 펜던트" />
-    <point name="산양자리 펜던트" />
-    <point name="쌍둥이자리 펜던트" />
-    <point name="처녀자리 펜던트" />
-    <point name="황소자리 펜던트" />
+  <group name="별 하늘의 이야기 (NO.1)" reward="천체 망원경" npc="루크레치아" place="베네치아" kind="장비품" note="성좌에 깃든 이야기의 기록." id="138932">
+    <point name="게자리 펜던트" note="퀘스트 - 게자리 조사" />
+    <point name="사자자리 펜던트" note="퀘스트 - 천공의 사자" />
+    <point name="산양자리 펜던트" note="퀘스트 - 하늘에 빛나는 산양" />
+    <point name="쌍둥이자리 펜던트" note="퀘스트 - 형제별" />
+    <point name="처녀자리 펜던트" note="퀘스트 - 황도의 여신" />
+    <point name="황소자리 펜던트" note="퀘스트 - 하늘의 수소" />
   </group>
-  <group name="세계 각지의 명품 디저트 → 후르츠 나이프 (마르그리트 공주 (낭트))">
-    <point name="가렛트" />
-    <point name="꿀이 들어간 팬 케이크" />
-    <point name="단팥죽" />
-    <point name="디콰초" />
-    <point name="마카롱" />
-    <point name="아몬드 셔벗" />
-    <point name="약식" />
-    <point name="지마구" />
-    <point name="체" />
-    <point name="폰당 밀크레이프" />
+  <group name="세계 각지의 명품 디저트" reward="후르츠 나이프" npc="마르그리트 공주" place="낭트" kind="음식" note="세계 각지의 디저트를 수집한 기록" id="137808">
+    <point name="가렛트" note="리스본 주점 안 판매원에게 구입" />
+    <point name="꿀이 들어간 팬 케이크" note="튀니스 휴게소 판매원에게 구입" />
+    <point name="단팥죽" note="사카이 주점 판매원에게 구입" />
+    <point name="디콰초" note="안평 주점 판매원에게 구입" />
+    <point name="마카롱" note="피렌체 레시피 (궁전 조리) - 마카롱 레시피" />
+    <point name="아몬드 셔벗" note="피렌체 레시피 (궁전 무작위) - 차가운 과자 보존법" />
+    <point name="약식" note="한양 주점 판매원에게 구입" />
+    <point name="지마구" note="항주 주점 판매원에게 구입" />
+    <point name="체" note="자카르타 주점 판매원에게 구입" />
+    <point name="폰당 밀크레이프" note="리스본 주점 안 판매원에게 구입" />
   </group>
-  <group name="일본 명물 요리 → 가문 문장을 수놓은 일본 옷(메모리얼 앨범) (윌리엄 애덤스 (나가사키))">
-    <point name="단팥죽" />
-    <point name="된장 양념 알감자꼬치구이" />
-    <point name="두부" />
-    <point name="주먹밥" />
-    <point name="해초와 두부의 된장국" />
+  <group name="일본 명물 요리" reward="가문 문장을 수놓은 일본 옷(메모리얼 앨범)" npc="윌리엄 애덤스" place="나가사키" kind="음식" note="일본 지방에서 먹을 수 있는 명물 요리를 모은 기록." id="24805">
+    <point name="단팥죽" note="사카이 주점의 판매원 구입" />
+    <point name="된장 양념 알감자꼬치구이" note="사카이 주점의 판매원 구입" />
+    <point name="두부" note="사카이 주점의 판매원 구입" />
+    <point name="주먹밥" note="사카이 주점의 판매원 구입" />
+    <point name="해초와 두부의 된장국" note="사카이 주점의 판매원 구입" />
   </group>
-  <group name="몸가짐 → 변신 도구 (콩데 공작 (마르세이유))">
-    <point name="가짜점" />
-    <point name="검은 가루" />
-    <point name="변장도구" />
-    <point name="향수" />
-    <point name="향유" />
-    <point name="흰 가루" />
+  <group name="몸가짐" reward="변신 도구" npc="콩데 공작" place="마르세이유" kind="아이템" note="몸가짐을 단정히 하기 위한" id="31196">
+    <point name="가짜점" note="피사 도구점에서 구입" />
+    <point name="검은 가루" note="카리브 국가 개척도시 및 암보이나 도구점" />
+    <point name="변장도구" note="퀘스트 - 정의의 사자를 위한 춤 (탐색4 보감6 조선어)" />
+    <point name="향수" note="발렌시아, 튀니스 등 동-서지중해 15개도시 도구점" />
+    <point name="향유" note="아테네 도구점에서 구입" />
+    <point name="흰 가루" note="마르세이유, 파리 및 테르나테 도구점" />
   </group>
-  <group name="지하 무덤에 잠든 보물(NO.2) → 프레스테 조안의 완갑 (제임스 왕자 (시라쿠사))">
-    <point name="망자의 목걸이" />
-    <point name="망자의 부적" />
-    <point name="망자의 지팡이" />
-    <point name="부장품 팔찌" />
-    <point name="신기한 숏소드" />
-    <point name="예쁜 보석상자" />
+  <group name="지하 무덤에 잠든 보물(NO.2)" reward="프레스테 조안의 완갑" npc="제임스 왕자" place="시라쿠사" kind="유적" note="보르도 유적던전에 잠든 보물을 모은 기록" id="24799">
+    <point name="망자의 목걸이" note="5층 클리어 보상" />
+    <point name="망자의 부적" note="5층 보물상자" />
+    <point name="망자의 지팡이" note="2층 보물상자" />
+    <point name="부장품 팔찌" note="2층 클리어 보상" />
+    <point name="신기한 숏소드" note="5층 보물상자" />
+    <point name="예쁜 보석상자" note="2층 보물상자" />
   </group>
-  <group name="지하 무덤에 잠든 보물(NO.3) → 프레스테 조안의 투구 (제임스 왕자 (시라쿠사))">
-    <point name="명품 잉카 튜닉♂" />
-    <point name="잉카 호족의 드레스♀" />
-    <point name="잉카 호족의 모자" />
-    <point name="잉카 호족의 의복♂" />
-    <point name="흑진주 헤어밴드" />
+  <group name="지하 무덤에 잠든 보물(NO.3)" reward="프레스테 조안의 투구" npc="제임스 왕자" place="시라쿠사" kind="유적" note="리마의 유적던전에 잠든 보물을 모은 기록" id="24800">
+    <point name="명품 잉카 튜닉♂" note="2층 보물상자" />
+    <point name="잉카 호족의 드레스♀" note="5층 보물상자" />
+    <point name="잉카 호족의 모자" note="2층 보물상자" />
+    <point name="잉카 호족의 의복♂" note="5층 보물상자" />
+    <point name="흑진주 헤어밴드" note="5층 보물상자" />
   </group>
-  <group name="격전 끝의 영광 → 파르티잔 (라스 카사스 (베라크루스))">
-    <point name="레이스 장갑" />
-    <point name="리걸 부츠" />
-    <point name="리볼버 라이플" />
-    <point name="셔츠 &amp; 청바지(수탈)" />
-    <point name="스케터 건" />
-    <point name="스타 사파이어 귀걸이" />
-    <point name="흰 털 보야르" />
+  <group name="격전 끝의 영광" reward="파르티잔" npc="라스 카사스" place="베라크루스" kind="장비품" note="북미 대륙 연안의 해적을 쓰러뜨리고 모은 물건들의 기록." id="247074">
+    <point name="레이스 장갑" note="버뮤다제도 앞바다 폭군 레어4척(A,B,D 장갑전열함 C일등전열함)" />
+    <point name="리걸 부츠" note="산후안 앞바다 잔학 해적 레어 수탈" />
+    <point name="리볼버 라이플" note="보퍼트 해 약탈자 수탈" />
+    <point name="셔츠 &amp; 청바지(수탈)" note="알래스카 만 알래스카 해적 레어팟(189/141) 수탈" />
+    <point name="스케터 건" note="카리브 초계선 레어팟 수탈" />
+    <point name="스타 사파이어 귀걸이" note="남 카리브 해 노련 해적 레어팟 수탈" />
+    <point name="흰 털 보야르" note="엘즈미어 앞바다 러시아 밀수함대 레어 팟(122/101) 수탈" />
   </group>
-  <group name="전설의 신성수 → 바하무트상 (디아스 제독 (리스본))">
-    <point name="드래곤" />
-    <point name="사자" />
-    <point name="유니콘" />
-    <point name="페가수스" />
-    <point name="피닉스" />
+  <group name="전설의 신성수" reward="바하무트상" npc="디아스 제독" place="리스본" kind="선박품" note="전설로 전해지는 신성한 생물을 모티브로 한 문장을 모은 기록. 강한 함대가 가지고 있는 것 같다." id="24778">
+    <point name="드래곤" note="발트 해적(발트해,레어)" />
+    <point name="사자" note="베냉 사략함대(황금해안 앞바다, 기니 만)" />
+    <point name="유니콘" note="케르치 수탈단(흑해,레어)" />
+    <point name="페가수스" note="코르시카 용병함대(리그리아해,티레니아해,레어)" />
+    <point name="피닉스" note="이집트 해적(홍해,레어)" />
   </group>
-  <group name="부처의 옆에 잠든 보물 → 구겸도 (마테오 리치 (마카오))">
-    <point name="당삼채의 말" />
-    <point name="둔갑천서" />
-    <point name="산해경" />
-    <point name="쌍수도" />
-    <point name="육도삼략" />
-    <point name="음부경" />
-    <point name="이광의 활" />
-    <point name="춘추 단도" />
-    <point name="후한서" />
+  <group name="부처의 옆에 잠든 보물" reward="구겸도" npc="마테오 리치" place="마카오" kind="유적" note="낙산대불 근처의 유적 던전에 잠든 보물을 모은 기록" id="24797">
+    <point name="당삼채의 말" note="15층 클리어 보상" />
+    <point name="둔갑천서" note="15층 보물상자" />
+    <point name="산해경" note="3층 클리어 보상" />
+    <point name="쌍수도" note="3층 보물상자, 상계층 숨겨진 통로 상자" />
+    <point name="육도삼략" note="15층 보물상자" />
+    <point name="음부경" note="8층 보물상자" />
+    <point name="이광의 활" note="8층 보물상자" />
+    <point name="춘추 단도" note="15층 보물상자" />
+    <point name="후한서" note="8층 클리어 보상" />
   </group>
-  <group name="모두가 연주하는 멜로디 → 흑단제 바이올린 (악사 제즈아르도 (나폴리))">
-    <point name="류트" />
-    <point name="리코더" />
-    <point name="바이올린" />
-    <point name="탬버린" />
+  <group name="모두가 연주하는 멜로디" reward="흑단제 바이올린" npc="악사 제즈아르도" place="나폴리" kind="장비품" note="누구나 손에 넣을 수 있는 악기에 관한 기록. 대도시 도구점을 살펴보자." id="24818">
+    <point name="류트" note="제노바에서 구입" />
+    <point name="리코더" note="라구사에서 구입" />
+    <point name="바이올린" note="프랑크 프루트, 함부르크 도구점/옥스포드 매점주인" />
+    <point name="탬버린" note="알렉산드리아에서 구입" />
   </group>
-  <group name="국군 공용 선박재료 → 전용함 건조 허가증 (기사 마르티넹고 (아테네))">
+  <group name="국군 공용 선박재료" reward="전용함 건조 허가증" npc="기사 마르티넹고" place="아테네" kind="선박품" note="각 본거지의 군 공용 선박재료를 작성한 기록. 기술과 경제력을 준비하고 있다는 증표다." id="24779">
     <point name="네덜란드군 공용 선박재료" />
     <point name="베네치아군 공용 선박재료" />
     <point name="에스파니아군 공용 선박재료" />
@@ -268,124 +270,124 @@
     <point name="포르투갈군 공용 선박재료" />
     <point name="프랑스군 공용 선박재료" />
   </group>
-  <group name="검투사라 칭할 권리 → 라니스타 그라디우스 (몽모랑시 총사령관 (마르세이유))">
-    <point name="레가투스 그리브" />
-    <point name="레가투스 글러브" />
-    <point name="로리카 하마타" />
-    <point name="코류스(로마코인포상)" />
+  <group name="검투사라 칭할 권리" reward="라니스타 그라디우스" npc="몽모랑시 총사령관" place="마르세이유" kind="장비품" note="투기장에서 경험을 쌓은 항해자가 획득할 수 있는 장비품에 관한 기록." id="24819">
+    <point name="레가투스 그리브" note="콜로세움의 각갑 포상(로마코인 1500 교환)에서 랜덤으로 획득" />
+    <point name="레가투스 글러브" note="콜로세움의 완갑 포상(로마코인 1500 교환)에서 랜덤으로 획득" />
+    <point name="로리카 하마타" note="콜로세움의 갑옷 포상(로마코인 2000 교환)에서 랜덤으로 획득" />
+    <point name="코류스(로마코인포상)" note="콜로세움의 투구 포상(로마코인 1500 교환)에서 랜덤으로 획득" />
   </group>
-  <group name="금에 홀린 사람 → 개척자의 엽총 (레스터 백작 (런던))">
-    <point name="보안관 코트(금괴교환)" />
-    <point name="셔츠 &amp; 청바지(금괴교환)" />
-    <point name="웨스턴 드레스(금괴교환)♀" />
-    <point name="웨스턴 보닛(금괴교환)♀" />
-    <point name="중절모(금괴교환)" />
+  <group name="금에 홀린 사람" reward="개척자의 엽총" npc="레스터 백작" place="런던" kind="장비품" note="금에 홀린 사람들이 입었던 의상을 모은 기록." id="241275">
+    <point name="보안관 코트(금괴교환)" note="대형금괴 18000 교환 / B 타입 출현" />
+    <point name="셔츠 &amp; 청바지(금괴교환)" note="대형금괴 18000 교환 / A 타입 출현" />
+    <point name="웨스턴 드레스(금괴교환)♀" note="대형금괴 18000 교환 / C 타입 출현" />
+    <point name="웨스턴 보닛(금괴교환)♀" note="대형금괴 14000 교환 / C 타입 출현" />
+    <point name="중절모(금괴교환)" note="대형금괴 14000 교환 / B 타입 출현" />
   </group>
-  <group name="별 하늘의 이야기 (NO.2) → 천문학자 의상 봉제법 (갈릴레오 갈릴레이 (피사))">
-    <point name="궁수자리 펜던트" />
-    <point name="물고기자리 펜던트" />
-    <point name="물병자리 펜던트" />
-    <point name="산양자리 펜던트(염소자리)" />
-    <point name="전갈자리 펜던트" />
-    <point name="천칭자리 펜던트" />
+  <group name="별 하늘의 이야기 (NO.2)" reward="천문학자 의상 봉제법" npc="갈릴레오 갈릴레이" place="피사" kind="장비품" note="성좌에 깃든 이야기의 기록." id="139655">
+    <point name="궁수자리 펜던트" note="퀘스트 - 전갈을 노리는 사수" />
+    <point name="물고기자리 펜던트" note="퀘스트 - 물고기자리 조사" />
+    <point name="물병자리 펜던트" note="퀘스트 - 물병자리 조사" />
+    <point name="산양자리 펜던트(염소자리)" note="퀘스트 - 염소와 물고기의 별자리" />
+    <point name="전갈자리 펜던트" note="퀘스트 - 하늘에 빛나는 전갈" />
+    <point name="천칭자리 펜던트" note="퀘스트 - 밤하늘의 저울" />
   </group>
-  <group name="인도 명산품(NO.1) → 금실 자수 파자마♂ (대상인 쿠쟈라트 (캘리컷))">
-    <point name="가람 마사라" />
-    <point name="가르다몬" />
-    <point name="계피" />
-    <point name="인도 꼭두서니" />
-    <point name="인도 쪽" />
-    <point name="터메릭" />
-    <point name="홍차" />
-    <point name="후추" />
+  <group name="인도 명산품(NO.1)" reward="금실 자수 파자마♂" npc="대상인 쿠쟈라트" place="캘리컷" kind="교역품" note="인도에서 거래되는 명산 교역품에 관한 기록." id="24767">
+    <point name="가람 마사라" note="인도양의 명물요리집 - 가람 마사라 제조법" />
+    <point name="가르다몬" note="코친 구입" />
+    <point name="계피" note="실론, 퐁디셰리, 반자르마신, 팔렘방 구입" />
+    <point name="인도 꼭두서니" note="코친 구입" />
+    <point name="인도 쪽" note="캘리컷, 퐁디셰리 구입" />
+    <point name="터메릭" note="퐁디셰리, 파타니 구입" />
+    <point name="홍차" note="캘리컷, 실론, 모잠비크, 디우 구입" />
+    <point name="후추" note="캘리컷, 베네치아, 알렉산드리아, 아체 구입" />
   </group>
-  <group name="고도의 육상전 지침 → 날붙이 토시 (메흐메드 샤낙 (알렉산드리아))">
-    <point name="계략 지침서 제 5권" />
-    <point name="기수 지침서 제 5권" />
-    <point name="맹공 지침서 제 5권" />
-    <point name="연격 지침서 제 5권" />
-    <point name="활용 지침서 제 5권" />
+  <group name="고도의 육상전 지침" reward="날붙이 토시" npc="메흐메드 샤낙" place="알렉산드리아" kind="유적" note="육상전에 활용 가능한 고도의 기술이 적힌 서적을 모은 기록." id="65315">
+    <point name="계략 지침서 제 5권" note="기자 피라미드 심계층, 기자 피라미드 중계층, 로마 지하유적 중계층" />
+    <point name="기수 지침서 제 5권" note="기자 피라미드 심계층, 기자 피라미드 중계층, 로마 지하유적 중계층" />
+    <point name="맹공 지침서 제 5권" note="기자 피라미드 심계층, 기자 피라미드 중계층, 리마 교회 중계층" />
+    <point name="연격 지침서 제 5권" note="기자 피라미드 심계층, 기자 피라미드 중계층, 룩소르 신전 심계층" />
+    <point name="활용 지침서 제 5권" note="기자 피라미드 심계층, 기자 피라미드 중계층, 룩소르 신전 심계층" />
   </group>
-  <group name="소문의 진실 (NO.5) → 상아 해양 시계 (미켈란젤로 (베네치아))">
-    <point name="느부갓네살의 원통인장" />
-    <point name="물 아핀 점토판" />
-    <point name="브르타뉴 암사자의 검" />
-    <point name="생 제르맹의 비전서" />
-    <point name="의적의 장궁" />
-    <point name="허풍쟁이 남작의 모험" />
+  <group name="소문의 진실 (NO.5)" reward="상아 해양 시계" npc="미켈란젤로" place="베네치아" kind="장비품" note="주점에서 들은 소문을 통해" id="506990">
+    <point name="느부갓네살의 원통인장" note="테마-고대도시, 렐릭-공중정원" />
+    <point name="물 아핀 점토판" note="테마-고대도시, 렐릭-별 기록" />
+    <point name="브르타뉴 암사자의 검" note="테마-전설의 의적과 해적, 렐릭-브르타뉴의 암사자" />
+    <point name="생 제르맹의 비전서" note="테마-기상천외한 소문, 렐릭-생 제르맹 백작" />
+    <point name="의적의 장궁" note="테마-전설의 의적과 해적, 렐릭-셔우드 숲의 의적" />
+    <point name="허풍쟁이 남작의 모험" note="테마-기상천외한 소문, 렐릭-허풍쟁이 남작" />
   </group>
-  <group name="북미 바다에서 침몰한 꿈 → 특제 보안관 코트 (라스 카사스 (베라크루스))">
-    <point name="건 슬링거의 옷(침몰선)♂" />
-    <point name="건 슬링거의 조끼(침몰선)♀" />
-    <point name="멕시칸 부츠(침몰선)" />
-    <point name="멕시칸 솜브레로(침몰선)" />
-    <point name="셔츠 &amp; 청바지(침몰선)" />
-    <point name="워크 부츠(침몰선)" />
-    <point name="중절모(침몰선)" />
-    <point name="카우보이 부츠(침몰선)" />
-    <point name="트라헤 드 바케로(침몰선)" />
+  <group name="북미 바다에서 침몰한 꿈" reward="특제 보안관 코트" npc="라스 카사스" place="베라크루스" kind="장비품" note="북미 대륙 연안부에서 침몰한 배에서 발견된 장비를 모은 기록." id="245859">
+    <point name="건 슬링거의 옷(침몰선)♂" note="금 수송단 호위선" />
+    <point name="건 슬링거의 조끼(침몰선)♀" note="금 수송단 호위선" />
+    <point name="멕시칸 부츠(침몰선)" note="금 운송선" />
+    <point name="멕시칸 솜브레로(침몰선)" note="금 운송선" />
+    <point name="셔츠 &amp; 청바지(침몰선)" note="북미 조사선" />
+    <point name="워크 부츠(침몰선)" note="북미 조사선" />
+    <point name="중절모(침몰선)" note="북미 조사선" />
+    <point name="카우보이 부츠(침몰선)" note="금 수송단 호위선" />
+    <point name="트라헤 드 바케로(침몰선)" note="금 운송선" />
   </group>
-  <group name="지혜가 담긴 서적(NO.2) → 유럽사전 제조법 (존 디 (런던))">
-    <point name="게르만어 번역메모" />
-    <point name="남방어 번역메모" />
-    <point name="동유럽어 번역메모" />
-    <point name="로망어 번역메모" />
-    <point name="아메리카어 번역메모" />
-    <point name="아프로아시아어 번역메모" />
-    <point name="아프리카어 번역메모" />
-    <point name="알타이어 번역메모" />
-    <point name="인도양어 번역메모" />
-    <point name="켈트어 번역메모" />
+  <group name="지혜가 담긴 서적(NO.2)" reward="유럽사전 제조법" npc="존 디" place="런던" kind="아이템" note="사람이 만들어낸 언어에 대해 기술한 서적을 모은 기록 메모 대상." id="24792">
+    <point name="게르만어 번역메모" note="런던, 스톡홀름, 암스테르담" />
+    <point name="남방어 번역메모" note="자카르타" />
+    <point name="동유럽어 번역메모" note="스톡홀름, 암스테르담, 베네치아, 아테네" />
+    <point name="로망어 번역메모" note="리스본, 세비야, 마르세이유, 제노바, 나폴리, 베네치아, 아테네" />
+    <point name="아메리카어 번역메모" note="산토도밍고, 포르토벨로, 리우데자네이루" />
+    <point name="아프로아시아어 번역메모" note="튀니스, 알렉산드리아, 이스탄불, 아덴, 캘리컷" />
+    <point name="아프리카어 번역메모" note="세인트조지스, 케이프타운, 잔지바르" />
+    <point name="알타이어 번역메모" note="알렉산드리아, 이스탄불, 튀니스" />
+    <point name="인도양어 번역메모" note="아덴, 캘리컷" />
+    <point name="켈트어 번역메모" note="언어학으로 생산 밖에 없음(런던NPC 셰익스피어, 언어학4, 켈트어 사전 만드는 법, 흑연 1, 종이 2)" />
   </group>
-  <group name="사람을 본딴 가구 → 공예 장인의 코트 (기사 마르티넹고 (아테네))">
-    <point name="마네킹(근육질 남성형)" />
-    <point name="마네킹(근육질 여성형)" />
-    <point name="마네킹(뚱뚱한 남성형)" />
-    <point name="마네킹(마른 남성형)" />
-    <point name="마네킹(마른 여성형)" />
-    <point name="마네킹(보통 남성형)" />
-    <point name="마네킹(보통 여성형)" />
-    <point name="마네킹(작은 체형의 여성형)" />
+  <group name="사람을 본딴 가구" reward="공예 장인의 코트" npc="기사 마르티넹고" place="아테네" kind="아이템" note="사람의 몸을 본떠 만든 의복을 장식하는 가구를 모은 기록." id="24793">
+    <point name="마네킹(근육질 남성형)" note="남 카리브 해, 베네치아 상선대, 5함대, 희귀, 반드시 국적 함대를 제거해야 등장" />
+    <point name="마네킹(근육질 여성형)" note="아마존강 유역, 프랑스 무장상선대, 5함대, 희귀" />
+    <point name="마네킹(뚱뚱한 남성형)" note="반다 해, 네덜란드 상선대, 5함대, 희귀" />
+    <point name="마네킹(마른 남성형)" note="반다 해, 잉글랜드 상선대, 5함대, 희귀" />
+    <point name="마네킹(마른 여성형)" note="자바 해, 포르투갈 상선대, 5함대, 희귀" />
+    <point name="마네킹(보통 남성형)" note="구입:3000두캇(런던, 암스테르담, 프랑크 프루트, 리스본, 마르세이유, 세비야, 파리, 로마, 베네치아)" />
+    <point name="마네킹(보통 여성형)" note="구입:3000두캇(런던, 암스테르담, 프랑크 프루트, 리스본, 마르세이유, 세비야, 파리, 로마, 베네치아)" />
+    <point name="마네킹(작은 체형의 여성형)" note="서 카리브 해, 에스파니아 상선대, 5함대, 희귀, 반드시 국적 함대를 제거해야 등장" />
   </group>
-  <group name="나그네를 지켜보는 꽃 → 콘설코트(메모리얼) (악사 제즈아르도 (나폴리))">
-    <point name="라디아의 선물" />
-    <point name="로잘리오의 선물" />
-    <point name="안젤라의 선물" />
-    <point name="에레오노라의 선물" />
-    <point name="요한나의 선물" />
-    <point name="일레느의 선물" />
-    <point name="크리스티나의 선물" />
+  <group name="나그네를 지켜보는 꽃" reward="콘설코트(메모리얼)" npc="악사 제즈아르도" place="나폴리" kind="아이템" note="본거지의 주점 여성에게서 선물을 받았다는 기록. 그녀들과 더욱 친밀해져보자." id="24788">
+    <point name="라디아의 선물" note="이스탄불 여급 라디아의 선물" />
+    <point name="로잘리오의 선물" note="세비야 여급 로잘리오의 선물" />
+    <point name="안젤라의 선물" note="런던 여급 안젤라의 선물" />
+    <point name="에레오노라의 선물" note="베네치아 여급 에레오노라의 선물" />
+    <point name="요한나의 선물" note="암스테르담 여급 요한나의 선물" />
+    <point name="일레느의 선물" note="마르세이유 여급 일레느의 선물" />
+    <point name="크리스티나의 선물" note="리스본 여급 크리스티나의 선물" />
   </group>
-  <group name="세계의 쌀 요리 → 마이어스 솜브레로 (로페스 데 레가스피 (마닐라))">
-    <point name="고이쿠온" />
-    <point name="나시고렝" />
-    <point name="닭고기빠에야" />
-    <point name="디콰초" />
-    <point name="러시아풍 미트볼" />
-    <point name="매치부스" />
-    <point name="모힌가" />
-    <point name="주먹밥" />
-    <point name="즈키니 마쉬위" />
-    <point name="포" />
+  <group name="세계의 쌀 요리" reward="마이어스 솜브레로" npc="로페스 데 레가스피" place="마닐라" kind="음식" note="쌀을 사용한 요리를 모은 기록." id="705539">
+    <point name="고이쿠온" note="R12 / 라이스페이퍼 1, 민트 1, 돼지고기 2 :: 동남아시아 요리비법·육지" />
+    <point name="나시고렝" note="자카르타 판매원 구입" />
+    <point name="닭고기빠에야" note="R10 / 밭벼 1, 닭고기 1, 사프란 1 :: 서 지중해의 명물요리집" />
+    <point name="디콰초" note="안평 판매원 구입" />
+    <point name="러시아풍 미트볼" note="R9 / 쇠고기 2, 벼 1, 양파 1 :: 러시아의 전통 음식" />
+    <point name="매치부스" note="아덴, 캘리컷 판매원 구입" />
+    <point name="모힌가" note="R9 / 어육 2, 벼 2, 달걀 1 :: 동남아시아 요리비법·육지" />
+    <point name="주먹밥" note="사카이 판매원 구입" />
+    <point name="즈키니 마쉬위" note="베네치아, 아테네 판매원 구입" />
+    <point name="포" note="자카르타 판매원 구입" />
   </group>
-  <group name="룩소르에 잠든 보물 → 룩소르 탐험 포상 (칸사우프 (카이로))">
-    <point name="네페르티티의 드레스♀" />
-    <point name="산 자의 도시 서장" />
-    <point name="신전 부적" />
-    <point name="아멘호테프 3세의 투구" />
-    <point name="안케세나멘의 가슴장식♀" />
-    <point name="왕가의 계곡의 손거울" />
-    <point name="이시스 부적" />
-    <point name="죽은 자의 도시 서장" />
-    <point name="힉소스의 소검" />
+  <group name="룩소르에 잠든 보물" reward="룩소르 탐험 포상" npc="칸사우프" place="카이로" kind="유적" note="룩소르의 유적던전에 잠든 보물을 모은 기록" id="24802">
+    <point name="네페르티티의 드레스♀" note="8층 보물상자/8층 클리어 보상" />
+    <point name="산 자의 도시 서장" note="14층 보물상자" />
+    <point name="신전 부적" note="3층 보물상자" />
+    <point name="아멘호테프 3세의 투구" note="3층 클리어 보상" />
+    <point name="안케세나멘의 가슴장식♀" note="8층 클리어 보상" />
+    <point name="왕가의 계곡의 손거울" note="15층 클리어 보상" />
+    <point name="이시스 부적" note="8층 보물상자" />
+    <point name="죽은 자의 도시 서장" note="15층 보물상자" />
+    <point name="힉소스의 소검" note="15층 보물상자" />
   </group>
-  <group name="신화의 증명 (NO.1) → 미노스 왕의 귀걸이 (엘그레코 (세비야))">
-    <point name="고대의 지도" />
-    <point name="넥타르" />
-    <point name="미노스 왕의 부적" />
-    <point name="오래된 팔찌" />
+  <group name="신화의 증명 (NO.1)" reward="미노스 왕의 귀걸이" npc="엘그레코" place="세비야" kind="유적" note="라비린토스에서 만난 괴물로부터 전리품을 모은 기록." id="509868">
+    <point name="고대의 지도" note="라비린토스 ??? 드랍" />
+    <point name="넥타르" note="라비린토스 ??? 드랍" />
+    <point name="미노스 왕의 부적" note="라비린토스 ??? 드랍" />
+    <point name="오래된 팔찌" note="라비린토스 ??? 드랍" />
   </group>
-  <group name="국군 목제 공용 선박재료 → 스웨덴군 목제 선박재료 (라 바레테 (아테네))">
+  <group name="국군 목제 공용 선박재료" reward="스웨덴군 목제 선박재료" npc="라 바레테" place="아테네" kind="선박품" note="각 본거지의 군 공용 선박재료를 작성한 기록" id="42931">
     <point name="네덜란드군 목제 선박재료" />
     <point name="베네치아군 목제 선박재료" />
     <point name="에스파니아군 목제 선박재료" />
@@ -394,795 +396,795 @@
     <point name="포르투갈군 목제 선박재료" />
     <point name="프랑스군 목제 선박재료" />
   </group>
-  <group name="초문명과의 교류 → 로렐리스 (토메 피레스 (세비야))">
-    <point name="이상한 광석" />
-    <point name="이상한 무기" />
-    <point name="이상한 식료품" />
-    <point name="이상한 의약품" />
-    <point name="이상한 직물" />
+  <group name="초문명과의 교류" reward="로렐리스" npc="토메 피레스" place="세비야" kind="아이템" note="미지의 초문명과의 교류를 통해 손에 넣은 다양한 산물의 기록." id="875867">
+    <point name="이상한 광석" note="아틀란티스에서 매주 랜덤하게 3종 제시" />
+    <point name="이상한 무기" note="아틀란티스에서 매주 랜덤하게 3종 제시" />
+    <point name="이상한 식료품" note="아틀란티스에서 매주 랜덤하게 3종 제시" />
+    <point name="이상한 의약품" note="아틀란티스에서 매주 랜덤하게 3종 제시" />
+    <point name="이상한 직물" note="아틀란티스에서 매주 랜덤하게 3종 제시" />
   </group>
-  <group name="유목민족의 의상 문화 → 맹수 발톱 부적 (베로니카 프랑코 (라구사))">
-    <point name="고탈(생산)" />
-    <point name="부스테 델(자택생산)♀" />
-    <point name="부스테 델(자택생산)♂" />
+  <group name="유목민족의 의상 문화" reward="맹수 발톱 부적" npc="베로니카 프랑코" place="라구사" kind="장비품" note="유목 민족의 의상문화에 관한 기록" id="141197">
+    <point name="고탈(생산)" note="14세기 호칭 필요. 자택생산. 공예 스킬 부관 필요." />
+    <point name="부스테 델(자택생산)♀" note="14세기 호칭 필요. 자택생산. 봉제 스킬 부관 필요." />
+    <point name="부스테 델(자택생산)♂" note="14세기 호칭 필요. 자택생산. 봉제 스킬 부관 필요." />
   </group>
-  <group name="전설의 신전에 잠든 보물 → 푸른 보석 목걸이 (뒤러 (뤼베크))">
-    <point name="영목관" />
-    <point name="워리어 샌들" />
-    <point name="적금 헤드드레스♀" />
+  <group name="전설의 신전에 잠든 보물" reward="푸른 보석 목걸이" npc="뒤러" place="뤼베크" kind="유적" note="포세이돈 신전의 유적 던전에 잠든 보물을 모은 기록." id="877113">
+    <point name="영목관" note="포세이돈 신전 숨겨진 통로에서 발견" />
+    <point name="워리어 샌들" note="포세이돈 신전 숨겨진 통로에서 발견" />
+    <point name="적금 헤드드레스♀" note="포세이돈 신전 숨겨진 통로에서 발견" />
   </group>
-  <group name="목숨을 지키는 견고한 갑옷 → 제련강철 갑옷 (디아스 제독 (리스본))">
-    <point name="근위 기사의 갑옷" />
-    <point name="금박장식 갑옷" />
-    <point name="백은식 갑옷" />
-    <point name="성채 기사 갑옷" />
-    <point name="적동제 갑옷" />
-    <point name="편력 기사의 갑옷" />
-    <point name="흑태자의 갑옷" />
+  <group name="목숨을 지키는 견고한 갑옷" reward="제련강철 갑옷" npc="디아스 제독" place="리스본" kind="장비품" note="특별제 갑옷을 모은 기록. 특별한 금속으로 된 것도 있다." id="24811">
+    <point name="근위 기사의 갑옷" note="카르낙 (탐색 14)" />
+    <point name="금박장식 갑옷" note="고급 갑옷의 장식법 (주조 15)" />
+    <point name="백은식 갑옷" note="벵갈만 북동쪽 해안 (탐색 15)" />
+    <point name="성채 기사 갑옷" note="수탈 (티레니아해, 이오니아해 몰타 해적), 갑판전 수탈 (비스케이만 오스왈드 레밍턴)" />
+    <point name="적동제 갑옷" note="우르 지방 (탐색 14)" />
+    <point name="편력 기사의 갑옷" note="수탈 (발트해 독일 용병함대)" />
+    <point name="흑태자의 갑옷" note="보인 계곡 유적 내부 (탐색 13)" />
   </group>
-  <group name="미궁에 잠든 보물 → 고대 그리스의 부적 (뒤러 (뤼베크))">
-    <point name="미케네 병사의 다리 보호대" />
-    <point name="미케네 병사의 방호복" />
-    <point name="워리어 크레스트" />
-    <point name="크레타의 판탈로니아(유적 던전)♀" />
-    <point name="황녀의 머리 장식♀" />
+  <group name="미궁에 잠든 보물" reward="고대 그리스의 부적" npc="뒤러" place="뤼베크" kind="유적" note="크노소스 궁전의 유적 던전에 잠들어 있는 보물을 모은 기록." id="505707">
+    <point name="미케네 병사의 다리 보호대" note="라비린토스 숨겨진 통로에서 발견" />
+    <point name="미케네 병사의 방호복" note="라비린토스 숨겨진 통로에서 발견" />
+    <point name="워리어 크레스트" note="라비린토스 숨겨진 통로에서 발견" />
+    <point name="크레타의 판탈로니아(유적 던전)♀" note="라비린토스 숨겨진 통로에서 발견" />
+    <point name="황녀의 머리 장식♀" note="라비린토스 숨겨진 통로에서 발견" />
   </group>
-  <group name="미궁에 남겨진 문명 → 크레타 왕족의 팔장식 (마리아 왕비 (앤트워프))">
-    <point name="코르슬렛 드레스(유적던전)♀" />
-    <point name="크레타의 로인크로스(유적 던전)♂" />
-    <point name="크레타의 헤드드레스(유적 던전)" />
+  <group name="미궁에 남겨진 문명" reward="크레타 왕족의 팔장식" npc="마리아 왕비" place="앤트워프" kind="유적" note="라비린토스 모험 중 접한 오래된 문명의 기록." id="506056">
+    <point name="코르슬렛 드레스(유적던전)♀" note="라비린토스 숨겨진 방과 일반구획 모두 랜덤으로 나옴" />
+    <point name="크레타의 로인크로스(유적 던전)♂" note="라비린토스 숨겨진 방과 일반구획 모두 랜덤으로 나옴" />
+    <point name="크레타의 헤드드레스(유적 던전)" note="라비린토스 숨겨진 방과 일반구획 모두 랜덤으로 나옴" />
   </group>
-  <group name="사람의 능력을 초월한 힘(NO.2) → 제너럴 로브♀ (노스트라다무스 (마르세이유))">
-    <point name="기후신 차크의 표주박" />
-    <point name="여신 사라스바티의 보석" />
-    <point name="재거노트신의 저주거울" />
-    <point name="저승신 아누비스의 앵크" />
-    <point name="지니의 램프" />
-    <point name="코끼리머리 신 가네샤의 가호" />
-    <point name="태양신 라의 원반" />
-    <point name="파괴신 시바의 화살" />
+  <group name="사람의 능력을 초월한 힘(NO.2)" reward="제너럴 로브♀" npc="노스트라다무스" place="마르세이유" kind="아이템" id="24790">
+    <point name="기후신 차크의 표주박" note="수탈 (북미동해안 일대 현상범(북미 개척지)), 퀘스트 랜덤 보상 (기후신 차크의 표주박), 행운권" />
+    <point name="여신 사라스바티의 보석" note="수탈 (중부인도양 현상범(중부인도양)), 침몰선, 행운권" />
+    <point name="재거노트신의 저주거울" note="수탈 (멕시코만 버커니어(멕시코만)), 행운권" />
+    <point name="저승신 아누비스의 앵크" note="수탈 (홍해 이집트 해적), 유적 던전 (기자 피라미드 심계층, 룩소르 신전 심계층), 행운권" />
+    <point name="지니의 램프" note="수탈 (페르시아만 이슬람왕조 함대(분홍돛)), 행운권" />
+    <point name="코끼리머리 신 가네샤의 가호" note="수탈 (벵갈만, 인도남쪽해안앞바다 무굴 제국 함대), 침몰선, 행운권" />
+    <point name="태양신 라의 원반" note="수탈 (홍해 이집트 해적), 유적 던전 (기자 피라미드 심계층, 룩소르 신전 심계층, 룩소르 신전 중계층), 행운권" />
+    <point name="파괴신 시바의 화살" note="수탈 (벵갈만 무굴 제국 함대(벵갈만)), 행운권" />
   </group>
-  <group name="유적군에 잠든 보물(NO.2) → 징비록 (유성룡 (한양))">
-    <point name="구군복(유적 던전)♂" />
-    <point name="목화(유적 던전)" />
-    <point name="묘지기의 돌도끼" />
-    <point name="바지 저고리(유적 던전 (채집 / 탐색))" />
-    <point name="바지 저고리(유적 던전(검술 / 응용검술))" />
-    <point name="비갑(유적 던전)" />
-    <point name="비단 각반(유적 던전)" />
-    <point name="아얌(유적 던전)♀" />
-    <point name="전립(유적 던전)♂" />
-    <point name="치마 저고리(유적 던전)♀" />
+  <group name="유적군에 잠든 보물(NO.2)" reward="징비록" npc="유성룡" place="한양" kind="유적" note="송산리 유적군 유적 던전에" id="251999">
+    <point name="구군복(유적 던전)♂" note="송산리 유적군 심계층 : 14층 보물상자" />
+    <point name="목화(유적 던전)" note="송산리 유적군 심계층 : 12, 13층 보물상자, 숨겨진 통로 보물상자" />
+    <point name="묘지기의 돌도끼" note="송산리 유적군 심계층 : 숨겨진 통로 보물상자 (보물상자 2개의 작은 방)" />
+    <point name="바지 저고리(유적 던전 (채집 / 탐색))" note="송산리 유적군 심계층 : 숨겨진 통로 보물상자 (보물상자 3개의 NPC 없는 장치 방)" />
+    <point name="바지 저고리(유적 던전(검술 / 응용검술))" note="송산리 유적군 중계층 : 7층 보물상자" />
+    <point name="비갑(유적 던전)" note="송산리 유적군 중계층 : 숨겨진 통로 보물상자 (보물상자 2개의 작은 방)" />
+    <point name="비단 각반(유적 던전)" note="송산리 유적군 상계층 : 숨겨진 통로 보물상자 (보물상자 2개의 작은 방)" />
+    <point name="아얌(유적 던전)♀" note="송산리 유적군 심계층 : 12, 13층 보물상자, 숨겨진 통로 보물상자" />
+    <point name="전립(유적 던전)♂" note="송산리 유적군 심계층 : 13층 보물상자" />
+    <point name="치마 저고리(유적 던전)♀" note="송산리 유적군 심계층 : 14층 보물상자" />
   </group>
-  <group name="부처의 옆에 잠든 보물(NO.2) → 유럽 실록서 (마테오 리치 (마카오))">
-    <point name="고장신(유적 던전)" />
-    <point name="두건(유적 던전)" />
-    <point name="두발 창" />
-    <point name="사방평정건(유적 던전)♂" />
-    <point name="삼십육계 병법서" />
-    <point name="소수배자(유적 던전)♀" />
-    <point name="신(유적 던전)" />
-    <point name="인도자의 법의" />
-    <point name="한족 관복(유적 던전)♂" />
-    <point name="호복(유적 던전)" />
+  <group name="부처의 옆에 잠든 보물(NO.2)" reward="유럽 실록서" npc="마테오 리치" place="마카오" kind="유적" note="낙산대불 근처의 유적 던전에 잠든 보물을 모은 기록." id="250332">
+    <point name="고장신(유적 던전)" note="낙산대불 상계층 : 숨겨진 통로 보물상자 (보물상자 3개의 작은 방)" />
+    <point name="두건(유적 던전)" note="낙산대불 중계층 : 7층 보물상자" />
+    <point name="두발 창" note="낙산대불 중계층 : 숨겨진 통로 보물상자 (보물상자 3개의 작은 방)" />
+    <point name="사방평정건(유적 던전)♂" note="낙산대불 중계층 : 8층 보물상자" />
+    <point name="삼십육계 병법서" note="낙산대불 심계층 : 숨겨진 통로 보물상자 (보물상자 3개의 작은 방)" />
+    <point name="소수배자(유적 던전)♀" note="낙산대불 심계층 : 14층 보물상자" />
+    <point name="신(유적 던전)" note="낙산대불 상계층 : 2층 보물상자, 숨겨진 통로 보물상자 낙산대불 중계층 : 숨겨진 통로 보물상자" />
+    <point name="인도자의 법의" note="낙산대불 심계층 : 숨겨진 통로 보물상자 (보물상자 2개의 NPC 없는 장치 방)" />
+    <point name="한족 관복(유적 던전)♂" note="낙산대불 심계층 : 14층 보물상자, 숨겨진 통로 보물상자" />
+    <point name="호복(유적 던전)" note="낙산대불 상계층 : 3층 보물상자" />
   </group>
-  <group name="차가운 바다에 사는 물고기 → 수호의 장갑 (콜리탄 (모잠비크))">
-    <point name="꼬치고기" />
-    <point name="등가시치" />
-    <point name="명태" />
-    <point name="바다빙어" />
-    <point name="열빙어" />
-    <point name="왕연어" />
-    <point name="은대구" />
+  <group name="차가운 바다에 사는 물고기" reward="수호의 장갑" npc="콜리탄" place="모잠비크" kind="낚시" note="북극의 차가운 바다를 헤엄치는 물고기의 기록." id="243923">
+    <point name="꼬치고기" note="허드슨만 처칠 남동쪽 만 안에서 낚시" />
+    <point name="등가시치" note="동 카라해 (4545,590) 부근 낚시" />
+    <point name="명태" note="동 카라해 (4545,590) 부근, 서 베링해, 캄차카 반도 앞바다, 9750 2071, 허드슨만 안쪽, 캐나다 북쪽 전지역 낚시" />
+    <point name="바다빙어" note="동 카라해 (4545,590) 부근, 서 베링해, 동 베링해, 캄차카 반도 앞바다, 추크치해 등 낚시" />
+    <point name="열빙어" note="알렉산더 제도, 알래스카 만, 허드슨만 안쪽 등 낚시" />
+    <point name="왕연어" note="서 베링해 (7983,2416) 부근 낚시" />
+    <point name="은대구" note="동 카라해 (4545,590) 부근, 서 베링해, 캄차카 반도 앞바다, 9750 2071, 엘즈미어 앞바다 낚시, 알래스카 만(분홍 연어 자리)" />
   </group>
-  <group name="오레이칼코스의 힘 → 니그레드 글러브 (팔레 (보르도))">
-    <point name="바롤로소" />
-    <point name="블리츠" />
-    <point name="상크투스" />
-    <point name="아트로미토스" />
-    <point name="에그자곤" />
-    <point name="페네트랄" />
-    <point name="플루크번" />
+  <group name="오레이칼코스의 힘" reward="니그레드 글러브" npc="팔레" place="보르도" kind="장비품" note="오레이칼코스를 사용하여" id="706068">
+    <point name="바롤로소" note="배틀 액스(변이 연금10주조10) 오레이칼코스 1, 마술 부적 20, 불도마뱀의 부적 5" />
+    <point name="블리츠" note="달문장의 나이프(변이 연금10주조10)오레이칼코스 1, 마술 부적 20, 땅의 요정의 부적 5" />
+    <point name="상크투스" note="바우던 랑세(변이 연금10주조10) 오레이칼코스 1, 마술 부적 20, 기적의 유향 20" />
+    <point name="아트로미토스" note="쯔바이핸더(변이 연금10주조10) 오레이칼코스 1, 마술 부적 20, 아구니의 횃불 20" />
+    <point name="에그자곤" note="모르겐스테른(변이 연금10주조10) 오레이칼코스 1, 마술 부적 20, 거대한 바위 10" />
+    <point name="페네트랄" note="웨스턴 라이플(변이 연금10주조10) 오레이칼코스 1, 마술 부적 20, 강철포탄 40" />
+    <point name="플루크번" note="컴포짓 보우(변이 연금10주조10) 오레이칼코스 1, 마술 부적 20, 큰 독수리의 날개 40" />
   </group>
-  <group name="연금술 실험의 성과(NO.1) → 연금술의 금서 (에라스무스 (암스테르담))">
-    <point name="백광색 반지" />
-    <point name="심람색 반지" />
-    <point name="아데프트 로브" />
-    <point name="아데프트 비레타" />
-    <point name="염홍색 반지" />
-    <point name="제련 로즈우드판" />
-    <point name="제련 철판" />
-    <point name="청벽색 반지" />
-    <point name="황금 단검" />
-    <point name="황금 도검" />
+  <group name="연금술 실험의 성과(NO.1)" reward="연금술의 금서" npc="에라스무스" place="암스테르담" kind="아이템" note="연금술 실험에서 얻어진 큰 성과의 기록." id="705537">
+    <point name="백광색 반지" note="R11, 공예11 / 흰색 광석 30, 실험용 쇠망치 1, 아쿠아의 농축액 1 :: 흰색 광석을 사용한 실험 - 화로, 복합시설" />
+    <point name="심람색 반지" note="R11, 공예11 / 푸른색 광석 30, 실험용 냄비 1, 아쿠아의 농축액 1 :: 푸른색 광석을 사용한 실험 - 화로, 복합시설" />
+    <point name="아데프트 로브" note="R11, 봉제11 / 연금술사의 옷 1, 연금술 단지 1, 이그니스의 원액 1 :: 연금술사의 로브 개량 - 실험대, 복합시설" />
+    <point name="아데프트 비레타" note="R10, 봉제10 / 연금술사의 모자 1, 연금술 단지 1, 이그니스의 원액 1 :: 연금술사의 모자 개량 - 실험대, 복합시설" />
+    <point name="염홍색 반지" note="R11, 공예11 / 붉은색 광석 30, 도가니 1, 이그니스의 원액 1 :: 붉은색 광석을 사용한 실험 - 화로, 복합시설" />
+    <point name="제련 로즈우드판" note="R11, 공예11 / 목재 가공 1, 실험용 쇠망치 1, 아쿠아의 농축액 1 :: 가공한 목재를 사용한 실험 - 화로, 복합시설" />
+    <point name="제련 철판" note="R12, 주조12 / 철재 가공 1, 연금술 단지 1, 웬투스의 환원액 1 :: 가공한 철재를 사용한 실험 - 실험대, 복합시설" />
+    <point name="청벽색 반지" note="R11, 공예11 / 녹색 광석 30, 실험용 줄 1 , 웬투스의 환원액 1 :: 녹색 광석을 사용한 실험 - 실험대, 복합시설" />
+    <point name="황금 단검" note="R12, 주조12 / 금이 벗겨진 나이프 1, 실험용 줄 1, 아쿠아의 농축액 1 :: 나이프 재생 실험 - 실험대, 복합시설" />
+    <point name="황금 도검" note="R12, 주조12 / 금박장식 갑옷 1, 도가니 1, 테라의 추출액 1 :: 금박장식 갑옷 조작 - 화로, 복합시설" />
   </group>
-  <group name="고성에 잠든 보물(NO.2) → 극동항해기록 (윌리엄 애덤스 (나가사키))">
-    <point name="가문 문장을 수놓은 일본 옷(유적 던전)" />
-    <point name="고초리(유적 던전)" />
-    <point name="남만품 목록서" />
-    <point name="대궁" />
-    <point name="무예가의 철모" />
-    <point name="문장을 수놓은 일본옷(남색)" />
-    <point name="소맷부리가 좁은 일본 의복(유적 던전)♀" />
-    <point name="소맷부리가 좁은 일본 의복(유적 던전)♂" />
-    <point name="일본식 관모(유적 던전)♂" />
-    <point name="일본식 비녀(유적 던전)♀" />
+  <group name="고성에 잠든 보물(NO.2)" reward="극동항해기록" npc="윌리엄 애덤스" place="나가사키" kind="유적" note="아즈치 성 유적 던전에 잠든 보물을 모은 기록." id="251056">
+    <point name="가문 문장을 수놓은 일본 옷(유적 던전)" note="아즈치 성 심계층 : 14층 보물상자" />
+    <point name="고초리(유적 던전)" note="아즈치 성 상계층 : 3층 보물상자, 숨겨진 통로 보물상자(발견물방)" />
+    <point name="남만품 목록서" note="아즈치 성 심계층 : 숨겨진 통로 보물상자 (보물상자 3개의 NPC 없는 장치 방)" />
+    <point name="대궁" note="아즈치 성 중계층 : 숨겨진 통로 보물상자 (보물상자 2개의 작은 방)" />
+    <point name="무예가의 철모" note="아즈치 성 상계층 : 숨겨진 통로 보물상자 (보물상자 2개의 작은 방)" />
+    <point name="문장을 수놓은 일본옷(남색)" note="아즈치 성 심계층 : 숨겨진 통로 보물상자 (보물상자 3개의 작은 방)" />
+    <point name="소맷부리가 좁은 일본 의복(유적 던전)♀" note="아즈치 성 중계층 : 7층 보물상자" />
+    <point name="소맷부리가 좁은 일본 의복(유적 던전)♂" note="아즈치 성 중계층 : 7층 보물상자" />
+    <point name="일본식 관모(유적 던전)♂" note="아즈치 성 심계층 : 13층 보물상자, 숨겨진 통로 보물상자 (보물상자 3개의 작은 방)" />
+    <point name="일본식 비녀(유적 던전)♀" note="아즈치 성 심계층 : 13층 보물상자" />
   </group>
-  <group name="오레이칼코스의 진가 → 니그레드 부츠 (베사리우스 (발렌시아))">
-    <point name="바롤로소 EX" />
-    <point name="블리츠 EX" />
-    <point name="상크투스 EX" />
-    <point name="아트로미토스 EX" />
-    <point name="에그자곤 EX" />
-    <point name="페네트랄 EX" />
-    <point name="플루크번 EX" />
+  <group name="오레이칼코스의 진가" reward="니그레드 부츠" npc="베사리우스" place="발렌시아" kind="장비품" note="오레이칼코스의 잠재력을" id="707150">
+    <point name="바롤로소 EX" note="바롤로소 (특성개화 연금술13 주조13) 특별발주증서 5, 오레이칼코스 1, 수표(1000만 두캇) 5장" />
+    <point name="블리츠 EX" note="블리츠 (특성개화 연금술13 주조13) 특별발주증서 5, 오레이칼코스 1, 수표(1000만 두캇) 5장" />
+    <point name="상크투스 EX" note="상크투스 (특성개화 연금술13 주조13) 특별발주증서 5, 오레이칼코스 1, 수표(1000만 두캇) 5장" />
+    <point name="아트로미토스 EX" note="아트로미토스 (특성개화 연금술13 주조13) 특별발주증서 5, 오레이칼코스 1, 수표(1000만 두캇) 5장" />
+    <point name="에그자곤 EX" note="에그자곤 (특성개화 연금술13 주조13) 특별발주증서 5, 오레이칼코스 1, 수표(1000만 두캇) 5장" />
+    <point name="페네트랄 EX" note="페네트랄 (특성개화 연금술13 주조13) 특별발주증서 5, 오레이칼코스 1, 수표(1000만 두캇) 5장" />
+    <point name="플루크번 EX" note="플루크번 (특성개화 연금술13 주조13) 특별발주증서 5, 오레이칼코스 1, 수표(1000만 두캇) 5장" />
   </group>
-  <group name="부관에게 주는 포상 → 부관실 (몽모랑시 총사령관 (마르세이유))">
-    <point name="몸에 좋은 가정요리 셋트" />
-    <point name="시골풍의 스프요리 셋트" />
-    <point name="어부의 간단한 식사 셋트" />
-    <point name="여러가지 재료가 들어간 스프요리" />
-    <point name="파이와 큰 접시의 과일 셋트" />
-    <point name="해물마리네와 두종류의 빵" />
+  <group name="부관에게 주는 포상" reward="부관실" npc="몽모랑시 총사령관" place="마르세이유" kind="음식" note="부관을 위한 음식에 관한 기록" id="31190">
+    <point name="몸에 좋은 가정요리 셋트" note="판매원 위치 : 포르투갈풍부야베스(리스본), 콩소메수프(세비야), 베이글(제노바)" />
+    <point name="시골풍의 스프요리 셋트" note="판매원 위치 : 블르(마르세이유), 부야베스(마르세이유), 새끼양과순무의찜요리(튀니스)" />
+    <point name="어부의 간단한 식사 셋트" note="판매원 위치 : 머핀(런던), 연어뫼니에르(런던), 누에콩수프(세비야)" />
+    <point name="여러가지 재료가 들어간 스프요리" note="판매원 위치 : 건포도가들어간호밀빵(암스테르담), 새끼양과순무의찜요리(튀니스), 즈키니마쉬위(아테네)" />
+    <point name="파이와 큰 접시의 과일 셋트" note="판매원 위치 : 팥과베이컨수프(리스본), 과일모듬(마르세이유), 미트파이(제노바)" />
+    <point name="해물마리네와 두종류의 빵" note="판매원 위치 : 건포도가들어간호밀빵(암스테르담), 아몬드비스켓(리스본), 새우허브마리네(세비야)" />
   </group>
-  <group name="바다에 사는 커다란 물고기 → 숙련된 어부의 튼튼한 낚시도구 (루이스 데 레옹 (바르셀로나))">
+  <group name="바다에 사는 커다란 물고기" reward="숙련된 어부의 튼튼한 낚시도구" npc="루이스 데 레옹" place="바르셀로나" kind="낚시" note="사람만한 대형 물고기" id="24774">
     <point name="날새기" />
     <point name="만새기" />
     <point name="부시리" />
-    <point name="붉은개복치" />
-    <point name="큰양놀래기" />
-    <point name="타폰" />
+    <point name="붉은개복치" note="라파누이 서해안 출항직후" />
+    <point name="큰양놀래기" note="셀레베스해 5375,4478 낚시" />
+    <point name="타폰" note="멕시코만 12450,4046 낚시" />
   </group>
-  <group name="지역공헌의 증명 → 컨트리뷰트 코트 (다이고쿠야 코다로 (상트 페테르부르크))">
-    <point name="특별주문 골드 링" />
-    <point name="특별주문 루비 반지" />
-    <point name="특별주문 산호 반지" />
-    <point name="특별주문 실버 링" />
-    <point name="특별주문 에메랄드 반지" />
-    <point name="특별주문 진주 반지" />
-    <point name="특별주문 터키석 반지" />
-    <point name="특별주문 황금 반지" />
+  <group name="지역공헌의 증명" reward="컨트리뷰트 코트" npc="다이고쿠야 코다로" place="상트 페테르부르크" kind="장비품" note="다양한 지역에 지방함대를 파견해" id="1018012">
+    <point name="특별주문 골드 링" note="북미 특제 반지의 제조법; 공예 10 - 금 1, 금세공 5, 자수실 10" />
+    <point name="특별주문 루비 반지" note="인도 특제 반지의 제조법; 공예 10 - 루비 1, 금세공 5, 자수실 10" />
+    <point name="특별주문 산호 반지" note="오세아니아 특제 반지의 제조법; 공예 10 - 산호 1, 금세공 5, 자수실 10" />
+    <point name="특별주문 실버 링" note="중남미 특제 반지의 제조법; 공예 10 - 은 1, 금세공 5, 자수실 10" />
+    <point name="특별주문 에메랄드 반지" note="아프리카 특제 반지의 제조법; 공예 10 - 에메랄드 1, 금세공 5, 자수실 10" />
+    <point name="특별주문 진주 반지" note="동남아시아 특제 반지의 제조법; 공예 10 - 진주 1, 금세공 5, 자수실 10" />
+    <point name="특별주문 터키석 반지" note="중동 특제 반지의 제조법; 공예 10 - 터키석 1, 금세공 5, 자수실 10" />
+    <point name="특별주문 황금 반지" note="동아시아 특제 반지의 제조법; 공예 10 - 금 1, 금세공 5, 자수실 10" />
   </group>
-  <group name="무기의 새로운 시대 → 레인저스 리볼버 (후앙 디아스 데 소리스 (부에노스아이레스))">
-    <point name="샘즈 리볼버" />
-    <point name="올디스트 리볼버" />
-    <point name="플린트락 피스톨" />
+  <group name="무기의 새로운 시대" reward="레인저스 리볼버" npc="후앙 디아스 데 소리스" place="부에노스아이레스" kind="장비품" note="기술혁신으로 소형화 · 경량화된 권층을 입수한 기록." id="1017252">
+    <point name="샘즈 리볼버" note="회전탄창 소형 총포류 제조법 [주조 10, 관리기술 8] 스테인레스 스틸 10, 순철의 판금 1, 수지 5" />
+    <point name="올디스트 리볼버" note="암스테르담 해양 퀘스트 기술발전의 초석 목적지 : 브리튼섬 북부" />
+    <point name="플린트락 피스톨" note="맨체스터 및 자국 산업 혁명 도시 판매" />
   </group>
-  <group name="최신기술 신장비 (NO.1) → 강화 개틀링건 (알리베이 (소팔라))">
-    <point name="광역형 중개틀링건" />
-    <point name="선미 광역형 중개틀링건" />
-    <point name="선미 중개틀링건" />
-    <point name="선미 집중형 중개틀링건" />
-    <point name="선수 광역형 중개틀링건" />
-    <point name="선수 중개틀링건" />
-    <point name="선수 집중형 중개틀링건" />
-    <point name="중개틀링건" />
-    <point name="집중형 중개틀링건" />
+  <group name="최신기술 신장비 (NO.1)" reward="강화 개틀링건" npc="알리베이" place="소팔라" kind="선박품" note="최신기술을 이용하여 만든 개틀링 건의 입수 기록." id="1128780">
+    <point name="광역형 중개틀링건" note="알루미늄 합금 70, 스테인레스 스틸 70, 강화 강철의 판금 3 (주조 14, 관리기술 12)" />
+    <point name="선미 광역형 중개틀링건" note="알루미늄 합금 70, 스테인레스 스틸 70, 강화 강철의 판금 3 (주조 14, 관리기술 12)" />
+    <point name="선미 중개틀링건" note="알루미늄 합금 60, 스테인레스 스틸 60, 강화 강철의 판금 2 (주조 12, 관리기술 10)" />
+    <point name="선미 집중형 중개틀링건" note="알루미늄 합금 70, 스테인레스 스틸 70, 강화 강철의 판금 3 (주조 14, 관리기술 12)" />
+    <point name="선수 광역형 중개틀링건" note="알루미늄 합금 70, 스테인레스 스틸 70, 강화 강철의 판금 3 (주조 14, 관리기술 12)" />
+    <point name="선수 중개틀링건" note="알루미늄 합금 60, 스테인레스 스틸 60, 강화 강철의 판금 2 (주조 12, 관리기술 10)" />
+    <point name="선수 집중형 중개틀링건" note="알루미늄 합금 70, 스테인레스 스틸 70, 강화 강철의 판금 3 (주조 14, 관리기술 12)" />
+    <point name="중개틀링건" note="알루미늄 합금 60, 스테인레스 스틸 60, 강화 강철의 판금 2 (주조 12, 관리기술 10)" />
+    <point name="집중형 중개틀링건" note="알루미늄 합금 70, 스테인레스 스틸 70, 강화 강철의 판금 3 (주조 14, 관리기술 12)" />
   </group>
-  <group name="최신기술 신장비 (NO.2) → 강화 화염방사기 (왼손잡이 아마드 (아덴))">
-    <point name="광역형 중화염방사기" />
-    <point name="선미 광역형 중화염방사기" />
-    <point name="선미 중화염방사기" />
-    <point name="선미 집중형 중화염방사기" />
-    <point name="선수 광역형 중화염방사기" />
-    <point name="선수 중화염방사기" />
-    <point name="선수 집중형 중화염방사기" />
-    <point name="중화염방사기" />
-    <point name="집중형 중화염방사기" />
+  <group name="최신기술 신장비 (NO.2)" reward="강화 화염방사기" npc="왼손잡이 아마드" place="아덴" kind="선박품" note="최신기술을 이용하여 만든 화염방사기의 입수 기록." id="1129179">
+    <point name="광역형 중화염방사기" note="스테인레스 스틸 70, 중유 70, 강화 강철의 판금 3 (주조 14, 관리기술 12)" />
+    <point name="선미 광역형 중화염방사기" note="스테인레스 스틸 70, 중유 70, 강화 강철의 판금 3 (주조 14, 관리기술 12)" />
+    <point name="선미 중화염방사기" note="스테인레스 스틸 60, 중유 60, 강화 강철의 판금 2 (주조 12, 관리기술 10)" />
+    <point name="선미 집중형 중화염방사기" note="스테인레스 스틸 70, 중유 70, 강화 강철의 판금 3 (주조 14, 관리기술 12)" />
+    <point name="선수 광역형 중화염방사기" note="스테인레스 스틸 70, 중유 70, 강화 강철의 판금 3 (주조 14, 관리기술 12)" />
+    <point name="선수 중화염방사기" note="스테인레스 스틸 60, 중유 60, 강화 강철의 판금 2 (주조 12, 관리기술 10)" />
+    <point name="선수 집중형 중화염방사기" note="스테인레스 스틸 70, 중유 70, 강화 강철의 판금 3 (주조 14, 관리기술 12)" />
+    <point name="중화염방사기" note="스테인레스 스틸 60, 중유 60, 강화 강철의 판금 2 (주조 12, 관리기술 10)" />
+    <point name="집중형 중화염방사기" note="스테인레스 스틸 70, 중유 70, 강화 강철의 판금 3 (주조 14, 관리기술 12)" />
   </group>
-  <group name="전통기술의 혁신 → 삼국 궁노무예서 (시난 파샤 (트리폴리))">
-    <point name="가스트라페테스" />
-    <point name="라이트 크로스보우" />
-    <point name="스트롭 크로스보우" />
-    <point name="제갈궁노" />
+  <group name="전통기술의 혁신" reward="삼국 궁노무예서" npc="시난 파샤" place="트리폴리" kind="장비품" note="새로운 기술을 사용하여 기능을 향상시킨 크로스보우를 입수한 기록." id="1017517">
+    <point name="가스트라페테스" note="런던 상인 퀘스트 라이트 크로스보우 납품 목적지 : 아테네" />
+    <point name="라이트 크로스보우" note="맨체스터 판매" />
+    <point name="스트롭 크로스보우" note="다리걸기 크로스보우 제조법 [주조 10, 관리기술 8] 스테인레스 스틸 10, 버핑가죽 3, 목재 가공 1" />
+    <point name="제갈궁노" note="자카르타 모험가 퀘스트 연노 연구" />
   </group>
-  <group name="자유와 창조의 대지에서 → 페퍼 박스 피스톨 (두아르테 로페스 (포르투))">
-    <point name="경찰 유니폼(생산,빨강)" />
-    <point name="경찰의 제모(생산,빨강)" />
-    <point name="드라이제 피스톨" />
-    <point name="실크 모자(봉제명인생산)" />
-    <point name="웨스턴 걸 의상(구입)♀" />
-    <point name="웨스턴 재킷(길개지구입)♂" />
-    <point name="웨스턴 햇(길개지구입)" />
-    <point name="채굴자의 방호복(길개지구입)" />
-    <point name="프록 코트(봉제명인생산)" />
+  <group name="자유와 창조의 대지에서" reward="페퍼 박스 피스톨" npc="두아르테 로페스" place="포르투" kind="장비품" note="길드 개척도시의 발전과 함께 유통된 물건의 기록." id="1268543">
+    <point name="경찰 유니폼(생산,빨강)" note="길드 개척지 은행 옆 경찰의 딸 생산 (이민 유치 필요)" />
+    <point name="경찰의 제모(생산,빨강)" note="길드 개척지 은행 옆 경찰의 딸 생산 (이민 유치 필요)" />
+    <point name="드라이제 피스톨" note="새크라멘토 도구점 구입" />
+    <point name="실크 모자(봉제명인생산)" note="길드 개척지 광장 봉제 명인(♂) 생산 (이민 유치 필요)" />
+    <point name="웨스턴 걸 의상(구입)♀" note="길드 개척지 대장장이 옆 카우걸 구입 (이민 유치 필요)" />
+    <point name="웨스턴 재킷(길개지구입)♂" note="길드 개척지 대장장이 옆 카우보이 구입 (이민 유치 필요)" />
+    <point name="웨스턴 햇(길개지구입)" note="길드 개척지 대장장이 옆 카우보이 구입 (이민 유치 필요)" />
+    <point name="채굴자의 방호복(길개지구입)" note="길드 개척지 공회당2RK 앞 채굴자 구입 (이민 유치 필요)" />
+    <point name="프록 코트(봉제명인생산)" note="길드 개척지 광장 봉제 명인(♂) 생산 (이민 유치 필요)" />
   </group>
-  <group name="이민자 유치의 공적 (NO.1) → 에미 그랜트 부츠 (토메 피레스 (세비야))">
-    <point name="매입 의뢰권 (NO.1)" />
-    <point name="매입 의뢰권 (NO.2)" />
-    <point name="매입 의뢰권 (NO.3)" />
-    <point name="매입 의뢰권 (NO.4)" />
-    <point name="매입 의뢰권 (NO.5)" />
-    <point name="매입 의뢰권 (NO.6)" />
+  <group name="이민자 유치의 공적 (NO.1)" reward="에미 그랜트 부츠" npc="토메 피레스" place="세비야" kind="아이템" note="길드 개척도시에 유치한 이민자와의 교류 기록." id="1269594">
+    <point name="매입 의뢰권 (NO.1)" note="유치 퀘스트 완료 후, 다음 날 첫 건설주기 이후에 등장하는 레티샤(개척도시 주재원 근처)에게서 구입" />
+    <point name="매입 의뢰권 (NO.2)" note="유치 퀘스트 완료 후, 다음 날 첫 건설주기 이후에 등장하는 세르지오(개척도시 주재원 근처)에게서 구입" />
+    <point name="매입 의뢰권 (NO.3)" note="유치 퀘스트 완료 후, 다음 날 첫 건설주기 이후에 등장하는 디나(개척도시 주재원 근처)에게서 구입" />
+    <point name="매입 의뢰권 (NO.4)" note="유치 퀘스트 완료 후, 다음 날 첫 건설주기 이후에 등장하는 랑베르(개척도시 주재원 근처)에게서 구입" />
+    <point name="매입 의뢰권 (NO.5)" note="유치 퀘스트 완료 후, 다음 날 첫 건설주기 이후에 등장하는 데보라(개척도시 주재원 근처)에게서 구입" />
+    <point name="매입 의뢰권 (NO.6)" note="유치 퀘스트 완료 후, 다음 날 첫 건설주기 이후에 등장하는 노먼(개척도시 주재원 근처)에게서 구입" />
   </group>
-  <group name="기계로 제작한 의상 → 대형직물 대형방추의재단법 (롯사나 (이스탄불))">
-    <point name="레이스 브림(생산)♀" />
-    <point name="메이드드레스(생산)♀" />
-    <point name="버틀러 수트(생산)♂" />
-    <point name="워킹 베스트(생산)" />
-    <point name="워킹 캡(생산)" />
+  <group name="기계로 제작한 의상" reward="대형직물 대형방추의재단법" npc="롯사나" place="이스탄불" kind="장비품" note="산업혁명의 산물이라고도 할 수 있는 기계로 만든 의상을 모은 기록." id="1016798">
+    <point name="레이스 브림(생산)♀" note="각 국가, 산업도시 산업화 발생일시 방직기 생산(자수실 5, 레이스 5, 고급염료 1 봉제10 관기8)" />
+    <point name="메이드드레스(생산)♀" note="각 국가, 산업도시 산업화 발생일시 방직기 생산(타프타 10, 레이스 7, 고급벨벳 1 봉제10 관기8)" />
+    <point name="버틀러 수트(생산)♂" note="각 국가, 산업도시 산업화 발생일시 방직기 생산(타프타 10, 자수실 7, 고급벨벳 1 봉제10 관기8)" />
+    <point name="워킹 베스트(생산)" note="맨체스터, 각 국가 산업도시 방직기 생산(면 원단 20, 자수실 5, 버핑가죽 5 봉제5 관기3)" />
+    <point name="워킹 캡(생산)" note="맨체스터, 각 국가 산업도시 방직기 생산(면 원단 10, 자수실 5, 버핑가죽 3 봉제5 관기3)" />
   </group>
-  <group name="대형 특수장비 → 중장 선미루 (발보아 (포르토벨로))">
-    <point name="대형 선미루" />
-    <point name="대형 선수루" />
-    <point name="대형 조교" />
-    <point name="대형 충각" />
-    <point name="추가 대 스팽커" />
-    <point name="추가 대 스프릿" />
-    <point name="특대 충각" />
+  <group name="대형 특수장비" reward="중장 선미루" npc="발보아" place="포르토벨로" kind="선박품" note="대형 특수장비를 모은 기록." id="24783">
+    <point name="대형 선미루" note="대형 특수장비 제조법(주조 12 - 철재 60, 목재 90)" />
+    <point name="대형 선수루" note="대형 특수장비 제조법(주조 8 - 철재 30, 목재 30)" />
+    <point name="대형 조교" note="대형 특수장비 제조법(주조 5 - 철재 60, 목재 70)" />
+    <point name="대형 충각" note="대형 특수장비 제조법(주조 6 - 철재 50, 목재 50)" />
+    <point name="추가 대 스팽커" note="특수 장비 봉제법 (봉제 9 - 마 원단 95, 가죽끈 30, 목재 75)" />
+    <point name="추가 대 스프릿" note="특수 장비 봉제법 (봉제 7 - 마 원단 90, 가죽끈 30, 목재 60)" />
+    <point name="특대 충각" note="대형 특수장비 제조법(주조 6 - 철재 50, 목재 50)" />
   </group>
-  <group name="유력자의 답례품(NO.1) → 동아시아의 방어구 비법서 (몽모랑시 총사령관 (마르세이유))">
-    <point name="동아시아 조선 기법서" />
-    <point name="일본 의상 봉제법" />
-    <point name="조선 의상 봉제법" />
-    <point name="천재주부" />
-    <point name="한족 의상(내륙편)" />
-    <point name="한족 의상(제도편)" />
+  <group name="유력자의 답례품(NO.1)" reward="동아시아의 방어구 비법서" npc="몽모랑시 총사령관" place="마르세이유" kind="답례품" note="동방의 실력자에게 하사받은 귀중품을 모은 기록" id="24827">
+    <point name="동아시아 조선 기법서" note="유력자 답례품 - 부산 / 에도 / 안평 / 중경" />
+    <point name="일본 의상 봉제법" note="유력자 답례품 - 에도" />
+    <point name="조선 의상 봉제법" note="유력자 답례품 - 부산" />
+    <point name="천재주부" note="유력자 답례품 - 부산 / 에도 / 안평 / 중경" />
+    <point name="한족 의상(내륙편)" note="유력자 답례품 - 중경" />
+    <point name="한족 의상(제도편)" note="유력자 답례품 - 안평" />
   </group>
-  <group name="유력자의 답례품(NO.2) → 일본 의상 봉제법 2권 (파르네제 공작 (세비야))">
-    <point name="가문 문장을 수놓은 일본 옷(답례품)" />
-    <point name="남만풍의 일본 전통 옷(답례품)" />
-    <point name="다테 가의 깃발" />
-    <point name="두꺼운 편백나무판" />
-    <point name="마상통" />
-    <point name="마키에 그릇" />
-    <point name="방적사 조끼♂" />
-    <point name="칠기 약통" />
-    <point name="토란대 된장 조림" />
-    <point name="향도구" />
+  <group name="유력자의 답례품(NO.2)" reward="일본 의상 봉제법 2권" npc="파르네제 공작" place="세비야" kind="답례품" note="동방의 실력자에게 하사받은 귀중품을 모은 기록" id="24828">
+    <point name="가문 문장을 수놓은 일본 옷(답례품)" note="유력자 답례품 - 에도" />
+    <point name="남만풍의 일본 전통 옷(답례품)" note="유력자 답례품 - 에도" />
+    <point name="다테 가의 깃발" note="유력자 답례품 - 에도" />
+    <point name="두꺼운 편백나무판" note="유력자 답례품 - 에도" />
+    <point name="마상통" note="유력자 답례품 - 에도" />
+    <point name="마키에 그릇" note="유력자 답례품 - 에도" />
+    <point name="방적사 조끼♂" note="유력자 답례품 - 에도" />
+    <point name="칠기 약통" note="유력자 답례품 - 에도" />
+    <point name="토란대 된장 조림" note="유력자 답례품 - 에도" />
+    <point name="향도구" note="유력자 답례품 - 에도" />
   </group>
-  <group name="유력자의 답례품(NO.3) → 조선 의상 봉제법 2권 (프랑소와 라블레 (마르세이유))">
-    <point name="경옥고" />
-    <point name="구군복(답례품)♂" />
-    <point name="나전 가야금" />
-    <point name="두석린갑♂" />
-    <point name="법주" />
-    <point name="약수" />
-    <point name="전라좌수영기" />
-    <point name="조선 수군의 활" />
-    <point name="치마 저고리(답례품)♀" />
-    <point name="현자총통 16문" />
+  <group name="유력자의 답례품(NO.3)" reward="조선 의상 봉제법 2권" npc="프랑소와 라블레" place="마르세이유" kind="답례품" note="동방의 실력자에게 하사받은 귀중품을 모은 기록" id="24829">
+    <point name="경옥고" note="유력자 답례품 - 부산" />
+    <point name="구군복(답례품)♂" note="유력자 답례품 - 부산" />
+    <point name="나전 가야금" note="유력자 답례품 - 부산" />
+    <point name="두석린갑♂" note="유력자 답례품 - 부산" />
+    <point name="법주" note="유력자 답례품 - 부산" />
+    <point name="약수" note="유력자 답례품 - 부산" />
+    <point name="전라좌수영기" note="유력자 답례품 - 부산" />
+    <point name="조선 수군의 활" note="유력자 답례품 - 부산" />
+    <point name="치마 저고리(답례품)♀" note="유력자 답례품 - 부산" />
+    <point name="현자총통 16문" note="유력자 답례품 - 부산" />
   </group>
-  <group name="유력자의 답례품(NO.4) → 한족 의상(제도편) 2권 (레스터 백작 (런던))">
-    <point name="등나무 방패" />
-    <point name="매실장아찌" />
-    <point name="옥하포" />
-    <point name="월금" />
-    <point name="정군 군기" />
-    <point name="정식대포 14문" />
-    <point name="직거심의(답례품)♂" />
-    <point name="착수삼유(답례품)♀" />
-    <point name="철인왜도" />
-    <point name="청포 철갑♂" />
+  <group name="유력자의 답례품(NO.4)" reward="한족 의상(제도편) 2권" npc="레스터 백작" place="런던" kind="답례품" note="동방의 실력자에게 하사받은 귀중품을 모은 기록" id="24830">
+    <point name="등나무 방패" note="유력자 답례품 - 안평" />
+    <point name="매실장아찌" note="유력자 답례품 - 안평" />
+    <point name="옥하포" note="유력자 답례품 - 안평" />
+    <point name="월금" note="유력자 답례품 - 안평" />
+    <point name="정군 군기" note="유력자 답례품 - 안평" />
+    <point name="정식대포 14문" note="유력자 답례품 - 안평" />
+    <point name="직거심의(답례품)♂" note="유력자 답례품 - 안평" />
+    <point name="착수삼유(답례품)♀" note="유력자 답례품 - 안평" />
+    <point name="철인왜도" note="유력자 답례품 - 안평" />
+    <point name="청포 철갑♂" note="유력자 답례품 - 안평" />
   </group>
-  <group name="유력자의 답례품(NO.5) → 한족 의상(내륙편) 2권 (레스터 백작 (런던))">
-    <point name="녹용 영지" />
-    <point name="동발" />
-    <point name="백간" />
-    <point name="백간 어린갑♀" />
-    <point name="백간병의 깃발" />
-    <point name="소수배자(답례품)♀" />
-    <point name="용머리 선수상" />
-    <point name="청백자 향로" />
-    <point name="토우강 녹색 돌벼루" />
-    <point name="한족 관복(답례품)♂" />
+  <group name="유력자의 답례품(NO.5)" reward="한족 의상(내륙편) 2권" npc="레스터 백작" place="런던" kind="답례품" note="동방의 실력자에게 하사받은 귀중품을 모은 기록" id="24831">
+    <point name="녹용 영지" note="유력자 답례품 - 중경" />
+    <point name="동발" note="유력자 답례품 - 중경" />
+    <point name="백간" note="유력자 답례품 - 중경" />
+    <point name="백간 어린갑♀" note="유력자 답례품 - 중경" />
+    <point name="백간병의 깃발" note="유력자 답례품 - 중경" />
+    <point name="소수배자(답례품)♀" note="유력자 답례품 - 중경" />
+    <point name="용머리 선수상" note="유력자 답례품 - 중경" />
+    <point name="청백자 향로" note="유력자 답례품 - 중경" />
+    <point name="토우강 녹색 돌벼루" note="유력자 답례품 - 중경" />
+    <point name="한족 관복(답례품)♂" note="유력자 답례품 - 중경" />
   </group>
-  <group name="초보 낚시꾼 → 숙련된 어부의 낚시도구 (메르카토르 (암스테르담))">
-    <point name="고등어" />
-    <point name="꽁치" />
-    <point name="쏨뱅이" />
-    <point name="오징어" />
-    <point name="전갱이" />
-    <point name="정어리" />
-    <point name="청어" />
+  <group name="초보 낚시꾼" reward="숙련된 어부의 낚시도구" npc="메르카토르" place="암스테르담" kind="낚시" note="유럽에서 주로 낚이는 물고기를 기록. 유럽의 바다와 도시에서 낚시하면 채울 수 있을 듯 하다." id="24770">
+    <point name="고등어" note="리스본 앞바다, 지브롤터 해협, 마데이라 앞바다 등에서 낚시" />
+    <point name="꽁치" note="북동대서양, 비스케이만, 북해 등에서 낚시" />
+    <point name="쏨뱅이" note="발레아레스제도 앞바다, 티레니아 해, 리그리아 해 등에서 낚시" />
+    <point name="오징어" note="리스본 앞바다, 북동대서양, 티레니아 해 등에서 낚시" />
+    <point name="전갱이" note="지브롤터 해협, 발레아레스제도 앞바다, 티레니아 해 등에서 낚시" />
+    <point name="정어리" note="낚시만 한다면 어디서나 낚임." />
+    <point name="청어" note="북동대서양, 비스케이만, 브리튼 섬 남부 등에서 낚시" />
   </group>
-  <group name="오세아니아의 명산품 → 남국 상인의 반지 (콩데 공작 (마르세이유))">
-    <point name="레몬머틀" />
-    <point name="마카다미아넛트" />
-    <point name="미모사" />
-    <point name="유칼리" />
-    <point name="캥거루고기" />
-    <point name="티트리" />
-    <point name="핑크 다이아몬드" />
+  <group name="오세아니아의 명산품" reward="남국 상인의 반지" npc="콩데 공작" place="마르세이유" kind="교역품" note="오세아니아에서 거래되는 명산 교역품을 모은 기록" id="307533">
+    <point name="레몬머틀" note="쿠가리" />
+    <point name="마카다미아넛트" note="카카두, 쿠가리, 하와이" />
+    <point name="미모사" note="카카두" />
+    <point name="유칼리" note="핀자라, 카카두, 쿠가리" />
+    <point name="캥거루고기" note="핀자라, 호바트" />
+    <point name="티트리" note="카카두" />
+    <point name="핑크 다이아몬드" note="핀자라(55만 투자)" />
   </group>
-  <group name="이민자 유치의 공적 (NO.2) → 에미그랜트 햇 (토메 피레스 (세비야))">
-    <point name="매화잠(길개지생산)♀" />
-    <point name="방랑자의 수납상자" />
-    <point name="욕군(이민자생산)" />
-    <point name="작업복(이민자생산)" />
-    <point name="홍식장도" />
+  <group name="이민자 유치의 공적 (NO.2)" reward="에미그랜트 햇" npc="토메 피레스" place="세비야" kind="아이템" note="길드 개척도시에 유치한 이민자와의 교류 기록." id="1438012">
+    <point name="매화잠(길개지생산)♀" note="유치 퀘스트 완료 후, 다음 날 첫 건설주기 이후에 등장하는 수령(개척도시 주재원 근처)에게서 생산" />
+    <point name="방랑자의 수납상자" note="유치 퀘스트 완료 후, 다음 날 첫 건설주기 이후에 등장하는 노마드(개척도시 주재원 근처)에게서 구입(50만두캇)" />
+    <point name="욕군(이민자생산)" note="유치 퀘스트 완료 후, 다음 날 첫 건설주기 이후에 등장하는 장은(개척도시 주재원 근처)에게서 생산" />
+    <point name="작업복(이민자생산)" note="유치 퀘스트 완료 후, 다음 날 첫 건설주기 이후에 등장하는 하루(개척도시 주재원 근처)에게서 생산" />
+    <point name="홍식장도" note="유치 퀘스트 완료 후, 다음 날 첫 건설주기 이후에 등장하는 홍성(개척도시 주재원 근처)에게서 생산" />
   </group>
-  <group name="기차로 여행한 일품들 → 드라군 리볼버 (존 케이 (맨체스터))">
-    <point name="날개 장식이 달린 튜닉" />
-    <point name="사슴 가죽 부츠" />
-    <point name="수호자의 모자" />
-    <point name="수호자의 코트" />
-    <point name="여행자의 빗" />
-    <point name="용기의 날개관" />
-    <point name="워 액스" />
-    <point name="프론티어즈 셔츠" />
+  <group name="기차로 여행한 일품들" reward="드라군 리볼버" npc="존 케이" place="맨체스터" kind="장비품" note="기차와 함께 북미 대륙을" id="1272457">
+    <point name="날개 장식이 달린 튜닉" note="수수께끼의 횡재품(No.6)에서 랜덤으로 습득가능" />
+    <point name="사슴 가죽 부츠" note="큰 감사제일때 오마하 여행자 생산 - 공예 10" />
+    <point name="수호자의 모자" note="수수께끼의 횡재품(No.3)" />
+    <point name="수호자의 코트" note="수수께끼의 횡재품(No.4)" />
+    <point name="여행자의 빗" note="큰 감사제일때 새크라멘토 여행자 생산 - 공예 10" />
+    <point name="용기의 날개관" note="큰 감사제일때 보스턴 여행자 생산 - 봉제 10" />
+    <point name="워 액스" note="수수께끼의 횡재품(No.1)에서 랜덤으로 습득가능" />
+    <point name="프론티어즈 셔츠" note="큰 감사제일때 샌프란시스코 여행자 생산 - 봉제 10" />
   </group>
-  <group name="메인 마스트에 다는 돛 → 강화 풀 리그드 세일 (카브랄 (바이아))">
-    <point name="메인 갤런트 보닛" />
-    <point name="메인 갤런트 스테이 세일" />
-    <point name="메인 로얄 갤런트 세일" />
-    <point name="메인 로얄 스테이 세일" />
-    <point name="메인 스테이 세일" />
-    <point name="메인 톱 갤런트 세일" />
-    <point name="메인 톱 로얄 세일" />
-    <point name="메인 톱 스테이 세일" />
-    <point name="메인 풀 리그드 세일" />
+  <group name="메인 마스트에 다는 돛" reward="강화 풀 리그드 세일" npc="카브랄" place="바이아" kind="선박품" note="메인 마스트에 다는 돛을 모은 기록." id="24784">
+    <point name="메인 갤런트 보닛" note="복합돛과 보조돛 봉제법 (봉제 7 - 마 원단 50, 철재 30, 목재 30)" />
+    <point name="메인 갤런트 스테이 세일" note="복합돛과 보조돛 봉제법 (봉제 10 - 마 원단 25, 철재 1, 목재 2)" />
+    <point name="메인 로얄 갤런트 세일" note="복수돛과 보조돛 봉제법 (봉제 6 - 마 원단 15, 목재 10), 샌프란시스코 돛제작자에게 구매" />
+    <point name="메인 로얄 스테이 세일" note="복수돛과 보조돛 봉제법 (봉제 10 - 마 원단 50, 목재 30)" />
+    <point name="메인 스테이 세일" note="단수돛과 보조돛 봉제법 (봉제 3 - 마 원단 10, 목재 5)" />
+    <point name="메인 톱 갤런트 세일" note="단수돛과 보조돛 봉제법 (봉제 4 - 마 원단 5, 목재 2)" />
+    <point name="메인 톱 로얄 세일" note="복합돛과 보조돛 봉제법 (봉제 12 - 마 원단 30, 철재 10, 목재 8)" />
+    <point name="메인 톱 스테이 세일" note="복수돛과 보조돛 봉제법 (봉제 5 - 마 원단 35, 목재 10)" />
+    <point name="메인 풀 리그드 세일" note="전의장 보조돛 조립법 (봉제 14 - 보닛 1, 메인 로얄 스테이 세일 1, 메인 로얄 갤런트 세일 1)" />
   </group>
-  <group name="아부심벨에 잠든 보물 → 아부심벨 탐험 포상 (칸사우프 (카이로))">
-    <point name="나일강의 오브" />
-    <point name="네프티스의 지팡이" />
-    <point name="누비아 역사서" />
-    <point name="쿠슈 왕국의 호부" />
-    <point name="헬리오폴리스신화에 대한 책" />
-    <point name="히타이트 전투의 창" />
+  <group name="아부심벨에 잠든 보물" reward="아부심벨 탐험 포상" npc="칸사우프" place="카이로" kind="유적" note="아부심벨의 유적던전에 잠든 보물을 모은 기록" id="24803">
+    <point name="나일강의 오브" note="7층/14층 보물상자" />
+    <point name="네프티스의 지팡이" note="3층 보물상자" />
+    <point name="누비아 역사서" note="8층 클리어 보상" />
+    <point name="쿠슈 왕국의 호부" note="3층 보물상자" />
+    <point name="헬리오폴리스신화에 대한 책" note="3층 클리어 보상" />
+    <point name="히타이트 전투의 창" note="8층 보물상자" />
   </group>
-  <group name="장인의 손을 거친 다문 대포 → 16문포 주조법 (발보아 (포르토벨로))">
-    <point name="명장 칼로네이드포 14문" />
-    <point name="명장 캐논포 14문" />
-    <point name="명품 발칸포 14문" />
-    <point name="명품 세라핌포 14문" />
-    <point name="명품 슈미네포 14문" />
-    <point name="명품 칼로네이드포 14문" />
-    <point name="명품 캐논포 14문" />
-    <point name="명품 페리에포 14문" />
-    <point name="명품 하이페리에포 14문" />
+  <group name="장인의 손을 거친 다문 대포" reward="16문포 주조법" npc="발보아" place="포르토벨로" kind="선박품" note="뛰어난 장인의 손으로 만든 일부 14문포를 모은 기록." id="24781">
+    <point name="명장 칼로네이드포 14문" note="길드관리국원 생산 (주조14,총포류5 - 강철38/대포38/포탄40)" />
+    <point name="명장 캐논포 14문" note="길드관리국원 생산 (주조13,총포류5 - 강철32/대포32/포탄36)" />
+    <point name="명품 발칸포 14문" note="화염대포주조법(튀니스,아덴 구입) (주조15 - 강철74/청동74/포탄42)" />
+    <point name="명품 세라핌포 14문" note="특수 대포 주조법(스톡홀름 구입) (주조12 - 강철72/청동74/포탄40)" />
+    <point name="명품 슈미네포 14문" note="연막대포주조법(캘리컷 구입) (주조15 - 강철74/청동74/포탄42)" />
+    <point name="명품 칼로네이드포 14문" note="통상대포강화법(본거지) (주조14 - 강철42/대포42/포탄44)" />
+    <point name="명품 캐논포 14문" note="통상대포강화법(본거지) (주조13 - 강철36/대포36/포탄40)" />
+    <point name="명품 페리에포 14문" note="통상대포강화법(본거지) (주조12 - 강철22/대포28/포탄35)" />
+    <point name="명품 하이페리에포 14문" note="대형 대포 주조법(본거지) (주조13 - 강철62/청동62/포탄32)" />
   </group>
-  <group name="선택받은 자의 옷 → 제독옷의 염색법 (콩데 공작 (마르세이유))">
-    <point name="감독관 토가" />
-    <point name="교황청 보초 코트아르디♂" />
-    <point name="번왕의 아랍해적셔츠♂" />
-    <point name="성대신의 토가" />
-    <point name="원로원 의원의 토가" />
-    <point name="원수 보좌관의 토가" />
-    <point name="함대 사관용 코트아르디♂" />
+  <group name="선택받은 자의 옷" reward="제독옷의 염색법" npc="콩데 공작" place="마르세이유" kind="장비품" note="특수한 작위 또는 벼슬에 가진 사람이 착용하는 의복을 모은 기록" id="24817">
+    <point name="감독관 토가" note="나폴리 도구점(투자 필요)" />
+    <point name="교황청 보초 코트아르디♂" note="대상의 기록 (제노바 미술 서고 - 탐색3, 자따3)" />
+    <point name="번왕의 아랍해적셔츠♂" note="해적문서 (인식13, 자따13) / 오스만 무장 상선대(무국적) 수탈" />
+    <point name="성대신의 토가" note="생산(봉제 15) / 대신용 제복 봉제법 (비단원단20, 자수실20, 토가)" />
+    <point name="원로원 의원의 토가" note="베네치아, 안코나 도구점(투자 필요)" />
+    <point name="원수 보좌관의 토가" note="아테네 도구점(투자 필요)" />
+    <point name="함대 사관용 코트아르디♂" note="대상의 기록 (제노바 미술 서고 - 탐색3, 자따3) / 침몰선의 항해도 (런던 지리학 서고 - 인식4, 자따4)" />
   </group>
-  <group name="북미 개척자의 의상 → 북미 개척자 의상 봉제법 1권 (브래넌 (샌프란시스코))">
-    <point name="건 슬링거의 옷(구입)♂" />
-    <point name="건 슬링거의 조끼(구입)♀" />
-    <point name="셔츠 &amp; 청바지(시대 한정 구입)" />
-    <point name="웨스턴 걸 의상(지도)♀" />
-    <point name="웨스턴 글러브(검정)" />
-    <point name="웨스턴 부츠(검정)" />
-    <point name="웨스턴 재킷(지도)♂" />
-    <point name="웨스턴 햇(검정)" />
-    <point name="카우보이 의상(시대 한정 생산)" />
+  <group name="북미 개척자의 의상" reward="북미 개척자 의상 봉제법 1권" npc="브래넌" place="샌프란시스코" kind="장비품" note="북미 개척자들의 의상을 모은 기록." id="240976">
+    <point name="건 슬링거의 옷(구입)♂" note="타코마 도구점 구입(19세기 호칭)" />
+    <point name="건 슬링거의 조끼(구입)♀" note="타코마 도구점 구입(19세기 호칭)" />
+    <point name="셔츠 &amp; 청바지(시대 한정 구입)" note="샌프란시스코 도구점 구입(19세기 호칭)" />
+    <point name="웨스턴 걸 의상(지도)♀" note="북미개척기록(탐색15,자따15) - 카리브 중추도시 / *목적지 : 타코마 근교" />
+    <point name="웨스턴 글러브(검정)" note="타코마 근교, 북미 대륙 서해안. 밀렵꾼Lv31 드랍." />
+    <point name="웨스턴 부츠(검정)" note="북미 대륙 서해안. 재스퍼 일당Lv38 드랍,침몰선 위더 호 보물상자 드랍" />
+    <point name="웨스턴 재킷(지도)♂" note="북미개척기록(탐색15,자따15) - 카리브 중추도시 / *목적지 : 북미 대륙 서해안" />
+    <point name="웨스턴 햇(검정)" note="타코마 근교, 약탈자Lv35 드랍,침몰선 위더 호 보물상자 드랍" />
+    <point name="카우보이 의상(시대 한정 생산)" note="19세기 자택생산 봉제 13랭크(봉제부관 필수)" />
   </group>
-  <group name="복구된 갑옷 → 복각 제련강철 갑옷 (파라셀수스 (베네치아))">
-    <point name="복각 근위기사의 갑옷" />
-    <point name="복각 백은식 갑옷" />
-    <point name="복각 성채기사 갑옷" />
-    <point name="복각 적동제 갑옷" />
-    <point name="복각 편력기사의 갑옷" />
-    <point name="복각 흑태자의 갑옷" />
-    <point name="정제 금박장식 갑옷" />
+  <group name="복구된 갑옷" reward="복각 제련강철 갑옷" npc="파라셀수스" place="베네치아" kind="장비품" note="특별제 갑옷을 연금술로 복구한 기록." id="24815">
+    <point name="복각 근위기사의 갑옷" note="파라셀수스 고정생산(연금8,주조2) - 여행자의 아뮬렛1, 근위 기사의 갑옷1, 흰색연금약액7" />
+    <point name="복각 백은식 갑옷" note="존디 고정생산(연금10,주조5) or &lt;백은식갑옷실험(연금13,주조13) - 백은식 갑옷1, 실험용 쇠망치1, 웬투스의 환원액1&gt;" />
+    <point name="복각 성채기사 갑옷" note="파라셀수스 고정생산(연금7) - 큰거미기름1, 성채기사의 갑옷1, 흑색연금약액5" />
+    <point name="복각 적동제 갑옷" note="존디 고정생산(연금8,주조2) - 여행자의 아뮬렛1, 적동제 갑옷1, 적색연금약액7" />
+    <point name="복각 편력기사의 갑옷" note="존디 고정생산(연금7) - 큰거미기름1, 편력 기사의 갑옷1, 흑색연금약액5" />
+    <point name="복각 흑태자의 갑옷" note="존디 고정생산(연금8,주조3) - 메두사의 저주약1, 흑태자의 갑옷1, 흑색연금약액7" />
+    <point name="정제 금박장식 갑옷" note="파라셀수스 고정생산(연금9,주조5) or &lt;금박장식 갑옷 조작(연금12,주조12) - 금박장식 갑옷1, 도가니1, 웬투스의 환원액1&gt;" />
   </group>
-  <group name="고급 생산 기술의 성과(NO.1) → 장인의 장갑 (존 케이 (맨체스터))">
-    <point name="고산지대 사람의 모자" />
-    <point name="고산지대 사람의 옷" />
-    <point name="구르즈" />
-    <point name="레 매트 리볼버" />
-    <point name="북극 사람의 모자" />
-    <point name="북극 사람의 신발" />
-    <point name="북극 사람의 옷" />
-    <point name="초원 사람의 모자" />
-    <point name="초원 사람의 옷" />
-    <point name="크레인 퀸 크로스보우" />
+  <group name="고급 생산 기술의 성과(NO.1)" reward="장인의 장갑" npc="존 케이" place="맨체스터" kind="장비품" note="고도의 생산 기술을 활용해 만들어 낸 물건에 대한 기록." id="1519586">
+    <point name="고산지대 사람의 모자" note="고산지대 모자의 제작법" />
+    <point name="고산지대 사람의 옷" note="고산지대의 옷 제작법" />
+    <point name="구르즈" note="인도의 삼각 곤봉 제작법" />
+    <point name="레 매트 리볼버" note="콤비네이션 총 제작법" />
+    <point name="북극 사람의 모자" note="북극 모자의 제작법" />
+    <point name="북극 사람의 신발" note="북극의 신발 제작법" />
+    <point name="북극 사람의 옷" note="북극의 옷 제작법" />
+    <point name="초원 사람의 모자" note="초원 모자의 제작법" />
+    <point name="초원 사람의 옷" note="초원의 옷 제작법" />
+    <point name="크레인 퀸 크로스보우" note="와인더가 장착된 크로스보우 제작법" />
   </group>
-  <group name="보석 가공 기술의 증거(NO.1) → 광부의 수트 (트라젯 후작 부인 (제노바))">
-    <point name="백금 거울" />
-    <point name="백금 브로치" />
-    <point name="보석 거울" />
-    <point name="보석 목걸이" />
-    <point name="보석 상자" />
-    <point name="보석 시계" />
-    <point name="보석 오브" />
-    <point name="보석 펜던트" />
+  <group name="보석 가공 기술의 증거(NO.1)" reward="광부의 수트" npc="트라젯 후작 부인" place="제노바" kind="장비품" note="보석 가공으로 만들어낸 물건에 대한 기록." id="1526512">
+    <point name="백금 거울" note="피렌체 궁전 공예 17RK . 최고급 백금 5, 금 3, 고급 백금 20" />
+    <point name="백금 브로치" note="피렌체 궁전 공예 17RK . 최고급 백금 5, 금 3, 고급 백금 15" />
+    <point name="보석 거울" note="피렌체 궁전 공예 17RK . 최고급 가넷트 3, 최고급 다이아몬드 7, 고급 백금 5" />
+    <point name="보석 목걸이" note="피렌체 궁전 공예 17RK . 최고급 자수정 3, 최고급 다이아몬드 15, 고급 백금 10" />
+    <point name="보석 상자" note="피렌체 궁전 공예 17RK . 최고급 사파이어 15, 최고급 자수정 3, 고급 백금 10" />
+    <point name="보석 시계" note="피렌체 궁전 공예 17RK . 고급 사파이어 3, 최고급 다이아몬드 10, 고급 백금 15" />
+    <point name="보석 오브" note="피렌체 궁전 공예 17RK . 고급 에메랄드 3, 최고급 자수정 5, 고급 백금 10" />
+    <point name="보석 펜던트" note="피렌체 궁전 공예 17RK . 고급 에메랄드 3, 최고급 다이아몬드 20, 고급 백금 10" />
   </group>
-  <group name="연금술의 심오한 → 현자의 모자 (팔레 (보르도))">
-    <point name="사대원소 펜던트 (땅)" />
-    <point name="사대원소 펜던트 (물)" />
-    <point name="사대원소 펜던트 (바람)" />
-    <point name="사대원소 펜던트 (불)" />
-    <point name="엘릭실제" />
+  <group name="연금술의 심오한" reward="현자의 모자" npc="팔레" place="보르도" kind="아이템" note="고도의 연금술로 만들어 낸 물건에 대한 기록." id="1705579">
+    <point name="사대원소 펜던트 (땅)" note="알렉산드리아 연금술사의 딸 고정생산, 연금 17RK, 최고급 에메랄드 50, 번개신 토르의 번개 1" />
+    <point name="사대원소 펜던트 (물)" note="알렉산드리아 연금술사의 딸 고정생산, 연금 17RK, 최고급 사파이어 50, 바다의 신 포세이돈의 항아리 1" />
+    <point name="사대원소 펜던트 (바람)" note="알렉산드리아 연금술사의 딸 고정생산, 연금 17RK, 최고급 자수정 50, 지니의 램프 1" />
+    <point name="사대원소 펜던트 (불)" note="알렉산드리아 연금술사의 딸 고정생산, 연금 17RK, 최고급 가넷트 50, 태양신 라의 원반 1" />
+    <point name="엘릭실제" note="파라셀수스 고정생산, 연금 17RK, 무색 승화약 1, 용혈 20, 오레이칼코스 2" />
   </group>
-  <group name="바다에 잠든 무수한 보물 → 칠흑 팔찌 (셰익스피어 (런던))">
+  <group name="바다에 잠든 무수한 보물" reward="칠흑 팔찌" npc="셰익스피어" place="런던" kind="장비품" note="바다에 잠긴 침몰선에서 발견되는 보물을 모은 기록" id="24812">
     <point name="가넷트 귀걸이" />
     <point name="가넷트 반지" />
     <point name="가넷트 브로치" />
     <point name="스타 루비 귀걸이" />
     <point name="스타 루비 브로치" />
-    <point name="스타 루비 헤어밴드" />
+    <point name="스타 루비 헤어밴드" note="동남아시아 해역조사 완료보상" />
     <point name="오닉스 브로치" />
     <point name="오팔 귀걸이" />
     <point name="자수정 헤어밴드" />
     <point name="칠흑의 단검" />
   </group>
-  <group name="최신기술 신장비 (NO.3) → 강화 방벽 (로버트 보일 (옥스포드))">
-    <point name="개량 방벽" />
-    <point name="내탄 방벽" />
-    <point name="내화 방벽" />
-    <point name="방벽" />
+  <group name="최신기술 신장비 (NO.3)" reward="강화 방벽" npc="로버트 보일" place="옥스포드" kind="선박품" note="최신기술을 이용하여 만든 방벽의 입수 기록." id="1129224">
+    <point name="개량 방벽" note="푸른색 광석 60, 강화 강철의 판금 3, 벽돌 60 (주조 12, 관리기술 10)" />
+    <point name="내탄 방벽" note="푸른색 광석 70, 강화 강철의 판금 3, 벽돌 70 (주조 13, 관리기술 11)" />
+    <point name="내화 방벽" note="푸른색 광석 70, 강화 강철의 판금 3, 벽돌 70 (주조 13, 관리기술 11)" />
+    <point name="방벽" note="푸른색 광석 50, 강화 강철의 판금 3, 벽돌 50 (주조 10, 관리기술 8)" />
   </group>
-  <group name="바이킹의 영웅 → 마레샬퀴래스(메모리얼 앨범) (디아스 제독 (리스본))">
-    <point name="과부 그즈리즈르의 갑옷" />
-    <point name="뚜껑이 부서진 소르피누르의 갑옷" />
-    <point name="마른 체형인 헤르키의 갑옷" />
-    <point name="빨간 털을 한 소르스틴의 갑옷" />
-    <point name="빨간 털을 한 에이리크의 갑옷" />
-    <point name="사려깊은 아우즈르의 갑옷" />
-    <point name="열부 프레이디스의 갑옷" />
-    <point name="의협심이 강한 카를루세비니의 갑옷" />
-    <point name="행운의 레이브 갑옷" />
+  <group name="바이킹의 영웅" reward="마레샬퀴래스(메모리얼 앨범)" npc="디아스 제독" place="리스본" kind="장비품" note="전 해역에 이름을 떨친 바이킹 영웅의 갑옷을 모은 기록" id="24809">
+    <point name="과부 그즈리즈르의 갑옷" note='"함대의 행방"퀘 랜덤보상 / 브리튼섬북부 기습몹 "현상범" 수탈 (추천)' />
+    <point name="뚜껑이 부서진 소르피누르의 갑옷" note="레벨 제한 기습 NPC 수탈" />
+    <point name="마른 체형인 헤르키의 갑옷" note="발트해 남동쪽 탐색 (탐색12)" />
+    <point name="빨간 털을 한 소르스틴의 갑옷" note="바이킹 (발트해 기습, 유형2) 수탈 [https://www.ssjoy.org/dho/54298]" />
+    <point name="빨간 털을 한 에이리크의 갑옷" note="레어 NPC 수탈, 네임드 NPC 갑판전 획득" />
+    <point name="사려깊은 아우즈르의 갑옷" note="발트해 북쪽 탐색 (탐색12)" />
+    <point name="열부 프레이디스의 갑옷" note="레어 NPC 수탈" />
+    <point name="의협심이 강한 카를루세비니의 갑옷" note="레어 NPC 수탈" />
+    <point name="행운의 레이브 갑옷" note="레벨 제한 기습 NPC 수탈 지도에서 보물상자를 획득하여 그것을 열어서 획득" />
   </group>
-  <group name="소문의 진실 (NO.6) → 축제의 류튼 (프랑소와 라블레 (마르세이유))">
-    <point name="다이달로스의 도구 상자" />
-    <point name="아리아드네의 실 구슬" />
-    <point name="이카로스의 날개" />
-    <point name="청동 톱니바퀴" />
-    <point name="크레타 성각문자 인장" />
+  <group name="소문의 진실 (NO.6)" reward="축제의 류튼" npc="프랑소와 라블레" place="마르세이유" kind="아이템" note="주점에서 들은 소문을 통해" id="506274">
+    <point name="다이달로스의 도구 상자" note="트레져헌트 테마 &lt;아틀란티스의 멸망&gt; 렐릭3 멸망한 나라 이야기" />
+    <point name="아리아드네의 실 구슬" note="트레져헌트 테마 &lt;아틀란티스의 멸망&gt; 렐릭1 포세이돈의 분노" />
+    <point name="이카로스의 날개" note="트레져헌트 테마 &lt;아틀란티스의 멸망&gt; 렐릭2 아틀란티스의 지는 해" />
+    <point name="청동 톱니바퀴" note="트레져헌트 테마 &lt;고대의 고도기술&gt; 렐릭1 심해의 톱니바퀴" />
+    <point name="크레타 성각문자 인장" note="트레져헌트 테마 &lt;고대의 고도기술&gt; 렐릭2 크레타 성각문자 인장" />
   </group>
-  <group name="산업혁명을 떠받치는 소재 → 엔지니어 캡 (존 케이 (맨체스터))">
-    <point name="니켈 광석" />
-    <point name="벽돌" />
-    <point name="보크사이트" />
-    <point name="스테인레스 스틸" />
-    <point name="알루미늄 합금" />
-    <point name="주석(소비품)" />
-    <point name="주철" />
-    <point name="중유" />
-    <point name="코크스" />
-    <point name="크롬 광석" />
+  <group name="산업혁명을 떠받치는 소재" reward="엔지니어 캡" npc="존 케이" place="맨체스터" kind="아이템" note="선진적인 생산을 할 때 자주 사용되는 소재를 모은 기록." id="1017270">
+    <point name="니켈 광석" note="수라바야 판매, 채집(서시베리아 평원)" />
+    <point name="벽돌" note="점토의 소성법 [주조 4, 관리기술 2] 점토 10, 코크스 10" />
+    <point name="보크사이트" note="카카두 판매, 채집(발트해 북쪽)" />
+    <point name="스테인레스 스틸" note="녹이 잘 슬지 않는 강철 제조법 [주조 8, 관리기술 6] 크롬 광석 10, 니켈 광석 10, 철재 10" />
+    <point name="알루미늄 합금" note="가볍고 튼튼한 합금 제조법 [주조 7, 관리기술 5] 검은색 광석 5, 보크사이트 20" />
+    <point name="주석(소비품)" note="주석 제조법 [주조 5, 관리기술 3] 주석 10, 강철 10" />
+    <point name="주철" note="탄소를 포함하는 철 제조법 [주조 6, 관리기술 4] 검은색 광석 5, 철재 20" />
+    <point name="중유" note="석유 정제 후 잔유 채취법 [주조 9, 관리기술 7] 검은색 진흙 10, 코크스 10, 끈끈이 기름 10" />
+    <point name="코크스" note="코크스 제조법 [주조 3, 관리기술 1] 석탄 20" />
+    <point name="크롬 광석" note="케이프타운 판매, 채집(보스니아만 서쪽 해안)" />
   </group>
-  <group name="경화가공된 장갑 → 명장 강화 철판 (라 바레테 (아테네))">
-    <point name="강화 너도밤나무판" />
-    <point name="강화 느릅나무판" />
-    <point name="강화 동판" />
-    <point name="강화 떡갈나무판" />
-    <point name="강화 로즈우드판" />
-    <point name="강화 마호가니판" />
-    <point name="강화 붉은 소나무판" />
-    <point name="강화 삼나무판" />
-    <point name="강화 철판" />
-    <point name="강화 티크판" />
+  <group name="경화가공된 장갑" reward="명장 강화 철판" npc="라 바레테" place="아테네" kind="선박품" note="경화 가공된 추가장갑을 모은 기록." id="24782">
+    <point name="강화 너도밤나무판" note="추가장갑 강화법 (너도밤나무판, 석탄 3), 공예 5" />
+    <point name="강화 느릅나무판" note="추가장갑 강화법 (느릅나무판, 석탄 5), 공예 7" />
+    <point name="강화 동판" note="금속계 추가장갑 작성법 (동판, 강철 8), 주조 11" />
+    <point name="강화 떡갈나무판" note="추가장갑 강화법 (떡갈나무판, 석탄 7), 공예 9" />
+    <point name="강화 로즈우드판" note="추가장갑 강화법 (로즈우드판, 석탄 10), 공예 12" />
+    <point name="강화 마호가니판" note="추가장갑 강화법(마호가니판, 석탄 8), 공예 10" />
+    <point name="강화 붉은 소나무판" note="추가장갑 강화법 (붉은 소나무 판, 석탄 2), 공예 4" />
+    <point name="강화 삼나무판" note="추가장갑 강화법 (삼나무판, 석탄 1), 공예 3" />
+    <point name="강화 철판" note="금속계 추가장갑 작성법 (철판, 강철 10), 주조 13" />
+    <point name="강화 티크판" note="추가장갑 강화법 (티크판, 석탄 6), 공예 8" />
   </group>
-  <group name="초보 보물탐험(NO.4) → 그림감정술 (다빈치 (마르세이유))">
-    <point name="미술품 납품기록 (2개)" />
-    <point name="보물지도 (5개)" />
+  <group name="초보 보물탐험(NO.4)" reward="그림감정술" npc="다빈치" place="마르세이유" kind="지도" note="대모험자를 지망하는 수습 모험가가 서고에서 또는 해적들로부터 모은 보물 지도에 관한 기록. 미술, 보물" id="24826">
+    <point name="미술품 납품기록 (2개)" note="세비야 서고의 미술 장서 (목적지: 포르투 교회)" />
+    <point name="보물지도 (5개)" note="이오니아 해의 리보르노 해적 수탈 (목적지: 스칸디나비아 서쪽 해안)" />
   </group>
-  <group name="바다를 헤엄치는 맛있는 생물(NO.2) → 숙련된 어부의 조리 비법 (콜리탄 (모잠비크))">
-    <point name="가자미" />
-    <point name="도루묵" />
-    <point name="도미" />
-    <point name="방어" />
-    <point name="백미돔" />
-    <point name="벤자리" />
-    <point name="볼락" />
-    <point name="성대" />
-    <point name="은어" />
-    <point name="카우아이" />
+  <group name="바다를 헤엄치는 맛있는 생물(NO.2)" reward="숙련된 어부의 조리 비법" npc="콜리탄" place="모잠비크" kind="낚시" note="식용 생선 중 특별히 맛있다고 여겨지는 생선을 모은 기록." id="24777">
+    <point name="가자미" note="발레아레스제도 앞바다, 북동대서양, 비스케이만 등에서 낚시" />
+    <point name="도루묵" note="티레니아 해, 동 지중해, 아드리아 해 등에서 낚시" />
+    <point name="도미" note="코드 곶 앞바다, 테라 노바 앞바다, 길드 개척 도시 내부에서 낚시" />
+    <point name="방어" note="동아시아 동부에서 낚시" />
+    <point name="백미돔" note="마데이라 앞바다, 카나리아 앞바다, 안틸 제도 앞바다 등에서 낚시" />
+    <point name="벤자리" note="리스본 앞바다, 남 카리브 해에서 낚시" />
+    <point name="볼락" note="동아시아 동부, 포항 도시 내부에서 낚시" />
+    <point name="성대" note="북동대서양, 브리튼 섬 남부, 북해 등에서 낚시" />
+    <point name="은어" note="사카이, 에도 도시 내부에서 낚시" />
+    <point name="카우아이" note="태즈먼 해에서 낚시" />
   </group>
-  <group name="신앙가의 성의 → 프레스테 조안의 갑옷 (산타 크루즈 후작 (세비야))">
-    <point name="베네딕트파 수녀의 옷♀" />
-    <point name="베네딕트파 수도의♂" />
-    <point name="시트파 수녀의 옷♀" />
-    <point name="시트파 수도의♂" />
-    <point name="프란시스코파 수녀의 옷♀" />
-    <point name="프란시스코파 수도의♂" />
+  <group name="신앙가의 성의" reward="프레스테 조안의 갑옷" npc="산타 크루즈 후작" place="세비야" kind="장비품" note="다양한 종파의 신앙가가 입는 의복을 모은 기록." id="24814">
+    <point name="베네딕트파 수녀의 옷♀" note="성직자의 문서(세비야 서고 종교학 - 탐색3,자따3) - 뤼베크 교회" />
+    <point name="베네딕트파 수도의♂" note="대상의 기록(베네치아 서고 미술 - 탐색3,자따3) - 모로코 서쪽 해안" />
+    <point name="시트파 수녀의 옷♀" note="성직자의 문서(상트,암스 서고 종교학 - 탐색3,자따3) - 낭트 남쪽" />
+    <point name="시트파 수도의♂" note="성직자의 문서(제노바 서고 종교학 - 탐색2,자따2) - 칼레 남쪽" />
+    <point name="프란시스코파 수녀의 옷♀" note="미술품 납품기록(상트,암스 서고 미술 - 탐색1,자따1) - 함부르크 교회" />
+    <point name="프란시스코파 수도의♂" note="성직자의 문서(리스본 서고 종교학 - 탐색2,자따2) - 비스케이만 남쪽 해안" />
   </group>
-  <group name="머리 위에 빛나는 보석 → 수정 장식 옥관 (다빈치 (마르세이유))">
-    <point name="백은장식의 보석왕관" />
-    <point name="오렌지색 왕관" />
-    <point name="인도쪽색 왕관" />
-    <point name="진한 주홍의 보석왕관" />
-    <point name="짙은 녹색 왕관" />
-    <point name="짙은 보라색의 보석왕관" />
-    <point name="칠흑의 보석왕관" />
-    <point name="황금장식의 보석왕관" />
+  <group name="머리 위에 빛나는 보석" reward="수정 장식 옥관" npc="다빈치" place="마르세이유" kind="장비품" note="아카데미 대회의 우승자를 칭송하기 위해 만든 왕관을 모은 기록." id="24816">
+    <point name="백은장식의 보석왕관" note="유지수석포상(선택), 은장수석포상, 흑견수석포상(선택)" />
+    <point name="오렌지색 왕관" note="금효수석포상, 유지수석포상(선택), 흑견수석포상(선택)" />
+    <point name="인도쪽색 왕관" note="유지수석포상(선택), 철필수석포상, 파검수석포상(선택)" />
+    <point name="진한 주홍의 보석왕관" note="철필수석포상, 파검수석포상(선택), 휘천수석포상(선택)" />
+    <point name="짙은 녹색 왕관" note="유지수석포상(선택), 은장수석포상, 흑견수석포상(선택)" />
+    <point name="짙은 보라색의 보석왕관" note="철필수석포상, 파검수석포상(선택), 휘천수석포상(선택)" />
+    <point name="칠흑의 보석왕관" note="철필수석포상, 파검수석포상(선택), 휘천수석포상(선택)" />
+    <point name="황금장식의 보석왕관" note="은장수석포상, 휘천수석포상(선택), 흑견수석포상(선택)" />
   </group>
-  <group name="인도 명산품(NO.2) → 편사 사르와르♀ (대상인 쿠쟈라트 (캘리컷))">
-    <point name="루비" />
-    <point name="백단" />
-    <point name="사금석" />
-    <point name="사파이어" />
-    <point name="인도 편사" />
-    <point name="자스민" />
-    <point name="캣아이" />
+  <group name="인도 명산품(NO.2)" reward="편사 사르와르♀" npc="대상인 쿠쟈라트" place="캘리컷" kind="교역품" note="인도에서 거래되는 명산 교역품에 관한 기록." id="24768">
+    <point name="루비" note="실론, 고어, 캘커타, 페구 구입" />
+    <point name="백단" note="캘리컷, 고어, 망갈, 하와이, 딜리, 룬 구입" />
+    <point name="사금석" note="디우 구입" />
+    <point name="사파이어" note="캘리컷, 실론 구입" />
+    <point name="인도 편사" note="캘리컷, 고어, 마술리파탐, 캘커타 구입" />
+    <point name="자스민" note="고어, 망갈 구입" />
+    <point name="캣아이" note="마술리파탐, 퐁디셰리 구입" />
   </group>
-  <group name="카리브 명산품 → 파랗게 물들인 캐리비안 헌터♂ (발레오 추장 (하바나))">
-    <point name="담배" />
-    <point name="데킬라" />
-    <point name="땅콩" />
-    <point name="치클" />
-    <point name="카카오" />
-    <point name="파인애플" />
+  <group name="카리브 명산품" reward="파랗게 물들인 캐리비안 헌터♂" npc="발레오 추장" place="하바나" kind="교역품" note="카리브 해 근처에서 거래되는 명산 교역품에 관한 기록." id="24769">
+    <point name="담배" note="구입- 자메이카, 하바나, 보스턴" />
+    <point name="데킬라" note="구입- 자메이카, 하바나, 나소" />
+    <point name="땅콩" note="구입- 산후안, 산토도밍고, 산티아고" />
+    <point name="치클" note="구입/투자- 메리다, 산티아고, 포르토벨로" />
+    <point name="카카오" note="구입- 산후안, 산티아고, 툼베스, 하바나" />
+    <point name="파인애플" note="구입- 산티아고, 파나마" />
   </group>
-  <group name="환상항해록 → 백은 펜던트 (레오 아프리카누스 (튀니스))">
-    <point name="기억 답파자의 모자" />
-    <point name="기억 답파자의 부츠" />
-    <point name="기억 답파자의 코트" />
-    <point name="등대 귀걸이" />
-    <point name="등대의 도끼" />
+  <group name="환상항해록" reward="백은 펜던트" npc="레오 아프리카누스" place="튀니스" kind="장비품" note="이상한 지도에 관한 조사에 협력한 기록." id="2282251">
+    <point name="기억 답파자의 모자" note="로도스섬의 거상(전승 항로, 이상한 바다) / 거상이 그려진 종이조각" />
+    <point name="기억 답파자의 부츠" note="로도스섬의 거상(전승 항로, 이상한 바다) / 거상이 그려진 종이조각" />
+    <point name="기억 답파자의 코트" note="로도스섬의 거상(전승 항로, 이상한 바다) / 거상이 그려진 종이조각" />
+    <point name="등대 귀걸이" note="알렉산드리아 등대(전승 항로, 이상한 바다) / 탑이 그려진 종이조각" />
+    <point name="등대의 도끼" note="알렉산드리아 등대(전승 항로, 이상한 바다) / 탑이 그려진 종이조각" />
   </group>
-  <group name="붉은 성에 잠든 보물 → 창 (하빈 (안평))">
-    <point name="네덜란드의 돛 조종 지침서" />
-    <point name="단수이 해상전기" />
-    <point name="비취 장식" />
-    <point name="에스파니아 장군의 지팡이" />
-    <point name="왜도" />
-    <point name="장극" />
-    <point name="정성공 군의 활" />
-    <point name="정성공의 수기" />
+  <group name="붉은 성에 잠든 보물" reward="창" npc="하빈" place="안평" kind="유적" note="홍모성 유적던전에 잠든 보물을 모은 기록" id="24795">
+    <point name="네덜란드의 돛 조종 지침서" note="8층 클리어 보상" />
+    <point name="단수이 해상전기" note="15층 보물상자" />
+    <point name="비취 장식" note="15층 클리어 보상" />
+    <point name="에스파니아 장군의 지팡이" note="3층 클리어 보상" />
+    <point name="왜도" note="3층 보물상자, 숨통 작은방 붙은 2개 상자" />
+    <point name="장극" note="8층 보물상자, 숨통 작은방 떨어진 2개 상자" />
+    <point name="정성공 군의 활" note="15층 보물상자" />
+    <point name="정성공의 수기" note="8층 보물상자" />
   </group>
-  <group name="붉은 성에 잠든 보물(NO.2) → 대남어보지도 (하빈 (안평))">
-    <point name="보요(유적 던전)♀" />
-    <point name="선장" />
-    <point name="스타 사파이어 목걸이" />
-    <point name="신발(유적 던전)" />
-    <point name="욕군(유적 던전)" />
-    <point name="융복개갑(유적 던전)" />
-    <point name="정성공의 병법서" />
-    <point name="직거심의(유적 던전)♂" />
-    <point name="착수삼유(유적 던전)♀" />
-    <point name="통천관(유적 던전)♂" />
+  <group name="붉은 성에 잠든 보물(NO.2)" reward="대남어보지도" npc="하빈" place="안평" kind="유적" note="홍마오청 유적 던전에 잠든 보물을 모은 기록." id="251739">
+    <point name="보요(유적 던전)♀" note="홍마오청 중계층 : 7층 보물상자" />
+    <point name="선장" note="홍마오청 중계층 : 숨겨진 통로 보물상자(보물상자 2개의 작은 방)" />
+    <point name="스타 사파이어 목걸이" note="홍마오청 심계층 : 숨겨진 통로 보물상자(보물상자 3개의 작은 방)" />
+    <point name="신발(유적 던전)" note="홍마오청 상계층 : 3층 완료 보상" />
+    <point name="욕군(유적 던전)" note="홍마오청 상계층 : 2층 보물상자, 숨겨진 통로 보물상자(2층타입)" />
+    <point name="융복개갑(유적 던전)" note="홍마오청 심계층 : 숨겨진 통로 보물상자(보물상자 3개의 퀴즈장치 방)" />
+    <point name="정성공의 병법서" note="홍마오청 상계층 : 숨겨진 통로 보물상자(보물상자 2개가 따로 떨어져 있는 작은 방)" />
+    <point name="직거심의(유적 던전)♂" note="홍마오청 심계층 : 13층 보물상자" />
+    <point name="착수삼유(유적 던전)♀" note="홍마오청 심계층 : 14층 보물상자" />
+    <point name="통천관(유적 던전)♂" note="홍마오청 중계층 : 7층 보물상자" />
   </group>
-  <group name="바다를 헤엄치는 맛있는 생물 → 숙련된 어부의 조리 비법 (메르카토르 (암스테르담))">
-    <point name="가다랑어" />
-    <point name="갯장어" />
-    <point name="다랑어" />
-    <point name="달고기" />
-    <point name="물치 다랑어" />
-    <point name="뱀장어" />
-    <point name="삼치" />
-    <point name="연어" />
-    <point name="잿방어" />
-    <point name="혀가자미" />
+  <group name="바다를 헤엄치는 맛있는 생물" reward="숙련된 어부의 조리 비법" npc="메르카토르" place="암스테르담" kind="낚시" note="식용 생선 중 특별히 맛있다고 여겨지는 생선을 모은 기록." id="24772">
+    <point name="가다랑어" note="마데이라 앞바다, 남 카리브 해, 안틸 제도 앞바다 등에서 낚시" />
+    <point name="갯장어" note="사카이 도시 내부, 항구 근처 해안가에서 낚시" />
+    <point name="다랑어" note="리스본 앞바다, 마데이라 앞바다, 지브롤터 해협 등에서 낚시" />
+    <point name="달고기" note="리스본 앞바다, 마데이라 앞바다, 북동대서양 등에서 낚시" />
+    <point name="물치 다랑어" note="마데이라 앞바다, 북대서양, 기니 만 등에서 낚시" />
+    <point name="뱀장어" note="북동대서양, 비스케이만, 브리튼 섬 북부 등에서 낚시" />
+    <point name="삼치" note="리스본 앞바다, 마데이라 앞바다 등에서 낚시" />
+    <point name="연어" note="브리튼 섬 북부, 노르웨이 해, 발트해 등에서 낚시" />
+    <point name="잿방어" note="리스본 앞바다, 북대서양, 아굴라스 곶 등에서 낚시" />
+    <point name="혀가자미" note="북동대서양, 비스케이만, 브리튼섬 남부 등에서 낚시" />
   </group>
-  <group name="환상의 바다에 사는 용 → 해룡의 반지 (프랑소와 라블레 (마르세이유))">
-    <point name="리바이어던" />
-    <point name="해룡 깃발" />
-    <point name="해룡의 송곳니(하양)" />
-    <point name="해룡의 지느러미(파랑)" />
+  <group name="환상의 바다에 사는 용" reward="해룡의 반지" npc="프랑소와 라블레" place="마르세이유" kind="장비품" note="이상한 바다에서 만난 용을 닮은 생물에 관한 기록." id="2283825">
+    <point name="리바이어던" note="(작열의)리바이어던 상대로 첫 승리시 100%, 이후 확률적으로 습득" />
+    <point name="해룡 깃발" note="(공예15) 면 원단 50, 백금 광석 5, 환수의 유물 5" />
+    <point name="해룡의 송곳니(하양)" note="(공예15) 대리석 50, 백금 광석 5, 환수의 유물 2" />
+    <point name="해룡의 지느러미(파랑)" note="(공예15) 용혈 50, 백금 광석 5, 환수의 유물 10" />
   </group>
-  <group name="신화의 증명 (NO.2) → 빛나는 지팡이 (엘그레코 (세비야))">
-    <point name="시간의 신 카이로스의 부적" />
-    <point name="신이 제작한 팔찌" />
-    <point name="휴기에이아 잔" />
+  <group name="신화의 증명 (NO.2)" reward="빛나는 지팡이" npc="엘그레코" place="세비야" kind="유적" note="포세이돈 신전에 숨어 있는 미지의 적에게 승리하여 얻은 물건에 대한 기록." id="877132">
+    <point name="시간의 신 카이로스의 부적" note="포세이돈 신전 보스층 완료" />
+    <point name="신이 제작한 팔찌" note="포세이돈 신전 보스층 완료" />
+    <point name="휴기에이아 잔" note="포세이돈 신전 보스층 완료" />
   </group>
-  <group name="환상의 바다에 사는 물고기 → 해수의 반지 (엘그레코 (세비야))">
-    <point name="케토스" />
-    <point name="해수의 깃발" />
-    <point name="해수의 로브(생산)" />
-    <point name="해수의 마창" />
-    <point name="해수의 송곳니" />
-    <point name="해수의 후드(생산)" />
-    <point name="환상의 비늘 선박재료" />
+  <group name="환상의 바다에 사는 물고기" reward="해수의 반지" npc="엘그레코" place="세비야" kind="장비품" note="이상한 바다에서 만난" id="2547631">
+    <point name="케토스" note="문장" />
+    <point name="해수의 깃발" note="공예 R15 (백금 광석 3, 유물 5, 면 원단 50)" />
+    <point name="해수의 로브(생산)" note="봉제 R16 (백금 광석 4, 유물 8, 버핑가죽 50)" />
+    <point name="해수의 마창" note="주조 R16 (백금 광석 4, 유물 7, 강철 50)" />
+    <point name="해수의 송곳니" note="공예 R15 (백금 광석 2, 유물 2, 대리석 50)" />
+    <point name="해수의 후드(생산)" note="봉제 R16 (백금 광석 4, 유물 6, 최고급모피 50)" />
+    <point name="환상의 비늘 선박재료" note="공예 R15 (백금 광석 5, 유물 10, 철재 가공 1)" />
   </group>
-  <group name="사람의 능력을 초월한 힘(NO.1) → 제너럴 망토♂ (노스트라다무스 (마르세이유))">
-    <point name="대사자의 이" />
-    <point name="마신 로키의 잔" />
-    <point name="바다의 신 포세이돈의 항아리" />
-    <point name="방랑신 에시의 마주" />
-    <point name="번개신 토르의 번개" />
-    <point name="여신 아테나의 성목" />
-    <point name="여신 프레이아의 신주" />
-    <point name="천마(페가수스)의 깃털" />
+  <group name="사람의 능력을 초월한 힘(NO.1)" reward="제너럴 망토♂" npc="노스트라다무스" place="마르세이유" kind="아이템" note="신의 힘을 봉했다고 하는 특별한 도구를 모은 기록." id="24789">
+    <point name="대사자의 이" note="수탈 (흑해 오스만 투르크 함대), 침몰선, 행운권" />
+    <point name="마신 로키의 잔" note="수탈 (발트해 바이킹), 행운권,이상한 바다(간디아,알렉산드리아) 종이조각 교환" />
+    <point name="바다의 신 포세이돈의 항아리" note="수탈 (동지중해 크레타 섬 해적), 연금술 (12랭크), 행운권" />
+    <point name="방랑신 에시의 마주" note="수탈 (곡물,황금,기니만 베닌 무장 상선대(전갤2+상갤2)), 행운권" />
+    <point name="번개신 토르의 번개" note="수탈 (발트해 스웨덴 사략함대(중카락)), 퀘스트 랜덤 보상 (런던 함대의 행방, 행운권 , 이상한 바다(간디아,알렉산드리아) 종이조각 교환" />
+    <point name="여신 아테나의 성목" note="수탈 (동지중해 로도스 섬 해적), 침몰선, 행운권" />
+    <point name="여신 프레이아의 신주" note="수탈 (노르웨이해 스칸디나비아 여단), 침몰선, 행운권,이상한 바다(간디아,알렉산드리아) 종이조각 교환" />
+    <point name="천마(페가수스)의 깃털" note="수탈 (다양), 유적 던전 (로마 지하유적 중계층), 침몰선, 가나돌, 행운권 등" />
   </group>
-  <group name="친구와의 발자국(NO.2) → 일류 상인의 조련술 (마리아 왕비 (앤트워프))">
-    <point name="고급 고래수염 낚시도구" />
-    <point name="고양이수염 부적" />
-    <point name="공작깃털 귀걸이" />
-    <point name="뱀허물 부적" />
-    <point name="별갑 부적" />
-    <point name="운철 부적" />
-    <point name="유니콘의 뿔" />
-    <point name="조개껍데기 목걸이" />
+  <group name="친구와의 발자국(NO.2)" reward="일류 상인의 조련술" npc="마리아 왕비" place="앤트워프" kind="장비품" note="애완동물과 함께 다니며 수집한 다양한 물건에 대한 기록." id="1520173">
+    <point name="고급 고래수염 낚시도구" note="펫 탐색/수탈로 획득 - 육지: 과테말라 북동쪽,벵갈만 북해안,히말라야 산맥 주변 / 해상: 샌프란시스코 앞바다" />
+    <point name="고양이수염 부적" note="펫 탐색/수탈로 획득 - 육지: 리마 북쪽 / 해상: 메소포타미아 유역" />
+    <point name="공작깃털 귀걸이" note="펫 탐색/수탈로 획득 - 육지: 아프리카 남쪽 해안,캘리컷 북쪽 / 해상: 중부 인도양" />
+    <point name="뱀허물 부적" note="펫 탐색/수탈로 획득 - 육지: 아마존강 상류,유프라테스 강 상류 / 해상: 기니 만" />
+    <point name="별갑 부적" note="펫 탐색/수탈로 획득 - 육지: 브리튼 섬 북쪽,갈라파고스 섬 남쪽 해안 / 해상: 남서 대서양" />
+    <point name="운철 부적" note="펫 탐색/수탈로 획득 - 육지: 라파누이 서해안,라파누이 오지 / 해상: 칠레 해저분지" />
+    <point name="유니콘의 뿔" note="펫 탐색/수탈로 획득 - 육지: 발트해 북쪽,시베리아 지방 / 해상: 백해" />
+    <point name="조개껍데기 목걸이" note="펫 탐색/수탈로 획득 - 육지: 스칸디나비아 서쪽 해안 / 해상: 흑해,페르시아만" />
   </group>
-  <group name="온화한 여인의 그림 → 공작 드레스(메모리얼 앨범)♀ (다빈치 (마르세이유))">
-    <point name="검은방울새의 성모" />
-    <point name="성모자와 성요한" />
-    <point name="성모피승천" />
-    <point name="암굴의 성모" />
-    <point name="화환의 성모" />
+  <group name="온화한 여인의 그림" reward="공작 드레스(메모리얼 앨범)♀" npc="다빈치" place="마르세이유" kind="장식물" note="조합의 의뢰로 발견한, 성모에 관한 그림을 모은 기록." id="24822">
+    <point name="검은방울새의 성모" note="파마구스타 조각가에게서 제작. [퀘스트] 라파엘로의 명화" />
+    <point name="성모자와 성요한" note="베네치아 대장장이에게서 제작. [퀘스트] 라파엘로의 성모자화" />
+    <point name="성모피승천" note="살로니카 조각가에게서 제작. [퀘스트] 출세작" />
+    <point name="암굴의 성모" note="런던 대장장이에게서 제작. [퀘스트] 다빈치의 진필" />
+    <point name="화환의 성모" note="앤트워프 조각가에게서 제작. [퀘스트] 화가의 적재적소" />
   </group>
-  <group name="북동 항로에 가라앉은 꿈 → 명품 코사크 카프탄 (다이고쿠야 코다로 (상트 페테르부르크))">
-    <point name="강철 비늘 갑옷" />
-    <point name="강철 시크렛" />
-    <point name="모피 상인의 보야르" />
-    <point name="바르디슈" />
-    <point name="보석 상인의 글러브" />
-    <point name="부자의 샤프카" />
-    <point name="항로 개척단의 신발" />
-    <point name="항로 개척단의 우샨카" />
-    <point name="항로 개척자의 부츠" />
+  <group name="북동 항로에 가라앉은 꿈" reward="명품 코사크 카프탄" npc="다이고쿠야 코다로" place="상트 페테르부르크" kind="장비품" note="북동 항로의 침몰선에서 발견된 장비품을 모은 기록" id="97446">
+    <point name="강철 비늘 갑옷" note="북극해 조사단 호위선" />
+    <point name="강철 시크렛" note="북극해 조사단 호위선, 스웨덴 왕실선, 러시아 왕실선" />
+    <point name="모피 상인의 보야르" note="북동 항로 운송선" />
+    <point name="바르디슈" note="북극해 조사단 호위선" />
+    <point name="보석 상인의 글러브" note="북동 항로 운송선" />
+    <point name="부자의 샤프카" note="북동 항로 운송선" />
+    <point name="항로 개척단의 신발" note="북동 항로 개척선" />
+    <point name="항로 개척단의 우샨카" note="북동 항로 개척선" />
+    <point name="항로 개척자의 부츠" note="북동 항로 개척선" />
   </group>
-  <group name="특별한 배를 만드는 선체 → 델핀 스톰 세일 (라 바레테 (아테네))">
-    <point name="강화선각 2층 대형선체" />
-    <point name="공용 2층 갑판형 대형선체" />
-    <point name="공용 3층 갑판형 대형선체" />
-    <point name="공용 대형 2층 도선" />
-    <point name="공용 대형 3층 도선" />
-    <point name="공용 대형 도선" />
-    <point name="장관용 2층갑판형 중형선체" />
-    <point name="장관용 중형도선" />
-    <point name="장관용 평갑판형 중형선체" />
+  <group name="특별한 배를 만드는 선체" reward="델핀 스톰 세일" npc="라 바레테" place="아테네" kind="선박품" note="특별한 배를 만드는 재료가 되는 선체를 모은 기록" id="24786">
+    <point name="강화선각 2층 대형선체" note="공예17,조선16 / 목재 가공1,특수 가공 로프1,강화선각 설계도1 / 길드개척도시 조선소주인" />
+    <point name="공용 2층 갑판형 대형선체" note="공예14,조선15 / 중장 선미루1,2층갑판형 대형선체1,강화 강철의 판금5 / 각국본거지 조선소주인" />
+    <point name="공용 3층 갑판형 대형선체" note="공예15,조선16 / 중장 선미루1,3층갑판형 대형선체1,강화 강철의 판금6 / 각국본거지 조선소주인, 수수께끼의 횡재품(No.5)" />
+    <point name="공용 대형 2층 도선" note="공예14,조선15 / 중장 선미루1,대형 2층도선1,강화 강철의 판금5 / 각국본거지 조선소주인" />
+    <point name="공용 대형 3층 도선" note="공예15,조선16 / 중장 선미루1,대형 3층도선1,강화 강철의 판금6 / 각국본거지 조선소주인" />
+    <point name="공용 대형 도선" note="공예13,조선14 / 중장 선미루1,대형도선1,강화 강철의 판금4 / 각국본거지 조선소주인" />
+    <point name="장관용 2층갑판형 중형선체" note="공예12,조선10 / 2층갑판형 중형선체1,명제독의 지휘봉1,강화 강철의 판금3 / 각국본거지 조선소주인" />
+    <point name="장관용 중형도선" note="공예12,조선10 / 중형도선1,명제독의 지휘봉1,강화 강철의 판금3 / 각국본거지 조선소주인" />
+    <point name="장관용 평갑판형 중형선체" note="공예12,조선10 / 평갑판형 중형선체1,명제독의 지휘봉1,강화 강철의 판금3 / 각국본거지 조선소주인" />
   </group>
-  <group name="서지중해의 명산품 → 캣아이 브로치 (발디 은행장 (리스본))">
-    <point name="고블랭 직물" />
-    <point name="라일락" />
-    <point name="말린 사과" />
-    <point name="머스켓총" />
-    <point name="베르가못" />
-    <point name="사과식초" />
-    <point name="사프란" />
-    <point name="쉐리" />
-    <point name="후르츠 브랜디" />
+  <group name="서지중해의 명산품" reward="캣아이 브로치" npc="발디 은행장" place="리스본" kind="교역품" note="서지중해에서 거래되는 명산 교역품을 모은 기록" id="24754">
+    <point name="고블랭 직물" note="(투자O) 칼레,카옌에서 구입, (투자X) 보르도교회 중계층 or 봉제(14R)" />
+    <point name="라일락" note="낭트 교역소에서 구입" />
+    <point name="말린 사과" note="칼레 교역소에서 구입" />
+    <point name="머스켓총" note="세비야 투자 후 구입 또는 바르셀로나 교역소에서 구입" />
+    <point name="베르가못" note="보르도(투자), 비아나두카스텔루 교역소에서 구입" />
+    <point name="사과식초" note="칼레 교역소에서 구입" />
+    <point name="사프란" note="말라가 교역소에서 구입" />
+    <point name="쉐리" note="(투자O)파루나 말라가 교역소에서 구입, (투자X)주조 비법서- 제2권으로 생산(공예 8 - 브랜디 1, 건포도 1)" />
+    <point name="후르츠 브랜디" note="낭트 교역소에서 구입" />
   </group>
-  <group name="중남미 동쪽 연안의 명산품 → 파랗게 물들인 캐리비안 드레스♀ (발레오 추장 (하바나))">
-    <point name="마야블루" />
-    <point name="사이잘마" />
-    <point name="선인장" />
-    <point name="오팔" />
-    <point name="올스파이스" />
-    <point name="캄프치나무" />
-    <point name="토파즈" />
+  <group name="중남미 동쪽 연안의 명산품" reward="파랗게 물들인 캐리비안 드레스♀" npc="발레오 추장" place="하바나" kind="교역품" note="중남미 동쪽 연안에서 거래되는" id="31193">
+    <point name="마야블루" note="구입- 중남미 동해안: 카옌, 베라크루스 / 채집- 마야 저지대, 유카탄반도 내륙/침몰선:드아토호" />
+    <point name="사이잘마" note="구입- 카리브해: 윌렘스타트, 중남미 동해안: 카라카스 / 생산: 직물 비법서-소재에 관한 책 (봉제 6 - 거대한 잎 5)" />
+    <point name="선인장" note="조달- 중남미 동해안: 메리다 남서쪽, 멕시코만 남서쪽 해안, 베라크루스 남동쪽, 베라크루스 남쪽/ 중남미 서해안: 갈라파고스 섬 남쪽 해" />
+    <point name="오팔" note="구입- 카리브해: 메리다, 중남미 동해안: 카라카스, 중남미 서해안 : 과테말라" />
+    <point name="올스파이스" note="구입 카리브해: 윌렘스타트, 중남미 동해안: 트루히요 /생산: 여행자의 식량 조달술 (보관 11 - 기묘한 열매 5) / 피렌체 레시피(보관)" />
+    <point name="캄프치나무" note="생산-염료비법서 (보관 11 - 나무껍질 5), 피렌체 레시피(보관) (보관 11 - 나무껍질 5)" />
+    <point name="토파즈" note="구입- 중남미 동해안: 카옌, 리우데자네이루" />
   </group>
-  <group name="고성에 잠든 보물 → 가네모토 (윌리엄 애덤스 (나가사키))">
-    <point name="가신의 주술서" />
-    <point name="남만통" />
-    <point name="사카이 화승총" />
-    <point name="이나도메 포술서" />
-    <point name="일본 환도" />
-    <point name="적색 옻을 칠한 빗" />
-    <point name="천목 찻잔" />
-    <point name="천평의 향목" />
-    <point name="쿠니시게" />
-    <point name="쿠니토모의 화승총" />
+  <group name="고성에 잠든 보물" reward="가네모토" npc="윌리엄 애덤스" place="나가사키" kind="유적" note="아즈치성 유적던전에 잠든 보물을 모은 기록" id="24794">
+    <point name="가신의 주술서" note="3층 보물상자" />
+    <point name="남만통" note="15층 보물상자" />
+    <point name="사카이 화승총" note="3층 보물상자" />
+    <point name="이나도메 포술서" note="14층 보물상자" />
+    <point name="일본 환도" note="8층 보물상자 또는 중계상자2개 숨방" />
+    <point name="적색 옻을 칠한 빗" note="3층 클리어 보상" />
+    <point name="천목 찻잔" note="15층 클리어 보상" />
+    <point name="천평의 향목" note="8층 클리어 보상" />
+    <point name="쿠니시게" note="15층 보물상자" />
+    <point name="쿠니토모의 화승총" note="8층 보물상자" />
   </group>
-  <group name="오스만권의 명산품 → 흑옥 브로치 (대상인 쿠쟈라트 (캘리컷))">
-    <point name="다마스커스 소드" />
-    <point name="다마스크 직물" />
-    <point name="말린 무화과" />
-    <point name="몰약" />
-    <point name="수선화" />
-    <point name="잇꽃" />
-    <point name="캐비아" />
-    <point name="콜치캄" />
-    <point name="터키 융단" />
-    <point name="파피루스" />
+  <group name="오스만권의 명산품" reward="흑옥 브로치" npc="대상인 쿠쟈라트" place="캘리컷" kind="교역품" note="오스만권 도시에서 거래되는 명산 교역품을 모은 기록" id="24757">
+    <point name="다마스커스 소드" note="베이루트 투자 구입" />
+    <point name="다마스크 직물" note="베이루트 구입" />
+    <point name="말린 무화과" note="살로니카 투자 구입, 야파 구입" />
+    <point name="몰약" note="벵가지 투자 구입, 알렉산드리아 구입" />
+    <point name="수선화" note="야파 구입" />
+    <point name="잇꽃" note="베이루트 투자 구입" />
+    <point name="캐비아" note="생산 (보관 13)" />
+    <point name="콜치캄" note="세바스토폴 투자구입, 아테네 서쪽 채집" />
+    <point name="터키 융단" note="사사리(15세기-4, 5 / 16세기-1, 2), 이스탄불,카파 구입" />
+    <point name="파피루스" note="카이로 구입" />
   </group>
-  <group name="북미 명산품 → 백랍 반지 (브래넌 (샌프란시스코))">
-    <point name="나탈인디고" />
-    <point name="라즈베리" />
-    <point name="메이플 시럽" />
-    <point name="민족의상" />
-    <point name="백랍" />
-    <point name="블루베리" />
-    <point name="아이스와인" />
-    <point name="크랜베리" />
-    <point name="토르마린" />
+  <group name="북미 명산품" reward="백랍 반지" npc="브래넌" place="샌프란시스코" kind="교역품" note="북미에서 거래되는 명산교역품을 모은 기록." id="241642">
+    <point name="나탈인디고" note="길드 개척도시 교역소 구입 / 위장순시선 수탈" />
+    <point name="라즈베리" note="샌프란시스코, 타코마 교역소 구입 (투자필요)" />
+    <point name="메이플 시럽" note="길드 개척도시 교역소 구입" />
+    <point name="민족의상" note="길드 개척도시 교역소 구입, 도버 구매가능(17세기1,2 호칭필요)" />
+    <point name="백랍" note="타코마 교역소 구입 (19세기 호칭 필요)" />
+    <point name="블루베리" note="샌프란시스코, 타코마 교역소 (투자필요)" />
+    <point name="아이스와인" note="타코마 교역소 구입 (19세기 호칭 필요)" />
+    <point name="크랜베리" note="채집,길드 개척도시 교역소 구입 / 연안해적 수탈" />
+    <point name="토르마린" note="길드 개척도시 교역소 구입" />
   </group>
-  <group name="숫자에 관한 학문 기록 → 수학 대전 (미켈란젤로 (베네치아))">
-    <point name="샹들리에" />
-    <point name="선원용 간단 계산기" />
-    <point name="수학자의 반지" />
-    <point name="예지의 달력 시계" />
-    <point name="예지의 육분의" />
-    <point name="특수 도장 금속 재료(검보라색)" />
-    <point name="특수 도장 목재 재료(검보라색)" />
+  <group name="숫자에 관한 학문 기록" reward="수학 대전" npc="미켈란젤로" place="베네치아" kind="아이템" note="수학과 계산에 관한" id="2725781">
+    <point name="샹들리에" note="황금 브로치 소피아 각성" />
+    <point name="선원용 간단 계산기" note="떡갈나무 판 소피아 각성" />
+    <point name="수학자의 반지" note="은 반지 소피아 각성" />
+    <point name="예지의 달력 시계" note="아스텍카렌더 소피아 각성" />
+    <point name="예지의 육분의" note="육분의 소피아 각성" />
+    <point name="특수 도장 금속 재료(검보라색)" note="귀빈용 금속제 선박재료 소피아 각성" />
+    <point name="특수 도장 목재 재료(검보라색)" note="귀빈용 목제 선박재료 소피아 각성" />
   </group>
-  <group name="새우의 모든 것 → 성녀의 미튼 (악사 제즈아르도 (나폴리))">
-    <point name="나시고렝" />
-    <point name="새우 허브마리네" />
-    <point name="세비체" />
-    <point name="시니간" />
-    <point name="어패류 그릴" />
-    <point name="타카카" />
-    <point name="톰양쿵" />
-    <point name="힌" />
+  <group name="새우의 모든 것" reward="성녀의 미튼" npc="악사 제즈아르도" place="나폴리" kind="음식" note="새우를 사용한 음식을 정리한 기록. 만들어도 되고, 판매원이 파는 것을 사도 된다. 찾아보자." id="24804">
+    <point name="나시고렝" note="자카르타 주점의 판매원 구입" />
+    <point name="새우 허브마리네" note="세비야 주점의 판매원 구입" />
+    <point name="세비체" note="산토도밍고, 포르토벨로, 리우데자네이루 주점의 판매원 구입" />
+    <point name="시니간" note="자카르타 주점의 판매원 구입" />
+    <point name="어패류 그릴" note="선원의 어패류 요리 (조리 6, 굴 1, 새우 1, 버터 1) 생산" />
+    <point name="타카카" note="산토도밍고, 포르토벨로, 리우데자네이루 주점의 판매원 구입" />
+    <point name="톰양쿵" note="자카르타 주점의 판매원 구입" />
+    <point name="힌" note="동남아시아 요리비법·육지 (조리 14, 마늘 1, 터메릭 1, 새우 1) 생산" />
   </group>
-  <group name="동양에서 거래되는 물건(No.8) → 경극 의상(메모리얼 앨범) (발디 은행장 (리스본))">
-    <point name="금목서" />
-    <point name="단안총" />
-    <point name="당나귀" />
-    <point name="대나무" />
-    <point name="송백자" />
-    <point name="양지백옥" />
-    <point name="적동광" />
-    <point name="중국 서적" />
-    <point name="중국 서화" />
-    <point name="청룡도" />
+  <group name="동양에서 거래되는 물건(No.8)" reward="경극 의상(메모리얼 앨범)" npc="발디 은행장" place="리스본" kind="교역품" note="동양에서 취급되는 교역품의 기록" id="24765">
+    <point name="금목서" note="화남 무역, 낙산대불" />
+    <point name="단안총" note="화남 무역, 낙산대불" />
+    <point name="당나귀" note="화남 무역" />
+    <point name="대나무" note="화남 무역" />
+    <point name="송백자" note="화남 무역, 낙산대불" />
+    <point name="양지백옥" note="화남 무역, 낙산대불" />
+    <point name="적동광" note="화남 무역, 낙산대불" />
+    <point name="중국 서적" note="화남 무역, 낙산대불" />
+    <point name="중국 서화" note="화남 무역, 낙산대불" />
+    <point name="청룡도" note="화남 무역, 낙산대불" />
   </group>
-  <group name="동양에서 거래되는 물건(No.6) → 파이완 민족 의상(메모리얼 앨범) (샤일록 대표 (베네치아))">
-    <point name="각 세공" />
-    <point name="대만 목각" />
-    <point name="대만 사파이어" />
-    <point name="덩굴 갑옷" />
-    <point name="동권총" />
-    <point name="등" />
-    <point name="등 세공" />
-    <point name="물소" />
-    <point name="북투석" />
-    <point name="해당화" />
+  <group name="동양에서 거래되는 물건(No.6)" reward="파이완 민족 의상(메모리얼 앨범)" npc="샤일록 대표" place="베네치아" kind="교역품" note="동양에서 취급되는 교역품의 기록" id="24763">
+    <point name="각 세공" note="대만 무역, 홍마오청" />
+    <point name="대만 목각" note="대만 무역, 홍마오청" />
+    <point name="대만 사파이어" note="대만 무역, 홍마오청" />
+    <point name="덩굴 갑옷" note="대만 무역, 홍마오청" />
+    <point name="동권총" note="대만 무역, 홍마오청" />
+    <point name="등" note="대만 무역, 홍마오청" />
+    <point name="등 세공" note="대만 무역, 홍마오청" />
+    <point name="물소" note="대만 무역" />
+    <point name="북투석" note="대만 무역, 홍마오청" />
+    <point name="해당화" note="대만 무역" />
   </group>
-  <group name="동양에서 거래되는 물건(No.5) → 단수이 여장(메모리얼 앨범) (샤일록 대표 (베네치아))">
-    <point name="굴조개" />
-    <point name="대만 미주" />
-    <point name="마직물" />
-    <point name="사다장" />
-    <point name="사슴 가죽" />
-    <point name="쇼로우" />
-    <point name="숭어알 젓갈" />
-    <point name="애옥" />
-    <point name="진과스 금" />
-    <point name="홍두" />
+  <group name="동양에서 거래되는 물건(No.5)" reward="단수이 여장(메모리얼 앨범)" npc="샤일록 대표" place="베네치아" kind="교역품" note="동양에서 취급되는 교역품의 기록" id="24762">
+    <point name="굴조개" note="대만 무역" />
+    <point name="대만 미주" note="대만 무역, 홍마오청" />
+    <point name="마직물" note="대만 무역, 홍마오청" />
+    <point name="사다장" note="대만 무역" />
+    <point name="사슴 가죽" note="대만 무역, 홍마오청" />
+    <point name="쇼로우" note="대만 무역, 홍마오청" />
+    <point name="숭어알 젓갈" note="대만 무역" />
+    <point name="애옥" note="대만 무역, 홍마오청" />
+    <point name="진과스 금" note="대만 무역, 홍마오청" />
+    <point name="홍두" note="대만 무역, 홍마오청" />
   </group>
-  <group name="동양에서 거래되는 물건(No.3) → 처용의(메모리얼 앨범) (대상인 비케르 (암스테르담))">
-    <point name="명주" />
-    <point name="산초" />
-    <point name="산초 된장" />
-    <point name="안동소주" />
-    <point name="인삼" />
-    <point name="자근" />
-    <point name="조선 은" />
-    <point name="조선차" />
-    <point name="참다시마" />
-    <point name="호피" />
+  <group name="동양에서 거래되는 물건(No.3)" reward="처용의(메모리얼 앨범)" npc="대상인 비케르" place="암스테르담" kind="교역품" note="동양에서 취급되는 교역품의 기록" id="24760">
+    <point name="명주" note="조선 무역, 송산리 유적군" />
+    <point name="산초" note="조선 무역" />
+    <point name="산초 된장" note="조선 무역" />
+    <point name="안동소주" note="조선 무역, 송산리 유적군" />
+    <point name="인삼" note="조선 무역, 송산리 유적군" />
+    <point name="자근" note="조선 무역, 송산리 유적군" />
+    <point name="조선 은" note="조선 무역, 송산리 유적군" />
+    <point name="조선차" note="조선 무역, 송산리 유적군" />
+    <point name="참다시마" note="조선 무역" />
+    <point name="호피" note="조선 무역, 송산리 유적군" />
   </group>
-  <group name="동양에서 거래되는 물건(No.2) → 시라뵤시 의상(메모리얼 앨범) (대상인 다켓 (런던))">
-    <point name="멧돼지" />
-    <point name="백자광석" />
-    <point name="일본 서적" />
-    <point name="일본도" />
-    <point name="일본화" />
-    <point name="자수정" />
-    <point name="치자나무" />
-    <point name="칠기" />
-    <point name="타네가시마 총" />
-    <point name="화지" />
+  <group name="동양에서 거래되는 물건(No.2)" reward="시라뵤시 의상(메모리얼 앨범)" npc="대상인 다켓" place="런던" kind="교역품" note="동양에서 취급되는 교역품의 기록" id="24759">
+    <point name="멧돼지" note="일본 무역" />
+    <point name="백자광석" note="일본 무역, 아즈치 성" />
+    <point name="일본 서적" note="일본 무역, 아즈치 성" />
+    <point name="일본도" note="일본 무역, 아즈치 성" />
+    <point name="일본화" note="일본 무역, 아즈치 성" />
+    <point name="자수정" note="일본 무역, 아즈치 성" />
+    <point name="치자나무" note="일본 무역" />
+    <point name="칠기" note="일본 무역, 아즈치 성" />
+    <point name="타네가시마 총" note="일본 무역, 아즈치 성" />
+    <point name="화지" note="일본 무역, 아즈치 성" />
   </group>
-  <group name="유적군에 잠든 보물 → 대장궁 (유성룡 (한양))">
-    <point name="고구려 궁술서" />
-    <point name="명심보감" />
-    <point name="백제 단검" />
-    <point name="백제왕의 호부" />
-    <point name="백제의 염주" />
-    <point name="옻칠한 각궁" />
-    <point name="청자 꽃병" />
-    <point name="환목궁" />
+  <group name="유적군에 잠든 보물" reward="대장궁" npc="유성룡" place="한양" kind="유적" note="유적던전 송산리유적군에 잠든 보물을 모은 기록" id="24796">
+    <point name="고구려 궁술서" note="15층 보물상자" />
+    <point name="명심보감" note="15층 클리어 보상" />
+    <point name="백제 단검" note="8층 보물상자,심계층 숨겨진 통로 보물상자3개 작은방" />
+    <point name="백제왕의 호부" note="8층 클리어 보상" />
+    <point name="백제의 염주" note="3층 클리어 보상" />
+    <point name="옻칠한 각궁" note="8층 보물상자, 상계 발견물 숨통방" />
+    <point name="청자 꽃병" note="15층 보물상자" />
+    <point name="환목궁" note="3층 보물상자, 숨통작은방(보물상자4개)" />
   </group>
-  <group name="북미 원주민 상 → 북미 원주민 의상 봉제법 3권 (브래넌 (샌프란시스코))">
-    <point name="가죽 망토" />
-    <point name="가죽 튜닉(탐색)♂" />
-    <point name="모피 튜닉(탐색)" />
-    <point name="새시 튜닉(탐색)" />
-    <point name="아메리칸 비즈(지도)♀" />
-    <point name="아메리칸 비즈(지도)♂" />
-    <point name="워리어 페더(탐색)" />
-    <point name="판초 드레스(탐색)♀" />
-    <point name="헌터 튜닉(구입)" />
+  <group name="북미 원주민 상" reward="북미 원주민 의상 봉제법 3권" npc="브래넌" place="샌프란시스코" kind="장비품" note="북미 원주민들의 의상을 모은 기록." id="241257">
+    <point name="가죽 망토" note="탐색 13, 콜로라도 고원" />
+    <point name="가죽 튜닉(탐색)♂" note="탐색 13, 테라노바 북쪽 연안" />
+    <point name="모피 튜닉(탐색)" note="탐색 14, 빈란드 곶" />
+    <point name="새시 튜닉(탐색)" note="탐색 14, 란세오 메도스 유적 내부" />
+    <point name="아메리칸 비즈(지도)♀" note="원주민의 기록(탐색14, 자따14, 북미대륙 동쪽) *빈란드곶 도적단(Lv.37) 드롭" />
+    <point name="아메리칸 비즈(지도)♂" note="원주민의 기록(탐색14, 자따14, 북미대륙 남동쪽) *빈란드곶 도적패(Lv.38) 드롭" />
+    <point name="워리어 페더(탐색)" note="탐색 13, 북미 대륙 남동쪽 연안" />
+    <point name="판초 드레스(탐색)♀" note="탐색 13, 북미 대륙 남동쪽 연안" />
+    <point name="헌터 튜닉(구입)" note="구매, 그레이트플레인스 도구점" />
   </group>
-  <group name="동물을 본딴 선수상 → 일루얀카스상 (칼라 메흐메드 (이스탄불))">
-    <point name="거북상" />
-    <point name="불사조상" />
-    <point name="사자상" />
-    <point name="천룡상" />
-    <point name="표범상" />
-    <point name="해수상" />
-    <point name="호랑이상" />
+  <group name="동물을 본딴 선수상" reward="일루얀카스상" npc="칼라 메흐메드" place="이스탄불" kind="선박품" note="세계 각지에서 구입할 수 있는 호랑이나 거북 등, 동물을 본딴 선수상을 모은 기록." id="24785">
+    <point name="거북상" note="카보베르데 조각가 구입 / 해양생물상 조각술 (공예 3 - 목재 1, 청동 1)" />
+    <point name="불사조상" note="카보베르데 조각가 구입 / 새의 상 조각술 (공예 10 - 대리석 7, 목재 15, 루비 5)" />
+    <point name="사자상" note="카보베르데 조각가 구입 / 육상 동물상 조각술 (공예 4 - 목재 5, 동 2)" />
+    <point name="천룡상" note="카보베르데 조각가 구입 / 육상 동물상 조각술 (공예 10 - 에메랄드 5, 대리석 7, 목재 15)" />
+    <point name="표범상" note="육상 동물상 조각술 (공예 4 - 목재 7, 철재 5)" />
+    <point name="해수상" note="카보베르데 조각가 구입 / 해양생물상 조각술 (공예 10 - 목재 15, 대리석 7, 사파이어 5)" />
+    <point name="호랑이상" note="마사와, 캘리컷 조각가 구입 /육상 동물상 조각술 (공예 4 - 목재 8, 철재 5)" />
   </group>
-  <group name="인지를 초월한 힘(NO.3) → 지모신의 부적 (노스트라다무스 (마르세이유))">
-    <point name="마조의 날개옷" />
-    <point name="신농의 약초" />
-    <point name="천조의 거울" />
-    <point name="환웅의 쑥" />
+  <group name="인지를 초월한 힘(NO.3)" reward="지모신의 부적" npc="노스트라다무스" place="마르세이유" kind="답례품" id="24832">
+    <point name="마조의 날개옷" note="남만무역 안평 답례품 / 침몰선 7 동아시아 회항선 (동아시아 동부 5949/3314)" />
+    <point name="신농의 약초" note="남만무역 중경 답례품 / 침몰선 7 동아시아 회항선/ 그란데 가나돌 헨리 보상" />
+    <point name="천조의 거울" note="남만무역 에도 답례품 / 침몰선 6 동아시아 회항선 (동아시아 서부 5368/4014, 5603/3603)" />
+    <point name="환웅의 쑥" note="남만무역 부산 답례품 / 침몰선 6 동아시아 회항선" />
   </group>
-  <group name="신비한 말이 적힌 인장 → 군신의 부적 (메흐메드 샤낙 (알렉산드리아))">
-    <point name="단죄의 부적" />
+  <group name="신비한 말이 적힌 인장" reward="군신의 부적" npc="메흐메드 샤낙" place="알렉산드리아" kind="아이템" note="신기한 말이 적힌 각인에" id="31184">
+    <point name="단죄의 부적" note="헨리 에브리(그란데 가나돌)" />
     <point name="땅의 요정의 부적" />
     <point name="마술 부적" />
     <point name="물의 요정의 부적" />
@@ -1190,405 +1192,405 @@
     <point name="불도마뱀의 부적" />
     <point name="소녀전사의 부적" />
   </group>
-  <group name="손쉽게 구할 수 있는 다문 대포 → 포술가의 수기 (발보아 (포르토벨로))">
-    <point name="데미 컬버린포 12문" />
-    <point name="데미 컬버린포 14문" />
-    <point name="데미캐논포 12문" />
-    <point name="드라코니스포 12문" />
-    <point name="카프리스포 12문" />
-    <point name="캐논페드로포 12문" />
-    <point name="컬버린포 12문" />
-    <point name="파일로포 12문" />
-    <point name="파일로포 14문" />
+  <group name="손쉽게 구할 수 있는 다문 대포" reward="포술가의 수기" npc="발보아" place="포르토벨로" kind="선박품" note="세계 각지에서 구입할 수 있는 12문 이상의 대포를 모은 기록. 각지의 무기 장인을 찾아가 보자." id="24780">
+    <point name="데미 컬버린포 12문" note="각국 개척도시에서 구입" />
+    <point name="데미 컬버린포 14문" note="각국 개척도시에서 구입" />
+    <point name="데미캐논포 12문" note="상트페테르부르크/*리마/샌프란시스코 (*무장도4만이상)" />
+    <point name="드라코니스포 12문" note="각국 개척도시에서 구입" />
+    <point name="카프리스포 12문" note="각국 개척도시에서 구입" />
+    <point name="캐논페드로포 12문" note="각국 개척도시에서 구입" />
+    <point name="컬버린포 12문" note="각국 개척도시에서 구입" />
+    <point name="파일로포 12문" note="각국 개척도시에서 구입" />
+    <point name="파일로포 14문" note="각국 개척도시에서 구입" />
   </group>
-  <group name="거상의 잔영 → 태양신 헬리오스의 반지 (알리레이스 (호르무즈))">
-    <point name="거상의 초상화" />
-    <point name="불의 창" />
-    <point name="선원용 대형 횃불" />
-    <point name="스페이드(녹색)" />
-    <point name="카레스의 건축 기술서" />
-    <point name="태양신 헬리오스의 상" />
-    <point name="헬리오스의 귀걸이" />
+  <group name="거상의 잔영" reward="태양신 헬리오스의 반지" npc="알리레이스" place="호르무즈" kind="아이템" note="로도스 섬에 있었다고 전해지는 태양신 헬리오스의 거상에 관한 다양한 물품의 기록." id="2963852">
+    <point name="거상의 초상화" note="과거의 로도스섬의 거상 두부 또는 과거의 로도스섬의 거상 받침대 발견" />
+    <point name="불의 창" note="태양의 부적 소피아 각성" />
+    <point name="선원용 대형 횃불" note="보충용 양초 소피아 각성" />
+    <point name="스페이드(녹색)" note="브로드소드 소피아 각성" />
+    <point name="카레스의 건축 기술서" note="건축가의 헤어밴드 소피아 각성" />
+    <point name="태양신 헬리오스의 상" note="횃불 소피아 각성" />
+    <point name="헬리오스의 귀걸이" note="황금 귀걸이 소피아 각성" />
   </group>
-  <group name="바다의 패자들의 비보(NO.2) → 레전더리 슈즈 (운징가 운벵바 (리스본))">
-    <point name="광복의 격문" />
-    <point name="레케리미엔토" />
-    <point name="목마 설계도" />
-    <point name="연평왕 군략서" />
-    <point name="제피로스의 바람 주머니" />
-    <point name="황금 아크" />
+  <group name="바다의 패자들의 비보(NO.2)" reward="레전더리 슈즈" npc="운징가 운벵바" place="리스본" kind="장비품" note="그란데 가나돌로부터 입수한" id="3090723">
+    <point name="광복의 격문" note="정성공(그란데 가나돌) 클리어시 획득" />
+    <point name="레케리미엔토" note="피사로(그란데 가나돌) 클리어시 생산가능" />
+    <point name="목마 설계도" note="이타콰의 어진 왕(그란데 가나돌) 클리어시 생산가능" />
+    <point name="연평왕 군략서" note="정성공(그란데 가나돌) 클리어시 생산가능" />
+    <point name="제피로스의 바람 주머니" note="이타콰의 어진 왕(그란데 가나돌) 클리어시 획득" />
+    <point name="황금 아크" note="피사로(그란데 가나돌) 클리어시 획득" />
   </group>
-  <group name="바다의 패자들의 비보(NO.1) → 레전더리 코트 (운징가 운벵바 (리스본))">
-    <point name="로열 이스터 에그" />
-    <point name="모노마흐의 모자" />
-    <point name="백만일심의 깃발" />
-    <point name="아우랑제브의 반지" />
-    <point name="투전경" />
-    <point name="해적왕의 코인" />
+  <group name="바다의 패자들의 비보(NO.1)" reward="레전더리 코트" npc="운징가 운벵바" place="리스본" kind="장비품" note="그란데 가나돌로부터 입수한" id="2998009">
+    <point name="로열 이스터 에그" note="표트르 1세(그란데 가나돌) 클리어시 획득" />
+    <point name="모노마흐의 모자" note="표트르 1세(그란데 가나돌) 클리어시 생산가능" />
+    <point name="백만일심의 깃발" note="모리 모토나리(그란데 가나돌) 클리어시 획득" />
+    <point name="아우랑제브의 반지" note="헨리 에브리(그란데 가나돌) 클리어시 획득" />
+    <point name="투전경" note="모리 모토나리(그란데 가나돌) 클리어시 생산가능" />
+    <point name="해적왕의 코인" note="헨리 에브리(그란데 가나돌) 클리어시 생산가능" />
   </group>
-  <group name="바다의 패자들의 비보(NO.3) → 레전더리 글러브 (하이르베이 (베이루트))">
-    <point name="냉혹한 자의 보검" />
-    <point name="술탄 위임장" />
-    <point name="여걸 카트라스" />
-    <point name="정직한 자의 도끼" />
-    <point name="최고의 한 대" />
-    <point name="커먼 센스" />
+  <group name="바다의 패자들의 비보(NO.3)" reward="레전더리 글러브" npc="하이르베이" place="베이루트" kind="장비품" note="그란데 가나돌로부터 입수한" id="3293190">
+    <point name="냉혹한 자의 보검" note="하이레딘(그란데 가나돌) 클리어시 획득" />
+    <point name="술탄 위임장" note="하이레딘(그란데 가나돌) 클리어시 생산가능" />
+    <point name="여걸 카트라스" note="메리 리드(그란데 가나돌) 클리어시 획득" />
+    <point name="정직한 자의 도끼" note="조지 워싱턴(그란데 가나돌) 클리어시 획득" />
+    <point name="최고의 한 대" note="메리 리드(그란데 가나돌) 클리어시 생산가능" />
+    <point name="커먼 센스" note="조지 워싱턴(그란데 가나돌) 클리어시 생산가능" />
   </group>
-  <group name="친구와의 발자국(NO.1) → 일류 모험가의 조련술 (마리아 왕비 (앤트워프))">
-    <point name="고래뼈 나이프" />
-    <point name="곰발톱 목걸이" />
-    <point name="군사의 소라고둥" />
-    <point name="바다거북의 방패" />
-    <point name="백조의 깃펜" />
-    <point name="뱀술" />
-    <point name="전술사의 뿔피리" />
-    <point name="하마야" />
+  <group name="친구와의 발자국(NO.1)" reward="일류 모험가의 조련술" npc="마리아 왕비" place="앤트워프" kind="아이템" note="애완동물과 함께 다니며 수집한 다양한 물건에 대한 기록." id="1520164">
+    <point name="고래뼈 나이프" note="펫 탐색/수탈로 획득 - 육지: 오스트레일리아 북서해안 / 해상: 오스트레일리아 남부 해저분지" />
+    <point name="곰발톱 목걸이" note="펫 탐색/수탈로 획득 - 육지: 북미 대륙 동쪽 연안,흑해 북동쪽 해안 / 해상: 테라 노바 앞바다,허드슨 해협" />
+    <point name="군사의 소라고둥" note="펫 탐색/수탈로 획득 - 육지: 홍해 서쪽 해안,베라크루스 남동쪽 / 해상: 사모아 해저분지" />
+    <point name="바다거북의 방패" note="펫 탐색/수탈로 획득 - 육지: 마다가스카르 서쪽 해안,바이칼 호 주변 / 해상: 마다가스카르 앞바다" />
+    <point name="백조의 깃펜" note="펫 탐색/수탈로 획득 - 육지: 아라비아 해 북동쪽 해안,간디아 서쪽,크레타섬 내륙 / 해상: 홍해,카나리아 앞바다" />
+    <point name="뱀술" note="펫 탐색/수탈로 획득 - 육지: 이집트 북쪽 해안,자바섬 북해안 / 해상: 산호해" />
+    <point name="전술사의 뿔피리" note="펫 탐색/수탈로 획득 - 육지: 베이루트 북쪽,남미 남동쪽 해안 / 해상: 안틸 제도 앞바다" />
+    <point name="하마야" note="펫 탐색/수탈로 획득 - 육지: 말라카 북서쪽,하바나 동쪽 / 해상: 하와이 앞바다,동아시아 동부" />
   </group>
-  <group name="동양에서 거래되는 물건(No.1) → 일본 겉옷(메모리얼 앨범) (대상인 다켓 (런던))">
-    <point name="가지" />
-    <point name="간장" />
-    <point name="모시" />
-    <point name="붓꽃" />
-    <point name="사마 은" />
-    <point name="서진 직물" />
-    <point name="소바" />
-    <point name="오배자" />
-    <point name="유자" />
-    <point name="청주" />
+  <group name="동양에서 거래되는 물건(No.1)" reward="일본 겉옷(메모리얼 앨범)" npc="대상인 다켓" place="런던" kind="교역품" note="동양에서 취급되는 교역품의 기록" id="24758">
+    <point name="가지" note="일본 무역" />
+    <point name="간장" note="일본 무역" />
+    <point name="모시" note="일본 무역. 아즈치 성" />
+    <point name="붓꽃" note="일본 무역, 아즈치 성" />
+    <point name="사마 은" note="일본 무역, 아즈치 성, 침몰선" />
+    <point name="서진 직물" note="일본 무역, 아즈치 성, 침몰선" />
+    <point name="소바" note="일본 무역, 아즈치 성" />
+    <point name="오배자" note="일본 무역, 아즈치 성" />
+    <point name="유자" note="일본 무역" />
+    <point name="청주" note="일본 무역, 아즈치 성, 침몰선" />
   </group>
-  <group name="바다의 패자들의 비보(NO.4) → 레전더리 해트 (하이르베이 (베이루트))">
-    <point name="나당 양국의 관인" />
-    <point name="대해적의 권총" />
-    <point name="블랙 바트의 규칙" />
-    <point name="천축여래 보검" />
-    <point name="행엽 문양의 로사리오" />
-    <point name="호네바미 토시로" />
+  <group name="바다의 패자들의 비보(NO.4)" reward="레전더리 해트" npc="하이르베이" place="베이루트" kind="장비품" note="그란데 가나돌로부터 입수한" id="3376469">
+    <point name="나당 양국의 관인" note="장보고(그란데 가나돌) 클리어시 제작 가능!" />
+    <point name="대해적의 권총" note="B 로버트(그란데 가나돌) 클리어시 획득 가능!" />
+    <point name="블랙 바트의 규칙" note="B 로버트(그란데 가나돌) 클리어시 제작 가능!" />
+    <point name="천축여래 보검" note="장보고(그란데 가나돌) 클리어시 획득 가능!" />
+    <point name="행엽 문양의 로사리오" note="오오토모 소린(그란데 가나돌) 클리어시 제작 가능!" />
+    <point name="호네바미 토시로" note="오오토모 소린(그란데 가나돌) 클리어시 획득 가능!" />
   </group>
-  <group name="패자의 증거 → 영웅의 목걸이 (히살 레이스 (튀니스))">
-    <point name="둘 까르나인" />
-    <point name="딕타토르" />
-    <point name="바실리우스 스파다" />
-    <point name="시저스 그라디우스" />
-    <point name="알키아 솔라카스" />
-    <point name="알키아 크라노스" />
-    <point name="풍화된 대포" />
-    <point name="풍화된 돛" />
-    <point name="풍화된 장갑" />
+  <group name="패자의 증거" reward="영웅의 목걸이" npc="히살 레이스" place="튀니스" kind="장비품" note="고대의 강자들을 물리치고 모은 전리품의 기록." id="705648">
+    <point name="둘 까르나인" note="두 뿔의 대왕(흰색, 빨간색)" />
+    <point name="딕타토르" note="종신 독재관(흰색, 빨간색)" />
+    <point name="바실리우스 스파다" note="두 뿔의 대왕(빨간색)" />
+    <point name="시저스 그라디우스" note="종신 독재관(빨간색)" />
+    <point name="알키아 솔라카스" note="두 뿔의 대왕(빨간색)" />
+    <point name="알키아 크라노스" note="종신 독재관(빨간색)" />
+    <point name="풍화된 대포" note="고대 가나돌에서 공통 입수" />
+    <point name="풍화된 돛" note="고대 가나돌에서 공통 입수" />
+    <point name="풍화된 장갑" note="고대 가나돌에서 공통 입수" />
   </group>
-  <group name="지혜가 담긴 서적(NO.1) → 언어 해설서 (존 디 (런던))">
-    <point name="게르만어 사전" />
-    <point name="남방어 사전" />
-    <point name="동유럽어 사전" />
-    <point name="로망어 사전" />
-    <point name="아메리카어 사전" />
-    <point name="아프로아시아어 사전" />
-    <point name="아프리카어 사전" />
-    <point name="알타이어 사전" />
-    <point name="인도양어 사전" />
-    <point name="켈트어 사전" />
+  <group name="지혜가 담긴 서적(NO.1)" reward="언어 해설서" npc="존 디" place="런던" kind="장비품" note="사람이 만들어낸 언어에 대해 기술한 서적을 모은 기록 사전 대상." id="24791">
+    <point name="게르만어 사전" note="언어학1 - 유럽사전 제조법(종이 4, 서양 서적 2), 게르만어 사전 만드는 법(종이 3, 서양 서적 1)" />
+    <point name="남방어 사전" note="언어학10 - 남방어 사전 만드는 법(종이 15, 망고스틴 5)" />
+    <point name="동유럽어 사전" note="언어학3 - 유럽사전 제조법(종이 10, 워드 3), 동유럽어 사전 만드는 법(워드 2, 종이 8)" />
+    <point name="로망어 사전" note="언어학2 - 유럽사전 제조법(종이 6, 서양 서적 2), 동유럽어 사전 만드는 법(종이 5, 서양 서적 1)" />
+    <point name="아메리카어 사전" note="언어학9 - 아메리카어 사전 만드는 법(마야블루 5, 종이 15)" />
+    <point name="아프로아시아어 사전" note="언어학6 - 아프로아시아어 사전 만드는 법(강달소라 1, 종이 10)" />
+    <point name="아프리카어 사전" note="언어학5 - 아프리카·인도사전 제조법(종이 12, 진사 3), 아프리카어 사전 만드는 법(진사 2, 종이 10)" />
+    <point name="알타이어 사전" note="언어학7 - 아프리카·인도사전 제조법(종이 15, 석류 6), 알타이어 사전 만드는 법(석류 4, 종이 12)" />
+    <point name="인도양어 사전" note="언어학8 - 아프리카·인도사전 제조법(종이 15, 인도 쪽 6), 인도양어 사전 만드는 법(인도 쪽 4, 종이 12)" />
+    <point name="켈트어 사전" note="언어학4 - 유럽사전 제조법(종이 10, 흑연 3), 켈트어 사전 만드는 법(흑연 2, 종이 8)" />
   </group>
-  <group name="북유럽의 명산품 → 자수정 브로치 (대상인 비케르 (암스테르담))">
-    <point name="깃털" />
-    <point name="네덜란드 편사" />
-    <point name="아마" />
-    <point name="아콰비트" />
-    <point name="위스키" />
-    <point name="은방울꽃" />
-    <point name="진" />
-    <point name="프란넬" />
-    <point name="호박(보석)" />
-    <point name="히스" />
+  <group name="북유럽의 명산품" reward="자수정 브로치" npc="대상인 비케르" place="암스테르담" kind="교역품" note="북유럽에서 거래되는 명산 교역품을 모은 기록" id="24756">
+    <point name="깃털" note="뤼베크, 리가 구입 또는 헤르데르 닭으로 생산" />
+    <point name="네덜란드 편사" note="암스테르담 구입" />
+    <point name="아마" note="비스뷔, 스톡홀름, 오슬로 구입" />
+    <point name="아콰비트" note="베르겐, 비스뷔 구입" />
+    <point name="위스키" note="더블린, 런던, 에딘버러 구입" />
+    <point name="은방울꽃" note="함부르크 구입" />
+    <point name="진" note="그로닝겐, 암스테르담 구입" />
+    <point name="프란넬" note="에딘버러(영지) 투자 후 구입, 또는 16-4,5 세기 도버 구입" />
+    <point name="호박(보석)" note="코펜하겐(구입), 단치히(투자), 리가(투자), 브레멘(15세기123)" />
+    <point name="히스" note="리가, 스톡홀름" />
   </group>
-  <group name="고양이 사랑 → 고양이 머리 장식 (베로니카 프랑코 (라구사))">
-    <point name="고양이(연보라색)" />
-    <point name="고양이(진보라색)" />
-    <point name="고양이(회색)" />
-    <point name="고양이(흰색)" />
-    <point name="삼색고양이(삼색 털)" />
-    <point name="샴 고양이(흰색)" />
-    <point name="오셀롯(갈색)" />
-    <point name="페르시아 고양이(흰색)" />
+  <group name="고양이 사랑" reward="고양이 머리 장식" npc="베로니카 프랑코" place="라구사" kind="아이템" note="다양한 고양이과 동물의" id="505080">
+    <point name="고양이(연보라색)" note="베네치아 모험퀘-물의 도시의 고양이 이야기-랜덤습득" />
+    <point name="고양이(진보라색)" note="베네치아 모험퀘-물의 도시의 고양이 이야기-랜덤습득" />
+    <point name="고양이(회색)" note="베네치아 모험퀘-물의 도시의 고양이 이야기-랜덤습득" />
+    <point name="고양이(흰색)" note="베네치아 모험퀘-물의 도시의 고양이 이야기-랜덤습득" />
+    <point name="삼색고양이(삼색 털)" note="자카르타 모험퀘-삼색고양이" />
+    <point name="샴 고양이(흰색)" note="자카르타 모험퀘-친애의 표시" />
+    <point name="오셀롯(갈색)" note="베네치아 모험퀘-말을 듣지 않는 오셀롯" />
+    <point name="페르시아 고양이(흰색)" note="아덴 모험퀘-사랑하는 고양이를 위하여" />
   </group>
-  <group name="어떤 사랑의 형태 → 북극여우(흰색) (칼라 메흐메드 (이스탄불))">
-    <point name="고기 경단" />
-    <point name="먹이용 잎" />
-    <point name="선인장 스테이크" />
-    <point name="유칼리 잎" />
-    <point name="죽엽" />
-    <point name="혼합 먹이(고기)" />
-    <point name="혼합 먹이(곤충)" />
-    <point name="혼합 먹이(야채)" />
-    <point name="활어" />
+  <group name="어떤 사랑의 형태" reward="북극여우(흰색)" npc="칼라 메흐메드" place="이스탄불" kind="음식" note="애완동물과의 유대를 높이고자 다양한 먹이를 만든 기록." id="946185">
+    <point name="고기 경단" note="조련사 생산 (암스테르담 / 조리 13 / 고기 먹이 5), 대서양중앙 서쪽 해안" />
+    <point name="먹이용 잎" note="조련사 생산 (리스본 / 보관 8 / 건초 1, 당근 2, 메귀리 5), 대서양중앙 서쪽 해안" />
+    <point name="선인장 스테이크" note="조련사 생산 (암스테르담 / 조리 14 / 선인장 2 ), 베라크루스 남동쪽" />
+    <point name="유칼리 잎" note="조련사 생산 (리스본 / 보관 9 / 유칼리 3), 오스트레일리아 북서해안, 갈라파고스 섬 남쪽 해안" />
+    <point name="죽엽" note="조련사 생산 (리스본 / 보관 14 / 대나무 1)" />
+    <point name="혼합 먹이(고기)" note="조련사 생산 (암스테르담 / 조리 12 / 신선한 생선 4, 고기 먹이 2), 아마존강 상류" />
+    <point name="혼합 먹이(곤충)" note="조련사 생산 (리스본 / 보관 10 / 먹이(지렁이) 1, 먹이(개미) 1, 먹이(귀뚜라미) 1), 터키 북쪽 해안" />
+    <point name="혼합 먹이(야채)" note="조련사 생산 (암스테르담 / 조리 12 / 과일 조각 2, 야채 조각 5), 간디아 서쪽" />
+    <point name="활어" note="조련사 생산 (리스본 / 보관 10 / 새우 1, 문어 2, 정어리 3), 말라카 북서쪽" />
   </group>
-  <group name="바다에 사는, 물고기가 아닌 생물 → 숙련된 어부의 채집술 (루이스 데 레옹 (바르셀로나))">
+  <group name="바다에 사는, 물고기가 아닌 생물" reward="숙련된 어부의 채집술" npc="루이스 데 레옹" place="바르셀로나" kind="낚시" note="바다에 사는 생물이지만 물고기와는 뭔가 색다른 생물의 기록" id="24773">
     <point name="갑오징어" />
-    <point name="게" />
-    <point name="굴" />
+    <point name="게" note="리스본 앞바다(리스본 출항 후)" />
+    <point name="굴" note="브리튼 섬 남부(르아브르 근처 해상)" />
     <point name="문어" />
-    <point name="새우" />
-    <point name="오징어" />
-    <point name="진주조개" />
-    <point name="해초" />
-    <point name="홍합" />
-    <point name="흰 꼴뚜기" />
+    <point name="새우" note="리스본 앞바다(리스본 출항 후)" />
+    <point name="오징어" note="리스본 앞바다(리스본 출항 후)" />
+    <point name="진주조개" note="카나리아 해(라스팔마스 근처)" />
+    <point name="해초" note="리스본 앞바다(리스본 출항 후)" />
+    <point name="홍합" note="지브롤터 해협(폭이 가장 좁은 곳)" />
+    <point name="흰 꼴뚜기" note="동아시아 서부 / 마카오,포항 내부 낚시" />
   </group>
-  <group name="모험가 입문서 → 모험 기능 상급교도서(1시간) (파르네제 공작 (세비야))">
+  <group name="모험가 입문서" reward="모험 기능 상급교도서(1시간)" npc="파르네제 공작" place="세비야" kind="장비품" note="모험가에게 유용한" id="31199">
     <point name="그림감정술" />
     <point name="동식물도감" />
     <point name="유채기술의 역사" />
     <point name="조범술 입문서" />
-    <point name="조범술 지침서" />
+    <point name="조범술 지침서" note="마사와,소코트라,수에즈,아덴 대장장이 구입" />
     <point name="지리학입문" />
     <point name="항해기술입문" />
     <point name="해양생물도감" />
     <point name="해양측량기술교본" />
-    <point name="화석도감" />
+    <point name="화석도감" note="리스본 모험퀘스트, 인간처럼 걷는 드래곤" />
   </group>
-  <group name="초보 보물탐험(NO.3) → 동식물도감 (루이스 데 레옹 (바르셀로나))">
-    <point name="동물 서식지도" />
-    <point name="식물 서식지도 (3개)" />
+  <group name="초보 보물탐험(NO.3)" reward="동식물도감" npc="루이스 데 레옹" place="바르셀로나" kind="지도" note="대모험자를 지망하는 수습 모험가가 서고에서 또는 해적들로부터 모은 보물 지도에 관한 기록. 생물학 대상." id="24825">
+    <point name="동물 서식지도" note="세비야 서고의 생물학 장서 (목적지: 아테네 서쪽)" />
+    <point name="식물 서식지도 (3개)" note="런던 서고의 생물학 장서 (목적지: 살로니카 남서쪽)" />
   </group>
-  <group name="평화의 음색 → 시작의 나팔 (트라젯 후작 부인 (제노바))">
-    <point name="6줄 기타" />
-    <point name="백 파이프" />
-    <point name="상아제 리코더" />
-    <point name="테오르보" />
-    <point name="허디거디" />
-    <point name="헌팅 호른" />
-    <point name="흑단제 바이올린" />
-    <point name="흑단제 탬버린" />
+  <group name="평화의 음색" reward="시작의 나팔" npc="트라젯 후작 부인" place="제노바" kind="장비품" note="귀중한 악기를 손에 넣은 자만 아는 마음이 편안해지는 음색의 기록." id="946814">
+    <point name="6줄 기타" note="가공한 목재를 사용한 실험:목재가공 1, 실험용줄 1, 테라의추출액 1 (연금술 11R, 공예 11R), 수탈:발레아레스 여단" />
+    <point name="백 파이프" note="악기 제작의 서:버핑가죽 10, 목재 6, 상아 5 (공예 10R)" />
+    <point name="상아제 리코더" note="탐색:코나라크 지방,벵갈만 북동쪽 해안, 수탈:오스만 투르크 함대,크리미아 해적, 보물지도, 아카데미 박스" />
+    <point name="테오르보" note="악기 제작의 서:수지 30, 통나무 50, 양 1 (공예 10R)" />
+    <point name="허디거디" note="악기 제작의 서:수지 30, 흑단 40, 양 1 (공예 10R)" />
+    <point name="헌팅 호른" note="악기 제작의 서:놋쇠 35, 납 40, 버핑가죽 10 (공예 10R)" />
+    <point name="흑단제 바이올린" note="탐색:파마구스타 교회, 메모리얼 앨범 보상:모두가 연주하는 멜로디, 아카데미 포상:예술가의 보물상자" />
+    <point name="흑단제 탬버린" note="탐색:소팔라 모스크, 수탈:발바리아 해적(대갤4)" />
   </group>
-  <group name="별하늘을 따라가는 여행길의 회상 → 천체 관측의 아스트롤라베 (시난 파샤 (트리폴리))">
-    <point name="고대의 별자리 지도" />
-    <point name="더블 스타(흰색/노랑)" />
-    <point name="선원용 별의 부적" />
-    <point name="유성의 목걸이" />
-    <point name="천문학자의 로브" />
-    <point name="특수 도장 금속 재료(황금)" />
-    <point name="특수 도장 목재 재료(황금)" />
+  <group name="별하늘을 따라가는 여행길의 회상" reward="천체 관측의 아스트롤라베" npc="시난 파샤" place="트리폴리" kind="아이템" note="천문학과 천체에 관한" id="3091344">
+    <point name="고대의 별자리 지도" note="소피아 1000 고대의 서사시 연금술 11, 공예 11 예지의 근원 2, 귀중서 10, 이그니스의 원액 10" />
+    <point name="더블 스타(흰색/노랑)" note="소피아 600 더블 스타(흰색/연보라) 연금술 11,주조 11 예지의 근원 1, 은세공 10, 테라의 추출액 10" />
+    <point name="선원용 별의 부적" note="소피아 1400 황금 목걸이, 연금술 11, 공예 11 예지의 근원 3, 청금석 20, 아쿠아의 농축액 10" />
+    <point name="유성의 목걸이" note="소피아 1000 보석 펜던트 연금술 11, 공예 11 예지의 근원 2, 백금 10, 테라의 추출액 10" />
+    <point name="천문학자의 로브" note="소피아 2000 망원경 연금술 11, 봉제 11 예지의 근원 3, 최고급벨벳 10, 아쿠아의 농축액 10" />
+    <point name="특수 도장 금속 재료(황금)" note="소피아 1900 철판 선박재료 연금술 11, 주조 11 특수 선박용 도료 1, 예지의 근원 3, 테라의 추출액 10" />
+    <point name="특수 도장 목재 재료(황금)" note="소피아 1700 티크 선박재료 연금술 11, 주조 11 예지의 근원 3, 특수 선박용 도료 1, 웬투스의 환원액 10" />
   </group>
-  <group name="음악에 관한 예술 기록 → 음악 대전 (트라젯 후작 부인 (제노바))">
-    <point name="고대 인도의 악보" />
-    <point name="돌핀 앵커 (은색)" />
-    <point name="뷰글" />
-    <point name="성왕의 하프" />
-    <point name="악사의 장갑" />
-    <point name="용사의 뿔피리" />
-    <point name="저주받은 마법의 피리" />
+  <group name="음악에 관한 예술 기록" reward="음악 대전" npc="트라젯 후작 부인" place="제노바" kind="아이템" note="음악과 악기에 관한" id="3591261">
+    <point name="고대 인도의 악보" note="소피아 1300, 시집, 시집 소피아 각성" />
+    <point name="돌핀 앵커 (은색)" note="소피아 1600, 쥐돌고래상, 쥐돌고래상 소피아 각성" />
+    <point name="뷰글" note="소피아 1600, 헌팅 호른, 헌팅 호른 소피아 각성" />
+    <point name="성왕의 하프" note="소피아 1500, 구약성서, 구약성서 소피아 각성" />
+    <point name="악사의 장갑" note="소피아 1500, 글러브, 글러브 소피아 각성" />
+    <point name="용사의 뿔피리" note="소피아 1300, 전술사의 뿔피리, 전술사의 뿔피리 소피아 각성" />
+    <point name="저주받은 마법의 피리" note="소피아 1600, 유니콘의 뿔, 유니콘의 뿔 소피아 각성" />
   </group>
-  <group name="고대 교역로의 증명 → 은 포크 (베사리우스 (발렌시아))">
-    <point name="매다는 랜턴(파랑)" />
-    <point name="선원용 청동제 여신상" />
-    <point name="선원의 포상금" />
-    <point name="신비한 향목" />
-    <point name="운반업자의 지혜 주머니" />
-    <point name="특별 주문 호박 링" />
-    <point name="향신료 도감" />
+  <group name="고대 교역로의 증명" reward="은 포크" npc="베사리우스" place="발렌시아" kind="아이템" note="고대 교역로와 명산품 조사에 관한" id="3520434">
+    <point name="매다는 랜턴(파랑)" note="소피아 1200, 아구니의 횃불, 아구니의 횃불 소피아 각성" />
+    <point name="선원용 청동제 여신상" note="소피아 1500, 힌두신의 부적, 힌두신의 부적 소피아 각성" />
+    <point name="선원의 포상금" note="소피아 1600, 황금 귀걸이, 황금 귀걸이 소피아 각성" />
+    <point name="신비한 향목" note="소피아 1200, 향수, 향수 소피아 각성" />
+    <point name="운반업자의 지혜 주머니" note="소피아 2000, 금괴 관리인의 장부, 금괴 관리인의 장부 소피아 각성" />
+    <point name="특별 주문 호박 링" note="소피아 1500, 호박 목걸이, 호박 목걸이 소피아 각성" />
+    <point name="향신료 도감" note="소피아 1300, 동식물도감, 동식물도감 소피아 각성" />
   </group>
-  <group name="왕권의 상징 → 칠지도 (운징가 운벵바 (리스본))">
-    <point name="댐피어의 일지" />
-    <point name="보석 장식 곡도" />
-    <point name="선원용 예복용 장갑" />
-    <point name="신의 은총의 파마의 화살" />
-    <point name="왕족의 반지" />
-    <point name="제왕의 상" />
-    <point name="횃불(파랑)" />
+  <group name="왕권의 상징" reward="칠지도" npc="운징가 운벵바" place="리스본" kind="아이템" note="리게일리어의 조사에 관한" id="3481058">
+    <point name="댐피어의 일지" note="소피아 2000, 모험가의 수기, 모험가의 수기 소피아 각성" />
+    <point name="보석 장식 곡도" note="소피아 1200, 삼시르, 삼시르 소피아 각성" />
+    <point name="선원용 예복용 장갑" note="소피아 1000, 안내의 장갑, 안내의 장갑 소피아 각성" />
+    <point name="신의 은총의 파마의 화살" note="소피아 1800, 백목궁, 백목궁 소피아 각성" />
+    <point name="왕족의 반지" note="소피아 1400, 황금 반지, 황금 반지 소피아 각성" />
+    <point name="제왕의 상" note="소피아 1500, 왕자상, 왕자상 소피아 각성" />
+    <point name="횃불(파랑)" note="소피아 1500, 투척용 횃불, 투척용 횃불 소피아 각성" />
   </group>
-  <group name="전설의 왕도에 관한 기록 → 별하늘 머리 장식 (레오 아프리카누스 (튀니스))">
-    <point name="수호수의 선수상" />
-    <point name="엔키두의 옷(소피아 각성)" />
-    <point name="엔키두의 탈(소피아 각성)" />
-    <point name="이슈타르 문 장식" />
-    <point name="태고의 돌검" />
-    <point name="특수 도장 금속 재료(진주홍색)" />
-    <point name="특수 도장 목재 재료(진주홍색)" />
+  <group name="전설의 왕도에 관한 기록" reward="별하늘 머리 장식" npc="레오 아프리카누스" place="튀니스" kind="아이템" note="전설의 왕도 바빌론에 모인" id="3433387">
+    <point name="수호수의 선수상" note="소피아 1500, 사자 머리, 사자 머리 소피아 각성" />
+    <point name="엔키두의 옷(소피아 각성)" note="소피아 2000, 엔키두의 옷(탐색), 엔키두의 옷 (탐색) 소피아 각성" />
+    <point name="엔키두의 탈(소피아 각성)" note="소피아 2000, 엔키두의 탈(탐색), 엔키두의 탈 (탐색) 소피아 각성" />
+    <point name="이슈타르 문 장식" note="소피아 1500, 고대 문명의 장식 1, 고대 문명의 장식 1 소피아 각성" />
+    <point name="태고의 돌검" note="소피아 2000, 바빌로니아 보병의 창(생산), 바빌로니아 보병의 창 (생산) 소피아 각성" />
+    <point name="특수 도장 금속 재료(진주홍색)" note="소피아 1900, 귀빈용 금속제 선박재료, 귀빈용 금속제 선박재료 소피아 각성" />
+    <point name="특수 도장 목재 재료(진주홍색)" note="소피아 1700, 귀빈용 목제 선박재료, 귀빈용 목제 선박재료 소피아 각성" />
   </group>
-  <group name="고대 그리스의 경기 대제 → 올림피아의 올리브관 (미켈란젤로 (베네치아))">
-    <point name="번개의 창" />
-    <point name="선원용 승리의 리본" />
-    <point name="올림피아의 제우스상" />
-    <point name="장식용 천구의 닻 설계도" />
-    <point name="천공의 관(소피아 각성)" />
-    <point name="천공의 옷(소피아 각성)" />
-    <point name="클로버(노랑/초록)" />
+  <group name="고대 그리스의 경기 대제" reward="올림피아의 올리브관" npc="미켈란젤로" place="베네치아" kind="아이템" note="올림피아의 거대한 제우스 신상과" id="2997901">
+    <point name="번개의 창" note="소피아 2000, 그리스신의 부적, 그리스신의 부적 소피아 각성" />
+    <point name="선원용 승리의 리본" note="소피아 1400, 벨벳리본, 벨벳리본 소피아 각성" />
+    <point name="올림피아의 제우스상" note="소피아 700, 제우스상, 제우스상 소피아 각성" />
+    <point name="장식용 천구의 닻 설계도" note="지난 날의 올림피아의 제우스상 발견" />
+    <point name="천공의 관(소피아 각성)" note="소피아 2000, 천공의 관(탐색), 천공의 관 소피아 각성" />
+    <point name="천공의 옷(소피아 각성)" note="소피아 2000, 천공의 옷(탐색), 천공의 옷 소피아 각성" />
+    <point name="클로버(노랑/초록)" note="소피아 600, 로그 클럽, 로그 클럽 소피아 각성" />
   </group>
-  <group name="예지의 등불 기록 → 포도 왕관 (히살 레이스 (튀니스))">
-    <point name="바스테트상 장식" />
-    <point name="특수 도장 금속 재료(진보라색)" />
-    <point name="특수 도장 목재 재료(진보라색)" />
-    <point name="파라오의 두건(소피아 각성)" />
-    <point name="파라오의 옷(소피아 각성)" />
-    <point name="파라오의 지팡이" />
-    <point name="항해의 여신 선수상" />
+  <group name="예지의 등불 기록" reward="포도 왕관" npc="히살 레이스" place="튀니스" kind="아이템" note="고대 알렉산드리아에 모인" id="3230284">
+    <point name="바스테트상 장식" note="소피아 1200, 바스테트상, 바스테트상 소피아 각성" />
+    <point name="특수 도장 금속 재료(진보라색)" note="소피아 1900, 축전용 금속제 선박재료, 축전용 금속제 선박재료 소피아 각성" />
+    <point name="특수 도장 목재 재료(진보라색)" note="소피아 1700, 축전용 목제 선박재료, 축전용 목제 선박재료 소피아 각성" />
+    <point name="파라오의 두건(소피아 각성)" note="소피아 2000, 파라오의 두건(탐색), 파라오의 두건 소피아 각성" />
+    <point name="파라오의 옷(소피아 각성)" note="소피아 2000, 파라오의 옷(탐색), 파라오의 옷 소피아 각성" />
+    <point name="파라오의 지팡이" note="소피아 2000, 호루스의 지팡이, 호루스의 지팡이 소피아 각성" />
+    <point name="항해의 여신 선수상" note="소피아 1700, 이시스상, 이시스상 소피아 각성" />
   </group>
-  <group name="꽃 피는 가구 → 스킬북 5단 책장 (베리 여공 잔 (칼레))">
-    <point name="튤립 도구함(브라운)" />
+  <group name="꽃 피는 가구" reward="스킬북 5단 책장" npc="베리 여공 잔" place="칼레" kind="장식물" note="꽃의 조각으로 장식된 가구를 모은 기록." id="3835297">
+    <point name="튤립 도구함(브라운)" note="투자 답례품(No.2) 에서 랜덤 습득" />
     <point name="튤립 도구함(아이보리)" />
-    <point name="튤립 선반(브라운)" />
+    <point name="튤립 선반(브라운)" note="투자 답례품(No.2) 에서 랜덤 습득" />
     <point name="튤립 선반(아이보리)" />
-    <point name="튤립 수납장(브라운)" />
+    <point name="튤립 수납장(브라운)" note="투자 답례품(No.2) 에서 랜덤 습득" />
     <point name="튤립 수납장(아이보리)" />
-    <point name="튤립 책장(브라운)" />
+    <point name="튤립 책장(브라운)" note="투자 답례품(No.2) 에서 랜덤 습득" />
     <point name="튤립 책장(아이보리)" />
-    <point name="튤립 체스트(브라운)" />
+    <point name="튤립 체스트(브라운)" note="투자 답례품(No.2) 에서 랜덤 습득" />
     <point name="튤립 체스트(아이보리)" />
   </group>
-  <group name="향을 두른 매혹의 물품 → 왕비의 향수병 (마르그리트 공주 (낭트))">
-    <point name="고대 유리의 향유병" />
-    <point name="방향의 포맨더" />
-    <point name="선원용 화려한 향수" />
-    <point name="특수 도장 금속 재료(검녹색)" />
-    <point name="특수 도장 목재 재료(검녹색)" />
-    <point name="프레이그런스 글로브" />
-    <point name="하트" />
+  <group name="향을 두른 매혹의 물품" reward="왕비의 향수병" npc="마르그리트 공주" place="낭트" kind="아이템" note='"향료와 향유, 향수 등 향에 관한 다양한 물품의 기록."' id="2857376">
+    <point name="고대 유리의 향유병" note="소피아 1200, 향유, 향유 소피아 각성" />
+    <point name="방향의 포맨더" note="소피아 1000, 은 목걸이, 은 목걸이 소피아 각성" />
+    <point name="선원용 화려한 향수" note="소피아 1400, 향수, 향수 소피아 각성" />
+    <point name="특수 도장 금속 재료(검녹색)" note="소피아 1700, 의전용 금속제 선박재료, 의전용 금속제 선박재료 소피아 각성" />
+    <point name="특수 도장 목재 재료(검녹색)" note="소피아 1500, 의전용 목제 선박재료, 의전용 목제 선박재료 소피아 각성" />
+    <point name="프레이그런스 글로브" note="소피아 1000, 벨기에레이스, 벨기에레이스 소피아 각성" />
+    <point name="하트" note="소피아 600, 연금술사의 타롯. 연금술사의 타롯 소피아 각성" />
   </group>
-  <group name="대지의 신의 추억 → 고대 귀인의 옷 (롯사나 (이스탄불))">
-    <point name="고대 신관의 모자(소피아 각성)" />
-    <point name="고대 신관의 신발(소피아 각성)" />
-    <point name="고대 신관의 옷(소피아 각성)" />
-    <point name="다이아몬드" />
-    <point name="선원용 목조 여신상" />
-    <point name="에페수스의 아르테미스 상" />
-    <point name="장식용 소형 선박 설계도" />
+  <group name="대지의 신의 추억" reward="고대 귀인의 옷" npc="롯사나" place="이스탄불" kind="아이템" note="에페수스의 아르테미스 신전과" id="2963871">
+    <point name="고대 신관의 모자(소피아 각성)" note="고대 신관의 모자 소피아 각성" />
+    <point name="고대 신관의 신발(소피아 각성)" note="고대 신관의 신발 소피아 각성" />
+    <point name="고대 신관의 옷(소피아 각성)" note="고대 신관의 옷 소피아 각성" />
+    <point name="다이아몬드" note="연금술사의 타롯 소피아 각성" />
+    <point name="선원용 목조 여신상" note="디아나상 소피아 각성" />
+    <point name="에페수스의 아르테미스 상" note="아르테미스상 소피아 각성" />
+    <point name="장식용 소형 선박 설계도" note="과거의 아르테미스 신전 발견" />
   </group>
-  <group name="고대 도시의 기억 → 고대 여왕의 조타술 (칼라 메흐메드 (이스탄불))">
-    <point name="고대 페르시아 깃발" />
-    <point name="고대 페르시아 장식" />
-    <point name="과부의 잔" />
-    <point name="선원 용 여신의 부적" />
-    <point name="선원 용 화폐의 부적" />
-    <point name="옛 희곡의 수기" />
-    <point name="특수 도장 금속 재료(회청색)" />
+  <group name="고대 도시의 기억" reward="고대 여왕의 조타술" npc="칼라 메흐메드" place="이스탄불" kind="아이템" note="고대 도시 할리카르나소스에" id="2658874">
+    <point name="고대 페르시아 깃발" note="무지의 깃발 소피아 각성" />
+    <point name="고대 페르시아 장식" note="아칸서스 소피아 각성" />
+    <point name="과부의 잔" note="과거의 마우솔로스 영묘 발견" />
+    <point name="선원 용 여신의 부적" note="그리스여신의 부적 소피아 각성" />
+    <point name="선원 용 화폐의 부적" note="은 편자 소피아 각성" />
+    <point name="옛 희곡의 수기" note="시집 소피아 각성" />
+    <point name="특수 도장 금속 재료(회청색)" note="철판 선박재료 소피아 각성" />
   </group>
-  <group name="고대 이집트의 영화 → 왕가의 목걸이 (히살 레이스 (튀니스))">
-    <point name="고대 신관의 지식 서적" />
-    <point name="관석의 펜던트" />
-    <point name="로제타스톤" />
-    <point name="선원 용 고대의 측량 기술서" />
-    <point name="앙크 앵커" />
-    <point name="창고 직원의 적재 기술서" />
-    <point name="특수 도장 목재 재료(회청색)" />
+  <group name="고대 이집트의 영화" reward="왕가의 목걸이" npc="히살 레이스" place="튀니스" kind="아이템" note="고대 이집트의 영화에 관한" id="2656362">
+    <point name="고대 신관의 지식 서적" note="아홉 신의 서장 소피아 각성" />
+    <point name="관석의 펜던트" note="과거의 기자 피라미드 발견" />
+    <point name="로제타스톤" note="로제타스톤 소피아 각성" />
+    <point name="선원 용 고대의 측량 기술서" note="해양측량기술교본 소피아 각성" />
+    <point name="앙크 앵커" note="앵커 소피아 각성" />
+    <point name="창고 직원의 적재 기술서" note="항해기술입문 소피아 각성" />
+    <point name="특수 도장 목재 재료(회청색)" note="티크 선박재료 소피아 각성" />
   </group>
-  <group name="용맹과 자랑 → 시코미즈에총 (알리베이 (소팔라))">
-    <point name="급습 개틀링 포·개" />
-    <point name="급습 조명탄·개" />
-    <point name="아테나 동상" />
-    <point name="특별 주문한 강력한 강판" />
+  <group name="용맹과 자랑" reward="시코미즈에총" npc="알리베이" place="소팔라" kind="선박품" note="수많은 전장에서 무공을 쟁취한 자에게 주어지는 영광의 기록." id="1960039">
+    <point name="급습 개틀링 포·개" note="해양 조합 상점에서 구매" />
+    <point name="급습 조명탄·개" note="해양 조합 상점에서 구매" />
+    <point name="아테나 동상" note="해양 조합 상점에서 구매" />
+    <point name="특별 주문한 강력한 강판" note="해양 조합 상점에서 구매" />
   </group>
-  <group name="동양에서 거래되는 물건(No.4) → 학창의(메모리얼 앨범) (대상인 비케르 (암스테르담))">
-    <point name="고려청자" />
-    <point name="나전칠기" />
-    <point name="대도" />
-    <point name="맥반석" />
-    <point name="조선 서적" />
-    <point name="진달래" />
-    <point name="투척 폭탄" />
-    <point name="한우" />
-    <point name="한지" />
-    <point name="호안석" />
+  <group name="동양에서 거래되는 물건(No.4)" reward="학창의(메모리얼 앨범)" npc="대상인 비케르" place="암스테르담" kind="교역품" note="동양에서 취급되는 교역품의 기록" id="24761">
+    <point name="고려청자" note="조선 무역" />
+    <point name="나전칠기" note="조선 무역" />
+    <point name="대도" note="조선 무역" />
+    <point name="맥반석" note="조선 무역" />
+    <point name="조선 서적" note="조선 무역" />
+    <point name="진달래" note="조선 무역" />
+    <point name="투척 폭탄" note="조선 무역" />
+    <point name="한우" note="조선 무역" />
+    <point name="한지" note="조선 무역" />
+    <point name="호안석" note="조선 무역" />
   </group>
-  <group name="태평양의 명물 요리 → 실크 세르뷔에트 (마르그리트 공주 (낭트))">
-    <point name="오아첸" />
-    <point name="육개장" />
-    <point name="주먹밥" />
-    <point name="중국 찐만두" />
-    <point name="차돌박이 스테이크" />
-    <point name="칼루아포크" />
-    <point name="캥거루테일스프" />
-    <point name="켈라구엔" />
-    <point name="코코넛라이스 카레" />
-    <point name="파차만카" />
+  <group name="태평양의 명물 요리" reward="실크 세르뷔에트" npc="마르그리트 공주" place="낭트" kind="음식" note="태평양 각지의 명물 요리를 모은 기록." id="307546">
+    <point name="오아첸" note="안평 판매원" />
+    <point name="육개장" note="한양 판매원" />
+    <point name="주먹밥" note="사카이 판매원" />
+    <point name="중국 찐만두" note="항주 판매원" />
+    <point name="차돌박이 스테이크" note="샌프란시스코 주점주인 고정레시피 - 재료 : 쇠고기 2, 브랜디 1, 소금 2 (조리12, 19세기 호칭 필요), 수수께끼의 횡재품(No.8)" />
+    <point name="칼루아포크" note="하와이 도구점 판매 레시피 남국 섬의 전통 요리 제1권 - 재료 : 돼지고기 2, 소금 1, 돌 2 (조리7)" />
+    <point name="캥거루테일스프" note="오세아니아 문화권 휴게소주인 고정레시피 - 재료 : 풀 1, 캥거루고기 2, 타로토란 2 (조리11)" />
+    <point name="켈라구엔" note="괌 도구점 판매 레시피 남국 섬의 전통 요리 제2권 - 재료 : 양파 1, 닭고기 1, 코코넛 1 (조리5)" />
+    <point name="코코넛라이스 카레" note="자카르타 판매원" />
+    <point name="파차만카" note="리마 투자 보상 레시피 안데스 특제 요리집 - 재료 : 감자 2, 알파카 고기 1, 돌 1 (조리10)" />
   </group>
-  <group name="묘한 맛의 연어 요리 → 하세키 서클릿♀ (롯사나 (이스탄불))">
-    <point name="그라블랙스" />
-    <point name="베이글 샌드" />
-    <point name="연어 뫼니에르" />
-    <point name="연어 수프" />
-    <point name="연어 차우더" />
-    <point name="카나페" />
-    <point name="훈제 연어" />
+  <group name="묘한 맛의 연어 요리" reward="하세키 서클릿♀" npc="롯사나" place="이스탄불" kind="음식" note="연어 요리를 모은 기록." id="704897">
+    <point name="그라블랙스" note="스웨덴 가정요리 (R8 / 허브 비니거 1, 연어 1, 호밀빵 1)" />
+    <point name="베이글 샌드" note="북미의 주점 요리·서부 편 (R16 / 치즈 1, 베이글 1, 훈제 연어 1), 수수께끼의 횡재품(No.6)" />
+    <point name="연어 뫼니에르" note="런던 주점 판매원, 북해의 어패류 요리 (R6 / 밀가루 1, 버터 1, 연어 1)" />
+    <point name="연어 수프" note="스웨덴 가정요리 (R6 / 양파 1, 허브 비니거 1, 연어 1)" />
+    <point name="연어 차우더" note="북미의 주점 요리·서부 편 (R10 / 양파 2, 우유 1, 연어 2)" />
+    <point name="카나페" note="고기 요리의 기초 (R5 / 햄 1, 연어 1, 호밀빵 1)" />
+    <point name="훈제 연어" note="북해의 어패류 요리 (R13 / 왕연어 1, 소금 1, 목재 1)" />
   </group>
-  <group name="아랍 명산품 → 실크 옐렉 (알 가우리 (무스카트))">
-    <point name="용혈" />
-    <point name="유향" />
-    <point name="청금석" />
-    <point name="타프타" />
-    <point name="터키석" />
-    <point name="페르시아 융단" />
-    <point name="피스타치오" />
+  <group name="아랍 명산품" reward="실크 옐렉" npc="알 가우리" place="무스카트" kind="교역품" note="아랍과 페르시아에서 얻을 수 있는" id="31187">
+    <point name="용혈" note="소코트라 투자(72만) 구매" />
+    <point name="유향" note="도파르, 무스카트, 아덴, 마사와 등 구매" />
+    <point name="청금석" note="호르무즈 투자(15만) 구매" />
+    <point name="타프타" note="마나마 투자(50만) 구매" />
+    <point name="터키석" note="호르무즈 구매" />
+    <point name="페르시아 융단" note="호르무즈, 바스라 구매" />
+    <point name="피스타치오" note="도파르 투자(42만) 구매" />
   </group>
-  <group name="저명인의 단벌 옷 (NO.1) → Original (루크레치아 (베네치아))">
-    <point name="라이자 전용 군복♀" />
-    <point name="발타자르 전용 군복♂" />
-    <point name="빅토리아의 드레스♀" />
-    <point name="알베로의 경장♂" />
-    <point name="일레느의 드레스♀" />
-    <point name="쥴리앙의 가운♂" />
-    <point name="프레드릭의 재킷♂" />
+  <group name="저명인의 단벌 옷 (NO.1)" reward="Original" npc="루크레치아" place="베네치아" kind="장비품" note="각국에서 활약하는 저명인들의" id="4028578">
+    <point name="라이자 전용 군복♀" note="봉제 20랭, 프란넬 100, 레이스 30, 고급염료 50" />
+    <point name="발타자르 전용 군복♂" note="봉제 20랭, 니트 100, 공작석 40, 순철의 판금 50" />
+    <point name="빅토리아의 드레스♀" note="봉제 20랭, 모슬린 100, 석류석 30, 고급벨벳 50" />
+    <point name="알베로의 경장♂" note="봉제 20랭, 코르덴 100, 피혁제품 10, 고급염료 50" />
+    <point name="일레느의 드레스♀" note="봉제 20랭, 시베트 50, 사향 100, 고급벨벳 50" />
+    <point name="쥴리앙의 가운♂" note="봉제 20랭, 토끼털 80, 고블랭 직물 100, 고급모피 50" />
+    <point name="프레드릭의 재킷♂" note="봉제 20랭, 아마 80, 네덜란드 편사 100, 버핑가죽 50" />
   </group>
-  <group name="고급 생산 기술의 성과(NO.2) → 장인의 부츠 (로버트 보일 (옥스포드))">
-    <point name="갈레트 데 루아" />
-    <point name="미누다루" />
-    <point name="반 쎄오" />
-    <point name="베이글 샌드 통조림" />
-    <point name="수르스트뢰밍" />
-    <point name="저먼 포테토" />
-    <point name="차돌박이 스테이크 통조림" />
+  <group name="고급 생산 기술의 성과(NO.2)" reward="장인의 부츠" npc="로버트 보일" place="옥스포드" kind="아이템" note="고도의 생산 기술을 활용해" id="1617412">
+    <point name="갈레트 데 루아" note="누에콩1, 종이1, 가렛트3 리습주점 // 명파티쉐의 요리책 조리17" />
+    <point name="미누다루" note="돼지고기3, 간장1, 깨3 // 동인도회사 요리집 암스주점17c-1234 조리17" />
+    <point name="반 쎄오" note="터메릭1, 새우5, 라이스페이퍼5 자카주점 // 동남아시아 요리비법·육지캘커타 주점/ 파타니투자 조리17" />
+    <point name="베이글 샌드 통조림" note="베이글 샌드105, 주석(소비품)10 // 생산기술서 보관응용편 산업도시 보관 17, 관리기술 11" />
+    <point name="수르스트뢰밍" note="청어20, 주석(소비품)1 // 생산기술서 보관기본편 맨체스터 보관 17, 관리기술 11" />
+    <point name="저먼 포테토" note="감자5, 베이컨5, 후추1 // 요리장의 고기 요리 코펜하겐 투자 조리17" />
+    <point name="차돌박이 스테이크 통조림" note="차돌박이 스테이크105, 주석(소비품)10 // 생산기술서 보관응용편 산업도시 보관 17, 관리기술 11" />
   </group>
-  <group name="지하 무덤에 잠든 보물(NO.1) → 프레스테 조안의 각갑 (제임스 왕자 (시라쿠사))">
-    <point name="부장품 부적" />
-    <point name="부장품 일기" />
-    <point name="지하 무덤의 단검" />
-    <point name="지하 무덤의 문서" />
-    <point name="지하 무덤의 부적" />
+  <group name="지하 무덤에 잠든 보물(NO.1)" reward="프레스테 조안의 각갑" npc="제임스 왕자" place="시라쿠사" kind="유적" note="시라쿠사 유적던전에 잠든 보물을 모은 기록" id="24798">
+    <point name="부장품 부적" note="숨겨진 방 상자, 5층 보물상자" />
+    <point name="부장품 일기" note="5층 클리어 보상" />
+    <point name="지하 무덤의 단검" note="숨겨진 방 상자, 5층 보물상자" />
+    <point name="지하 무덤의 문서" note="2층 클리어 보상" />
+    <point name="지하 무덤의 부적" note="숨겨진 방 상자, 2층 보물상자" />
   </group>
-  <group name="소문의 진실 (NO.4) → 모험가의 부츠 (셰익스피어 (런던))">
-    <point name="맹장의 인장" />
-    <point name="베오울프의 투구" />
-    <point name="알비다의 투구" />
-    <point name="천도" />
-    <point name="쿵크타토르의 병법서" />
+  <group name="소문의 진실 (NO.4)" reward="모험가의 부츠" npc="셰익스피어" place="런던" kind="장비품" note="주점에서 들은 소문을 통해 겨우 알아낸 진실의 기록" id="39513">
+    <point name="맹장의 인장" note="테마 - 이탈리아의 방패와 검, 렐릭 - 이탈리아의 검" />
+    <point name="베오울프의 투구" note="테마 - 북유럽의 전설, 렐릭 - 베오울프" />
+    <point name="알비다의 투구" note="테마 - 전설의 여해적, 렐릭 - 알비다" />
+    <point name="천도" note="테마 - 동양의 비경, 렐릭 - 도원향" />
+    <point name="쿵크타토르의 병법서" note="테마 - 이탈리아의 방패와 검, 렐릭 - 이탈리아의 방패" />
   </group>
-  <group name="소문의 진실 (NO.3) → 모험가 글러브(메모리얼 앨범) (메흐메드 샤낙 (알렉산드리아))">
-    <point name="리시몽 원사의 전투용 망치" />
-    <point name="무희의 신발" />
-    <point name="베르킨게토릭스의 투구" />
-    <point name="스틸리코의 칼리가" />
-    <point name="아텐 신의 목걸이" />
-    <point name="알라딘의 램프" />
-    <point name="알리바바의 터번" />
-    <point name="잔 아셰트의 도끼" />
-    <point name="카를 마르텔의 전투용 망치" />
+  <group name="소문의 진실 (NO.3)" reward="모험가 글러브(메모리얼 앨범)" npc="메흐메드 샤낙" place="알렉산드리아" kind="장비품" note="주점에서 들은 소문을 통해 겨우 알아낸 진실의 기록" id="24842">
+    <point name="리시몽 원사의 전투용 망치" note="테마 - 프랑스 전란, 렐릭 - 잔의 계승자" />
+    <point name="무희의 신발" note="테마 - 동서 로마 제국의 흥망, 렐릭 - 비잔틴 제국의 여걸" />
+    <point name="베르킨게토릭스의 투구" note="테마 - 프랑스의 새벽, 렐릭 - 갈리아 영웅의 투구" />
+    <point name="스틸리코의 칼리가" note="테마 - 동서 로마 제국의 흥망, 렐릭 - 마지막 로마인" />
+    <point name="아텐 신의 목걸이" note="테마 - 고대 이집트의 태양신, 렐릭 - 태양신 아텐" />
+    <point name="알라딘의 램프" note="테마 - 아라비아 이야기, 렐릭 - 알라딘과 요술 램프" />
+    <point name="알리바바의 터번" note="테마 - 아라비아 이야기, 렐릭 - 알리바바와 도둑" />
+    <point name="잔 아셰트의 도끼" note="테마 -프랑스 전란, 렐릭 - 또 한명의 잔" />
+    <point name="카를 마르텔의 전투용 망치" note="테마 -프랑스의 새벽, 렐릭 - 카를 마르텔" />
   </group>
-  <group name="소문의 진실 (NO.2) → 케틀 햇(메모리얼 앨범) (루크레치아 (베네치아))">
-    <point name="녹색 기사의 도끼" />
-    <point name="누마의 각서" />
-    <point name="디도의 목걸이" />
-    <point name="스파르타쿠스의 투구" />
-    <point name="초대 집정관의 창" />
-    <point name="퓌로스의 군학서" />
-    <point name="해적여왕의 목걸이" />
-    <point name="호수의 기사의 검" />
-    <point name="황금 사과" />
+  <group name="소문의 진실 (NO.2)" reward="케틀 햇(메모리얼 앨범)" npc="루크레치아" place="베네치아" kind="장비품" note="주점에서 들은 소문을 통해 겨우 알아낸 진실의 기록" id="24837">
+    <point name="녹색 기사의 도끼" note="테마 - 아발론, 렐릭 - 가웨인" />
+    <point name="누마의 각서" note="테마 - 모범이 되는 위정자, 렐릭 - 누마 폼필리우스" />
+    <point name="디도의 목걸이" note="테마 - 꾸며진 녹색, 렐릭 - 디도" />
+    <point name="스파르타쿠스의 투구" note="테마 - 로마와 싸우는 자, 렐릭 - 스파르타쿠스" />
+    <point name="초대 집정관의 창" note="테마 - 모범이 되는 위정자, 렐릭 - 루키우스 브루투스" />
+    <point name="퓌로스의 군학서" note="테마 - 로마와 싸우는 자, 렐릭 - 퓌로스" />
+    <point name="해적여왕의 목걸이" note="테마 - 로마와 싸우는 자, 렐릭 - 해적여왕 테우타" />
+    <point name="호수의 기사의 검" note="테마 - 아발론, 렐릭 - 랜슬롯" />
+    <point name="황금 사과" note="테마 - 아발론, 렐릭 - 아더" />
   </group>
-  <group name="소문의 진실 (NO.1) → 매스커레이드 (카브랄 (바이아))">
-    <point name="나스레딘 호자 이야기" />
-    <point name="낡은 유리 조각" />
-    <point name="낡은 피리" />
-    <point name="레메게톤" />
-    <point name="스페이드 잭" />
-    <point name="에메랄드 타블렛" />
-    <point name="피카트릭스" />
-    <point name="황금 장신구" />
+  <group name="소문의 진실 (NO.1)" reward="매스커레이드" npc="카브랄" place="바이아" kind="장비품" note="주점에서 들은 소문을 통해 겨우 알아낸 진실의 기록" id="24835">
+    <point name="나스레딘 호자 이야기" note="테마-옛날 이야기,렐릭-나스레딘 호자, 렐릭피스-15수집가의 일기, 퀘-현자는 어디에 (7 탐색 10, 종교학 12, 터키어 1)" />
+    <point name="낡은 유리 조각" note="테마-보물 전설, 렐릭-템플 기사단, 렐릭피스-기사단의 비밀 보물지도, 퀘-성지와 기사단과 보물 (7 탐색 10, 종교학 12, 보물 감정 8)" />
+    <point name="낡은 피리" note="테마-옛날 이야기, 렐릭-하멜른의 피리부는 사나이, 피스-15 식민청부인의 기록, 퀘-돌아오지 않는 전설 (5 탐색7, 종교9, 고고5)" />
+    <point name="레메게톤" note="테마-그림와, 렐릭-레메게톤, 렐릭피스-아나트리아의 광인 일지, 퀘-작은 열쇠 (6 탐색 11, 종교학 13, 터키어 1)" />
+    <point name="스페이드 잭" note="테마-숨은 영웅, 렐릭-오지에르, 렐릭피스-15승부사의 부적 지도, 퀘-영웅담 속 숨은 영웅(탐7고9프1)" />
+    <point name="에메랄드 타블렛" note="테마-그림와, 렐릭-헤르메스주의, 피스-16 학자의 자손의 기록, 퀘-트리스메기스토스 (6 탐색9, 종교11, 보감7)" />
+    <point name="피카트릭스" note="테마-그림와, 렐릭-피카트릭스, 피스-13 문서 기록, 퀘-현자가 남긴 것 (4 탐색 5, 종교학 7, 미술 3)" />
+    <point name="황금 장신구" note="테마-보물 전설, 렐릭-엘도라도, 피스-20 에스테바니고의 수기, 퀘-전설의 황금향 (8 탐색12, 보물감정14, 인식10)" />
   </group>
-  <group name="연금술의 첫걸음 → 기초연금 비법의 서 (파라셀수스 (베네치아))">
-    <point name="만드라고라" />
-    <point name="서양 서적" />
-    <point name="소금" />
-    <point name="수은" />
-    <point name="유황" />
-    <point name="은" />
-    <point name="종이" />
-    <point name="진사" />
+  <group name="연금술의 첫걸음" reward="기초연금 비법의 서" npc="파라셀수스" place="베네치아" kind="교역품" note="기초 연금술에 사용되는 재료를 정리한 기록" id="24766">
+    <point name="만드라고라" note="시라쿠사 교역소 투자 42만" />
+    <point name="서양 서적" note="암스테르담, 리스본, 이스탄불(투자 필요)" />
+    <point name="소금" note="헤르데르,포르투,바르셀로나,마르세이유,시라쿠사(발전) 등 다수" />
+    <point name="수은" note="세비야, 다바오(투자 15만)" />
+    <point name="유황" note="리가(발전),스톡홀름(발전),바스라(발전),쿠칭" />
+    <point name="은" note="뤼베크,제노바 등 다수" />
+    <point name="종이" note="런던(투자 20만),마르세이유(투자 필요) 빌바오(투자 필요), 베이루트(투자 40만), 상트페테르부르크(투자 15만)/생산" />
+    <point name="진사" note="리가, 말라가(투자 12만), 발렌시아(발전), 알제(투자 35만)" />
   </group>
 </gameinfo>

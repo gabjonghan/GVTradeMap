@@ -219,7 +219,7 @@ namespace gvtrademap_cs {
 				hittest ht = m_windows[(int)window_index.where];
 				ht.enable = m_lib.setting.show_where && ((WhereText != "") || (WhereServer != ""));
 				// 서버는 작게, 있는 곳의 이름은 크게 쓴다
-				Rectangle big = m_lib.device.MeasureText(font_type.ui_big, (WhereText != "") ? WhereText : "가", Color.White);
+				Rectangle big = m_lib.device.MeasureText(font_type.ui_big, (WhereText != "") ? where_short() : "가", Color.White);
 				int need = text_width(WhereServer) + scaled(PADDING) * 3 + ((WhereText != "") ? big.Width : 0);
 				Size size = new Size(Math.Max(width, need), Math.Max(bar_height, big.Height + scaled(2)));
 				Rectangle prect = get_parent_window_rect((int)window_index.where);
@@ -227,6 +227,11 @@ namespace gvtrademap_cs {
 			}
 		}
 		// 서버와 지금 있는 곳의 글(메인 창이 넣는다. 사용자 요청 2026-12-25: 이자일수 위에 같은 모양으로)
+		// 막대에는 다섯 글자까지만 쓴다. 넘으면 네 글자 + "…"(말줄임표 한 글자. 사용자 요청 2026-12-26). 온전한 이름은 툴팁에 나온다
+		private string where_short() {
+			return (WhereText.Length > 5) ? WhereText.Substring(0, 4) + "…" : WhereText;
+		}
+		public Color WhereColor = Color.White;		// 있는 곳의 종류를 나타내는 색(바다, 도시, 상륙지)
 		public string WhereText = "";		// 있는 곳(도시, 상륙지, 해역)
 		public string WhereServer = "";		// 서버의 짧은 이름
 
@@ -260,7 +265,7 @@ namespace gvtrademap_cs {
 			// 이자로부터의 경과 일수
 			draw_bar(window_index.interest, "이자일수", m_db.InterestDays.GetDays().ToString() + "일");
 			// 조선으로부터의 경과 일수 윈도우
-			draw_bar(window_index.build_ship, "조선일수", m_db.BuildShipCounter.GetDays().ToString() + "일");
+			draw_bar(window_index.build_ship, m_db.BuildShipCounter.GetBarLabel(), m_db.BuildShipCounter.GetBarString());
 			// TCP서버
 			draw_bar(window_index.tcp_server, "TCP SERVER", "");
 			// 서버와 지금 있는 곳
@@ -270,8 +275,8 @@ namespace gvtrademap_cs {
 					draw_back(ht.rect);
 					draw_text(WhereServer, ht.rect.X + scaled(PADDING), ht.rect.Y + (ht.rect.Height - m_text_height) / 2, m_label_color);
 					if (WhereText != "") {
-						Rectangle big = m_lib.device.MeasureText(font_type.ui_big, WhereText, Color.White);
-						m_lib.device.DrawText(font_type.ui_big, WhereText, ht.rect.Right - scaled(PADDING) - big.Width, ht.rect.Y + (ht.rect.Height - big.Height) / 2 - 1, Color.White);
+						Rectangle big = m_lib.device.MeasureText(font_type.ui_big, where_short(), Color.White);
+						m_lib.device.DrawText(font_type.ui_big, where_short(), ht.rect.Right - scaled(PADDING) - big.Width, ht.rect.Y + (ht.rect.Height - big.Height) / 2 - 1, WhereColor);
 					}
 				}
 			}
@@ -499,6 +504,7 @@ namespace gvtrademap_cs {
 						if (str == "") str = "항로 공유 멤버가 없습니다";
 						return str;
 					}
+				case (int)window_index.where: return ((WhereText.Length > 5) ? "지금 있는 곳: " + WhereText + "\n" : "") + "서버는 게임에서 읽은 것이 아니라 설정 > 기본 설정에서 고른 서버입니다.\n지금 있는 곳은 게임 화면에서 인식한 위치입니다(측량 좌표의 해역, 또는 도시·상륙지 이름).\n색: 바다 하늘색, 도시 흰색, 상륙지·교외 주황";
 				case (int)window_index.interest: return m_db.InterestDays.GetPopupString() + "\n(우클릭으로 초기화)";
 				case (int)window_index.build_ship: {
 						return m_db.BuildShipCounter.GetPopupString() + "\n(우클릭으로 시작/초기화)";

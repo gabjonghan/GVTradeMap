@@ -55,6 +55,8 @@ namespace gvtrademap_cs {
 		private float m_placed_scale;
 		private float m_placed_dpi;
 		private MapDrawNames m_placed_names;
+		private bool m_placed_sea, m_placed_wind;
+		private int m_placed_mask = -1;
 		private MapIcon m_placed_icon;
 		private int m_city_icon_size = -1;		// 지금 도시 아이콘을 만든 설정. 처음에는 반드시 맞춘다
 		private placer m_city_icon_placer;		// 그 가운데 도시 기호가 차지한 자리. 이름으로 덮지 않는다
@@ -161,9 +163,14 @@ namespace gvtrademap_cs {
 			return (scale < SCALE_CITY) || (m_lib.setting.map_draw_names == MapDrawNames.OnlyBigCity);
 		}
 		private bool is_draw_sea_name(float scale) {
-			if (m_lib.setting.map_draw_names == MapDrawNames.Hide) return false;
+			// 해역 이름은 도시 이름과 따로 켜고 끈다(범례의 "해역·풍향" 줄)
+			if (!m_lib.setting.map_draw_sea_names) return false;
 			if (scale < SCALE_SEA || m_lib.setting.map_draw_names == MapDrawNames.OnlyBigCity) return false;
 			return true;
+		}
+		// 풍향 화살표(해역의 기호)
+		private bool is_draw_wind(float scale) {
+			return m_lib.setting.map_draw_wind && (scale >= SCALE_SEA);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -215,11 +222,12 @@ namespace gvtrademap_cs {
 		public void DrawSeaName() {
 			update();
 
-			if (!is_draw_sea_name(m_lib.loop_image.ImageScale)) return;
+			bool is_name = is_draw_sea_name(m_lib.loop_image.ImageScale), is_wind = is_draw_wind(m_lib.loop_image.ImageScale);
+			if (!is_name && !is_wind) return;
 
 			m_lib.device.SetDepthTest(false);
-			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_seaicon_proc), 64);
-			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_seaname_proc), get_name_margin());
+			if (is_wind) m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_seaicon_proc), 64);
+			if (is_name) m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_seaname_proc), get_name_margin());
 			m_lib.device.SetDepthTest(true);
 		}
 
@@ -238,9 +246,9 @@ namespace gvtrademap_cs {
 		 묶음 하나를 그린다
 		 count 가 0 보다 작으면 전부 그린다
 		---------------------------------------------------------------------------*/
-		private void draw_icons(gv_sprite_batch batch, Vector2 offset, LoopXImage image, int count = -1) {
+		private void draw_icons(gv_sprite_batch batch, Vector2 offset, LoopXImage image, int count = -1, int start = 0) {
 			float scale = get_icon_scale();
-			m_lib.device.sprites.DrawBatch(m_lib.icons.texture, batch, offset, image.ImageScale, new Vector2(scale, scale), count);
+			m_lib.device.sprites.DrawBatch(m_lib.icons.texture, batch, offset, image.ImageScale, new Vector2(scale, scale), count, start);
 		}
 		private void draw_names(gv_texture tex, gv_sprite_batch batch, Vector2 offset, LoopXImage image) {
 			m_lib.device.sprites.DrawBatch(tex, batch, offset, image.ImageScale, new Vector2(m_name_scale, m_name_scale));
@@ -272,21 +280,17 @@ namespace gvtrademap_cs {
 			if (m_lib.setting.map_icon == MapIcon.Hide) return;
 
 			MapIcon icon = m_lib.setting.map_icon;
+			int mask = m_lib.setting.map_icon_mask;
 			int max_kind = get_max_kind(image.ImageScale);
 			if (max_kind < 0 || icon == MapIcon.OnlyBigCity) {
-				draw_icons(m_icons3, offset, image);
+				if ((mask & 1) != 0) draw_icons(m_icons3, offset, image);
 				return;
 			}
-			// 설정이 도시와 1차 상륙지까지면 거기까지만
-			if ((icon != MapIcon.Big) && (icon != MapIcon.Small)) max_kind = Math.Min(max_kind, 1);
-
-			// 묶음에는 도시, 1차 상륙지, 그 밖의 순서로 들어 있다
-			int count = m_world.Cities.Count;
-			if (max_kind >= 1) count += m_world.Shores.Count;
-			if (max_kind >= 2) count += m_world.NoSeas.Count;
-			// 큰 아이콘은 모두 그리는 배율부터
-			bool is_big = (icon == MapIcon.Big) && (image.ImageScale >= SCALE_ALL);
-			draw_icons(is_big ? m_icons1 : m_icons2, offset, image, count);
+			// 묶음에는 도시, 1차 상륙지, 그 밖의 순서로 들어 있다. 켠 종류만 그린다(종류마다 따로 켜고 끈다)
+			int c0 = m_world.Cities.Count, c1 = m_world.Shores.Count, c2 = m_world.NoSeas.Count;
+			if ((mask & 1) != 0) draw_icons(m_icons2, offset, image, c0, 0);
+			if (((mask & 2) != 0) && (max_kind >= 1)) draw_icons(m_icons2, offset, image, c1, c0);
+			if (((mask & 4) != 0) && (max_kind >= 2)) draw_icons(m_icons2, offset, image, c2, c0 + c1);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -350,12 +354,12 @@ namespace gvtrademap_cs {
 		private void draw_citytop_proc(Vector2 offset, LoopXImage image) {
 			MapIcon icon = m_lib.setting.map_icon;
 			if (icon == MapIcon.Hide) return;
+			if ((m_lib.setting.map_icon_mask & 1) == 0) return;
 			if (get_max_kind(image.ImageScale) < 0 || icon == MapIcon.OnlyBigCity) {
 				draw_icons(m_icons3, offset, image);
 				return;
 			}
-			bool is_big = (icon == MapIcon.Big) && (image.ImageScale >= SCALE_ALL);
-			draw_icons(is_big ? m_icons1 : m_icons2, offset, image, m_world.Cities.Count);
+			draw_icons(m_icons2, offset, image, m_world.Cities.Count);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -376,9 +380,10 @@ namespace gvtrademap_cs {
 		private const double NAME_ZOOM_MAX = 1.5;
 		private int get_name_size(float map_scale) {
 			GlobalSettings s = m_lib.setting;
-			double follow = Math.Max(0, Math.Min(100, s.map_name_zoom)) / 100.0;
-			// 크게 확대해도 설정 크기의 NAME_ZOOM_MAX 배까지만 키운다. 더 크면 이름이 아이콘 간격보다 넓어져 자리가 모자란다
-			double size = s.map_name_size * GetDpiScaleRatio() * Math.Min(NAME_ZOOM_MAX, Math.Pow(map_scale, follow));
+			// 배율의 제곱근만큼 따라 커지고 작아진다(옛 "확대 따라가기" 50%). 커지는 쪽은 설정한 한도(100~150%)에서 멈춘다.
+			// 한도가 더 크면 이름이 아이콘 간격보다 넓어져 자리가 모자란다
+			double max = Math.Max(1.0, Math.Min(NAME_ZOOM_MAX, s.map_name_zoom_max / 100.0));
+			double size = s.map_name_size * GetDpiScaleRatio() * Math.Min(max, Math.Sqrt(map_scale));
 			return (int)Math.Round(size);
 		}
 
@@ -414,7 +419,11 @@ namespace gvtrademap_cs {
 
 			if (is_rebuild || !m_is_placed || (m_name_scale != name_scale)
 				|| (m_placed_scale != scale) || (m_placed_dpi != dpi)
-				|| (m_placed_names != s.map_draw_names) || (m_placed_icon != s.map_icon)) {
+				|| (m_placed_names != s.map_draw_names) || (m_placed_icon != s.map_icon) || (m_placed_sea != s.map_draw_sea_names) || (m_placed_wind != s.map_draw_wind)
+				|| (m_placed_mask != s.map_icon_mask * 8 + s.map_name_mask)) {
+				m_placed_mask = s.map_icon_mask * 8 + s.map_name_mask;
+				m_placed_sea = s.map_draw_sea_names;
+				m_placed_wind = s.map_draw_wind;
 				m_is_placed = true;
 				m_place_serial++;
 				m_placed_scale = scale;
@@ -490,12 +499,12 @@ namespace gvtrademap_cs {
 			MapIcon icon = m_lib.setting.map_icon;
 			if (icon == MapIcon.Hide) return null;
 			int max_kind = get_max_kind(scale);
+			if ((m_lib.setting.map_icon_mask & (1 << kind)) == 0) return null;		// 끈 종류
 			if (max_kind < 0 || icon == MapIcon.OnlyBigCity) {
 				return ((kind == 0) && is_big_city(i)) ? i.SmallIconRect : null;
 			}
-			if ((icon != MapIcon.Big) && (icon != MapIcon.Small)) max_kind = Math.Min(max_kind, 1);
 			if (kind > max_kind) return null;
-			return ((icon == MapIcon.Big) && (scale >= SCALE_ALL)) ? i.IconRect : i.SmallIconRect;
+			return i.SmallIconRect;
 		}
 
 		/*-------------------------------------------------------------------------
@@ -583,12 +592,14 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		private void place_names(float scale, float dpi) {
 			MapDrawNames names = m_lib.setting.map_draw_names;
-			bool is_big_icon = (m_lib.setting.map_icon == MapIcon.Big) && (scale >= SCALE_ALL);
+			// "큰 아이콘" 설정은 없앴지만 이름을 둘 쪽의 힌트는 종전 기본값(크게 확대하면 첫째 오프셋)대로 고른다. 바꾸면 이름 자리가 통째로 달라진다
+			bool is_big_icon = scale >= SCALE_ALL;
 			bool only_big = is_only_big_city(scale);
 			int max_kind = get_max_kind(scale);
-			bool draw_city = names != MapDrawNames.Hide;
-			bool draw_shore = draw_city && !only_big && (names != MapDrawNames.OnlyCity) && (max_kind >= 1);
-			bool draw_land = draw_shore && (names != MapDrawNames.CityAndShore) && (max_kind >= 2);
+			int name_mask = (names == MapDrawNames.Hide) ? 0 : m_lib.setting.map_name_mask;
+			bool draw_city = (name_mask & 1) != 0;
+			bool draw_shore = ((name_mask & 2) != 0) && !only_big && (max_kind >= 1);
+			bool draw_land = ((name_mask & 4) != 0) && !only_big && (max_kind >= 2);
 			bool draw_sea = is_draw_sea_name(scale);
 			float icon_scale = get_icon_scale();
 			Vector2 no_offset = new Vector2(0, 0);
@@ -615,7 +626,7 @@ namespace gvtrademap_cs {
 					if (kind == 0) pcity.Add(icon_box);
 				}
 			}
-			if (draw_sea) {
+			if (is_draw_wind(scale)) {
 				foreach (GvoWorldInfo.Info i in m_world.Seas) {
 					if (i.SeaInfo == null) continue;
 					RectangleF wind_box = move(get_wind_box(wind, icon_scale, wind_offset), get_wind_pos(i), scale);

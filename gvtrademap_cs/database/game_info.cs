@@ -151,6 +151,18 @@ namespace gvtrademap_cs
 			public bool		has_pos	= true;		// false 면 자리를 모르는 항목(이름=- 로 적는다. 목록에만 나온다)
 			public string	note	= "";		// 목록의 내용 칸에 쓰는 한 줄(얻는 곳, 수치 등)
 			public string	detail	= "";		// 상세 칸에 쓰는 글
+			public group_info	g	= new group_info();		// 구역에 딸린 값(메모리얼 앨범의 보상 등)
+		}
+		// 구역(group)에 딸린 값. 메모리얼 앨범: 구역이 앨범(콜렉션)이고 완성 보상이 여기에 있다
+		public class group_info
+		{
+			public string	reward	= "";		// 완성 보상 아이템
+			public string	npc		= "";		// 보상을 주는 사람
+			public string	place	= "";		// 그 사람이 있는 곳
+			public string	kind	= "";		// 앨범의 분류
+			public string	note	= "";		// 앨범 설명
+			public int		id;					// 조이 쪽 번호
+			public bool is_album{	get{	return (reward != "") || (npc != "") || (place != "");	}}
 		}
 
 		/*-------------------------------------------------------------------------
@@ -199,11 +211,19 @@ namespace gvtrademap_cs
 						c.text	= g.InnerText.Replace("\r", "").Trim();
 					}else if(g.Name == "group"){
 						string	group	= Useful.XmlGetAttribute(g, "name", "");
+						group_info	gi	= new group_info();
+						gi.reward		= Useful.XmlGetAttribute(g, "reward", "");
+						gi.npc			= Useful.XmlGetAttribute(g, "npc", "");
+						gi.place		= Useful.XmlGetAttribute(g, "place", "");
+						gi.kind			= Useful.XmlGetAttribute(g, "kind", "");
+						gi.note			= Useful.XmlGetAttribute(g, "note", "");
+						gi.id			= Useful.ToInt32(Useful.XmlGetAttribute(g, "id", "0"), 0);
 						foreach(XmlNode n in g.ChildNodes){
 							if(n.Name != "point")	continue;
 							point	p	= new point();
 							p.name		= Useful.XmlGetAttribute(n, "name", "");
 							p.group		= group;
+							p.g			= gi;
 							// <point name note="한 줄">상세 글</point>
 							p.note		= Useful.XmlGetAttribute(n, "note", "");
 							p.detail	= n.InnerText.Replace("\r", "").Trim();
@@ -496,7 +516,7 @@ namespace gvtrademap_cs
 			public string	text;
 		}
 		private List<letter>	m_letters	= new List<letter>();
-		private bool is_letter_mode{	get{	return m_lib.loop_image.ImageScale >= BADGE_ZOOM;	}}
+		private bool is_letter_mode{	get{	return m_lib.setting.map_big_badge && (m_lib.loop_image.ImageScale >= BADGE_ZOOM);	}}		// 설정에서 켰을 때만(사용자 지적 2026-12-26: 끈 채로도 커졌다)
 
 		/*-------------------------------------------------------------------------
 		 점을 놓을 자리
@@ -790,7 +810,8 @@ namespace gvtrademap_cs
 				}
 			}
 			str	+= String.Format("\n{0}, {1}", pl.p.gpos.X, pl.p.gpos.Y);
-			return str + "\n우클릭 메뉴에서 끝낸 것으로 표시할 수 있습니다";
+			return str + ((pl.more != null)? "\n누르면 \"발견물\" 쪽에서 하나씩 끝낸 것으로 표시할 수 있습니다"
+										: "\n우클릭 메뉴에서 끝낸 것으로 표시할 수 있습니다");
 		}
 		private string done_mark(category c, point p)
 		{
@@ -813,6 +834,15 @@ namespace gvtrademap_cs
 		private int							m_owners_reload	= -1;
 		private const int	SAME_PLACE	= 12;		// 장소의 자리로 보는 거리(게임 좌표)
 
+		// 지도 좌표에 있는 점이 속한 장소·해역의 이름. 점이 없으면 null
+		public string FindOwnerAt(Point pos)
+		{
+			placed	pl	= find_placed(pos);
+			if((pl == null) || (pl.p == null))	return null;
+			build_owners();
+			string	owner;
+			return m_owners.TryGetValue(pl.p, out owner)? owner: null;
+		}
 		public List<found> GetPointsFor(string place_name)
 		{
 			build_owners();
@@ -956,6 +986,8 @@ namespace gvtrademap_cs
 			is_done	= false;
 			placed	pl	= find_placed(pos);
 			if((pl == null) || (pl.rest != null))	return null;
+			// 여러 건이 묶인 점은 한꺼번에 끝냄으로 바꾸지 않는다(사용자 결정 2026-12-26). 발견물 쪽에서 하나씩 표시한다
+			if(pl.more != null)						return null;
 			is_done	= pl.is_done;
 			string	str	= pl.c.name;
 			if(pl.more != null)				str	+= " " + (pl.more.Count + 1).ToString() + " 건";

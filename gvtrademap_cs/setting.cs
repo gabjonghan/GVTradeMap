@@ -8,6 +8,7 @@
  using
 ---------------------------------------------------------------------------*/
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 
 using Utility;
@@ -40,6 +41,7 @@ namespace gvtrademap_cs
         CityAndShore,       // 도시와 1차필드만
 		OnlyBigCity,		// 대도시 (소아이콘)
         Hide,
+		OnlyCity,			// 도시만 (작은 아이콘). ini 의 값이 밀리지 않게 끝에 둔다
 	};
 	public enum MapDrawNames{
 		Draw,			   // 도시명, 해역명, 전체 상륙지명 그리기
@@ -176,14 +178,25 @@ namespace gvtrademap_cs
 		private int						m_draw_popup_day_interval;	// 말풍선표시간격
 		private bool					m_draw_accident;			// 재해그리기
 		private bool					m_draw_place_links;			// 장소 사이의 연결선 그리기
+		private bool					m_map_draw_sea_names;		// 해역 이름과 풍향 그리기
+		private string[]				m_map_views;				// 지도 그림별 표시 상태(map_view.Capture 의 글)
 		private int						m_tax_rate			= -1;	// 관세율(0.1% 단위). -1 이면 자동(구입 창에서 본 값, 없으면 국가 순위)
 		private int						m_tax_rate_seen		= -1;	// 다른 나라 동맹항의 구입 창에서 실제로 본 관세율(0.1% 단위). -1 이면 아직 못 봄
 		public int	tax_rate_seen{				get{	return m_tax_rate_seen;		}	set{	m_tax_rate_seen	= value;	}}
 		private bool					m_read_game_screen;			// 게임 화면에서 도시·동맹국을 읽는가
-		private bool					m_show_toast		= true;	// 읽거나 받은 것을 지도 아래에 잠깐 알리는가
+		private bool					m_show_toast		= false;	// 읽거나 받은 것을 지도 아래에 잠깐 알리는가
 		private bool					m_show_where		= true;	// 오른쪽 아래에 서버와 지금 있는 곳(도시·해역)을 쓰는가
 		public bool	show_where{					get{	return m_show_where;	}	set{	m_show_where	= value;	}}
+		// 알림으로 띄울 것(비트: 1 있는 곳, 2 동맹국, 4 시세, 8 폭락·폭등, 16 조선, 32 공유받은 것. 사용자 요청 2026-12-26)
+		private int						m_toast_mask		= 63;
+		public int toast_mask{					get{	return m_toast_mask;	}	set{	m_toast_mask	= value;	}}
 		public bool	show_toast{					get{	return m_show_toast;	}	set{	m_show_toast	= value;	}}
+		// 게임 화면에서 읽어 반영할 것(화면 읽기를 켰을 때)
+		private bool					m_read_domain	= true, m_read_price	= true, m_read_state	= true, m_read_build	= true;
+		public bool	read_domain{				get{	return m_read_domain;	}	set{	m_read_domain	= value;	}}	// 동맹국·내 나라
+		public bool	read_price{					get{	return m_read_price;	}	set{	m_read_price	= value;	}}	// 교역소 시세
+		public bool	read_build{					get{	return m_read_build;	}	set{	m_read_build	= value;	}}	// 조선(주문·진수)
+		public bool	read_state{					get{	return m_read_state;	}	set{	m_read_state	= value;	}}	// 폭락·폭등
 		private bool					m_discord_enable;			// 디스코드 공유
 		private string					m_discord_server_fix	= "";	// 올린 사람의 서버 고치기("ID=서버;ID=제외". 내 PC 에서만 쓴다)
 		private string					m_discord_user_id	= "";	// 공유에 붙는 내 ID(이름 대신 쓰는 무작위 값. 처음 쓸 때 만든다)
@@ -385,6 +398,24 @@ namespace gvtrademap_cs
 												set{	m_show_spot_list	= value;			}}
 		public bool	draw_place_links{			get{	return m_draw_place_links;				}
 												set{	m_draw_place_links	= value;			}}
+		// 풍향 화살표 그리기(해역 이름과 따로 켜고 끈다)
+		private bool					m_map_draw_wind	= true;
+		private bool					m_map_big_badge	= false;
+		public bool	map_draw_wind{				get{	return m_map_draw_wind;	}	set{	m_map_draw_wind	= value;	}}
+		public bool	map_big_badge{				get{	return m_map_big_badge;	}	set{	m_map_big_badge	= value;	}}
+		public bool	map_draw_sea_names{			get{	return m_map_draw_sea_names;			}
+												set{	m_map_draw_sea_names	= value;		}}
+		// 지도 그림별 표시 상태. 없으면 ""
+		public string GetMapView(MapIndex map)
+		{
+			if((map < MapIndex.Map1) || (map >= MapIndex.Max))	return "";
+			return m_map_views[(int)map] ?? "";
+		}
+		public void SetMapView(MapIndex map, string view)
+		{
+			if((map < MapIndex.Map1) || (map >= MapIndex.Max))	return;
+			m_map_views[(int)map]	= view ?? "";
+		}
 		public bool	draw_accident{				get{	return m_draw_accident;					}
 												set{	m_draw_accident		= value;			}}
 		public bool	center_myship{				get{	return m_center_myship;					}
@@ -395,9 +426,19 @@ namespace gvtrademap_cs
 		public MapIndex	map{				get{	return m_map_index;						}
 												set{	m_map_index	= value;					}}
 		public MapIcon	map_icon{				get{	return m_map_icon;						}
-												set{	m_map_icon	= value;					}}
+												set{	m_map_icon	= value;	m_map_icon_mask	= map_view.IconMask(value);	}}
 		public MapDrawNames map_draw_names{	get{	return m_map_draw_names;				}
-												set{	m_map_draw_names	= value;			}}
+												set{	m_map_draw_names	= value;	m_map_name_mask	= map_view.NameMask(value);	}}
+		// 종류별로 따로 켜고 끈다(사용자 요청 2026-12-26). 비트 1 도시, 2 상륙지·교외, 4 2차 필드·농장
+		// 옛 값(map_icon, map_draw_names)은 "하나라도 그리는가"만 맞춰 둔다
+		private int	m_map_icon_mask	= 7, m_map_name_mask = 7;
+		public int	map_icon_mask{			get{	return m_map_icon_mask;		}
+												set{	m_map_icon_mask	= value & 7;
+														m_map_icon		= (m_map_icon_mask == 0)? MapIcon.Hide: MapIcon.Small;	}}
+		public int	map_name_mask{			get{	return m_map_name_mask;		}
+												set{	m_map_name_mask	= value & 7;
+														if(m_map_name_mask == 0)							m_map_draw_names	= MapDrawNames.Hide;
+														else if(m_map_draw_names != MapDrawNames.OnlyBigCity)	m_map_draw_names	= MapDrawNames.Draw;	}}
 		public GvoWorldInfo.Server server{			get{	return m_server;						}
 												set{	m_server	= value;					}}
 		public GvoWorldInfo.Country country{			get{	return m_country;						}
@@ -553,6 +594,10 @@ namespace gvtrademap_cs
 												set{	m_map_name_size		= Math.Max(MAP_NAME_SIZE_MIN, Math.Min(MAP_NAME_SIZE_MAX, value));	}}
 		public int map_city_icon_size{			get{	return m_map_city_icon_size;			}
 												set{	m_map_city_icon_size	= Math.Max(icons.CITY_ICON_SIZE_MIN, Math.Min(icons.CITY_ICON_SIZE_MAX, value));	}}
+		// 지도를 확대했을 때 이름이 커지는 한도(설정 크기의 100~150%). "확대 따라가기"를 대신한다(사용자 결정 2026-12-26)
+		private int						m_map_name_zoom_max	= 150;
+		public int map_name_zoom_max{			get{	return m_map_name_zoom_max;	}
+												set{	m_map_name_zoom_max	= Math.Max(100, Math.Min(150, value));	}}
 		public int map_name_zoom{				get{	return m_map_name_zoom;					}
 												set{	m_map_name_zoom		= Math.Max(0, Math.Min(100, value));	}}
 		public bool map_name_bold{				get{	return m_map_name_bold;					}
@@ -625,6 +670,8 @@ namespace gvtrademap_cs
 			draw_popup_day_interval		= 5;		// 5일
 			draw_accident				= false;
 			draw_place_links			= true;
+			map_draw_sea_names			= true;
+			m_map_views					= new string[(int)MapIndex.Max];
 			show_spot_list				= false;
 			read_game_screen			= false;
 			tax_rate					= -1;
@@ -775,9 +822,18 @@ namespace gvtrademap_cs
 			s.draw_popup_day_interval	= draw_popup_day_interval;
 			s.draw_accident				= draw_accident;
 			s.draw_place_links			= draw_place_links;
+			s.map_draw_sea_names		= map_draw_sea_names;
+			s.map_draw_wind				= map_draw_wind;
+			s.map_big_badge				= map_big_badge;
+			s.m_map_views				= (string[])m_map_views.Clone();
 			s.show_spot_list			= show_spot_list;
 			s.read_game_screen			= read_game_screen;
 			s.show_toast				= show_toast;
+			s.toast_mask				= toast_mask;
+			s.read_domain				= read_domain;
+			s.read_price				= read_price;
+			s.read_state				= read_state;
+			s.read_build				= read_build;
 			s.show_where				= show_where;
 			s.tax_rate					= tax_rate;
 			s.tax_rate_seen				= tax_rate_seen;
@@ -797,6 +853,8 @@ namespace gvtrademap_cs
 			s.map						= map;
 			s.map_icon					= map_icon;
 			s.map_draw_names			= map_draw_names;
+			s.map_icon_mask				= map_icon_mask;
+			s.map_name_mask				= map_name_mask;
 
 			s.share_group				= share_group;
 			s.share_group_myname		= share_group_myname;
@@ -862,6 +920,7 @@ namespace gvtrademap_cs
 			s.map_name_font				= map_name_font;
 			s.map_name_size				= map_name_size;
 			s.map_name_zoom				= map_name_zoom;
+			s.map_name_zoom_max			= map_name_zoom_max;
 			s.map_city_icon_size		= map_city_icon_size;
 			s.map_name_bold				= map_name_bold;
 
@@ -876,6 +935,11 @@ namespace gvtrademap_cs
 			if((this.map != s.map)
 				||(this.map_icon != s.map_icon)
 				||(this.map_draw_names != s.map_draw_names)
+				||(this.map_icon_mask != s.map_icon_mask)
+				||(this.map_name_mask != s.map_name_mask)
+				||(this.map_draw_sea_names != s.map_draw_sea_names)
+				||(this.map_draw_wind != s.map_draw_wind)
+				||(this.map_big_badge != s.map_big_badge)
 				||(this.is_mixed_info_names != s.is_mixed_info_names)
 				||(this.map_name_font != s.map_name_font)
 				||(this.map_name_size != s.map_name_size)
@@ -901,9 +965,18 @@ namespace gvtrademap_cs
 			draw_popup_day_interval		= s.draw_popup_day_interval;
 			draw_accident				= s.draw_accident;
 			draw_place_links			= s.draw_place_links;
+			map_draw_sea_names			= s.map_draw_sea_names;
+			map_draw_wind				= s.map_draw_wind;
+			map_big_badge				= s.map_big_badge;
+			m_map_views					= (string[])s.m_map_views.Clone();
 			show_spot_list				= s.show_spot_list;
 			read_game_screen			= s.read_game_screen;
 			show_toast					= s.show_toast;
+			toast_mask					= s.toast_mask;
+			read_domain					= s.read_domain;
+			read_price					= s.read_price;
+			read_state					= s.read_state;
+			read_build					= s.read_build;
 			show_where					= s.show_where;
 			tax_rate					= s.tax_rate;
 			tax_rate_seen				= s.tax_rate_seen;
@@ -923,6 +996,8 @@ namespace gvtrademap_cs
 			map							= s.map;
 			map_icon					= s.map_icon;
 			map_draw_names				= s.map_draw_names;
+			map_icon_mask				= s.map_icon_mask;
+			map_name_mask				= s.map_name_mask;
 			share_group					= s.share_group;
 			share_group_myname			= s.share_group_myname;
 
@@ -987,6 +1062,7 @@ namespace gvtrademap_cs
 			this.map_name_font				= s.map_name_font;
 			this.map_name_size				= s.map_name_size;
 			this.map_name_zoom				= s.map_name_zoom;
+			this.map_name_zoom_max			= s.map_name_zoom_max;
 			this.map_city_icon_size			= s.map_city_icon_size;
 			this.map_name_bold				= s.map_name_bold;
 
@@ -1052,13 +1128,25 @@ namespace gvtrademap_cs
 			draw_popup_day_interval	= p.GetProfile("icon", "draw_popup_day_interval",	draw_popup_day_interval);
 			draw_accident			= p.GetProfile("icon", "draw_accident",				draw_accident);
 			draw_place_links		= p.GetProfile("icon", "draw_place_links",			draw_place_links);
+			map_draw_sea_names		= p.GetProfile("icon", "map_draw_sea_names",		map_draw_sea_names);
+			map_draw_wind			= p.GetProfile("icon", "map_draw_wind",				map_draw_wind);
+			map_big_badge			= p.GetProfile("icon", "map_big_badge",				map_big_badge);
+			for(int i=0; i<m_map_views.Length; i++){
+				m_map_views[i]		= p.GetProfile("map_view", "map" + i.ToString(), "");
+			}
 			show_spot_list			= p.GetProfile("icon", "show_spot_list",			show_spot_list);
 			read_game_screen		= p.GetProfile("icon", "read_game_screen",			read_game_screen);
 			show_toast				= p.GetProfile("icon", "show_toast",				show_toast);
+			toast_mask				= p.GetProfile("icon", "toast_mask",				toast_mask);
+			read_domain				= p.GetProfile("icon", "read_domain",				read_domain);
+			read_price				= p.GetProfile("icon", "read_price",				read_price);
+			read_state				= p.GetProfile("icon", "read_state",				read_state);
+			read_build				= p.GetProfile("icon", "read_build",				read_build);
 			show_where				= p.GetProfile("icon", "show_where",				show_where);
 			tax_rate				= p.GetProfile("icon", "tax_rate",					tax_rate);
 			tax_rate_seen			= p.GetProfile("icon", "tax_rate_seen",				tax_rate_seen);
-			discord_enable			= p.GetProfile("discord", "enable",					discord_enable);
+			// 공유는 프로그램을 켤 때마다 꺼진 상태로 시작한다(사용자 결정 2026-12-26: 쓸 때 직접 켠다). 주소 등은 남는다
+			discord_enable			= false;
 			discord_post_text		= p.GetProfile("discord", "post_text",				discord_post_text);
 			discord_send			= p.GetProfile("discord", "send",					discord_send);
 			discord_receive			= p.GetProfile("discord", "receive",				discord_receive);
@@ -1078,6 +1166,8 @@ namespace gvtrademap_cs
 			map						= MapIndex.Map1 + p.GetProfile("dialog", "map_index_new",	(int)map);
 			map_icon				= MapIcon.Big + p.GetProfile("dialog", "map_icon",	(int)map_icon);
 			map_draw_names			= MapDrawNames.Draw + p.GetProfile("dialog", "map_draw_names",	(int)map_draw_names);
+			map_icon_mask			= p.GetProfile("dialog", "map_icon_mask",	map_icon_mask);		// 없으면 옛 값에서 구한 것
+			map_name_mask			= p.GetProfile("dialog", "map_name_mask",	map_name_mask);
 			share_group				= p.GetProfile("dialog", "share_group",				share_group);
 			share_group_myname		= p.GetProfile("dialog", "share_group_myname",		share_group_myname);
 			searoutes_group_max		= p.GetProfile("dialog", "searoutes_group_max",		searoutes_group_max);
@@ -1101,7 +1191,9 @@ namespace gvtrademap_cs
 			draw_capture_info		= p.GetProfile("dialog", "draw_capture_info",	draw_capture_info);
 			is_server_mode			= p.GetProfile("dialog", "is_server_mode",	is_server_mode);
 			port_index				= p.GetProfile("dialog", "port_index",	port_index);
-			is_mixed_info_names		= p.GetProfile("dialog", "is_mixed_info_names",	is_mixed_info_names);
+			// 이름을 지도 그림에 합성하는 옛 방식은 설정에서 없앴다(사용자 결정 2026-12-26: 쓸 일이 없다). 늘 꺼 둔다.
+			// 화면 비교의 mixed 장면만 이 값을 읽는다(ini 에 [smoke] 가 있을 때)
+			is_mixed_info_names		= (p.GetProfile("smoke", "scene", "") != "") && p.GetProfile("dialog", "is_mixed_info_names", false);
 			minimum_draw_days		= p.GetProfile("dialog", "minimum_draw_days",	minimum_draw_days);
 			enable_favorite_sea_routes_alpha		= p.GetProfile("dialog", "enable_favorite_sea_routes_alpha",	enable_favorite_sea_routes_alpha);
 			draw_favorite_sea_routes_alpha_popup	= p.GetProfile("dialog", "draw_favorite_sea_routes_alpha_popup",	draw_favorite_sea_routes_alpha_popup);
@@ -1110,6 +1202,7 @@ namespace gvtrademap_cs
 			map_name_font			= p.GetProfile("dialog", "map_name_font",		map_name_font);
 			map_name_size			= p.GetProfile("dialog", "map_name_size",		map_name_size);
 			map_name_zoom			= p.GetProfile("dialog", "map_name_zoom",		map_name_zoom);
+			map_name_zoom_max		= p.GetProfile("dialog", "map_name_zoom_max",	map_name_zoom_max);
 			map_city_icon_size		= p.GetProfile("dialog", "map_city_icon_size",	map_city_icon_size);
 			map_name_bold			= p.GetProfile("dialog", "map_name_bold",		map_name_bold);
 
@@ -1186,9 +1279,20 @@ namespace gvtrademap_cs
 			p.SetProfile("icon", "draw_popup_day_interval",	draw_popup_day_interval);
 			p.SetProfile("icon", "draw_accident",				draw_accident);
 			p.SetProfile("icon", "draw_place_links",			draw_place_links);
+			p.SetProfile("icon", "map_draw_sea_names",		map_draw_sea_names);
+			p.SetProfile("icon", "map_draw_wind",			map_draw_wind);
+			p.SetProfile("icon", "map_big_badge",			map_big_badge);
+			for(int i=0; i<m_map_views.Length; i++){
+				p.SetProfile("map_view", "map" + i.ToString(), m_map_views[i] ?? "");
+			}
 			p.SetProfile("icon", "show_spot_list",				show_spot_list);
 			p.SetProfile("icon", "read_game_screen",			read_game_screen);
 			p.SetProfile("icon", "show_toast",				show_toast);
+			p.SetProfile("icon", "toast_mask",				toast_mask);
+			p.SetProfile("icon", "read_domain",				read_domain);
+			p.SetProfile("icon", "read_price",				read_price);
+			p.SetProfile("icon", "read_state",				read_state);
+			p.SetProfile("icon", "read_build",				read_build);
 			p.SetProfile("icon", "show_where",				show_where);
 			p.SetProfile("icon", "tax_rate",					tax_rate);
 			p.SetProfile("icon", "tax_rate_seen",				tax_rate_seen);
@@ -1210,6 +1314,8 @@ namespace gvtrademap_cs
 			p.SetProfile("dialog", "map_index_new",			(int)map);
 			p.SetProfile("dialog", "map_icon",				(int)map_icon);
 			p.SetProfile("dialog", "map_draw_names",			(int)map_draw_names);
+			p.SetProfile("dialog", "map_icon_mask",			map_icon_mask);
+			p.SetProfile("dialog", "map_name_mask",			map_name_mask);
 			p.SetProfile("dialog", "share_group",				share_group);
 			p.SetProfile("dialog", "share_group_myname",		share_group_myname);
 			p.SetProfile("dialog", "searoutes_group_max",		searoutes_group_max);
@@ -1242,6 +1348,7 @@ namespace gvtrademap_cs
 			p.SetProfile("dialog", "map_name_font",				map_name_font);
 			p.SetProfile("dialog", "map_name_size",				map_name_size);
 			p.SetProfile("dialog", "map_name_zoom",				map_name_zoom);
+			p.SetProfile("dialog", "map_name_zoom_max",			map_name_zoom_max);
 			p.SetProfile("dialog", "map_city_icon_size",		map_city_icon_size);
 			p.SetProfile("dialog", "map_name_bold",				map_name_bold);
 
@@ -1283,6 +1390,126 @@ namespace gvtrademap_cs
 			p.SetProfile("draw_setting", "draw_setting_myship_angle",	(int)this.draw_setting_myship_angle);
 			p.SetProfile("draw_setting", "draw_setting_myship_angle_with_speed_pos",	this.draw_setting_myship_angle_with_speed_pos);
 			p.SetProfile("draw_setting", "draw_setting_myship_expect_pos",	this.draw_setting_myship_expect_pos);
+		}
+	}
+
+	/*-------------------------------------------------------------------------
+	 지도 그림별 표시 상태(사용자 요청 2026-12-26)
+	 이름·기호가 그려진 지도 그림을 쓸 때 겹쳐 그리지 않게, 지도마다 무엇을 그릴지 기억한다
+	 글의 형식: 이름·기호 있음/아이콘/이름/해역 이름/연결선/켠 분류|켠 분류 …
+	---------------------------------------------------------------------------*/
+	static public class map_view
+	{
+		public class state
+		{
+			public bool			has_names;		// 지도 그림에 이름·기호가 이미 있다
+			public int			icon_mask	= 7;		// 기호: 비트 1 도시, 2 상륙지·교외, 4 2차 필드·농장
+			public int			name_mask	= 7;		// 이름: 같은 비트
+			public bool			sea_names	= true;
+			public bool			wind		= true;		// 풍향 화살표
+			public bool			links		= true;
+			public List<string>	categories	= new List<string>();	// 켠 발견물·퀘스트 분류
+		}
+
+		static public string Pack(state s)
+		{
+			return String.Format("{0}/{1}/{2}/{3}/{4}/{5}",
+						// 기호·이름은 100 + 비트(옛 글은 MapIcon, MapDrawNames 의 번호)
+						s.has_names? 1: 0, 100 + s.icon_mask, 100 + s.name_mask,
+						// 해역: 0 없음, 1 이름과 풍향(옛 값의 "켬"), 2 이름만, 3 풍향만
+						s.sea_names? (s.wind? 1: 2): (s.wind? 3: 0), s.links? 1: 0,
+						String.Join("|", s.categories.ToArray()));
+		}
+		static public state Unpack(string v)
+		{
+			if(String.IsNullOrEmpty(v))	return null;
+			string[]	t	= v.Split(new char[]{'/'}, 6);
+			if(t.Length < 6)	return null;
+			state	s		= new state();
+			int		icon, names;
+			if(!int.TryParse(t[1], out icon) || !int.TryParse(t[2], out names))	return null;
+			if(icon >= 100)	s.icon_mask	= (icon - 100) & 7;
+			else{
+				if((icon < 0) || (icon > (int)MapIcon.OnlyCity))	return null;
+				s.icon_mask	= IconMask((MapIcon)icon);
+			}
+			if(names >= 100)	s.name_mask	= (names - 100) & 7;
+			else{
+				if((names < 0) || (names > (int)MapDrawNames.Hide))	return null;
+				s.name_mask	= NameMask((MapDrawNames)names);
+			}
+			s.has_names		= t[0] == "1";
+			s.sea_names		= (t[3] == "1") || (t[3] == "2");
+			s.wind			= (t[3] == "1") || (t[3] == "3");
+			s.links			= t[4] == "1";
+			foreach(string c in t[5].Split('|')){	if(c != "")	s.categories.Add(c);	}
+			return s;
+		}
+		// 옛 설정값이 그리던 종류
+		static public int IconMask(MapIcon v)
+		{
+			switch(v){
+			case MapIcon.Hide:			return 0;
+			case MapIcon.OnlyCity:
+			case MapIcon.OnlyBigCity:	return 1;
+			case MapIcon.CityAndShore:	return 3;
+			}
+			return 7;
+		}
+		static public int NameMask(MapDrawNames v)
+		{
+			switch(v){
+			case MapDrawNames.Hide:			return 0;
+			case MapDrawNames.OnlyCity:
+			case MapDrawNames.OnlyBigCity:		return 1;
+			case MapDrawNames.CityAndShore:	return 3;
+			}
+			return 7;
+		}
+		static public bool HasNames(string v)
+		{
+			state	s	= Unpack(v);
+			return (s != null) && s.has_names;
+		}
+		// 처음 쓰는 지도의 기본값(사용자 결정 2026-12-26): "지도 그림에 이름·기호가 이미 있음" = 도시·이름·발견물을 모두 끈다
+		static public string DefaultView()
+		{
+			state	st		= new state();
+			st.has_names	= true;
+			st.icon_mask	= 0;
+			st.name_mask	= 0;
+			st.sea_names	= false;
+			st.wind			= false;
+			st.links		= false;
+			return Pack(st);
+		}
+		// 지금의 표시 상태
+		static public string Capture(GlobalSettings s, game_info gi, bool has_names)
+		{
+			state	st		= new state();
+			st.has_names	= has_names;
+			st.icon_mask	= s.map_icon_mask;
+			st.name_mask	= s.map_name_mask;
+			st.sea_names	= s.map_draw_sea_names;
+			st.wind			= s.map_draw_wind;
+			st.links		= s.draw_place_links;
+			foreach(game_info.category c in gi.categories){	if(c.visible)	st.categories.Add(c.name);	}
+			return Pack(st);
+		}
+		// 기억해 둔 상태로 돌린다. 글이 없거나 깨졌으면 그대로 둔다
+		static public bool Apply(string v, GlobalSettings s, game_info gi)
+		{
+			state	st	= Unpack(v);
+			if(st == null)	return false;
+			s.map_icon_mask			= st.icon_mask;
+			s.map_name_mask			= st.name_mask;
+			s.map_draw_sea_names	= st.sea_names;
+			s.map_draw_wind			= st.wind;
+			s.draw_place_links		= st.links;
+			foreach(game_info.category c in gi.categories){
+				if(c.map_count > 0)	c.visible	= st.categories.Contains(c.name);
+			}
+			return true;
 		}
 	}
 }

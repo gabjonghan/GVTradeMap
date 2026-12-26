@@ -23,14 +23,17 @@ namespace gvtrademap_cs {
 
 		// 업데이트확인용
 		// VERSION_URL 의 1행째와 VERSION 을 비교한다. 릴리스 시 저장소 루트의 version.dat 도 함께 갱신할 것
-		static public int VERSION = 1323005;
+		static public int VERSION = 1050000;
 		static public string VERSION_URL = @"https://raw.githubusercontent.com/gabjonghan/GVTradeMap/master/version.dat";
 		static public string VERSION_FNAME = "version.txt";
 		static public string DOWNLOAD_URL = URL_HP + @"/releases";
 
 		// Window title 및 버전 정보
 		//		public const string		WINDOW_TITLE				= "대항해시대Online 교역MAP C# ver.1.22β1";
-		public const string WINDOW_TITLE = "대항해시대Online 교역MAP C# ver.1.32.3+5";
+		// 업데이트 확인(시작할 때·설정 창의 단추)을 막아 둔다(사용자 결정 2026-12-26: 기능은 남기고 동작만 막는다.
+		// 다른 사람의 판과 버전이 엇갈려 잘못 알리지 않게). true 로 바꾸면 종전처럼 동작한다
+		public const bool ENABLE_UPDATE_CHECK = false;
+		public const string WINDOW_TITLE = "대항해시대Online 교역MAP C# ver.1.5.0";
 
 		// 해역 변동 수집 애플리케이션
 
@@ -43,6 +46,7 @@ namespace gvtrademap_cs {
 
 		// 파일명(경로 포함)
 		public const string WEB_ICONS_FULLFNAME = DB_PATH + "world\\webicons.txt";
+		public const string FLAGS_PATH = DB_PATH + "world\\flags";		// 일곱 나라의 기본 국기(게임 화면에서 배운 24x16 그림. 나라 이름.png)
 		// 게임 자료(지도의 점, 글 자료). 뿌리가 <gameinfo> 인 xml 을 읽는다. 마지막은 옛 형식(.txt)을 넣는 폴더
 		public static readonly string[] GAME_INFO_PATHS = new string[] { DB_PATH + "discovery", DB_PATH + "guide", DB_PATH + "gameinfo" };
 		public const string GAME_INFO_SETTING_FULLFNAME = SEAROUTE_PATH + "game_info_visible.txt";
@@ -154,6 +158,7 @@ namespace gvtrademap_cs {
 		public const string INVEN_URL = @"https://dho.inven.co.kr/";
 
 		public const string URL_HP_ORIGINAL = @"http://gvtrademap.daa.jp/";
+		public const string URL_SRC_ORIGINAL = @"https://github.com/xia-sava/gvtrademap_cs";		// 원본의 소스코드
 
 		// 게임 내 좌표의 한계
 		public const int GAME_WIDTH = 16384;

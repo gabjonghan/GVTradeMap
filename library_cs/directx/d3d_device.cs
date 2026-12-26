@@ -152,7 +152,7 @@ namespace directx
 				m_font_small	= new gv_font(this, small);
 			}
 			m_font_ui		= new gv_font(this, "맑은 고딕", (int)Math.Round(14 * Useful.GetDpiRatio()), false);
-			m_font_ui_big	= new gv_font(this, "맑은 고딕", (int)Math.Round(20 * Useful.GetDpiRatio()), true);
+			m_font_ui_big	= new gv_font(this, "맑은 고딕", (int)Math.Round(14 * Useful.GetDpiRatio()), false);		// 다른 줄과 같은 크기에 굵게만(사용자 지적 2026-12-26: 20 은 너무 크다)
 			m_textured_font	= new d3d_textured_font(m_font);
 			m_line			= new d3d_line(this);
 			m_sprite		= new d3d_sprite(this);

@@ -66,6 +66,7 @@ namespace gvtrademap_cs {
 		// 페이지 지정
 		public setting_form2(GlobalSettings _setting, KeyAssignList assign_list, string device_info, tab_index _tab_index) {
 			init(_setting, assign_list, device_info, _tab_index, DrawSettingPage.WebIcons);
+			tabControl1.SelectTab((SmokeTab >= 0) ? Math.Min(tabControl1.TabCount - 1, SmokeTab) : 0);		// 범례는 첫 탭(도시·장소)부터 보인다
 		}
 
 		/*-------------------------------------------------------------------------
@@ -112,7 +113,11 @@ namespace gvtrademap_cs {
 			numericNameSize.Value = m_setting.map_name_size;
 			numericNameZoom.Minimum = 0;
 			numericNameZoom.Maximum = 100;
-			numericNameZoom.Value = m_setting.map_name_zoom;
+			labelNameZoom.Text = "확대 시 최대 크기(%)";
+			numericNameZoom.Minimum = 100;
+			numericNameZoom.Maximum = 150;
+			numericNameZoom.Value = Math.Max(100, Math.Min(150, m_setting.map_name_zoom_max));
+			toolTip1.SetToolTip(numericNameZoom, "지도를 확대했을 때 이름이 어디까지 커지는지(설정한 글자 크기의 100~150%).\n100 이면 확대해도 커지지 않습니다.");
 			checkBoxNameBold.Checked = m_setting.map_name_bold;
 
 			numericCityIconSize.Minimum = icons.CITY_ICON_SIZE_MIN;
@@ -132,6 +137,7 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		private CheckBox m_read_screen = new CheckBox();
 		private CheckBox m_show_toast = new CheckBox();
+		private CheckBox[] m_toast_kinds = new CheckBox[6];		// 알림의 종류(toast_mask 의 비트 순서)
 		private ComboBox m_tax_combo = new ComboBox();
 		private void init_korean() {
 			checkBox9.Visible = false;		// 시작 시 @Web 아이콘 받기
@@ -151,7 +157,7 @@ namespace gvtrademap_cs {
 			int group_top = groupBox9.Top;
 			checkBox1.Parent = button4.Parent;
 			checkBox1.AutoSize = true;
-			checkBox1.Location = new Point(button4.Left, button4.Bottom + 6);		// 확인 단추 바로 아래
+			place_update_controls();
 			checkBox1.BringToFront();
 			groupBox9.Visible = false;
 			groupBox13.Visible = false;		// 내 디스플레이 장치 정보(그리기 라이브러리 버전뿐이라 뺐다. 사용자 요청 2026-12-25)
@@ -176,17 +182,8 @@ namespace gvtrademap_cs {
 			tax.AutoSize = true;
 			tax.MaximumSize = new Size(groupBox15.Width - x * 2, 0);
 			tax.Location = new Point(x, m_read_screen.Top + m_read_screen.PreferredSize.Height + 10);
-			{
-				string sv = GvoWorldInfo.GetServerString(m_setting.server);
-				string my = GvoWorldInfo.GetCountryString(m_setting.country);
-				nation_rank nr = nation_rank.Instance;
-				int rank = nr.GetRank(sv, my);
-				int rate = (m_setting.tax_rate >= 0) ? m_setting.tax_rate : (m_setting.tax_rate_seen >= 0) ? m_setting.tax_rate_seen : nation_rank.GetTaxRate(rank);
-				// 과세 여부를 따로 보이지 않고, 내 나라와 도시의 나라(본거지·영지·동맹항)로 정한 값만 보인다(사용자 결정 2026-12-25)
-				tax.Text = "교역소 가격은 내 나라(" + my + ((rank > 0) ? ", " + sv + " " + rank.ToString() + "위" : "") + ")와 도시의 나라(본거지·영지·동맹항)로 정합니다. 다른 나라 도시에는 관세 "
-					+ String.Format("{0:0.#}%", rate / 10.0) + " 를 더합니다."
-					+ "\n적대도, 백작 이상 면제, 투자 랭커 감면은 반영하지 않습니다.";
-			}
+			// 관세는 계산하지 않는다(사용자 결정 2026-12-26: 복잡하다. 있다는 것만 알린다)
+			tax.Text = "시세는 게임 화면에서 인식한 가격 그대로 반영합니다. 관세가 적용됐는지는 판단하지 않습니다.";
 			// 관세율 고르기(표시 메뉴에 있던 것)
 			Label tax_label = new Label();
 			tax_label.Text = "관세율";
@@ -209,35 +206,18 @@ namespace gvtrademap_cs {
 			read.Controls.Add(m_show_toast);
 			read.Controls.Add(m_read_screen);
 			read.Controls.Add(tax);
-			// 지금 읽히고 있는지 보여 준다
-			Label state = new Label();
-			state.AutoSize = true;
-			state.MaximumSize = new Size(groupBox15.Width - x * 2, 0);
-			state.Location = new Point(x, m_tax_rate.Bottom + 8);
-			state.ForeColor = SystemColors.GrayText;
-			state.Text = "상태: " + gvo_screen_reader.StatusText + "\n ";
-			Timer state_timer = new Timer();
-			state_timer.Interval = 1000;
-			state_timer.Tick += delegate { state.Text = "상태: " + (m_setting.read_game_screen ? gvo_screen_reader.StatusText : "꺼짐"); };
-			state_timer.Start();
-			this.Disposed += delegate { state_timer.Dispose(); };
-			tax_label.Location = new Point(x, m_tax_rate.Bottom + 12);
-			m_tax_combo.Location = new Point(x + tax_label.PreferredWidth + 10, tax_label.Top - 4);
-			state.Top = m_tax_combo.Bottom + 8;
-			read.Controls.Add(tax_label);
-			read.Controls.Add(m_tax_combo);
-			read.Controls.Add(state);
+			// 읽기 상태 줄은 뺐다(사용자 요청 2026-12-26: 읽은 것은 알림으로 뜬다)
 			cap_parent.Controls.Add(read);
-			read.Height = state.Bottom + 12;
+			flatten_capture_page(read, tax);
 			if (read.Bottom + 10 > groupBox5.Height) groupBox5.Height = read.Bottom + 10;
 
 			GroupBox share = new GroupBox();
-			share.Text = "디스코드 공유 (동맹국, 폭락·폭등, 해역 변동)";
+			share.Text = "디스코드 공유 (동맹국, 시세, 폭락·폭등, 해역 변동)";
 			share.SetBounds(groupBox9.Left, group_top, groupBox9.Width, 84);
 			// 디스코드 설정은 단추로 따로 띄우지 않고 이 쪽에 바로 둔다(사용자 요청 2026-12-25)
 			m_discord_form = new discord_form(m_setting, null, this.Font, groupBox9.Width - SystemInformation.VerticalScrollBarWidth - 40);
 			m_discord_form.Embed();
-			m_discord_form.Location = new Point(4, m_read_screen.Top);
+			m_discord_form.Location = new Point(4, checkBox10.Top);
 			share.Controls.Add(m_discord_form);
 			parent.Controls.Add(share);
 			share.Size = new Size(groupBox9.Width - SystemInformation.VerticalScrollBarWidth - 6, m_discord_form.Bottom + 8);
@@ -246,6 +226,84 @@ namespace gvtrademap_cs {
 			if (sc != null) sc.AutoScroll = true;		// 내용이 길어 쪽 안에서 스크롤한다
 		}
 		private discord_form m_discord_form;
+
+		/*-------------------------------------------------------------------------
+		 "게임 화면 자동 인식" 쪽(사용자 요청 2026-12-26: 상자를 없애고 한 줄씩 늘어놓는다. "캡처"라는 말은 쓰지 않는다)
+		   인식 주기 / 자동 인식 켜기 + 무엇을 읽을지(동맹국, 시세, 폭락·폭등) / 알림 / 확인용 표시
+		---------------------------------------------------------------------------*/
+		private CheckBox m_read_domain = new CheckBox(), m_read_price = new CheckBox(), m_read_state = new CheckBox(), m_read_build = new CheckBox();
+		private void flatten_capture_page(GroupBox read, Label tax) {
+			int row = line_height();
+			int pad = checkBox10.Left;
+			int index = listBox1.Items.IndexOf("게임 화면 캡처");
+			if (index >= 0) listBox1.Items[index] = "게임 화면 자동 인식";
+			groupBox5.Text = "게임 화면 자동 인식";
+			groupBox15.Visible = false;
+			read.Visible = false;
+			checkBox3.Visible = false;		// Windows Vista Aero(지금 Windows 에서는 쓸 일이 없다. 값은 그대로 둔다)
+
+			int y = checkBox10.Top;
+			Label interval = new Label();
+			interval.Text = "인식 주기";
+			interval.AutoSize = true;
+			interval.Location = new Point(pad, y + 4);
+			interval.Parent = groupBox5;
+			comboBox4.Parent = groupBox5;
+			comboBox4.Location = new Point(pad + interval.PreferredWidth + pad, y);
+			y += row + row / 3;
+
+			m_read_screen.Text = "게임 화면을 읽어 자동으로 반영";
+			m_read_screen.Parent = groupBox5;
+			m_read_screen.Location = new Point(pad, y);
+			y += row;
+			CheckBox[] kinds = new CheckBox[] { m_read_domain, m_read_price, m_read_state, m_read_build };
+			string[] kind_text = new string[] { "동맹국·내 나라", "교역소 시세 (구입·매각 창)", "폭락·폭등 (교역소 주인의 말)", "조선 (주문하면 조선 카운터 시작, 배를 받으면 끝냄)" };
+			bool[] kind_on = new bool[] { m_setting.read_domain, m_setting.read_price, m_setting.read_state, m_setting.read_build };
+			for (int i = 0; i < kinds.Length; i++) {
+				kinds[i].Text = kind_text[i];
+				kinds[i].AutoSize = true;
+				kinds[i].Checked = kind_on[i];
+				kinds[i].Location = new Point(pad * 4, y);
+				kinds[i].Parent = groupBox5;
+				y += row;
+			}
+			EventHandler gray = delegate { foreach (CheckBox c in kinds) c.Enabled = m_read_screen.Checked; };
+			m_read_screen.CheckedChanged += gray;
+			gray(null, null);
+			y += row / 3;
+
+			m_show_toast.Text = "읽거나 공유받은 것을 지도 아래에 알림으로 띄우기";
+			m_show_toast.Parent = groupBox5;
+			m_show_toast.Location = new Point(pad, y);
+			y += row;
+			// 무엇을 알릴지(사용자 요청 2026-12-26). 세 개씩 두 줄
+			string[] toast_text = new string[] { "있는 곳", "동맹국", "시세", "폭락·폭등", "조선", "공유받은 것" };
+			int toast_w = 0;
+			for (int i = 0; i < m_toast_kinds.Length; i++) {
+				m_toast_kinds[i] = new CheckBox();
+				m_toast_kinds[i].Text = toast_text[i];
+				m_toast_kinds[i].AutoSize = true;
+				m_toast_kinds[i].Checked = (m_setting.toast_mask & (1 << i)) != 0;
+				m_toast_kinds[i].Parent = groupBox5;
+				toast_w = Math.Max(toast_w, m_toast_kinds[i].PreferredSize.Width + pad * 2);
+			}
+			for (int i = 0; i < m_toast_kinds.Length; i++) m_toast_kinds[i].Location = new Point(pad * 4 + (i % 3) * toast_w, y + (i / 3) * row);
+			y += row * 2;
+			EventHandler toast_gray = delegate { foreach (CheckBox c in m_toast_kinds) c.Enabled = m_show_toast.Checked; };
+			m_show_toast.CheckedChanged += toast_gray;
+			toast_gray(null, null);
+			checkBox17.Text = "인식한 화면 조각을 지도에 표시 (확인용)";
+			checkBox17.Parent = groupBox5;
+			checkBox17.AutoSize = true;
+			checkBox17.Location = new Point(pad, y);
+			y += row + row / 3;
+
+			tax.Parent = groupBox5;
+			tax.ForeColor = SystemColors.GrayText;
+			tax.MaximumSize = new Size(groupBox5.Width - pad * 2, 0);
+			tax.Location = new Point(pad, y);
+			groupBox5.Height = Math.Max(groupBox5.Height, y + row * 2 + pad);
+		}
 
 		/*-------------------------------------------------------------------------
 		 초기화
@@ -339,8 +397,9 @@ namespace gvtrademap_cs {
 			comboBox3.SelectedItem = GvoWorldInfo.GetCountryString(this.m_setting.country);
 			comboBox1.SelectedIndex = (int)m_setting.map;
 			comboBox5.SelectedIndex = (int)m_setting.tude_interval;
-			comboBox6.SelectedIndex = (int)m_setting.map_icon;
-			comboBox7.SelectedIndex = (int)m_setting.map_draw_names;
+			// 옛 콤보(숨김)는 쓰지 않는다. 값은 범례가 다룬다. 새 값(도시만 = 5)은 옛 콤보에 없어 넣으면 예외가 난다
+			comboBox6.SelectedIndex = Math.Min((int)m_setting.map_icon, comboBox6.Items.Count - 1);
+			comboBox7.SelectedIndex = Math.Min((int)m_setting.map_draw_names, comboBox7.Items.Count - 1);
 			comboBox8.SelectedIndex = (int)m_setting.ss_format;
 			textBox1.Text = m_setting.share_group;
 			textBox2.Text = m_setting.share_group_myname;
@@ -410,11 +469,45 @@ namespace gvtrademap_cs {
 			// 유효, 무효 갱신
 			update_gray_ctrl();
 
-			// 초기 페이지
-			listBox1.SelectedIndex = (int)index;
+			// 기타 쪽을 정리한다
+			tidy_other_page();
+			// 기본 설정 쪽에 범례(표시 선택지)를 넣는다. "표시 항목" 쪽은 여기로 들어간다
+			init_legend();
+			split_basic_page();
+			// 쪽 이름과 같은 상자 제목은 지운다(사용자 요청 2026-12-26: 왼쪽 목록에 이미 있다)
+			// 그 상자는 테두리도 없앤다(안에 상자가 또 있어 이중으로 보인다). 내용을 테두리 없는 패널로 옮긴다
+			List<Control> outers = new List<Control>();
+			foreach (Control panel in panelManager1.Controls) {
+				foreach (Control c in panel.Controls) {
+					if ((c is GroupBox) && listBox1.Items.Contains(c.Text)) outers.Add(c);
+				}
+			}
+			foreach (Control box in outers) {
+				Panel plain = new Panel();
+				plain.Bounds = box.Bounds;
+				plain.Anchor = box.Anchor;
+				plain.Font = box.Font;
+				plain.Parent = box.Parent;
+				while (box.Controls.Count > 0) box.Controls[0].Parent = plain;
+				box.Visible = false;
+				if (box == groupBox1) m_basic_panel = plain;
+			}
+			merge_routes_and_other();
+
+			// 초기 페이지(번호는 "표시 항목" 쪽이 있던 때의 것을 그대로 받는다)
+			int old = Math.Max(0, Math.Min((int)index, OLD_PAGES.Length - 1));
+			listBox1.SelectedIndex = OLD_PAGES[old];
+			if (old == (int)tab_index.draw_flags) {
+				tabControl1.SelectTab(Math.Min(tabControl1.TabCount - 1, Math.Max(0, (int)page - 1) + 2));
+			} else {
+				tabControl1.SelectTab(0);
+			}
+
+			if (SmokeTab >= 0) tabControl1.SelectTab(Math.Min(tabControl1.TabCount - 1, SmokeTab));
+			init_apply_button();
 
 			// HP
-			linkLabel1.Text = def.URL_HP;
+			init_version_page();
 
 			// 키할당
 			m_key_assign_helper = new KeyAssiginSettingHelper(m_key_assign_list,
@@ -488,43 +581,665 @@ namespace gvtrademap_cs {
 		private void listBox1_SelectedIndexChanged(object sender, EventArgs e) {
 			// 아무래도 패널 순서가 일정하지 않은 것 같으므로
 			// 직접 지정한다
-			switch (listBox1.SelectedIndex) {
-				case 0:	 // 기본설정
+			// 쪽은 줄의 이름으로 고른다(줄을 넣고 빼도 어긋나지 않게)
+			string name = (listBox1.SelectedIndex >= 0) ? listBox1.Items[listBox1.SelectedIndex].ToString() : "";
+			switch (name) {
+				case "기본 설정":
+				case PAGE_MAP:
+					// 두 쪽은 같은 패널 위에 있고 상자만 바꿔 보인다
 					panelManager1.SelectedPanel = managedPanel1;
+					groupBox1.Visible = false;
+					if (m_basic_panel != null) m_basic_panel.Visible = name == "기본 설정";
+					groupBox4.Visible = name == PAGE_MAP;
+					if (m_legend_box != null) m_legend_box.Visible = name == PAGE_MAP;
 					break;
-				case 1:	 // 항로도설정
-					panelManager1.SelectedPanel = managedPanel7;
-					break;
-				case 2:	 // 캡처, 로그분석
-					panelManager1.SelectedPanel = managedPanel2;
-					break;
-				case 3:	 // 인터넷연결, 항로공유
-					panelManager1.SelectedPanel = managedPanel3;
-					break;
-				case 4:	 // 표시항목
-					panelManager1.SelectedPanel = managedPanel4;
-					break;
-				case 5:	 // 그 밖의 것
-					panelManager1.SelectedPanel = managedPanel5;
-					break;
-				case 6:	 // 키보드할당
-					panelManager1.SelectedPanel = managedPanel8;
-					break;
-				case 7:	 // 버전정보
-					panelManager1.SelectedPanel = managedPanel6;
-					break;
+				case "항로도 설정":
+				case PAGE_ROUTES_OTHER:		panelManager1.SelectedPanel = managedPanel7;	break;
+				case "게임 화면 캡처":
+				case "게임 화면 자동 인식":	panelManager1.SelectedPanel = managedPanel2;	break;
+				case "정보 공유":			panelManager1.SelectedPanel = managedPanel3;	break;
+				case "기타":				panelManager1.SelectedPanel = managedPanel5;	break;
+				case "키보드 할당":			panelManager1.SelectedPanel = managedPanel8;	break;
+				case "버전 정보":			panelManager1.SelectedPanel = managedPanel6;	break;
 			}
+		}
+		/*-------------------------------------------------------------------------
+		 "항로도 설정"과 "기타"를 한 쪽으로 합친다(사용자 요청 2026-12-26). 자리는 기타가 있던 곳
+		 항로도 쪽의 내용 아래에 기타 쪽의 내용을 옮겨 놓는다
+		---------------------------------------------------------------------------*/
+		private const string PAGE_ROUTES_OTHER = "항로도 및 기타 설정";
+		private void merge_routes_and_other() {
+			// 과거 항로도의 보존 수는 "항로도" 상자의 한 줄로 옮기고 그 상자는 없앤다(사용자 요청 2026-12-26)
+			int step = label7.Top - label6.Top;
+			label8.Parent = groupBox2;
+			textBox9.Parent = groupBox2;
+			label6.Text = "항로도 표시 수";		// 지도에 한꺼번에 그리는 항로도의 수(사용자 요청 2026-12-26: "보존 수"는 뜻이 다르다)
+			label8.Text = "과거 항로도(숨김) 보존 수";
+			label8.Location = new Point(label7.Left, label7.Top + step);
+			textBox9.Location = new Point(textBox8.Left, textBox8.Top + step);
+			textBox9.Size = textBox8.Size;
+			checkBox14.Top += step;
+			groupBox2.Height += step;
+			groupBox19.Top += step;
+			groupBox20.Visible = false;
+
+			int bottom = 0, top = int.MaxValue;
+			foreach (Control c in managedPanel7.Controls) {
+				if (!is_shown(c)) continue;
+				// 내용만큼만 높이를 잡는다(쪽 전체 높이로 잡혀 있다)
+				int inner = 0;
+				foreach (Control c2 in c.Controls) { if (is_shown(c2)) inner = Math.Max(inner, c2.Bottom); }
+				if ((inner > 0) && (inner + 4 < c.Height)) c.Height = inner + 4;
+				bottom = Math.Max(bottom, c.Bottom);
+			}
+			List<Control> others = new List<Control>();
+			foreach (Control c in managedPanel5.Controls) {
+				if (!is_shown(c)) continue;
+				others.Add(c);
+				top = Math.Min(top, c.Top);
+			}
+			// 기타의 것은 "기타" 상자로 감싼다
+			GroupBox other_box = new GroupBox();
+			other_box.Font = groupBox2.Font;
+			other_box.Text = "기타";
+			other_box.Parent = managedPanel7;
+			other_box.Location = new Point(groupBox2.Left, bottom + 8);
+			other_box.Width = groupBox2.Width;
+			other_box.Anchor = groupBox2.Anchor;
+			// 옮겨 온 패널째로 넣으면 위 여백이 겹쳐 넓어진다. 안의 것을 꺼내 제목 바로 아래부터 놓는다
+			int head = line_height() + 2;
+			int in_bottom = head;
+			foreach (Control c in others) {
+				List<Control> inner = new List<Control>();
+				int inner_top = int.MaxValue;
+				foreach (Control c2 in c.Controls) {
+					if (!is_shown(c2)) continue;
+					inner.Add(c2);
+					inner_top = Math.Min(inner_top, c2.Top);
+				}
+				if (inner.Count == 0) {
+					c.Parent = other_box;
+					c.Location = new Point(Math.Max(4, c.Left - groupBox2.Left), in_bottom);
+					in_bottom = c.Bottom;
+					continue;
+				}
+				int base_y = in_bottom;
+				foreach (Control c2 in inner) {
+					int y = base_y + (c2.Top - inner_top);
+					c2.Parent = other_box;
+					c2.Location = new Point(c2.Left, y);
+					in_bottom = Math.Max(in_bottom, c2.Bottom);
+				}
+				c.Visible = false;
+			}
+			other_box.Height = in_bottom + 6;
+			int need = other_box.Bottom;
+			int grow = need + 8 - panelManager1.Height;
+			if (grow > 0) {
+				this.Height += grow;
+				panelManager1.Height += grow;
+				listBox1.Height += grow;
+			}
+			listBox1.Items.Remove("항로도 설정");
+			int at = listBox1.Items.IndexOf("기타");
+			if (at >= 0) listBox1.Items[at] = PAGE_ROUTES_OTHER;
+		}
+		// 컨트롤을 보이게 해 두었는가. Visible 은 부모가 안 보이면(창을 띄우기 전, 고르지 않은 쪽) 늘 false 라 쓸 수 없다
+		static private bool is_shown(Control c) {
+			System.Reflection.MethodInfo m = typeof(Control).GetMethod("GetState", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+			if (m == null) return true;
+			return (bool)m.Invoke(c, new object[] { 2 });		// STATE_VISIBLE
+		}
+		private const string PAGE_MAP = "지도 설정 및 범례";
+		private GroupBox m_map_box;
+		static public int SmokeTab = -1;		// 화면 확인용: 범례의 이 탭을 연다("--show-linked 설정:4,탭 번호")
+		private Panel m_basic_panel;		// 기본 설정 쪽의 내용(테두리 없는 패널)
+		/*-------------------------------------------------------------------------
+		 기본 설정 쪽을 둘로 나눈다(사용자 요청 2026-12-26: 내용이 너무 많다)
+		   기본 설정: 서버·국가 + 고급 설정(위도·경도선, 스크린샷, 이름의 글꼴·크기, 도시 기호)
+		   지도 설정: 지도 그림 고르기 + 범례(그 지도에 무엇을 그릴지. 함께 고른다)
+		---------------------------------------------------------------------------*/
+		private void split_basic_page() {
+			Point left = groupBox3.Location, right = groupBox7.Location;
+			int gap = groupBox8.Top - groupBox7.Bottom;
+			int row = line_height();
+
+			// --- 지도 설정: 지도 고르기 + 범례(그 지도에 무엇을 그릴지)
+			groupBox4.Parent = managedPanel1;
+			groupBox4.Location = groupBox1.Location;
+			groupBox4.Height = comboBox1.Bottom + comboBox1.Top / 2;
+			groupBox4.Visible = false;
+			m_legend_box.Location = new Point(groupBox1.Left, groupBox4.Bottom + gap);
+			m_legend_box.Visible = false;
+
+			// --- 기본 설정: 서버·국가, 그 아래에 잘 쓰지 않는 것을 "고급 설정"으로 모은다
+			// 서버는 게임에서 읽지 못한다. 여기서 고른 것이 그대로 쓰인다는 것을 알린다(사용자 요청 2026-12-26)
+			Label server_note = new Label();
+			server_note.Text = "서버는 게임 화면에서 읽지 않습니다.\n여기서 고른 서버로 표시·공유하니\n접속한 서버와 맞춰 주세요.";
+			server_note.AutoSize = true;
+			server_note.ForeColor = SystemColors.GrayText;
+			server_note.Parent = groupBox1;
+			server_note.Location = new Point(groupBox3.Right + left.X, groupBox3.Top + left.Y);
+			m_map_box = new GroupBox();		// 고급 설정 상자
+			m_map_box.Font = groupBox1.Font;
+			m_map_box.Text = "고급 설정";
+			m_map_box.Parent = groupBox1;
+			m_map_box.Location = new Point(left.X, groupBox3.Bottom + gap);
+			m_map_box.Width = groupBox1.Width - left.X * 2;
+			foreach (Control c in new Control[] { groupBox7, groupBox8, groupBoxName, groupBoxCityIcon }) c.Parent = m_map_box;
+			checkBox8.Visible = false;		// "배율에 따른 글꼴 조정 안 함"은 없앴다(늘 조정 안 함)
+			int x2 = right.X - left.X;
+			groupBox7.Location = new Point(left.X, left.Y);
+			groupBox8.Location = new Point(left.X, groupBox7.Bottom + gap);
+			groupBoxName.Location = new Point(x2, left.Y);
+			groupBoxCityIcon.Location = new Point(x2, groupBoxName.Bottom + gap);
+			int w2 = Math.Min(Math.Max(groupBoxName.Width, groupBoxCityIcon.Width), m_map_box.Width - x2 - left.X);
+			groupBoxName.Width = groupBoxCityIcon.Width = w2;
+			m_map_box.Height = Math.Max(groupBoxCityIcon.Bottom, groupBox8.Bottom) + left.X;
+			groupBox1.Height = Math.Max(groupBox1.Height, m_map_box.Bottom + left.X);
+
+			// 두 쪽 가운데 긴 쪽만큼 창을 키운다
+			int need = Math.Max(groupBox1.Bottom, m_legend_box.Top + m_legend_box.Height) + groupBox1.Top;
+			int grow = need - panelManager1.Height;
+			if (grow > 0) {
+				this.Height += grow;
+				panelManager1.Height += grow;
+				listBox1.Height += grow;
+			}
+			listBox1.Items.Insert(listBox1.Items.IndexOf("기본 설정") + 1, PAGE_MAP);
+		}
+		// 옛 쪽 번호(0 기본, 1 항로도, 2 캡처, 3 공유, 4 표시 항목, 5 기타, 6 키보드, 7 버전) → 지금 목록의 줄
+		static private readonly int[] OLD_PAGES = new int[] { 0, 4, 2, 3, 1, 4, 5, 6, 1 };		// 8 은 지도 설정(화면 확인용)
+
+		/*-------------------------------------------------------------------------
+		 범례(사용자 결정 2026-12-26, 정리안의 대안 F)
+		 기본 설정 쪽에 지도에 그리는 것을 기호 그림과 함께 늘어놓고, 그 줄의 체크가 곧 표시 여부다
+		 도시·장소와 발견물·퀘스트의 체크는 지금 고른 지도 그림의 것으로 기억한다(GlobalSettings.GetMapView)
+		 "지도 그림에 이름·기호가 있음"을 켜면 그 둘을 모두 끈 것이 기본값이다
+		---------------------------------------------------------------------------*/
+		static public game_info GameInfo;		// 발견물·퀘스트의 분류(메인 창이 넣어 둔다)
+		private GroupBox m_legend_box;
+		private CheckBox m_has_names = new CheckBox();
+		private CheckBox m_icon_city = new CheckBox(), m_icon_shore = new CheckBox(), m_icon_land = new CheckBox(), m_icon_big = new CheckBox(), m_big_badge = new CheckBox();
+		private CheckBox m_name_city = new CheckBox(), m_name_shore = new CheckBox(), m_name_land = new CheckBox(), m_name_sea = new CheckBox();
+		private CheckBox m_links = new CheckBox(), m_hide_done = new CheckBox();
+		private CheckBox m_all_routes = new CheckBox(), m_all_memo = new CheckBox(), m_all_accident = new CheckBox(), m_all_angle = new CheckBox(), m_show_where = new CheckBox();
+		private Dictionary<string, CheckBox> m_category_checks = new Dictionary<string, CheckBox>();
+		private int m_legend_map = -1;
+		private bool m_is_legend_updating;
+
+		private void init_legend() {
+			int row = line_height();
+			int pad = checkBox10.Left;
+			int img = Math.Max(12, row * 2 / 3);
+
+			// 옛 콤보(아이콘 크기·명칭)는 범례의 체크로 바뀌었다
+			comboBox6.Visible = false;
+			comboBox7.Visible = false;
+			checkBox8.Top = comboBox6.Top;
+
+			m_legend_box = new GroupBox();
+			m_legend_box.Font = groupBox1.Font;
+			m_legend_box.Parent = managedPanel1;
+			m_legend_box.Location = new Point(groupBox1.Left, groupBox1.Bottom + groupBox1.Top);
+			m_legend_box.Width = groupBox1.Width;
+
+			m_has_names.Text = "이 지도 그림에 이름·기호가 이미 있음 (도시·이름·발견물을 모두 끕니다)";
+			m_has_names.AutoSize = true;
+			m_has_names.Location = new Point(pad, checkBox10.Top);
+			m_has_names.Parent = m_legend_box;
+			toolTip1.SetToolTip(m_has_names, "이름이나 기호가 그려진 지도 그림(지도2, 직접 넣은 지도)을 쓸 때 켭니다.\n도시·장소·이름·발견물을 모두 끈 상태가 되고, 필요한 것만 다시 켜면 됩니다.\n이 체크와 아래 두 탭(도시·장소, 발견물·퀘스트)은 지도 그림마다 따로 기억합니다.");
+
+			// "표시 항목"의 탭(메모 아이콘, 재해, 항로 예상선)을 가져오고 앞에 두 탭, 뒤에 한 탭을 더한다
+			tabControl1.Parent = m_legend_box;
+			tabControl1.Location = new Point(pad, m_has_names.Top + row + row / 4);
+			// 도시·장소 탭이 가장 길다(8 줄). 그만큼 아래로 늘린다
+			tabControl1.Height = Math.Max(tabControl1.Height, row * 11 + pad * 3);
+			TabPage place = new TabPage("도시·장소");
+			TabPage found = new TabPage("발견물·퀘스트");
+			TabPage etc = new TabPage("항로·그 밖");
+			foreach (TabPage t in new TabPage[] { place, found, etc }) {
+				t.UseVisualStyleBackColor = true;
+				t.Font = tabPage2.Font;
+			}
+			// 끼워 넣기(Insert)는 창이 만들어지기 전에는 듣지 않는다. 비우고 순서대로 다시 넣는다
+			List<TabPage> old_pages = new List<TabPage>();
+			foreach (TabPage t in tabControl1.TabPages) old_pages.Add(t);
+			tabControl1.TabPages.Clear();
+			tabControl1.TabPages.Add(place);
+			tabControl1.TabPages.Add(found);
+			foreach (TabPage t in old_pages) tabControl1.TabPages.Add(t);
+			tabControl1.TabPages.Add(etc);
+			m_legend_box.Height = tabControl1.Bottom + pad;
+
+			// 탭 이름 앞의 그림(메모 아이콘 탭처럼): 도시·장소는 조합 도시 기호, 발견물·퀘스트는 재조사 보상의 점
+			using (Bitmap src = gvtrademap_cs_form.create_legend_image(null, Color.FromArgb(255, 222, 50, 43), 2)) {
+				imageList1.Images.Add(new Bitmap(src, imageList1.ImageSize));
+				place.ImageIndex = imageList1.Images.Count - 1;
+			}
+			if (GameInfo != null) {
+				game_info.category mark = null;
+				foreach (game_info.category c in GameInfo.categories) {
+					if (c.map_count <= 0) continue;
+					if (mark == null) mark = c;
+					if (c.name.Contains("재조사")) { mark = c; break; }
+				}
+				if (mark != null) {
+					using (Bitmap src = gvtrademap_cs_form.create_legend_image(game_info.GetShapePoints(GameInfo.GetShape(mark)), GameInfo.GetColor(mark), 0)) {
+						imageList1.Images.Add(new Bitmap(src, imageList1.ImageSize));
+						found.ImageIndex = imageList1.Images.Count - 1;
+					}
+				}
+			}
+
+			// --- 도시·장소
+			Color red = Color.FromArgb(255, 222, 50, 43);
+			Color blue = Color.FromArgb(255, 40, 110, 200);
+			Color pink = Color.FromArgb(255, 240, 50, 220);
+			Color green = Color.FromArgb(255, 20, 140, 40);
+			PointF[] rect = gvtrademap_cs_form.RECT_POINTS, small = gvtrademap_cs_form.SMALL_RECT_POINTS;
+			int y = pad;
+			// 줄마다 "기호"와 "이름"을 따로 켜고 끈다(사용자 요청 2026-12-26: 한 상자로는 무엇을 끄는지 알 수 없다)
+			FlowLayoutPanel line = add_place_line(place, m_icon_city, m_name_city, "도시", pad, y, img);
+			add_legend_symbol(line, null, red, 3, "본거지", img);
+			add_legend_symbol(line, null, red, 2, "조합 도시", img);
+			add_legend_symbol(line, rect, red, 0, "도시", img);
+			y += row;
+			line = add_place_line(place, null, null, "", pad, y, img);
+			add_legend_symbol(line, rect, blue, 0, "이슬람권", img);
+			add_legend_symbol(line, small, pink, 0, "내륙", img);
+			y += row;
+			line = add_place_line(place, null, null, "", pad, y, img);
+			add_legend_symbol(line, small, green, 0, "개척도시", img);
+			add_legend_symbol(line, small, Color.FromArgb(255, 245, 245, 245), 0, "보급항", img);
+			y += row;
+			line = add_place_line(place, m_icon_shore, m_name_shore, "상륙지·교외", pad, y, img);
+			add_legend_symbol(line, null, Color.FromArgb(255, 0, 230, 240), 1, "상륙지", img);
+			add_legend_symbol(line, null, Color.FromArgb(255, 255, 160, 20), 1, "교외", img);
+			y += row;
+			line = add_place_line(place, m_icon_land, m_name_land, "2차 필드·농장", pad, y, img);
+			add_legend_symbol(line, null, pink, 1, "2차 필드", img);
+			add_legend_symbol(line, null, green, 1, "개인 농장", img);
+			y += row;
+			line = add_place_line(place, m_icon_sea, m_name_sea, "해역", pad, y, img);
+			// 해역의 기호는 풍향 화살표다. 글로 쓰지 않고 그림으로 보인다(사용자 요청 2026-12-26)
+			PictureBox wind_pic = new PictureBox();
+			wind_pic.Image = new Bitmap(imageList1.Images[4], img, img);
+			wind_pic.Size = new Size(img, img);
+			wind_pic.Margin = new Padding(img / 2, 2, 0, 0);
+			Label wind_note = new Label();
+			wind_note.Text = "풍향";
+			wind_note.AutoSize = true;
+			wind_note.Margin = new Padding(1, 2, 0, 0);
+			line.Controls.Add(wind_pic);
+			line.Controls.Add(wind_note);
+			y += row + row / 3;
+			// "큰 기호로" 체크 상자는 두지 않는다: 큰 기호와 작은 기호가 같은 그림이 된 뒤로(2026-12) 켜도 달라지는 것이 없었다(사용자 지적 2026-12-26)
+			line = add_legend_line(place, m_links, "장소 연결선 (교외, 내륙)", pad, y, img);
+			// 한꺼번에 켜고 끄는 단추(사용자 요청 2026-12-26)
+			y += row + row / 3;
+			Button all_on = new Button(), all_off = new Button();
+			all_on.Text = "모두 켜기";
+			all_off.Text = "모두 끄기";
+			foreach (Button bt in new Button[] { all_on, all_off }) {
+				bt.AutoSize = true;
+				bt.Parent = place;
+			}
+			all_on.Location = new Point(pad, y);
+			all_off.Location = new Point(all_on.Right + pad, y);
+			EventHandler set_all = delegate(object sender, EventArgs e) {
+				bool on = sender == all_on;
+				foreach (CheckBox c in new CheckBox[] { m_icon_city, m_icon_shore, m_icon_land, m_icon_sea, m_name_city, m_name_shore, m_name_land, m_name_sea }) c.Checked = on;
+			};
+			all_on.Click += set_all;
+			all_off.Click += set_all;
+			toolTip1.SetToolTip(m_icon_city, "도시 기호. 모양은 종류, 색은 문화권입니다.\n기호를 꺼도 그 자리를 누르면 도시 창이 열립니다.");
+			toolTip1.SetToolTip(m_icon_big, "75% 이상으로 확대했을 때 도시·장소의 기호를 큰 그림으로 그립니다");
+
+			// --- 발견물·퀘스트
+			if (GameInfo != null) {
+				int n = 0;
+				int col_w = (tabControl1.Width - pad * 3) / 3;
+				foreach (game_info.category c in GameInfo.categories) {
+					if (c.map_count <= 0) continue;
+					CheckBox box = new CheckBox();
+					box.Text = c.name + "  " + c.map_count.ToString();
+					box.AutoSize = true;
+					using (Bitmap src = gvtrademap_cs_form.create_legend_image(game_info.GetShapePoints(GameInfo.GetShape(c)), GameInfo.GetColor(c), 0)) {
+						box.Image = new Bitmap(src, img, img);
+					}
+					box.ImageAlign = ContentAlignment.MiddleLeft;
+					box.TextImageRelation = TextImageRelation.ImageBeforeText;
+					box.Location = new Point(pad + (n % 3) * col_w, pad + (n / 3) * row);
+					box.Checked = c.visible;
+					box.Parent = found;
+					m_category_checks[c.name] = box;
+					n++;
+				}
+				m_hide_done.Text = "끝낸 것은 숨기기";
+				m_hide_done.AutoSize = true;
+				m_hide_done.Location = new Point(pad, pad + ((n + 2) / 3) * row + row / 3);
+				m_hide_done.Checked = GameInfo.HideDone;
+				m_hide_done.Parent = found;
+				// 200% 이상에서 점을 글자 배지로 키우는 것은 고를 수 있게 한다(사용자 지적 2026-12-26: 설정과 상관없이 커졌다)
+				m_big_badge.Text = "크게 확대하면(200% 이상) 글자가 적힌 큰 점으로";
+				m_big_badge.AutoSize = true;
+				m_big_badge.Location = new Point(pad, m_hide_done.Top + row);
+				m_big_badge.Checked = m_setting.map_big_badge;
+				m_big_badge.Parent = found;
+				Button found_on = new Button(), found_off = new Button();
+				found_on.Text = "모두 켜기";
+				found_off.Text = "모두 끄기";
+				foreach (Button bt in new Button[] { found_on, found_off }) {
+					bt.AutoSize = true;
+					bt.Parent = found;
+				}
+				found_on.Location = new Point(pad, m_big_badge.Top + row + row / 3);
+				found_off.Location = new Point(found_on.Right + pad, found_on.Top);
+				EventHandler found_all = delegate(object sender, EventArgs e) {
+					bool on = sender == found_on;
+					foreach (KeyValuePair<string, CheckBox> k in m_category_checks) k.Value.Checked = on;
+				};
+				found_on.Click += found_all;
+				found_off.Click += found_all;
+			}
+
+			// --- 항로·그 밖(표시 메뉴에도 있는 것. 지도와 상관없이 하나다)
+			CheckBox[] all = new CheckBox[] { m_all_routes, m_all_accident, m_all_memo, m_all_angle };
+			string[] all_text = new string[] { "항로선", "재해", "메모 아이콘", "나침반 각도선·진로 예상선" };
+			// "항로 예상선" 탭의 것도 여기에 둔다(사용자 요청 2026-12-26: 두 탭을 하나로).
+			// 예상선의 종류는 "나침반 각도선·진로 예상선" 바로 아래에 들여 쓴다. 한 줄에 하나씩 세로로 놓는다
+			List<Control> predict = new List<Control>();
+			foreach (Control c in tabPage4.Controls) predict.Add(c);
+			predict.Sort(delegate(Control c1, Control c2) { return (c1.Left != c2.Left) ? c1.Left.CompareTo(c2.Left) : c1.Top.CompareTo(c2.Top); });
+			int etc_y = pad;
+			for (int i = 0; i < all.Length; i++) {
+				all[i].Text = all_text[i];
+				all[i].AutoSize = true;
+				all[i].Location = new Point(pad, etc_y);
+				all[i].Parent = etc;
+				etc_y += row;
+				if (all[i] != m_all_angle) continue;
+				foreach (Control c in predict) {
+					c.Parent = etc;
+					c.AutoSize = true;
+					c.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+					c.Location = new Point(pad * 4, etc_y);
+					// 다른 줄과 같은 간격으로 놓는다(사용자 요청 2026-12-26). 그림이 붙은 상자는 저절로 높아지므로 높이를 한 줄로 고정한다
+					int pw = c.PreferredSize.Width;
+					c.AutoSize = false;
+					c.MinimumSize = Size.Empty;
+					c.Padding = Padding.Empty;
+					c.Dock = DockStyle.None;
+					c.Bounds = new Rectangle(pad * 4, etc_y, pw + 4, row - 2);
+					CheckBox cb = c as CheckBox;
+					if (cb != null) { cb.CheckAlign = ContentAlignment.MiddleLeft; cb.TextAlign = ContentAlignment.MiddleLeft; cb.ImageAlign = ContentAlignment.MiddleLeft; }
+					etc_y += row;
+				}
+			}
+			etc.ImageIndex = tabPage4.ImageIndex;		// 탭 이름 앞의 그림은 항로 예상선의 것을 쓴다
+			tabControl1.TabPages.Remove(tabPage4);
+			m_all_routes.Checked = m_setting.draw_sea_routes;
+			m_all_accident.Checked = m_setting.draw_accident;
+			m_all_memo.Checked = m_setting.draw_icons;
+			m_all_angle.Checked = m_setting.draw_myship_angle;
+			m_show_where.Checked = m_setting.show_where;
+
+			// 지금 값
+			map_view.state st = new map_view.state();
+			st.has_names = map_view.HasNames(m_setting.GetMapView(m_setting.map));
+			st.icon_mask = m_setting.map_icon_mask;
+			st.name_mask = m_setting.map_name_mask;
+			st.sea_names = m_setting.map_draw_sea_names;
+			st.wind = m_setting.map_draw_wind;
+			st.links = m_setting.draw_place_links;
+			foreach (KeyValuePair<string, CheckBox> k in m_category_checks) { if (k.Value.Checked) st.categories.Add(k.Key); }
+			m_legend_map = (int)m_setting.map;
+			set_legend(st);
+
+			EventHandler nest = delegate(object sender, EventArgs e) {
+				if (m_is_legend_updating) return;
+				update_legend_enable(sender);
+				// 도시·장소의 것을 직접 켜면 "이 지도 그림에 이름·기호가 이미 있음"은 꺼진다(사용자 요청 2026-12-26). 켠 것은 그대로 둔다
+				CheckBox box = sender as CheckBox;
+				if ((box != null) && box.Checked && m_has_names.Checked) {
+					m_is_legend_updating = true;
+					m_has_names.Checked = false;
+					m_is_legend_updating = false;
+				}
+			};
+			foreach (CheckBox c in new CheckBox[] { m_icon_city, m_icon_shore, m_icon_land, m_name_city, m_name_shore, m_name_land, m_name_sea, m_icon_sea }) c.CheckedChanged += nest;
+			m_has_names.CheckedChanged += delegate {
+				if (m_is_legend_updating || !m_has_names.Checked) return;
+				// 그림에 이미 있으니 모두 끈 것이 기본값. 필요한 것만 다시 켠다
+				map_view.state off = new map_view.state();
+				off.has_names = true;
+				off.icon_mask = 0;
+				off.name_mask = 0;
+				off.sea_names = false;
+				off.wind = false;
+				off.links = false;
+				set_legend(off);
+			};
+			comboBox1.SelectedIndexChanged += delegate {
+				// 지도를 바꾸면 범례도 그 지도의 것으로 바꾼다
+				if ((m_legend_map < 0) || (comboBox1.SelectedIndex < 0) || (comboBox1.SelectedIndex == m_legend_map)) return;
+				m_setting.SetMapView((MapIndex)m_legend_map, map_view.Pack(get_legend()));
+				m_legend_map = comboBox1.SelectedIndex;
+				map_view.state next = map_view.Unpack(m_setting.GetMapView((MapIndex)m_legend_map));
+				if (next == null) next = map_view.Unpack(map_view.DefaultView());		// 처음 쓰는 지도는 모두 끈 것이 기본값
+				set_legend(next);
+			};
+
+			// 범례만큼 창을 키운다(OK·취소는 아래에 붙어 따라간다)
+			int grow = groupBox1.Top + m_legend_box.Height + groupBox1.Top - panelManager1.Height;		// 범례는 쪽을 따로 쓴다(split_basic_page)
+			if (grow > 0) {
+				this.Height += grow;
+				panelManager1.Height += grow;
+				listBox1.Height += grow;
+			}
+			listBox1.Items.Remove("표시 항목");
+		}
+		// 도시·장소의 한 줄: [기호] [이름] 종류 이름, 그 뒤에 기호 그림. 상자가 없는 칸은 자리만 비운다
+		private CheckBox m_icon_sea = new CheckBox();
+		private FlowLayoutPanel add_place_line(Control parent, CheckBox icon, CheckBox name, string text, int x, int y, int img) {
+			FlowLayoutPanel line = add_legend_line(parent, null, "", x, y, img);
+			CheckBox[] boxes = new CheckBox[] { icon, name };
+			string[] texts = new string[] { "기호", "이름" };
+			int box_w = TextRenderer.MeasureText("기호", parent.Font).Width + img * 2;
+			for (int i = 0; i < 2; i++) {
+				Control c = boxes[i];
+				if (c == null) {
+					c = new Label();
+				} else {
+					boxes[i].Text = texts[i];
+				}
+				c.AutoSize = false;
+				c.Size = new Size(box_w, line_height() - 4);
+				c.Margin = new Padding(0, 0, 2, 0);
+				line.Controls.Add(c);
+			}
+			Label title = new Label();
+			title.Text = text;
+			title.AutoSize = false;
+			title.Size = new Size(TextRenderer.MeasureText("2차 필드·농장", parent.Font).Width + 4, line_height() - 4);
+			title.Margin = new Padding(4, 2, 0, 0);
+			line.Controls.Add(title);
+			return line;
+		}
+		// 체크 상자 한 줄의 높이(글자 크기에서 구한다. 디자이너의 자리는 쪽을 정리하면서 바뀐다)
+		private int line_height() {
+			return TextRenderer.MeasureText("가", this.Font).Height * 3 / 2;
+		}
+		// 범례의 한 줄: 체크 상자 + 그 뒤에 기호 그림과 이름을 늘어놓을 자리
+		private FlowLayoutPanel add_legend_line(Control parent, CheckBox check, string text, int x, int y, int img) {
+			FlowLayoutPanel line = new FlowLayoutPanel();
+			line.AutoSize = true;
+			line.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+			line.WrapContents = false;
+			line.Margin = new Padding(0);
+			line.Location = new Point(x, y);
+			if (check != null) {
+				check.Text = text;
+				check.AutoSize = true;
+				check.Margin = new Padding(0, 0, img / 2, 0);
+				line.Controls.Add(check);
+			}
+			parent.Controls.Add(line);
+			return line;
+		}
+		private void add_legend_symbol(FlowLayoutPanel line, PointF[] shape, Color color, int circle_kind, string text, int img) {
+			PictureBox pic = new PictureBox();
+			using (Bitmap src = gvtrademap_cs_form.create_legend_image(shape, color, circle_kind)) {
+				pic.Image = new Bitmap(src, img, img);
+			}
+			pic.Size = new Size(img, img);
+			pic.Margin = new Padding(img / 2, 2, 0, 0);
+			Label label = new Label();
+			label.AutoSize = true;
+			label.Text = text;
+			label.Margin = new Padding(1, 2, 0, 0);
+			line.Controls.Add(pic);
+			line.Controls.Add(label);
+		}
+		// 아래 단계는 위 단계가 켜져 있어야 켤 수 있다(그리는 묶음이 도시 → 상륙지 → 그 밖 순서다)
+		// 기호와 이름은 도시 → 상륙지·교외 → 2차 필드 순으로 단계가 있다(그리는 쪽이 단계로 되어 있다).
+		// 칸을 잠그지 않고, 아래 단계를 켜면 위 단계도 켜지고 위 단계를 끄면 아래 단계도 꺼지게 한다
+		private void update_legend_enable() {
+			update_legend_enable(null);
+		}
+		private void update_legend_enable(object changed) {
+			m_is_legend_updating = true;
+			// 종류마다 따로 켜고 끈다(사용자 요청 2026-12-26: 도시를 끄면 상륙지도 꺼지는 것은 이상하다). 묶어 바꾸지 않는다
+			m_is_legend_updating = false;
+		}
+		private void set_legend(map_view.state st) {
+			m_is_legend_updating = true;
+			m_has_names.Checked = st.has_names;
+			m_icon_city.Checked = (st.icon_mask & 1) != 0;
+			m_icon_shore.Checked = (st.icon_mask & 2) != 0;
+			m_icon_land.Checked = (st.icon_mask & 4) != 0;
+			m_name_city.Checked = (st.name_mask & 1) != 0;
+			m_name_shore.Checked = (st.name_mask & 2) != 0;
+			m_name_land.Checked = (st.name_mask & 4) != 0;
+			m_name_sea.Checked = st.sea_names;
+			m_icon_sea.Checked = st.wind;
+			m_links.Checked = st.links;
+			foreach (KeyValuePair<string, CheckBox> k in m_category_checks) k.Value.Checked = st.categories.Contains(k.Key);
+			m_is_legend_updating = false;
+			update_legend_enable();
+			m_legend_box.Text = "범례와 표시  (도시·장소, 발견물·퀘스트는 지도" + (m_legend_map + 1).ToString() + " 의 것으로 기억합니다)";
+		}
+		private map_view.state get_legend() {
+			map_view.state st = new map_view.state();
+			st.has_names = m_has_names.Checked;
+			st.icon_mask = (m_icon_city.Checked ? 1 : 0) | (m_icon_shore.Checked ? 2 : 0) | (m_icon_land.Checked ? 4 : 0);
+			st.name_mask = (m_name_city.Checked ? 1 : 0) | (m_name_shore.Checked ? 2 : 0) | (m_name_land.Checked ? 4 : 0);
+			st.sea_names = m_name_sea.Checked;
+			st.wind = m_icon_sea.Checked;
+			st.links = m_links.Checked;
+			foreach (KeyValuePair<string, CheckBox> k in m_category_checks) { if (k.Value.Checked) st.categories.Add(k.Key); }
+			return st;
+		}
+		// 창을 닫을 때 설정에 넣는다
+		private List<string> m_legend_categories;
+		private void save_legend() {
+			if (m_legend_box == null) return;
+			map_view.state st = get_legend();
+			m_setting.map_icon_mask = st.icon_mask;
+			m_setting.map_name_mask = st.name_mask;
+			m_setting.map_draw_sea_names = st.sea_names;
+			m_setting.map_draw_wind = st.wind;
+			m_setting.draw_place_links = st.links;
+			m_setting.SetMapView((MapIndex)Math.Max(0, m_legend_map), map_view.Pack(st));
+			m_setting.draw_sea_routes = m_all_routes.Checked;
+			m_setting.draw_accident = m_all_accident.Checked;
+			m_setting.draw_icons = m_all_memo.Checked;
+			m_setting.draw_myship_angle = m_all_angle.Checked;
+			m_setting.show_where = m_show_where.Checked;
+			m_legend_categories = st.categories;
+		}
+		// OK 로 닫은 뒤 메인 창이 부른다: 발견물·퀘스트의 분류 표시
+		public void ApplyGameInfo(game_info gi) {
+			if ((m_legend_categories == null) || (gi == null) || (m_category_checks.Count <= 0)) return;
+			foreach (game_info.category c in gi.categories) {
+				if (m_category_checks.ContainsKey(c.name)) c.visible = m_legend_categories.Contains(c.name);
+			}
+			gi.HideDone = m_hide_done.Checked;
+		}
+
+		/*-------------------------------------------------------------------------
+		 기타 쪽 정리(사용자 요청 2026-12-26): 빈 줄을 없애고 글을 줄인다
+		 디버깅용 항목은 감춘다(값은 그대로 둔다). 쪽은 합치지 않는다(사용자 결정)
+		---------------------------------------------------------------------------*/
+		private void tidy_other_page() {
+			checkBox7.Visible = false;		// 정보 창의 좌표를 지도 이미지 좌표계로(디버깅용)
+			// 글을 짧게 줄여 두 줄로 나눠 놓는다(사용자 요청 2026-12-26: 옵션을 더 많이 넣게). 자세한 뜻은 툴팁
+			checkBox10.Text = "우클릭으로 메뉴 열기";
+			checkBox12.Text = "창을 늘 맨 위에";
+			checkBox13.Text = "선을 부드럽게";
+			checkBox11.Text = "즐겨찾기 항로도 합성";
+			checkBox4.Text = "조선 카운터 늘 표시";
+			checkBox15.Text = "화면 배율에 글자 맞춤";
+			toolTip1.SetToolTip(checkBox10, "지도에서 우클릭으로 메뉴를 엽니다. 끄면 Ctrl+우클릭으로 엽니다");
+			toolTip1.SetToolTip(checkBox11, "즐겨찾기 항로도를 지도에 합성해 그립니다");
+			toolTip1.SetToolTip(checkBox4, "건조 중이 아니어도 오른쪽 아래에 조선 카운터를 표시합니다");
+			toolTip1.SetToolTip(checkBox15, "화면 배율(DPI)에 맞춰 글자 크기를 조정합니다");
+			toolTip1.SetToolTip(m_show_where, "오른쪽 아래에 서버와 지금 있는 곳을 표시합니다. 서버는 게임에서 읽은 것이 아니라 기본 설정에서 고른 것입니다");
+			// 오른쪽 아래 정보 창의 막대 둘(조선 카운터, 있는 곳)은 나란히 둔다(사용자 요청 2026-12-26)
+			m_show_where.Text = "서버·있는 곳 표시";
+			m_show_where.Parent = checkBox4.Parent;
+			m_show_where.Left = checkBox4.Left;
+			CheckBox[] boxes = new CheckBox[] { checkBox10, checkBox12, checkBox13, checkBox11, checkBox4, m_show_where, checkBox15 };
+			int row = checkBox13.Top - checkBox11.Top;
+			int top = checkBox10.Top;
+			const int COLS = 3;
+			int col_w = 0;
+			for (int i = 0; i < boxes.Length; i++) {
+				boxes[i].AutoSize = true;
+				col_w = Math.Max(col_w, boxes[i].PreferredSize.Width + checkBox10.Left);
+			}
+			col_w = Math.Max(col_w, (groupBox11.Width - checkBox10.Left * 2) / COLS);
+			int left = checkBox10.Left;
+			for (int i = 0; i < boxes.Length; i++) boxes[i].Location = new Point(left + (i % COLS) * col_w, top + (i / COLS) * row);
+			groupBox11.Height = top + ((boxes.Length + COLS - 1) / COLS) * row + row / 2;
 		}
 
 		/*-------------------------------------------------------------------------
 		 닫혔다
 		---------------------------------------------------------------------------*/
 		private void setting_form2_FormClosed(object sender, FormClosedEventArgs e) {
+			store_settings();
+		}
+		// "적용": 창을 닫지 않고 지금 고른 것을 반영한다(사용자 요청 2026-12-26). 단추는 확인 / 적용 / 취소
+		public Action<setting_form2> Applied;
+		private void init_apply_button() {
+			button1.Text = "확인";
+			Button apply = new Button();
+			apply.Text = "적용";
+			apply.Font = button2.Font;
+			apply.Size = button2.Size;
+			apply.Anchor = button2.Anchor;
+			apply.Parent = button2.Parent;
+			int step = button2.Left - button1.Left;
+			// 순서는 확인 / 적용 / 취소(사용자 결정 2026-12-26: 적용을 맨 끝에 두지 않는다)
+			apply.Location = new Point(button2.Left - step, button2.Top);
+			button1.Left -= step;
+			apply.TabIndex = button2.TabIndex + 1;
+			apply.Click += delegate {
+				store_settings();
+				if (Applied == null) return;
+				this.Enabled = false;		// 반영하는 동안(지도를 다시 읽을 수도 있다) 또 누르지 못하게
+				try { Applied(this); } finally { this.Enabled = true; }
+				this.Activate();
+			};
+		}
+		// 창에서 고른 것을 설정(사본)에 옮긴다
+		private void store_settings() {
 			m_setting.server = GvoWorldInfo.GetServerFromString(comboBox2.Text);
 			m_setting.country = GvoWorldInfo.GetCountryFromString(comboBox3.Text);
 			m_setting.map = MapIndex.Map1 + comboBox1.SelectedIndex;
-			m_setting.map_icon = MapIcon.Big + comboBox6.SelectedIndex;
-			m_setting.map_draw_names = MapDrawNames.Draw + comboBox7.SelectedIndex;
+			save_legend();
 			m_setting.ss_format = SSFormat.Bmp + comboBox8.SelectedIndex;
 
 			m_setting.tude_interval = TudeInterval.None + comboBox5.SelectedIndex;
@@ -532,7 +1247,17 @@ namespace gvtrademap_cs {
 			m_setting.share_group_myname = textBox2.Text;
 			m_setting.connect_network = checkBox1.Checked;
 			m_setting.read_game_screen = m_read_screen.Checked;
+			m_setting.read_domain = m_read_domain.Checked;
+			m_setting.read_price = m_read_price.Checked;
+			m_setting.read_state = m_read_state.Checked;
+			m_setting.read_build = m_read_build.Checked;
 			m_setting.show_toast = m_show_toast.Checked;
+			if (m_toast_kinds[0] != null) {
+				int toast_mask = 0;
+				for (int i = 0; i < m_toast_kinds.Length; i++) if (m_toast_kinds[i].Checked) toast_mask |= 1 << i;
+				m_setting.toast_mask = toast_mask;
+			}
+			m_setting.map_big_badge = m_big_badge.Checked;
 			m_setting.tax_rate = (m_tax_combo.SelectedIndex <= 0) ? -1 : GvoWorldInfo.TAX_RATES[m_tax_combo.SelectedIndex - 1];
 			if (m_discord_form != null) {
 				m_setting.discord_webhook = m_discord_form.Webhook;
@@ -557,10 +1282,9 @@ namespace gvtrademap_cs {
 			m_setting.enable_line_antialias = checkBox13.Checked;
 			m_setting.enable_sea_routes_aplha = checkBox14.Checked;
 			m_setting.remove_near_web_icons = checkBox16.Checked;
-			m_setting.is_mixed_info_names = !checkBox8.Checked;
 			m_setting.map_name_font = get_name_font();
 			m_setting.map_name_size = (int)numericNameSize.Value;
-			m_setting.map_name_zoom = (int)numericNameZoom.Value;
+			m_setting.map_name_zoom_max = (int)numericNameZoom.Value;
 			m_setting.map_name_bold = checkBoxNameBold.Checked;
 			m_setting.map_city_icon_size = (int)numericCityIconSize.Value;
 			m_setting.enable_favorite_sea_routes_alpha = checkBox18.Checked;
@@ -727,6 +1451,55 @@ namespace gvtrademap_cs {
 		private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) {
 			Process.Start(def.URL_HP);
 			linkLabel1.LinkVisited = true;
+		}
+
+		/*-------------------------------------------------------------------------
+		 버전 정보 쪽: 현재 버전(한국어판)과 원본을 나눠 적는다(사용자 요청 2026-12-26)
+		   현재 버전  이름·버전, 소스코드
+		   원본       이름·원작자, 소개(배포처), 소스코드
+		---------------------------------------------------------------------------*/
+		private void init_version_page() {
+			int line = linkLabel1.Top - label2.Top;		// 디자이너의 한 줄 간격(화면 배율이 이미 들어 있다)
+
+			set_link(linkLabel1, "한국어판 소스코드: ", def.URL_HP);
+			linkLabel1.Location = label2.Location;
+
+			groupBox18.Text = "원본";
+			groupBox18.Top = linkLabel1.Bottom + line / 2;
+			label2.Parent = groupBox18;
+			label2.Text = "교역MAP C#   원작자: cookie@Zephyros";
+			label2.Location = linkLabel2.Location;
+			set_link(linkLabel2, "소개: ", def.URL_HP_ORIGINAL);
+			linkLabel2.Top = label2.Top + line;
+			LinkLabel src = new LinkLabel();
+			src.AutoSize = true;
+			src.Font = linkLabel2.Font;
+			src.UseCompatibleTextRendering = linkLabel2.UseCompatibleTextRendering;
+			src.Parent = groupBox18;
+			set_link(src, "소스코드: ", def.URL_SRC_ORIGINAL);
+			src.Location = new Point(linkLabel2.Left, linkLabel2.Top + line);
+			src.LinkClicked += delegate(object s, LinkLabelLinkClickedEventArgs e) {
+				Process.Start(def.URL_SRC_ORIGINAL);
+				src.LinkVisited = true;
+			};
+			label1.Visible = false;
+			groupBox18.Height = src.Bottom + line / 2;
+			// 업데이트 확인을 막아 둔 동안에는 단추와 체크 상자를 보이지 않는다
+			button4.Visible = def.ENABLE_UPDATE_CHECK;
+			checkBox1.Visible = def.ENABLE_UPDATE_CHECK;
+			button4.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+			button4.Top = groupBox18.Bottom + line / 2;
+			place_update_controls();
+		}
+		// "시작할 때 업데이트 확인" 체크 상자와 확인 단추를 한 줄에 나란히 둔다(겹치지 않게)
+		private void place_update_controls() {
+			if (checkBox1.Parent != button4.Parent) return;
+			checkBox1.Location = new Point(groupBox18.Left + 2, button4.Top + (button4.Height - checkBox1.Height) / 2);
+			button4.Left = Math.Max(checkBox1.Right + 12, groupBox18.Right - button4.Width);
+		}
+		static private void set_link(LinkLabel label, string head, string url) {
+			label.Text = head + url;
+			label.LinkArea = new LinkArea(head.Length, url.Length);
 		}
 
 		/*-------------------------------------------------------------------------

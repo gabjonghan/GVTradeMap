@@ -203,13 +203,14 @@ namespace directx
 		 map_offset, map_scale 은 지도의 위치와 배율, global_scale 은 스프라이트 크기의 배율
 		 count 가 0 보다 작으면 전부 그린다
 		---------------------------------------------------------------------------*/
-		public void DrawBatch(gv_texture tex, gv_sprite_batch batch, Vector2 map_offset, float map_scale, Vector2 global_scale, int count = -1)
+		public void DrawBatch(gv_texture tex, gv_sprite_batch batch, Vector2 map_offset, float map_scale, Vector2 global_scale, int count = -1, int start = 0)
 		{
 			if((tex == null) || (batch == null))	return;
-			if(count < 0)	count	= batch.count;
+			if(count < 0)	count	= batch.count - start;
+			if(count <= 0)	return;
 
 			BeginDrawSprites(tex, map_offset, map_scale, global_scale);
-			for(int i=0; i<count; i++){
+			for(int i=start; i<start+count; i++){
 				gv_sprite_batch.sprite	sp	= batch.sprites[i];
 				if(sp.rect != null)	AddDrawSpritesNC(sp.pos, sp.rect, sp.angle, NO_SCALE, -1, sp.offset);
 			}

@@ -496,6 +496,7 @@ namespace gvtrademap_cs {
 				if (File.Exists(f)) load_items_xml(f, true);
 			}
 			if (File.Exists(def.EXTRA_INFOS_FULLNAME)) load_items_xml(def.EXTRA_INFOS_FULLNAME, true);
+			build_via_quests();
 			load_links(def.PLACE_LINKS_FULLNAME);
 			load_joy_pages(def.JOY_PAGES_FULLNAME);
 
@@ -704,6 +705,27 @@ namespace gvtrademap_cs {
 			xmlDocument.Save(file_name);
 		}
 
+		/*-------------------------------------------------------------------------
+		 경유 퀘스트: 퀘스트의 중간 목적지(via. 공략에 나오는 장소)마다 그 장소의 "경유 퀘스트"에 넣는다
+		 받는 도시의 [퀘스트] 줄이 원본이고, 여기서 만드는 것은 그 사본이다(파일에는 없다)
+		---------------------------------------------------------------------------*/
+		public const string VIA_SEPARATOR = " → ";
+		private void build_via_quests() {
+			foreach (Info from in m_world) {
+				Info.Group g = from.GetGroup(Info.GroupIndex._14);
+				if (g == null) continue;
+				for (int k = 0; k < g.GetCount(); k++) {
+					Info.Group.Data d = g.GetData(k);
+					if (d.Via == "") continue;
+					foreach (string place in d.Via.Split(new string[] { VIA_SEPARATOR }, StringSplitOptions.RemoveEmptyEntries)) {
+						if (place == from.Name) continue;		// 받는 도시에는 이미 있다
+						Info to = FindInfo(place);
+						if (to != null) to.AddViaQuest(d, from.Name);
+					}
+				}
+			}
+		}
+
 		// is_append 면 이미 읽은 항목을 지우지 않고 뒤에 붙인다
 		private void load_items_xml(string file_name, bool is_append) {
 			try {
@@ -806,8 +828,8 @@ namespace gvtrademap_cs {
 		// 서버의 짧은 이름: 폴섭, 헬섭, 엘섭(에이레네. 사용자 결정 2026-12-25. 자리가 좁은 정보 창에만 쓴다. 알림은 긴 이름 그대로)
 		public static string GetServerShortString(Server _server) {
 			string s = GetServerString(_server);
-			if (_server == Server.Eirene) return "엘섭";
-			return (s.Length > 0) ? s.Substring(0, 1) + "섭" : "";
+			// 첫 글자만 쓴다: 폴, 헬, 에(사용자 결정 2026-12-26)
+			return (s.Length > 0) ? s.Substring(0, 1) : "";
 		}
 		public static string GetServerString(Server _server) {
 			return EnumParserUtility<GvoWorldInfo.Server>.ToString(GvoWorldInfo.m_server_enum_param, _server, "");
@@ -894,6 +916,7 @@ namespace gvtrademap_cs {
 			private d3d_sprite_rects.rect m_string_rect;        // 문자표시용 사각형
 
 			private List<Group> m_groups;    // group_index 만큼의 데이터
+			private Group m_via_group;       // 경유 퀘스트(다른 곳에서 받아 이 장소를 거쳐 가는 퀘스트). 파일의 그룹이 아니라 읽은 뒤에 만든다
 
 			/*-------------------------------------------------------------------------
 
@@ -1013,6 +1036,7 @@ namespace gvtrademap_cs {
 				foreach (string s in m_group_name_tbl) {
 					m_groups.Add(new Group(s, this, i++));
 				}
+				m_via_group = new Group("[경유 퀘스트]", this, (int)GroupIndex._14);
 
 				m_memo = "";
 				div_memo_lines();
@@ -1102,9 +1126,21 @@ namespace gvtrademap_cs {
 			}
 
 			/*-------------------------------------------------------------------------
+			 경유 퀘스트를 넣는다(같은 퀘스트는 한 번만)
+			---------------------------------------------------------------------------*/
+			internal void AddViaQuest(Group.Data quest, string from) {
+				for (int k = 0; k < m_via_group.GetCount(); k++) {
+					Group.Data d = m_via_group.GetData(k);
+					if ((d.Name == quest.Name) && (d.ViaFrom == from)) return;
+				}
+				m_via_group.Add(quest.CloneVia(this, from));
+			}
+
+			/*-------------------------------------------------------------------------
 			 개수를 얻는다
 			---------------------------------------------------------------------------*/
 			public int GetCount(GroupIndex index) {
+				if (index == GroupIndex.via) return m_via_group.GetCount();
 				if (index < 0) return 0;
 				if (index >= GroupIndex.max) return 0;
 				return m_groups[(int)index].GetCount();
@@ -1114,6 +1150,7 @@ namespace gvtrademap_cs {
 			 그룹을 얻는다
 			---------------------------------------------------------------------------*/
 			public Group GetGroup(GroupIndex index) {
+				if (index == GroupIndex.via) return m_via_group;
 				if (index < 0) return null;
 				if (index >= GroupIndex.max) return null;
 				return m_groups[(int)index];
@@ -1239,6 +1276,7 @@ namespace gvtrademap_cs {
 					case Info.GroupIndex._13: return "서고 지도 (이 도시의 서고에서 얻는 지도)";
 					case Info.GroupIndex._14: return "퀘스트 (이 도시에서 받는 퀘스트)";
 					case Info.GroupIndex.max: return "메모";
+					case Info.GroupIndex.via: return "경유 퀘스트 (다른 곳에서 받아 이 장소를 거쳐 가는 퀘스트)";
 				}
 				return "기타";
 			}
@@ -1473,7 +1511,8 @@ namespace gvtrademap_cs {
 				_12,  // 할 일(투자·거래 보상, 낚시, 재조사 보상, 진입 퀘스트, 유적, 던전)
 				_13,  // 서고 지도(그 도시의 서고에서 얻는 지도)
 				_14,  // 퀘스트(그 도시에서 받는 퀘스트)
-				max
+				max,
+				via,  // 경유 퀘스트. 파일의 그룹이 아니다(m_groups 에 없다). GetGroup·GetCount 로만 얻는다
 			};
 
 			/*-------------------------------------------------------------------------
@@ -1602,6 +1641,10 @@ namespace gvtrademap_cs {
 					}
 				}
 
+				internal void Add(Data d) {
+					m_datas.Add(d);
+				}
+
 				internal void LoadXml(XmlNode n, bool is_append) {
 					if (!is_append) m_datas.Clear();
 					if (n.ChildNodes == null || n.ChildNodes.Count <= 0)
@@ -1645,6 +1688,8 @@ namespace gvtrademap_cs {
 					private string m_progress = "";         // 팔기 시작하는 도시 발전도(숫자가 없으면 "필요")
 					private string m_era = "";              // 파는 시대
 					private int m_page_id;                  // 조이의 페이지 번호(퀘스트, 서고 지도). 없으면 0
+					private string m_via = "";              // 퀘스트의 중간 목적지("알렉산드리아 → 바스라")
+					private string m_via_from = "";         // 경유 퀘스트의 사본이면 받는 도시
 					private ItemDatabaseCustom.Data m_item_db;        // 아이템 DB 의 상세
 
 					/*-------------------------------------------------------------------------
@@ -1664,6 +1709,17 @@ namespace gvtrademap_cs {
 					public string Progress { get { return m_progress; } }
 					public string Era { get { return m_era; } }
 					public int PageId { get { return m_page_id; } }
+					public string Via { get { return m_via; } }
+					public string ViaFrom { get { return m_via_from; } }
+					// 경유 퀘스트의 줄: 받는 곳과 경로를 내용 앞에 적는다
+					internal Data CloneVia(Info to, string from) {
+						Data d = (Data)MemberwiseClone();
+						d.m_info = to;
+						d.m_via_from = from;
+						d.m_tag2 = "받는 곳: " + from + " / 경로: " + m_via + " / " + m_tag2;
+						d.m_price = d.m_tag2;
+						return d;
+					}
 					// 목록의 "조건" 칸: 투자 금액이 있으면 그것, 없으면 발전도·시대가 걸려 있다는 표시
 					public string ConditionString {
 						get {
@@ -1880,9 +1936,8 @@ namespace gvtrademap_cs {
 							int p;
 							if ((m_group_index != 0) || (m_info.InfoType != InfoType.City) || !Int32.TryParse(m_tag2, out p) || (p <= 0)) return "";
 							// 과세 여부는 따로 적지 않는다(사용자 결정 2026-12-25). 목록의 값이 내 나라와 이 도시의 나라로 정한 값이다
-							return String.Format("\n100% 가격: {0:#,0}" + (m_is_tax ? "  (다른 나라 도시라 관세 {1:0.#}% 를 더한 값)" : ""), m_is_tax ? GetTaxPrice(p) : p, TaxRate * 100)
-								+ (m_is_learned_price ? "\n(가격 자료가 없어 게임 화면에서 본 시세로 구한 값입니다)" : "")
-								+ "\n적대도, 백작 이상 면제, 투자 랭커 감면은 반영하지 않습니다";
+							return String.Format("\n100% 가격: {0:#,0}", p)
+								+ (m_is_learned_price ? "\n(가격 자료가 없어 게임 화면에서 본 시세로 구한 값입니다)" : "");
 						}
 					}
 
@@ -1945,11 +2000,11 @@ namespace gvtrademap_cs {
 
 					/*-------------------------------------------------------------------------
 					 랭크를 문자열로 변환한다
-					 R1~R19 이외는 ?? 로 변환된다
+					 R1~R19 이외는 ? 로 변환된다
 					---------------------------------------------------------------------------*/
 					private string rank_to_str(int rank) {
-						if (rank < 1) return "??";
-						if (rank >= 20) return "??";
+						if (rank < 1) return "?";
+						if (rank >= 20) return "?";
 						return rank.ToString();
 					}
 
@@ -2058,6 +2113,7 @@ namespace gvtrademap_cs {
 						data.m_progress = Useful.XmlGetAttribute(nn, "progress", data.m_progress);
 						data.m_era = Useful.XmlGetAttribute(nn, "era", data.m_era);
 						data.m_page_id = Useful.ToInt32(Useful.XmlGetAttribute(nn, "id", "0"), 0);
+						data.m_via = Useful.XmlGetAttribute(nn, "via", data.m_via);
 						return data;
 					}
 

@@ -188,6 +188,8 @@ namespace gvo_base {
 		 찾으면 윈도우 핸들을 반환한다
 		 찾지 못하면 null 을 반환한다
 		---------------------------------------------------------------------------*/
+		[System.Runtime.InteropServices.DllImport("user32.dll")]
+		private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
 		static public IntPtr FindGvoWindow(out Rectangle rect) {
 			rect = new Rectangle();
 
@@ -200,6 +202,21 @@ namespace gvo_base {
 			Point p = new Point();
 			user32.GetClientRect(hwnd, ref rect);
 			user32.ClientToScreen(hwnd, ref p);
+			// 게임 창이 화면 배율이 다른 모니터에 있으면 위의 크기는 실제 픽셀 수가 아니다(1280 이 1536 으로).
+			// 창의 DC 는 실제 픽셀이라 오른쪽·아래에서 재는 자리(측량 좌표, 나침반, 채팅)가 어긋난다. 실제 크기로 바꾼다
+			try {
+				IntPtr old = SetThreadDpiAwarenessContext(new IntPtr(-4));	// 모니터별 배율(v2)
+				if (old != IntPtr.Zero) {
+					Rectangle real = new Rectangle();
+					if (user32.GetClientRect(hwnd, ref real) && (real.Width > 0) && (real.Height > 0)) {
+						rect.Width = real.Width;
+						rect.Height = real.Height;
+					}
+					SetThreadDpiAwarenessContext(old);
+				}
+			} catch (EntryPointNotFoundException) {
+				// Windows 10 1607 보다 옛 것
+			}
 
 			// 크기가 0 이면 최소화된 상태다
 			if (rect.Width <= 0) return IntPtr.Zero;

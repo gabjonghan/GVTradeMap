@@ -46,7 +46,7 @@ namespace gvtrademap_cs
 		private const int	OCR_MARGIN	= 40;
 		private const int	FLAG_W		= 24;		// 국기(검은 테두리 포함)
 		private const int	FLAG_H		= 16;
-		private const int	FLAG_DIFF_MAX	= 24;	// 기준 그림과의 평균 차이가 이보다 작으면 같은 국기
+		private const int	FLAG_DIFF_MAX	= 32;	// 기준 그림과의 평균 차이가 이보다 작으면 같은 국기
 		private const int	INTERVAL	= 300;		// 읽기 사이에 쉬는 시간(ms). 바뀐 것이 없으면 글자 인식을 하지 않으므로 짧게 둔다
 
 		// 읽은 결과
@@ -160,13 +160,22 @@ namespace gvtrademap_cs
 		}
 		static public List<market_talk> ReadChat(Bitmap full, WinOcr ocr)
 		{
+			List<string>	lines;
+			return ReadChat(full, ocr, out lines);
+		}
+		// lines 에는 채팅 창에서 읽은 줄을 위에서부터 넣는다(조선 주문·진수의 글을 찾는 데 쓴다)
+		static public List<market_talk> ReadChat(Bitmap full, WinOcr ocr, out List<string> lines)
+		{
+			lines	= new List<string>();
 			List<market_talk>	list	= new List<market_talk>();
 			Rectangle	area	= chat_area(full);
 			if(area.Height < 40)	return list;
 			foreach(int scale in new int[]{ 3, 2 }){
 				using(Bitmap crop = full.Clone(area, PixelFormat.Format32bppArgb))
 				using(Bitmap big = WinOcr.Enlarge(crop, scale, 40)){
+					bool	is_first	= lines.Count == 0;
 					foreach(WinOcr.Line l in ocr.Read(big)){
+						if(is_first)	lines.Add(l.text);
 						System.Text.RegularExpressions.Match	m	= TALK_RE.Match(l.text);
 						if(!m.Success)	continue;
 						market_talk	t	= new market_talk();
@@ -194,13 +203,128 @@ namespace gvtrademap_cs
 			}
 			if(sum == m_chat_sum)	return;
 			m_chat_sum	= sum;
-			foreach(market_talk t in ReadChat(full, m_ocr)){
+			List<string>	lines;
+			List<market_talk>	found	= ReadChat(full, m_ocr, out lines);
+			read_build_chat(lines);
+			foreach(market_talk t in found){
 				// 같은 말은 채팅 창에 오래 남는다. 10분 안에는 다시 알리지 않는다
 				string		key	= t.category + "/" + t.word;
 				DateTime	last;
 				if(m_talk_last.TryGetValue(key, out last) && ((DateTime.Now - last).TotalMinutes < 10))	continue;
 				m_talk_last[key]	= DateTime.Now;
 				lock(m_sync){	m_talks.Add(t);	}
+			}
+		}
+		/*-------------------------------------------------------------------------
+		 조선(사용자 요청 2026-12-26. 화면은 사용자가 준 캡처 7장으로 정했다)
+		 조선 창(커스텀 조선)의 오른쪽 아래에 "필요한 건조일수  N일"이 단계마다 나오고,
+		 첫 단계의 오른쪽 위에 "바사(소형)"처럼 배 종류가 나온다. 이것을 기억해 둔다.
+		 마지막에 확인을 누르면 채팅 창에 "<배 이름>의 건조를 주문했습니다."가 나온다(배 이름은 사용자가 지은 것).
+		 그때 기억해 둔 종류·일수로 조선 카운터를 시작한다.
+		 배를 받으면 "<종류>'<이름>'의 진수가 무사히 끝났습니다"가 나온다. 그때 끝낸다.
+		---------------------------------------------------------------------------*/
+		public class build_event
+		{
+			public bool		is_start;		// true 주문, false 진수(받음)
+			public string	ship_type	= "";	// 배 종류(읽지 못했으면 "")
+			public string	ship_name	= "";	// 사용자가 지은 이름
+			public int		days;				// 필요한 건조일수(읽지 못했으면 0)
+		}
+		private List<build_event>	m_build_events	= new List<build_event>();
+		private string				m_build_type	= "";
+		private int					m_build_days;
+		private DateTime			m_build_seen	= DateTime.MinValue;	// 조선 창에서 일수를 마지막으로 읽은 때
+		private string				m_build_done_key	= null;				// 처리한 진수 글
+		private bool				m_build_chat_ready;						// 처음 읽은 채팅(이미 떠 있던 글)은 넘긴다
+		static private readonly System.Text.RegularExpressions.Regex	BUILD_DAYS_RE	= new System.Text.RegularExpressions.Regex(@"건\s*조\s*일\s*수\D{0,6}(\d{1,3})\s*일");
+		static private readonly System.Text.RegularExpressions.Regex	BUILD_TYPE_RE	= new System.Text.RegularExpressions.Regex(@"([가-힣][가-힣A-Za-z0-9· ]{0,18}?)\s*[\(（]\s*(소형|중형|대형)\s*[\)）]");
+		static private readonly System.Text.RegularExpressions.Regex	BUILD_ORDER_RE	= new System.Text.RegularExpressions.Regex(@"^(.{1,24}?)\s*의\s*건조를\s*주문");
+		static private readonly System.Text.RegularExpressions.Regex	BUILD_DONE_RE	= new System.Text.RegularExpressions.Regex(@"진수가\s*무사히");
+		public List<build_event> TakeBuildEvents()
+		{
+			lock(m_sync){
+				List<build_event>	r	= m_build_events;
+				m_build_events	= new List<build_event>();
+				return r;
+			}
+		}
+		// 조선 창이 나오는 자리(화면 가운데에서 오른쪽). 창 크기에 따라 자리가 달라 넉넉히 잡는다
+		static public bool ReadBuildWindow(Bitmap full, WinOcr ocr, out string ship_type, out int days)
+		{
+			ship_type	= "";
+			days		= 0;
+			Rectangle	area	= Rectangle.Intersect(new Rectangle(full.Width * 40 / 100, full.Height * 12 / 100, full.Width * 52 / 100, full.Height * 70 / 100),
+													  new Rectangle(0, 0, full.Width, full.Height));
+			if((area.Width < 100) || (area.Height < 100))	return false;
+			using(Bitmap crop = full.Clone(area, PixelFormat.Format32bppArgb))
+			using(Bitmap big = WinOcr.Enlarge(crop, 2, 40)){
+				foreach(WinOcr.Line l in ocr.Read(big)){
+					System.Text.RegularExpressions.Match	m	= BUILD_DAYS_RE.Match(l.text);
+					if(m.Success)	int.TryParse(m.Groups[1].Value, out days);
+					if(ship_type == ""){
+						m	= BUILD_TYPE_RE.Match(l.text);
+						if(m.Success)	ship_type	= m.Groups[1].Value.Trim();
+					}
+				}
+			}
+			return days > 0;
+		}
+		private int	m_build_tick;
+		private void read_build_window(Bitmap full)
+		{
+			if(!m_lib.setting.read_build)	return;
+			// 화면의 넓은 범위를 읽으므로 두 번에 한 번만 한다
+			if((++m_build_tick & 1) != 0)	return;
+			string	type;
+			int		days;
+			if(!ReadBuildWindow(full, m_ocr, out type, out days))	return;
+			// 배 종류는 첫 단계에만 나온다. 뒤 단계에서는 앞에서 읽은 것을 둔다(오래된 것은 버린다)
+			if((DateTime.Now - m_build_seen).TotalMinutes > 5)	m_build_type	= "";
+			if(type != "")	m_build_type	= type;
+			m_build_days	= days;
+			m_build_seen	= DateTime.Now;
+		}
+		private void read_build_chat(List<string> lines)
+		{
+			if(!m_lib.setting.read_build)	return;
+			// 채팅 창에는 지난 글이 남아 있다. 조선에 관한 글 가운데 맨 아래 것만 본다
+			string	last	= null;
+			bool	is_order	= false;
+			string	name	= "";
+			foreach(string l in lines){
+				System.Text.RegularExpressions.Match	m	= BUILD_ORDER_RE.Match(l.Trim());
+				if(m.Success){
+					last		= l;
+					is_order	= true;
+					name		= m.Groups[1].Value.Trim();
+				}else if(BUILD_DONE_RE.IsMatch(l)){
+					last		= l;
+					is_order	= false;
+				}
+			}
+			bool	is_ready	= m_build_chat_ready;
+			m_build_chat_ready	= true;
+			if(last == null)	return;
+			if(is_order){
+				// 조금 전에 조선 창에서 일수를 읽었을 때만 주문으로 본다(남아 있는 옛 글로 다시 시작하지 않게)
+				if((DateTime.Now - m_build_seen).TotalMinutes > 3)	return;
+				build_event	e	= new build_event();
+				e.is_start		= true;
+				e.ship_type		= m_build_type;
+				e.ship_name		= name;
+				e.days			= m_build_days;
+				m_build_seen	= DateTime.MinValue;
+				m_build_type	= "";
+				m_build_done_key	= null;
+				lock(m_sync){	m_build_events.Add(e);	}
+			}else{
+				string	key	= last.Replace(" ", "");
+				if(key == m_build_done_key)	return;
+				m_build_done_key	= key;
+				if(!is_ready)	return;		// 켰을 때 이미 떠 있던 글
+				build_event	e	= new build_event();
+				e.is_start		= false;
+				lock(m_sync){	m_build_events.Add(e);	}
 			}
 		}
 		public List<trade_row> TakeTradeRows()
@@ -294,25 +418,33 @@ namespace gvtrademap_cs
 
 		private void load_flags()
 		{
-			if(Directory.Exists(m_flag_path)){
-				foreach(string file in Directory.GetFiles(m_flag_path, "other_*.png")){
-					try{
-						using(Bitmap b = new Bitmap(file)){
-							if((b.Width == FLAG_W) && (b.Height == FLAG_H))	m_others.Add(new Bitmap(b));
-						}
-					}catch{
-					}
-				}
-			}
 			foreach(GvoWorldInfo.Country c in Enum.GetValues(typeof(GvoWorldInfo.Country))){
 				if(c == GvoWorldInfo.Country.Unknown)	continue;
+				// 사용자가 배운 것이 먼저, 없으면 함께 배포하는 기본 국기(사용자 결정 2026-12-26: 배워 둔 국기를 기본으로 넣는다)
 				string	file	= Path.Combine(m_flag_path, c.ToString() + ".png");
+				if(!File.Exists(file))	file	= Path.Combine(def.FLAGS_PATH, c.ToString() + ".png");
 				if(!File.Exists(file))	continue;
 				try{
 					using(Bitmap b = new Bitmap(file)){
 						if((b.Width == FLAG_W) && (b.Height == FLAG_H))	m_flags[c]	= new Bitmap(b);
 					}
 				}catch{
+				}
+			}
+			if(Directory.Exists(m_flag_path)){
+				foreach(string file in Directory.GetFiles(m_flag_path, "other_*.png")){
+					try{
+						using(Bitmap b = new Bitmap(file)){
+							if((b.Width != FLAG_W) || (b.Height != FLAG_H))	continue;
+							// 아는 나라의 국기가 잘못 들어와 있으면 쓰지 않는다
+							bool	is_known	= false;
+							foreach(Bitmap k in m_flags.Values){
+								if(Diff(b, k) < FLAG_DIFF_MAX)	is_known	= true;
+							}
+							if(!is_known)	m_others.Add(new Bitmap(b));
+						}
+					}catch{
+					}
 				}
 			}
 		}
@@ -373,6 +505,7 @@ namespace gvtrademap_cs
 				read_tips(full);
 				read_trade(full);
 				read_chat(full);
+				read_build_window(full);
 				result	r;
 				using(Bitmap line = strip.Clone(new Rectangle(0, 0, strip.Width, LINE_H), PixelFormat.Format32bppArgb)){
 					// 줄의 그림이 같으면 글자 인식을 다시 하지 않는다(가장 오래 걸리는 일이다)
@@ -442,7 +575,7 @@ namespace gvtrademap_cs
 		 오른쪽·아래가 검게 남는다(1280x720 인 창이 1920x1080 으로). 실제 화면만 남긴다.
 		 배율은 정해진 것(100, 125, 150, 175, 200%)뿐이므로 그 가운데서 고른다
 		---------------------------------------------------------------------------*/
-		static private readonly double[]	CONTENT_RATIOS	= new double[]{ 1 / 2.0, 4 / 7.0, 2 / 3.0, 4 / 5.0 };
+		static private readonly double[]	CONTENT_RATIOS	= new double[]{ 1 / 2.0, 4 / 7.0, 5 / 8.0, 2 / 3.0, 5 / 7.0, 3 / 4.0, 4 / 5.0, 5 / 6.0, 6 / 7.0, 7 / 8.0 };	// 작은 것부터 본다
 		static private Bitmap crop_content(Bitmap bmp)
 		{
 			int	w	= bmp.Width, h	= bmp.Height;
@@ -451,8 +584,8 @@ namespace gvtrademap_cs
 				bool	is_black	= true;
 				// 그 바깥이 모두 검은가(오른쪽 띠와 아래쪽 띠를 띄엄띄엄 본다)
 				for(int i=0; (i<24) && is_black; i++){
-					int	x	= cw + 2 + (w - cw - 4) * i / 24;
-					int	y	= ch + 2 + (h - ch - 4) * i / 24;
+					int	x	= cw + 8 + (w - cw - 10) * i / 24;		// 창 테두리 몇 픽셀이 붙어 나오기도 한다
+					int	y	= ch + 8 + (h - ch - 10) * i / 24;
 					for(int k=0; (k<6) && is_black; k++){
 						if((bmp.GetPixel(x, h * k / 6).ToArgb() & 0xffffff) != 0)	is_black	= false;
 						if((bmp.GetPixel(w * k / 6, y).ToArgb() & 0xffffff) != 0)	is_black	= false;
@@ -492,10 +625,15 @@ namespace gvtrademap_cs
 				t.flag	= new Bitmap(flag);
 				if(t.is_home && (t.country == GvoWorldInfo.Country.Unknown)){
 					// 일곱 나라가 아닌 본거지. 다시 묻지 않게 기억만 한다
+					// 나라 이름을 잘못 읽은 것일 수도 있다. 아는 나라의 국기면 넣지 않는다
+					// (네덜란드·잉글랜드 국기가 "다른 나라"로도 들어간 일이 있다, 2026-12-26)
 					bool	has	= false;
 					lock(m_sync){
 						foreach(Bitmap o in m_others){
 							if(Diff(flag, o) < FLAG_DIFF_MAX)	has	= true;
+						}
+						foreach(Bitmap k in m_flags.Values){
+							if(Diff(flag, k) < FLAG_DIFF_MAX)	has	= true;
 						}
 					}
 					if(!has)	LearnOtherFlag(flag);
@@ -755,10 +893,19 @@ namespace gvtrademap_cs
 						if(!dark(px, stride, x, y + j) || !dark(px, stride, x + FLAG_W - 1, y + j))	ok	= false;
 					}
 					if(!ok)	continue;
+					// 안쪽은 테두리보다 뚜렷이 밝아야 한다(어두운 장면의 아무 자리나 국기로 보지 않게)
+					int	edge	= 0;
+					for(int i=0; i<FLAG_W; i++){
+						edge	= Math.Max(edge, Math.Max(level(px, stride, x + i, y), level(px, stride, x + i, y + FLAG_H - 1)));
+					}
+					for(int j=0; j<FLAG_H; j++){
+						edge	= Math.Max(edge, Math.Max(level(px, stride, x, y + j), level(px, stride, x + FLAG_W - 1, y + j)));
+					}
+					int	need	= Math.Max(FLAG_DIM, edge * 2 + 8);
 					int	bright	= 0;
 					for(int j=1; j<FLAG_H-1; j++){
 						for(int i=1; i<FLAG_W-1; i++){
-							if(!dark(px, stride, x + i, y + j))	bright++;
+							if(level(px, stride, x + i, y + j) >= need)	bright++;
 						}
 					}
 					if(bright < (FLAG_W - 2) * (FLAG_H - 2) * 6 / 10)	continue;
@@ -767,6 +914,17 @@ namespace gvtrademap_cs
 				}
 			}
 			return list;
+		}
+		// 국기 안쪽이 비었는지 볼 때 쓰는 기준. 어두워진 국기의 짙은 색(파랑 등)도 색으로 본다
+		private const int	FLAG_DIM	= 20;
+		static private int level(byte[] px, int stride, int x, int y)
+		{
+			int	i	= y * stride + x * 4;
+			return Math.Max(px[i], Math.Max(px[i + 1], px[i + 2]));
+		}
+		static private int level(Color c)
+		{
+			return Math.Max(c.R, Math.Max(c.G, c.B));
 		}
 		static private bool dark(byte[] px, int stride, int x, int y)
 		{
@@ -784,8 +942,10 @@ namespace gvtrademap_cs
 			// 안 되면 아랫줄까지 넣어 본거지·영지인지 본다
 			tip	t	= read_tip(full, flag, ocr, city_names, 3, 6);
 			if(t == null)	t	= read_tip(full, flag, ocr, city_names, OCR_SCALE, 6);
+			if(t == null)	t	= read_tip(full, flag, ocr, city_names, 2, 6);		// 함부르크처럼 3·4배에서 깨지는 이름이 2배에서는 읽힌다(2026-12-26)
 			if(t == null)	t	= read_tip(full, flag, ocr, city_names, 3, 26);
 			if(t == null)	t	= read_tip(full, flag, ocr, city_names, OCR_SCALE, 26);
+			if(t == null)	t	= read_tip(full, flag, ocr, city_names, 2, 26);
 			return t;
 		}
 		static private tip read_tip(Bitmap full, Rectangle flag, WinOcr ocr, string[] city_names, int scale, int below)
@@ -1064,34 +1224,84 @@ namespace gvtrademap_cs
 		static private bool is_flag_at(Bitmap b, int x, int y)
 		{
 			// 테두리는 모두 검정
+			int	edge	= 0;
 			for(int i=0; i<FLAG_W; i++){
-				if(!is_dark(b.GetPixel(x + i, y)) || !is_dark(b.GetPixel(x + i, y + FLAG_H - 1)))	return false;
+				Color	c1	= b.GetPixel(x + i, y), c2	= b.GetPixel(x + i, y + FLAG_H - 1);
+				if(!is_dark(c1) || !is_dark(c2))	return false;
+				edge	= Math.Max(edge, Math.Max(level(c1), level(c2)));
 			}
 			for(int j=0; j<FLAG_H; j++){
-				if(!is_dark(b.GetPixel(x, y + j)) || !is_dark(b.GetPixel(x + FLAG_W - 1, y + j)))	return false;
+				Color	c1	= b.GetPixel(x, y + j), c2	= b.GetPixel(x + FLAG_W - 1, y + j);
+				if(!is_dark(c1) || !is_dark(c2))	return false;
+				edge	= Math.Max(edge, Math.Max(level(c1), level(c2)));
 			}
+			// 안쪽은 테두리보다 뚜렷이 밝아야 한다(어두워진 국기는 받고, 어두운 장면의 아무 자리는 버린다)
+			int	need	= Math.Max(FLAG_DIM, edge * 2 + 8);
 			// 안쪽은 대부분 검정이 아니다
 			int	bright	= 0;
 			for(int j=1; j<FLAG_H-1; j++){
 				for(int i=1; i<FLAG_W-1; i++){
-					if(!is_dark(b.GetPixel(x + i, y + j)))	bright++;
+					Color	c	= b.GetPixel(x + i, y + j);
+					if(level(c) >= need)	bright++;
 				}
 			}
 			return bright >= (FLAG_W - 2) * (FLAG_H - 2) * 6 / 10;
 		}
 
 		// 두 국기 그림의 평균 차이(채널당 0~255)
+		/*-------------------------------------------------------------------------
+		 두 국기 그림의 차이(색 값의 평균 차이)
+		 조금 달라진 것은 같은 국기로 본다(사용자 요청 2026-12-26):
+		 한 픽셀 밀린 것, 전체가 밝거나 어두워진 것(겹친 창, 밤)은 맞춰서 비교한다.
+		 다른 나라의 국기끼리는 그렇게 맞춰도 차이가 크다(시험: 가장 가까운 쌍이 50 이상)
+		---------------------------------------------------------------------------*/
 		static public int Diff(Bitmap a, Bitmap b)
 		{
 			if((a.Width != b.Width) || (a.Height != b.Height))	return 255;
-			long	sum	= 0;
-			for(int y=1; y<a.Height-1; y++){
-				for(int x=1; x<a.Width-1; x++){
+			int		w	= a.Width, h	= a.Height;
+			int[]	pa	= new int[w * h * 3], pb	= new int[w * h * 3];
+			long	la	= 0, lb	= 0;
+			for(int y=0; y<h; y++){
+				for(int x=0; x<w; x++){
 					Color	p	= a.GetPixel(x, y), q	= b.GetPixel(x, y);
-					sum	+= Math.Abs(p.R - q.R) + Math.Abs(p.G - q.G) + Math.Abs(p.B - q.B);
+					int		k	= (y * w + x) * 3;
+					pa[k]	= p.R;	pa[k + 1]	= p.G;	pa[k + 2]	= p.B;
+					pb[k]	= q.R;	pb[k + 1]	= q.G;	pb[k + 2]	= q.B;
+					if((x > 0) && (y > 0) && (x < w - 1) && (y < h - 1)){
+						la	+= p.R + p.G + p.B;
+						lb	+= q.R + q.G + q.B;
+					}
 				}
 			}
-			return (int)(sum / ((a.Width - 2) * (a.Height - 2) * 3));
+			// 밝기의 비(너무 다르면 맞추지 않는다)
+			double	gain	= (la > 0)? (double)lb / la: 1;
+			// 겹친 창 아래에서는 국기가 절반 밑으로 어두워진다(사용자 지적 2026-12-26). 넉넉히 맞춘다
+			if((gain < 0.3) || (gain > 3.4))	gain	= 1;
+			int		best	= 255;
+			foreach(double g in new double[]{ 1, gain }){
+				for(int dy=-1; dy<=1; dy++){
+					for(int dx=-1; dx<=1; dx++){
+						long	sum	= 0;
+						int		n	= 0;
+						// 테두리 안쪽에서 한 줄 더 들어간 범위(밀어도 테두리에 닿지 않게)
+						for(int y=2; y<h-2; y++){
+							for(int x=2; x<w-2; x++){
+								int	k1	= (y * w + x) * 3, k2	= ((y + dy) * w + (x + dx)) * 3;
+								for(int c=0; c<3; c++){
+									int	v	= (int)(pa[k1 + c] * g);
+									if(v > 255)	v	= 255;
+									sum	+= Math.Abs(v - pb[k2 + c]);
+								}
+								n	+= 3;
+							}
+						}
+						int	d	= (int)(sum / n);
+						if(d < best)	best	= d;
+					}
+				}
+				if(g == gain)	break;
+			}
+			return best;
 		}
 	}
 }
