@@ -103,10 +103,37 @@ namespace gvtrademap_cs
 			if(!m_is_now_build)			return;
 
 			// 일수 카운트 갱신
+			int	old	= base.GetDays();
 			base.UpdateBase(days);
+			// 필요한 날이 방금 찼다(알림은 한 번만. 사용자 요청 2026-12-26)
+			if((m_finish_days > 0) && (old < m_finish_days) && (base.GetDays() >= m_finish_days))	m_is_just_done	= true;
 
 			// 설정항목업데이트
 			update_settings();
+		}
+
+		/*-------------------------------------------------------------------------
+		 정보 창의 막대에 쓸 글. 완성 일수를 알면 남은 날을 적는다(사용자 요청 2026-12-26)
+		---------------------------------------------------------------------------*/
+		private bool	m_is_just_done;
+		// 완성 일수가 방금 찼으면 true 를 한 번 돌려준다
+		public bool TakeJustDone()
+		{
+			bool	ret	= m_is_just_done;
+			m_is_just_done	= false;
+			return ret;
+		}
+		public string GetBarLabel()
+		{
+			// 건조 중이 아닐 때도 같은 이름으로 둔다(사용자 지적 2026-12-26). 지난 날만 아는 조선일 때만 "조선일수"
+			return (m_is_now_build && (m_finish_days <= 0))? "조선일수": "남은조선";
+		}
+		public string GetBarString()
+		{
+			if(!m_is_now_build)	return "없음";
+			if(m_finish_days <= 0)	return base.GetDays().ToString() + "일";
+			int	rest	= m_finish_days - base.GetDays();
+			return (rest > 0)? rest.ToString() + "일": "완성";
 		}
 
 		/*-------------------------------------------------------------------------

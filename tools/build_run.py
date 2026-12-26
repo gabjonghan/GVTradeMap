@@ -1,14 +1,22 @@
 import glob, os, re, shutil, subprocess, sys
-# VS/SDK 없이 리소스까지 묶어 실행 가능한 앱을 만든다. ILMerge 는 하지 않으므로 exe + DLL 구성이다.
-# usage: python tools/build_run.py <출력 폴더>   (출력 폴더의 gvtrademap_cs_.exe 를 그 폴더를 작업 폴더로 실행)
+# VS/SDK 없이 리소스까지 묶어 실행 가능한 앱을 만든다. csproj 와 같은 exe + DLL 구성이다.
+# usage: python tools/build_run.py <출력 폴더>   (출력 폴더의 gvtrademap_cs.exe 를 그 폴더를 작업 폴더로 실행)
+#        python tools/build_run.py <출력 폴더> --tests   (라이브러리와 tests/render_tests 만 빌드해 실행. 종료 코드 = 실패 수)
+#        python tools/build_run.py <출력 폴더> --release   (배포본. 최적화하고, csproj 가 복사하는 파일만 넣어 <출력 폴더>.zip 도 만든다. 출력 폴더는 없거나 비어 있어야 한다)
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
 O = os.path.abspath(sys.argv[1]).replace("\\", "/")
-OBJ = O + "/obj"
+TESTS = "--tests" in sys.argv
+RELEASE = "--release" in sys.argv
+OBJ = O + (".obj" if RELEASE else "/obj")      # 배포본에는 중간 파일이 섞이지 않게 한다
+if RELEASE:
+    assert not os.path.exists(O) or not os.listdir(O), "출력 폴더가 비어 있지 않습니다: " + O
+    os.makedirs(O, exist_ok=True)
 os.makedirs(OBJ, exist_ok=True)
-FW = "C:/Windows/Microsoft.NET/Framework/v2.0.50727/"
-MDX = "C:/Windows/Microsoft.NET/DirectX for Managed Code/"
+FW = "C:/Windows/Microsoft.NET/Framework/v4.0.30319/"
+DEPS = R + "/tools/_deps"        # fetch_deps.py 가 받아 둔 SkiaSharp 등
+assert os.path.exists(DEPS + "/SkiaSharp.dll"), "먼저 python tools/fetch_deps.py 를 실행하세요"
 CSC = glob.glob("C:/Program Files/dotnet/sdk/*/Roslyn/bincore/csc.dll")[0]
-BASE = ["-nologo", "-nostdlib+", "-noconfig", "-langversion:6", "-platform:x86"]
+BASE = ["-nologo", "-nostdlib+", "-noconfig", "-langversion:7.3", "-platform:x86"]
 
 
 def run(args):
@@ -30,7 +38,7 @@ class T{static int Main(string[] a){
 ''')
 rc, e = run(BASE + ["-target:exe", "-out:" + OBJ + "/resx.exe"] + ["-r:" + FW + x + ".dll" for x in ("mscorlib", "System", "System.Windows.Forms", "System.Drawing")] + [tool])
 assert rc == 0, e
-open(OBJ + "/resx.exe.config", "w").write('<configuration><startup><supportedRuntime version="v2.0.50727"/></startup></configuration>')
+open(OBJ + "/resx.exe.config", "w").write('<configuration><startup><supportedRuntime version="v4.0"/></startup></configuration>')
 
 
 def class_of(cs):
@@ -42,6 +50,11 @@ def class_of(cs):
 
 P = ["library_cs/utility/utility", "library_cs/PanelManager/PanelManager", "library_cs/net/net", "library_cs/gvo_base/gvo_base", "library_cs/directx/directx", "library_cs/gvo_net_base/gvo_net_base", "gvtrademap_cs/gvtrademap_cs"]
 built = []
+for f in glob.glob(DEPS + "/*.dll"):
+    if not RELEASE:
+        shutil.copy(f, O)
+if TESTS:
+    P = P[:-1]
 for p in P:
     cs = R + "/" + p + ".csproj"
     d = os.path.dirname(cs)
@@ -50,12 +63,15 @@ for p in P:
     asm = re.search(r"<AssemblyName>(.*?)</AssemblyName>", t).group(1)
     src = [os.path.join(d, s.replace("\\", "/")) for s in re.findall(r'<Compile Include="([^"]+)"', t)]
     refs = ["mscorlib"] + [r.split(",")[0] for r in re.findall(r'<Reference Include="([^"]+)"', t)]
-    a = BASE + ["-define:DEBUG;TRACE", "-unsafe+", "-debug+", "-nowarn:CS1701,CS1702,CS0618,CS0612,CS0219,CS0168,CS0162,CS0169,CS0414,CS0649,CS0108,CS0114,CS1591,CS0105"]
+    a = BASE + (["-define:TRACE", "-optimize+"] if RELEASE else ["-define:DEBUG;TRACE", "-debug+"]) + ["-unsafe+", "-nowarn:CS1701,CS1702,CS0618,CS0612,CS0219,CS0168,CS0162,CS0169,CS0414,CS0649,CS0108,CS0114,CS1591,CS0105"]
     is_exe = p.endswith("gvtrademap_cs")
     a += ["-target:" + ("winexe" if is_exe else "library"), "-out:%s/%s.%s" % (O, asm, "exe" if is_exe else "dll")]
+    if is_exe:
+        for opt, tag in (("win32icon", "ApplicationIcon"), ("win32manifest", "ApplicationManifest")):
+            a.append("-%s:%s/%s" % (opt, d, re.search("<%s>(.*?)</%s>" % (tag, tag), t).group(1).replace("\\", "/")))
     for r in refs:
-        if r.startswith("Microsoft.DirectX"):
-            a.append("-r:%s%s/%s.dll" % (MDX, "1.0.2911.0" if r.endswith("3DX") else "1.0.2902.0", r))
+        if os.path.exists("%s/%s.dll" % (DEPS, r)):
+            a.append("-r:%s/%s.dll" % (DEPS, r))
         else:
             a.append("-r:%s%s.dll" % (FW, r))
     a += ["-r:" + b for b in built]
@@ -87,13 +103,38 @@ for p in P:
     if not is_exe:
         built.append("%s/%s.dll" % (O, asm))
 
-# 실행에 필요한 폴더
+if TESTS:
+    src = sorted(glob.glob(R + "/tests/render_tests/*.cs"))
+    a = BASE + ["-define:DEBUG;TRACE", "-target:exe", "-out:" + O + "/render_tests.exe"]
+    a += ["-r:" + FW + x + ".dll" for x in ("mscorlib", "System", "System.Core", "System.Drawing", "System.Windows.Forms")] + ["-r:" + b for b in built] + src
+    rc, errs = run(a)
+    print("render_tests exit", rc, "errors", len(errs))
+    for l in errs[:8]:
+        print("  ", l[:200].encode("ascii", "backslashreplace").decode())
+    if rc:
+        sys.exit(1)
+    shutil.copy(R + "/gvtrademap_cs/app.config", O + "/render_tests.exe.config")
+    sys.exit(subprocess.run([O + "/render_tests.exe"], cwd=O).returncode)
+
 G = R + "/gvtrademap_cs"
-for sub in ("database", "map", "font", "image"):
-    dst = O + "/" + sub
-    if os.path.isdir(G + "/" + sub):
-        shutil.copytree(G + "/" + sub, dst, dirs_exist_ok=True)
-for sub in ("temp", "memo", "SS"):
-    os.makedirs(O + "/" + sub, exist_ok=True)
-shutil.copy(G + "/app.config", O + "/gvtrademap_cs_.exe.config")
+shutil.copy(G + "/app.config", O + "/gvtrademap_cs.exe.config")
+if RELEASE:
+    # 정식 빌드와 같은 파일만 넣는다. 빠진 파일이 있으면 csproj 의 CopyToOutputDirectory 를 고친다
+    for m in re.finditer(r'<(None|Content) Include="([^"]+)">(.*?)</\1>', t, re.S):
+        if "<CopyToOutputDirectory>" not in m.group(3):
+            continue
+        for inc in m.group(2).replace("\\", "/").split(";"):
+            found = glob.glob(G + "/" + inc)
+            assert found, "csproj 에 있는 파일이 없습니다: " + inc
+            for f in found:
+                dst = O + "/" + (os.path.basename(f) if "<Link>" in m.group(3) else os.path.relpath(f, G))
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy(f, dst)
+    shutil.rmtree(OBJ)
+    print(shutil.make_archive(O, "zip", O))
+else:
+    for sub in ("database", "map", "font"):
+        shutil.copytree(G + "/" + sub, O + "/" + sub, dirs_exist_ok=True)
+    for sub in ("temp", "memo", "SS"):
+        os.makedirs(O + "/" + sub, exist_ok=True)
 print("ok")

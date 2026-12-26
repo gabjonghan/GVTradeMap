@@ -69,7 +69,7 @@ namespace gvo_base
 		public bool UpdateSeason()
 		{
 			bool		ret		= false;
-			DateTime	now		= DateTime.Now;
+			DateTime	now		= Utility.smoke_option.now;
 
 			long	ticks		= now.Ticks - m_base_season_start.Ticks;
 			long	t			= ticks / TimeSpan.FromHours(9).Ticks;

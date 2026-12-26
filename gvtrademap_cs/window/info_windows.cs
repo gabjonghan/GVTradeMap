@@ -16,7 +16,6 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
-using Microsoft.DirectX;
 
 using directx;
 using Utility;
@@ -39,9 +38,12 @@ namespace gvtrademap_cs {
 			interest,   // 이자로부터의 경과 일수 윈도우
 			build_ship, // 조선으로부터의 경과 일수 윈도우
 			tcp_server, // TCP서버
+			where,		// 서버와 지금 있는 곳(도시·해역). 쌓인 창들의 맨 위
 		};
 
-		private const int OFFSET_X = -2;
+		// 화면 배율이 100% 일 때의 크기
+		private const int WINDOW_SPACE = 3;		// 창 사이
+		private const int PADDING = 4;			// 창 안쪽 여백
 
 		private gvt_lib m_lib;
 		private GvoDatabase m_db;
@@ -50,6 +52,10 @@ namespace gvtrademap_cs {
 		private hittest_list m_windows;	  // 윈도우 사각형 관리
 		private Point m_select_pos;  // 십자표시 (이전에 선택한) 위치
 		private Point m_mouse_pos;	// 마우스위치
+
+		private float m_scale;			// 화면 배율
+		private int m_text_height;		// 글자 높이
+		private int m_row_height;		// 한 줄의 높이
 
 		// 배경색
 		static private Color m_back_color = Color.FromArgb(220, 80, 80, 80);
@@ -83,30 +89,67 @@ namespace gvtrademap_cs {
 			m_windows.Add(new hittest());
 			// TCP서버
 			m_windows.Add(new hittest());
+			// 서버와 지금 있는 곳
+			m_windows.Add(new hittest());
+		}
+
+		/*-------------------------------------------------------------------------
+		 위치 창의 너비
+		 확대, 축소 단추가 이 창의 왼쪽에 붙는다
+		---------------------------------------------------------------------------*/
+		public int position_width { get { return m_windows[(int)window_index.position].rect.Width; } }
+
+		/*-------------------------------------------------------------------------
+		 오른쪽 아래에 쌓인 창들의 맨 위
+		---------------------------------------------------------------------------*/
+		public int stack_top {
+			get {
+				int top = m_windows[(int)window_index.position].rect.Y;
+				for (int i = (int)window_index.share; i <= (int)window_index.where; i++) {
+					if (m_windows[i].enable && (m_windows[i].rect.Y < top)) top = m_windows[i].rect.Y;
+				}
+				return top;
+			}
+		}
+
+		private int scaled(int size) {
+			return (int)Math.Round(size * m_scale);
+		}
+		private int text_width(string str) {
+			return m_lib.device.MeasureText(font_type.ui, str, Color.White).Width;
 		}
 
 		/*-------------------------------------------------------------------------
 		 업데이트
 		 주로 윈도우 위치
+		 크기는 화면 배율과 글자 크기를 따른다
 		---------------------------------------------------------------------------*/
 		public void Update(Point select_pos, Point mouse_pos) {
 			// 표시용정보
 			m_select_pos = select_pos;
 			m_mouse_pos = mouse_pos;
 
+			m_scale = Useful.GetDpiRatio();
+			m_text_height = m_lib.device.MeasureText(font_type.ui, "0", Color.White).Height;
+			m_row_height = m_text_height + scaled(1);
+
 			Size rect = new Size((int)m_lib.device.client_size.X, (int)m_lib.device.client_size.Y);
+			int space = WINDOW_SPACE;
+			// 좌표가 가장 길 때에 맞춘 너비
+			int width = Math.Max(scaled(78), text_width("16383 , 8191") + scaled(PADDING) * 2);
+			int bar_height = m_row_height + scaled(3);
 
 			// 속도윈도우
 			{
 				hittest ht = m_windows[(int)window_index.speed];
-				Size size = new Size(43 + 4, (16 + 1) * 3);
+				Size size = new Size(Math.Max(scaled(47), text_width("00.00Kt") + scaled(PADDING) * 2), (m_row_height + scaled(2)) * 3 - scaled(1));
 				ht.rect = new Rectangle(rect.Width - size.Width - 3, 3, size.Width, size.Height);
 			}
 
 			// 위치윈도우
 			{
 				hittest ht = m_windows[(int)window_index.position];
-				Size size = new Size(78, 14 * (4 + 1) + 2);
+				Size size = new Size(width, m_row_height * 5 + scaled(4));
 				ht.rect = new Rectangle(rect.Width - size.Width, rect.Height - size.Height, size.Width, size.Height);
 			}
 
@@ -119,9 +162,9 @@ namespace gvtrademap_cs {
 #if !DEBUG_SHARE_ROUTES
 				if (!m_lib.setting.enable_share_routes) ht.enable = false;
 #endif
-				Size size = new Size(78, 14 + 2);
+				Size size = new Size(width, bar_height);
 				Rectangle prect = m_windows[(int)window_index.position].rect;
-				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - 3, size.Width, size.Height);
+				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - space, size.Width, size.Height);
 			}
 
 			// 이자로부터의 경과 일수 윈도우
@@ -134,9 +177,9 @@ namespace gvtrademap_cs {
 				// 서버 모드일 때는 유효
 				if (m_lib.setting.is_server_mode) ht.enable = true;
 
-				Size size = new Size(78, 14 * 1 + 2);
+				Size size = new Size(width, bar_height);
 				Rectangle prect = get_parent_window_rect((int)window_index.interest);
-				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - 3, size.Width, size.Height);
+				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - space, size.Width, size.Height);
 			}
 
 			// 조선으로부터의 경과 일수
@@ -153,9 +196,9 @@ namespace gvtrademap_cs {
 					ht.enable = m_db.BuildShipCounter.IsNowBuild;
 				}
 
-				Size size = new Size(78, 14 * 1 + 2);
+				Size size = new Size(width, bar_height);
 				Rectangle prect = get_parent_window_rect((int)window_index.build_ship);
-				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - 3, size.Width, size.Height);
+				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - space, size.Width, size.Height);
 			}
 
 			// TCP서버
@@ -166,11 +209,31 @@ namespace gvtrademap_cs {
 				ht.enable = true;
 				if (!m_lib.setting.is_server_mode) ht.enable = false;
 
-				Size size = new Size(78, 14 + 2);
+				Size size = new Size(width, bar_height);
 				Rectangle prect = get_parent_window_rect((int)window_index.tcp_server);
-				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - 3, size.Width, size.Height);
+				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - space, size.Width, size.Height);
+			}
+
+			// 서버와 지금 있는 곳. 글이 길면 왼쪽으로 넓힌다
+			{
+				hittest ht = m_windows[(int)window_index.where];
+				ht.enable = m_lib.setting.show_where && ((WhereText != "") || (WhereServer != ""));
+				// 서버는 작게, 있는 곳의 이름은 크게 쓴다
+				Rectangle big = m_lib.device.MeasureText(font_type.ui_big, (WhereText != "") ? where_short() : "가", Color.White);
+				int need = text_width(WhereServer) + scaled(PADDING) * 3 + ((WhereText != "") ? big.Width : 0);
+				Size size = new Size(Math.Max(width, need), Math.Max(bar_height, big.Height + scaled(2)));
+				Rectangle prect = get_parent_window_rect((int)window_index.where);
+				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - space, size.Width, size.Height);
 			}
 		}
+		// 서버와 지금 있는 곳의 글(메인 창이 넣는다. 사용자 요청 2026-12-25: 이자일수 위에 같은 모양으로)
+		// 막대에는 다섯 글자까지만 쓴다. 넘으면 네 글자 + "…"(말줄임표 한 글자. 사용자 요청 2026-12-26). 온전한 이름은 툴팁에 나온다
+		private string where_short() {
+			return (WhereText.Length > 5) ? WhereText.Substring(0, 4) + "…" : WhereText;
+		}
+		public Color WhereColor = Color.White;		// 있는 곳의 종류를 나타내는 색(바다, 도시, 상륙지)
+		public string WhereText = "";		// 있는 곳(도시, 상륙지, 해역)
+		public string WhereServer = "";		// 서버의 짧은 이름
 
 		/*-------------------------------------------------------------------------
 		 기준이 되는 윈도우 사각형을 얻는다
@@ -193,24 +256,53 @@ namespace gvtrademap_cs {
 		 그리기
 		---------------------------------------------------------------------------*/
 		public void Draw() {
-			m_lib.device.systemfont.Begin();
-			m_lib.device.sprites.BeginDrawSprites(m_lib.icons.texture);
-
 			// 현재위치그리기
 			draw_gpos();
 			// 속도그리기
 			draw_speed();
 			// 항로공유
-			draw_share();
+			draw_bar(window_index.share, "항로공유", m_db.ShareRoutes.ShareList.Count.ToString());
 			// 이자로부터의 경과 일수
-			draw_interest();
+			draw_bar(window_index.interest, "이자일수", m_db.InterestDays.GetDays().ToString() + "일");
 			// 조선으로부터의 경과 일수 윈도우
-			draw_build_ship();
+			draw_bar(window_index.build_ship, m_db.BuildShipCounter.GetBarLabel(), m_db.BuildShipCounter.GetBarString());
 			// TCP서버
-			draw_tcp_server();
+			draw_bar(window_index.tcp_server, "TCP SERVER", "");
+			// 서버와 지금 있는 곳
+			{
+				hittest ht = m_windows[(int)window_index.where];
+				if (ht.enable) {
+					draw_back(ht.rect);
+					draw_text(WhereServer, ht.rect.X + scaled(PADDING), ht.rect.Y + (ht.rect.Height - m_text_height) / 2, m_label_color);
+					if (WhereText != "") {
+						Rectangle big = m_lib.device.MeasureText(font_type.ui_big, where_short(), Color.White);
+						m_lib.device.DrawText(font_type.ui_big, where_short(), ht.rect.Right - scaled(PADDING) - big.Width, ht.rect.Y + (ht.rect.Height - big.Height) / 2 - 1, WhereColor);
+					}
+				}
+			}
+		}
 
-			m_lib.device.sprites.EndDrawSprites();
-			m_lib.device.systemfont.End();
+		/*-------------------------------------------------------------------------
+		 글자 그리기
+		---------------------------------------------------------------------------*/
+		static private readonly Color m_label_color = Color.FromArgb(255, 200, 200, 200);
+
+		private void draw_text(string str, int x, int y, Color color) {
+			m_lib.device.DrawText(font_type.ui, str, x, y - 1, color);
+		}
+		private void draw_text_r(string str, int right, int y, Color color) {
+			draw_text(str, right - text_width(str), y, color);
+		}
+
+		/*-------------------------------------------------------------------------
+		 창의 배경을 그린다
+		---------------------------------------------------------------------------*/
+		private void draw_back(Rectangle rect) {
+			Vector3 pos = new Vector3(rect.X, rect.Y, 0.1f);
+			Vector2 size = new Vector2(rect.Width, rect.Height);
+
+			m_lib.device.DrawFillRect(pos, size, m_back_color.ToArgb());
+			m_lib.device.DrawLineRect(pos, size, Color.Black.ToArgb());
 		}
 
 		/*-------------------------------------------------------------------------
@@ -218,48 +310,47 @@ namespace gvtrademap_cs {
 		 덤으로 확대축소율도 그린다
 		---------------------------------------------------------------------------*/
 		private void draw_gpos() {
-			hittest ht = m_windows[(int)window_index.position];
-			Vector3 pos = new Vector3(ht.rect.X, ht.rect.Y, 0.1f);
-			Vector2 size = new Vector2(ht.rect.Width, ht.rect.Height);
+			Rectangle rect = m_windows[(int)window_index.position].rect;
+			draw_back(rect);
 
-			m_lib.device.DrawFillRect(pos, size, m_back_color.ToArgb());
-			m_lib.device.DrawLineRect(pos, size, Color.Black.ToArgb());
-
-			int pos_y = (int)pos.Y + 2 + 1;
+			int left = rect.X + scaled(PADDING);
+			int right = rect.Right - scaled(PADDING);
+			int pos_y = rect.Y + scaled(2);
 
 			// 확대축소율 배율
 			int scale = (int)Math.Round((double)m_lib.loop_image.ImageScale * 100);
-			m_lib.device.systemfont.DrawTextR(String.Format("{0}%", scale),
-									(int)pos.X + 75 + OFFSET_X, pos_y, Color.White);
+			draw_text("지도", left, pos_y, m_label_color);
+			draw_text_r(String.Format("{0}%", scale), right, pos_y, Color.White);
 
 			// 계절
-			m_lib.device.sprites.AddDrawSpritesNC(new Vector3(pos.X + 6, pos_y, 0.1f), m_lib.icons.GetIcon(icons.icon_index.string04)); // 지도
-			pos_y += 14 - 1;
-			m_lib.device.sprites.AddDrawSpritesNC(new Vector3(pos.X + 6, pos_y, 0.1f), m_lib.icons.GetIcon(icons.icon_index.string03)); // 계절
-			d3d_sprite_rects.rect _rect = m_lib.icons.GetIcon((m_db.GvoSeason.now_season == gvo_season.season.summer) ? icons.icon_index.string06 : icons.icon_index.string05);
-			m_lib.device.sprites.AddDrawSpritesNC(new Vector3(pos.X + 75 + OFFSET_X - 12, pos_y, 0.1f), _rect);
+			pos_y += m_row_height;
+			draw_text("계절", left, pos_y, m_label_color);
+			if (m_db.GvoSeason.now_season == gvo_season.season.summer) {
+				draw_text_r("여름", right, pos_y, Color.FromArgb(255, 255, 200, 90));
+			} else {
+				draw_text_r("겨울", right, pos_y, Color.FromArgb(255, 140, 210, 255));
+			}
 
 			// 본인 배의 위치
-			pos_y += 14 - 1;
+			pos_y += m_row_height;
 			string my_pos = "--- , ---";
 			Point tmp_p = game_pos_2_map_pos_for_debug(m_myship_info.pos);
 			if (m_myship_info.is_analized_pos) {
 				my_pos = String.Format("{0} , {1}", tmp_p.X, tmp_p.Y);
 			}
-			m_lib.device.systemfont.DrawTextR(my_pos,
-									(int)pos.X + 75 + OFFSET_X, pos_y, Color.White);
+			draw_text_r(my_pos, right, pos_y, Color.White);
 
 			// 좌클릭한 위치
-			pos_y += 14 - 1;
+			pos_y += m_row_height;
 			tmp_p = game_pos_2_map_pos_for_debug(m_select_pos);
-			m_lib.device.systemfont.DrawTextR(String.Format("{0} , {1}", tmp_p.X, tmp_p.Y),
-									(int)pos.X + 75 + OFFSET_X, pos_y, Color.White);
+			draw_text_r(String.Format("{0} , {1}", tmp_p.X, tmp_p.Y), right, pos_y, Color.White);
+
 			// 현재 마우스 위치
-			pos_y += 14 - 1;
+			pos_y += m_row_height;
 			Point gpos = transform.client_pos2_game_pos(m_mouse_pos, m_lib.loop_image);
 			tmp_p = game_pos_2_map_pos_for_debug(gpos);
-			m_lib.device.systemfont.DrawTextR(String.Format("{0} , {1}", tmp_p.X, tmp_p.Y),
-									(int)pos.X + 75 + OFFSET_X, pos_y, Color.White);
+			draw_text_r(String.Format("{0} , {1}", tmp_p.X, tmp_p.Y), right, pos_y, Color.White);
+
 			{
 				// 좌클릭한 위치에 십자 커서 표시
 				// 지도 좌표로 변환
@@ -267,8 +358,10 @@ namespace gvtrademap_cs {
 				// 루프를 고려한다
 				p = m_lib.loop_image.AjustLocalPos(p);
 
+				m_lib.device.sprites.BeginDrawSprites(m_lib.icons.texture);
 				m_lib.device.sprites.AddDrawSpritesNC(new Vector3(p.X, p.Y, 0.3f),
 										m_lib.icons.GetIcon(icons.icon_index.select_cross));
+				m_lib.device.sprites.EndDrawSprites();
 			}
 		}
 
@@ -285,134 +378,52 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 속도그리기
 		 덤으로 진행 방향도 그린다
+		 위에서부터 속도, 측량으로 얻은 각도, 나침반으로 얻은 각도
 		---------------------------------------------------------------------------*/
 		private void draw_speed() {
-			hittest ht = m_windows[(int)window_index.speed];
-			Vector3 pos = new Vector3(ht.rect.X, ht.rect.Y, 0.3f);
+			Rectangle rect = m_windows[(int)window_index.speed].rect;
+			int step = m_row_height + scaled(2);
+			int box_height = step - scaled(1);
+			int right = rect.Right - scaled(PADDING);
 
-			// 테두리
-			// 속도용
-			m_lib.device.sprites.AddDrawSpritesNC(pos, m_lib.icons.GetIcon(icons.icon_index.speed_background));
-			// 각도용
-			Vector3 pos2 = pos;
-			Vector3 pos3 = pos;
-			pos3.Z += -0.1f;
-			pos2.Y += 16 + 1;
-			pos3.Y += 16 + 3;
-			pos3.X += 33;
-			m_lib.device.sprites.AddDrawSpritesNC(pos2, m_lib.icons.GetIcon(icons.icon_index.speed_background));
-			m_lib.device.sprites.AddDrawSpritesNC(pos3, m_lib.icons.GetIcon(icons.icon_index.degree));
-			pos2.Y += 16 + 1;
-			pos3.Y += 16 + 1;
-			m_lib.device.sprites.AddDrawSpritesNC(pos2, m_lib.icons.GetIcon(icons.icon_index.speed_background));
-			m_lib.device.sprites.AddDrawSpritesNC(pos3, m_lib.icons.GetIcon(icons.icon_index.degree));
-
-			// 각도정확도
-			pos2.X += 1;
-			pos2.Y += 1;
-			pos2.Z -= 0.05f;
-			m_lib.device.DrawFillRect(pos2, new Vector2(m_db.SpeedCalculator.angle_precision * (ht.rect.Width - 1 - 1), 13), Color.FromArgb(255, 160, 210, 255).ToArgb());
-			//			m_lib.Device.DrawFillRect(pos2, new Vector2(0.5f * (ht.rect.Width-1-1), 13), Color.FromArgb(255, 160, 210, 255).ToArgb());
-
-			int pos_x = (int)pos.X + ht.rect.Width - 2;
+			for (int i = 0; i < 3; i++) {
+				Vector3 pos = new Vector3(rect.X, rect.Y + step * i, 0.3f);
+				Vector2 size = new Vector2(rect.Width, box_height);
+				m_lib.device.DrawFillRect(pos, size, Color.White.ToArgb());
+				if (i == 2) {
+					// 각도정확도
+					m_lib.device.DrawFillRect(new Vector3(pos.X + 1, pos.Y + 1, 0.25f),
+											new Vector2(m_db.SpeedCalculator.angle_precision * (rect.Width - 2), box_height - 2),
+											Color.FromArgb(255, 160, 210, 255).ToArgb());
+				}
+				m_lib.device.DrawLineRect(pos, size, Color.Black.ToArgb());
+			}
 
 			// 속도
-			m_lib.device.systemfont.DrawTextR(m_db.SpeedCalculator.speed_knot.ToString("0.00") + "Kt",
-									pos_x, (int)pos.Y + 1 + 1, Color.Black);
-			//			m_lib.Device.systemfont.DrawTextR(m_db.speed.speed_knot.ToString("0.00") + "Kt(" + m_db.speed.speed_map.ToString("0.00") + ")",
-			//									pos_x, (int)pos.Y + 1+1, Color.Black);
-			// 각도
+			draw_text_r(m_db.SpeedCalculator.speed_knot.ToString("0.00") + "Kt", right, rect.Y + scaled(1), Color.Black);
 			// 측량으로부터의 각도
 			if (m_myship_info.angle >= 0) {
-				m_lib.device.systemfont.DrawTextR(m_myship_info.angle.ToString("0.0"),
-										pos_x - 12, (int)pos.Y + 1 + 1 + 16 + 1, Color.Black);
+				draw_text_r(m_myship_info.angle.ToString("0.0") + "°", right, rect.Y + step + scaled(1), Color.Black);
 			}
 			// 나침반으로부터의 각도
 			if (m_db.SpeedCalculator.angle >= 0) {
-				m_lib.device.systemfont.DrawTextR(m_db.SpeedCalculator.angle.ToString("0.0"),
-										pos_x - 12, (int)pos.Y + 1 + 1 + 16 + 1 + 16 + 1, Color.Black);
+				draw_text_r(m_db.SpeedCalculator.angle.ToString("0.0") + "°", right, rect.Y + step * 2 + scaled(1), Color.Black);
 			}
 		}
 
 		/*-------------------------------------------------------------------------
-		 항로공유
-		 윈도우
+		 한 줄짜리 창
+		 항로공유, 이자 일수, 조선 일수, TCP서버
 		---------------------------------------------------------------------------*/
-		private void draw_share() {
-			hittest ht = m_windows[(int)window_index.share];
+		private void draw_bar(window_index index, string label, string value) {
+			hittest ht = m_windows[(int)index];
 
 			if (!ht.enable) return;  // 유효하지 않다
 
-			Vector3 pos = new Vector3(ht.rect.X, ht.rect.Y, 0.1f);
-			Vector2 size = new Vector2(ht.rect.Width, ht.rect.Height);
-
-			m_lib.device.DrawFillRect(pos, size, m_back_color.ToArgb());
-			m_lib.device.DrawLineRect(pos, size, Color.Black.ToArgb());
-
-			m_lib.device.sprites.AddDrawSpritesNC(new Vector3(pos.X + 6, pos.Y + 3, 0.1f), m_lib.icons.GetIcon(icons.icon_index.string01));
-			m_lib.device.systemfont.DrawTextR(String.Format("{0}", m_db.ShareRoutes.ShareList.Count),
-									(int)pos.X + 75 + OFFSET_X, (int)pos.Y + 3, Color.White);
-		}
-
-		/*-------------------------------------------------------------------------
-		 이자로부터의 경과 일수
-		 윈도우
-		---------------------------------------------------------------------------*/
-		private void draw_interest() {
-			hittest ht = m_windows[(int)window_index.interest];
-
-			if (!ht.enable) return;  // 유효하지 않다
-
-			Vector3 pos = new Vector3(ht.rect.X, ht.rect.Y, 0.1f);
-			Vector2 size = new Vector2(ht.rect.Width, ht.rect.Height);
-
-			m_lib.device.DrawFillRect(pos, size, m_back_color.ToArgb());
-			m_lib.device.DrawLineRect(pos, size, Color.Black.ToArgb());
-
-			m_lib.device.sprites.AddDrawSpritesNC(new Vector3(pos.X + 6, pos.Y + 3, 0.1f), m_lib.icons.GetIcon(icons.icon_index.string02));
-			m_lib.device.sprites.AddDrawSpritesNC(new Vector3(pos.X + 6 + 75 + OFFSET_X - 13, pos.Y + 3, 0.1f), m_lib.icons.GetIcon(icons.icon_index.string00));
-			m_lib.device.systemfont.DrawTextR(String.Format("{0}", m_db.InterestDays.GetDays()),
-									(int)pos.X + 75 + OFFSET_X - 8, (int)pos.Y + 3, Color.White);
-		}
-
-		/*-------------------------------------------------------------------------
-		 조선으로부터의 경과 일수
-		 윈도우
-		---------------------------------------------------------------------------*/
-		private void draw_build_ship() {
-			hittest ht = m_windows[(int)window_index.build_ship];
-
-			if (!ht.enable) return;  // 유효하지 않다
-
-			Vector3 pos = new Vector3(ht.rect.X, ht.rect.Y, 0.1f);
-			Vector2 size = new Vector2(ht.rect.Width, ht.rect.Height);
-
-			m_lib.device.DrawFillRect(pos, size, m_back_color.ToArgb());
-			m_lib.device.DrawLineRect(pos, size, Color.Black.ToArgb());
-
-			m_lib.device.sprites.AddDrawSpritesNC(new Vector3(pos.X + 6, pos.Y + 3, 0.1f), m_lib.icons.GetIcon(icons.icon_index.string07));
-			m_lib.device.sprites.AddDrawSpritesNC(new Vector3(pos.X + 6 + 75 + OFFSET_X - 13, pos.Y + 3, 0.1f), m_lib.icons.GetIcon(icons.icon_index.string00));
-			m_lib.device.systemfont.DrawTextR(String.Format("{0}", m_db.BuildShipCounter.GetDays()),
-									(int)pos.X + 75 + OFFSET_X - 8, (int)pos.Y + 3, Color.White);
-		}
-
-		/*-------------------------------------------------------------------------
-		 TCP서버
-		 윈도우
-		---------------------------------------------------------------------------*/
-		private void draw_tcp_server() {
-			hittest ht = m_windows[(int)window_index.tcp_server];
-
-			if (!ht.enable) return;  // 유효하지 않다
-
-			Vector3 pos = new Vector3(ht.rect.X, ht.rect.Y, 0.1f);
-			Vector2 size = new Vector2(ht.rect.Width, ht.rect.Height);
-
-			m_lib.device.DrawFillRect(pos, size, m_back_color.ToArgb());
-			m_lib.device.DrawLineRect(pos, size, Color.Black.ToArgb());
-
-			m_lib.device.systemfont.DrawText("TCP SERVER",
-									(int)pos.X + 3, (int)pos.Y + 3, Color.White);
+			draw_back(ht.rect);
+			int pos_y = ht.rect.Y + (ht.rect.Height - m_text_height) / 2;
+			draw_text(label, ht.rect.X + scaled(PADDING), pos_y, m_label_color);
+			draw_text_r(value, ht.rect.Right - scaled(PADDING), pos_y, Color.White);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -483,7 +494,7 @@ namespace gvtrademap_cs {
 						}
 						return str;
 					}
-				case (int)window_index.speed: return "속도\n나침반으로 분석한 각도\n측량으로 분석한 각도";
+				case (int)window_index.speed: return "속도\n측량으로 분석한 각도\n나침반으로 분석한 각도";
 				case (int)window_index.share: {
 						string str = "";
 						foreach (ShareRoutes.ShareShip s in m_db.ShareRoutes.ShareList) {
@@ -493,6 +504,7 @@ namespace gvtrademap_cs {
 						if (str == "") str = "항로 공유 멤버가 없습니다";
 						return str;
 					}
+				case (int)window_index.where: return ((WhereText.Length > 5) ? "지금 있는 곳: " + WhereText + "\n" : "") + "서버는 게임에서 읽은 것이 아니라 설정 > 기본 설정에서 고른 서버입니다.\n지금 있는 곳은 게임 화면에서 인식한 위치입니다(측량 좌표의 해역, 또는 도시·상륙지 이름).\n색: 바다 하늘색, 도시 흰색, 상륙지·교외 주황";
 				case (int)window_index.interest: return m_db.InterestDays.GetPopupString() + "\n(우클릭으로 초기화)";
 				case (int)window_index.build_ship: {
 						return m_db.BuildShipCounter.GetPopupString() + "\n(우클릭으로 시작/초기화)";

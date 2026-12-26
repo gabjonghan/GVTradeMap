@@ -17,7 +17,6 @@ using directx;
 using Utility;
 using gvo_base;
 using System.Diagnostics;
-using Microsoft.DirectX;
 using System.Xml;
 
 /*-------------------------------------------------------------------------
@@ -37,6 +36,7 @@ namespace gvtrademap_cs {
 			PF,             // 개인농장
 			InlandCity,     // 내륙도시
 			GuildCity,      // 길드개척도시
+			VirtualCity,    // 가상 도시(아크로폴리스처럼 자리가 정해지지 않은 도시. 자료의 좌표에 표시만 한다)
 		};
 
 		// 서버
@@ -56,7 +56,17 @@ namespace gvtrademap_cs {
 			France,
 			Venezia,
 			Turkey,
+			// 아래는 플레이어의 나라가 아니다(동맹항이 되지 않는 본거지와 해적섬. 사용자 요청 2026-12-25)
+			Genoa,
+			Russia,
+			Sweden,
+			Pirate,
 		};
+		// 플레이어가 고를 수 있는 나라의 수(무소속 포함)
+		public const int PLAYER_COUNTRY_COUNT = 8;
+		// 늘 같은 나라인 도시(게임의 해역 정보에 "○○본거지", "해적섬"으로 나온다)
+		private static readonly string[] SPECIAL_CITY_NAMES = new string[] { "제노바", "상트 페테르부르크", "스톡홀름", "나소" };
+		private static readonly Country[] SPECIAL_CITY_COUNTRIES = new Country[] { Country.Genoa, Country.Russia, Country.Sweden, Country.Pirate };
 
 		// 도시의 종류
 		public enum CityType {
@@ -109,7 +119,7 @@ namespace gvtrademap_cs {
 		};
 
 
-		private static EnumParser<GvoWorldInfo.InfoType>[] m_infotype_enum_param = new EnumParser<GvoWorldInfo.InfoType>[8]
+		private static EnumParser<GvoWorldInfo.InfoType>[] m_infotype_enum_param = new EnumParser<GvoWorldInfo.InfoType>[9]
 	{
 	  new EnumParser<GvoWorldInfo.InfoType>(GvoWorldInfo.InfoType.City, "도시"),
 	  new EnumParser<GvoWorldInfo.InfoType>(GvoWorldInfo.InfoType.Sea, "해역"),
@@ -118,7 +128,8 @@ namespace gvtrademap_cs {
 	  new EnumParser<GvoWorldInfo.InfoType>(GvoWorldInfo.InfoType.OutsideCity, "교외"),
 	  new EnumParser<GvoWorldInfo.InfoType>(GvoWorldInfo.InfoType.PF, "개인농장"),
 	  new EnumParser<GvoWorldInfo.InfoType>(GvoWorldInfo.InfoType.InlandCity, "내륙도시"),
-	  new EnumParser<GvoWorldInfo.InfoType>(GvoWorldInfo.InfoType.GuildCity, "길드개척도시")
+	  new EnumParser<GvoWorldInfo.InfoType>(GvoWorldInfo.InfoType.GuildCity, "길드개척도시"),
+	  new EnumParser<GvoWorldInfo.InfoType>(GvoWorldInfo.InfoType.VirtualCity, "가상도시")
 	};
 		private static EnumParser<GvoWorldInfo.Server>[] m_server_enum_param = new EnumParser<GvoWorldInfo.Server>[3]
 	{
@@ -126,7 +137,7 @@ namespace gvtrademap_cs {
 	  new EnumParser<GvoWorldInfo.Server>(GvoWorldInfo.Server.Polaris, "폴라리스"),
 	  new EnumParser<GvoWorldInfo.Server>(GvoWorldInfo.Server.Eirene, "에이레네")
 	};
-		private static EnumParser<GvoWorldInfo.Country>[] m_country_enum_param = new EnumParser<GvoWorldInfo.Country>[8]
+		private static EnumParser<GvoWorldInfo.Country>[] m_country_enum_param = new EnumParser<GvoWorldInfo.Country>[12]
 	{
 	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Unknown, "무소속"),
 	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.England, "잉글랜드"),
@@ -135,7 +146,11 @@ namespace gvtrademap_cs {
 	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Netherlands, "네덜란드"),
 	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.France, "프랑스"),
 	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Venezia, "베네치아"),
-	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Turkey, "오스만 투르크")
+	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Turkey, "오스만 투르크"),
+	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Genoa, "제노바"),
+	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Russia, "러시아"),
+	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Sweden, "스웨덴"),
+	  new EnumParser<GvoWorldInfo.Country>(GvoWorldInfo.Country.Pirate, "해적섬")
 	};
 		private static EnumParser<GvoWorldInfo.CityType>[] m_citytype_enum_param = new EnumParser<GvoWorldInfo.CityType>[4]
 	{
@@ -262,8 +277,17 @@ namespace gvtrademap_cs {
 		 
 		---------------------------------------------------------------------------*/
 		public void Dispose() {
-			if (m_draw_infonames != null) m_draw_infonames.Dispose();
 			m_draw_infonames = null;
+		}
+
+		/*-------------------------------------------------------------------------
+		 그리기용 사각형을 다시 얻는다
+		 도시 기호의 크기를 바꾼 뒤에 부른다
+		---------------------------------------------------------------------------*/
+		public void RefreshDrawRects() {
+			foreach (Info i in m_world) {
+				if (i.InfoType != InfoType.Sea) i.UpdateDrawRects(m_lib, i.Name);
+			}
 		}
 
 		/*-------------------------------------------------------------------------
@@ -332,8 +356,30 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 맵 좌표로 검색
 		---------------------------------------------------------------------------*/
+		private const float CHECK_MARGIN_MAX = 10;		// Info 의 판정 사각형(CHECK_MARGIN)과 같다
+		private const float CHECK_MARGIN_MIN = 2;
+		private const float CHECK_SCREEN_MARGIN = 16;	// 화면에서의 판정 범위(픽셀)
 		public Info FindInfo(Point map_pos) {
-			return (Info)m_world.HitTest(map_pos);
+			return find_nearest(map_pos, false, CHECK_MARGIN_MAX);
+		}
+
+		/*-------------------------------------------------------------------------
+		 맵 좌표로 검색
+		 화면에서 누른 자리로 찾을 때 쓴다
+		 그려진 아이콘과 이름 위에서만 잡힌다 (draw_infonames.HitTest)
+		 좌표만으로 찾으면 도시가 모인 곳에서 먼저 등록된 도시가 둘레를 모두 차지한다
+		 자리를 정하지 않는 설정에서는 좌표로 찾되, 확대해도 범위가 화면에서 아이콘 크기 정도가 되게 한다
+		---------------------------------------------------------------------------*/
+		public bool GetIconBoxes(List<RectangleF> boxes, out int serial) {
+			serial = 0;
+			return (m_draw_infonames != null) && m_draw_infonames.GetIconBoxes(boxes, out serial);
+		}
+
+		public Info FindInfoAt(Vector2 map_pos, float map_scale) {
+			Info info;
+			if (m_draw_infonames.HitTest(map_pos, out info)) return info;
+			float margin = CHECK_SCREEN_MARGIN / Math.Max(map_scale, 0.01f);
+			return find_nearest(transform.ToPoint(map_pos), false, Math.Max(CHECK_MARGIN_MIN, Math.Min(CHECK_MARGIN_MAX, margin)));
 		}
 
 		/*-------------------------------------------------------------------------
@@ -341,10 +387,30 @@ namespace gvtrademap_cs {
 		 해역을 포함하지 않는다
 		---------------------------------------------------------------------------*/
 		public Info FindInfo_WithoutSea(Point map_pos) {
-			Info i = (Info)m_world.HitTest(map_pos);
-			if (i == null) return null;
-			if (i.InfoType == InfoType.Sea) return null;
-			return (Info)m_world.HitTest(map_pos);
+			return find_nearest(map_pos, true, CHECK_MARGIN_MAX);
+		}
+
+		/*-------------------------------------------------------------------------
+		 판정 사각형에 든 것 가운데 가장 가까운 것을 얻는다
+		 도시가 모여 있으면 사각형이 서로 겹친다 (암스테르담, 로테르담, 헤르데르, 앤트워프)
+		 먼저 등록된 것을 돌려주면 나머지는 고를 수 없다
+		---------------------------------------------------------------------------*/
+		private Info find_nearest(Point map_pos, bool is_without_sea, float margin) {
+			Info best = null;
+			long best_length = long.MaxValue;
+			foreach (hittest h in m_world) {
+				if (!h.HitTest(map_pos)) continue;
+				Info i = (Info)h;
+				if (is_without_sea && (i.InfoType == InfoType.Sea)) continue;
+				long x = h.position.X - map_pos.X;
+				long y = h.position.Y - map_pos.Y;
+				if ((Math.Abs(x) > margin) || (Math.Abs(y) > margin)) continue;
+				long length = x * x + y * y;
+				if (length >= best_length) continue;
+				best = i;
+				best_length = length;
+			}
+			return best;
 		}
 
 		/*-------------------------------------------------------------------------
@@ -412,10 +478,27 @@ namespace gvtrademap_cs {
 		public bool Load(string info_file_name, string domaininfo_file_name, string local_domaininfo_file_name) {
 			// 동맹현황읽기
 			load_domains_xml(domaininfo_file_name, local_domaininfo_file_name);
+			// 특수 국가의 본거지와 해적섬은 바뀌지 않으므로 저장된 값과 상관없이 맞춰 둔다
+			for (int i = 0; i < SPECIAL_CITY_NAMES.Length; i++) {
+				GvoWorldInfo.Info info = FindInfo(SPECIAL_CITY_NAMES[i]);
+				if (info != null && info.CityInfo != null) info.CityInfo.ForceDomain(SPECIAL_CITY_COUNTRIES[i]);
+			}
+			// 해적섬은 모두 해적섬 깃발로 둔다
+			foreach (GvoWorldInfo.Info i in m_world) {
+				if ((i.CityInfo != null) && (i.CityInfo.AllianceType == GvoWorldInfo.AllianceType.Piratical)) i.CityInfo.ForceDomain(Country.Pirate);
+			}
 
 			// 아이템 분류 정보 읽기
 			m_item_type_db.Load();
-			load_items_xml(info_file_name);
+			load_items_xml(info_file_name, false);
+			// 던전·유적·진입 퀘스트·재조사 보상은 따로 만든 파일에서 덧붙인다
+			foreach (string f in def.PLACE_INFOS_FULLNAMES) {
+				if (File.Exists(f)) load_items_xml(f, true);
+			}
+			if (File.Exists(def.EXTRA_INFOS_FULLNAME)) load_items_xml(def.EXTRA_INFOS_FULLNAME, true);
+			build_via_quests();
+			load_links(def.PLACE_LINKS_FULLNAME);
+			load_joy_pages(def.JOY_PAGES_FULLNAME);
 
 			// 서버와 국가를 반영함
 			SetServerAndCountry(GvoWorldInfo.Server.Polaris, GvoWorldInfo.Country.France);
@@ -457,6 +540,17 @@ namespace gvtrademap_cs {
 				// DB 를 갱신한다
 				_info.UpdateDomains(m_item_type_db, m_server, m_my_country);
 			}
+		}
+
+		// 서버를 지정해 동맹국을 바꾼다(다른 사람이 알려 준 값). 바뀌었으면 true
+		public bool SetDomain(GvoWorldInfo.Server server, string city_name, GvoWorldInfo.Country country) {
+			GvoWorldInfo.Info info = FindInfo(city_name);
+			if (info == null || info.CityInfo == null) return false;
+			if (info.CityInfo.GetDomain(server) == country) return false;
+			info.CityInfo.SetDomain(server, country);
+			if (info.CityInfo.GetDomain(server) != country) return false;
+			update_domains();
+			return true;
 		}
 
 		/*-------------------------------------------------------------------------
@@ -509,7 +603,76 @@ namespace gvtrademap_cs {
 		 세율을 고려한 가격을 얻는다
 		---------------------------------------------------------------------------*/
 		static public int GetTaxPrice(int price) {
-			return price + (int)(def.TAX * price);
+			return price + (int)(TaxRate * price);
+		}
+		// 다른 나라 동맹항에서 붙는 관세율. 내 나라·작위·투자 순위·우호도에 따라 달라서 사용자가 고른다(표시 메뉴의 "관세율")
+		// 관세율은 나라가 아니라 내 나라의 순위(국력)로 정해진다(사용자 확인 2026-12-25). 순위는 서버마다 바뀌므로 자동으로 정하지 않는다
+		// 근거(인벤 팁 게시판 2005~2006, 질문 게시판 2013, 넷마블 노하우 게시판 2015. 지금 서버의 값은 확인하지 못했다):
+		//   순위 1~3위는 14% 안팎, 그 아래는 순위에 따라 5~12%,
+		//   우호도에 따라 ±1~5%, 투자 순위 1~5위는 10/8/6/4/2% 감면, 백작 이상 + 그 항구의 자국 점유율 10% 이상이면 면제
+		static public float TaxRate = 0;
+		static public readonly int[] TAX_RATES = new int[] { 143, 134, 120, 100, 80, 67, 50, 0 };	// 고를 수 있는 값(0.1% 단위)
+		public const int DEFAULT_TAX_RATE = 0;		// 기본은 관세 없는 값. 실제 가격은 게임에서 읽은 시세로 보인다(사용자 결정 2026-12-25)
+
+		/*-------------------------------------------------------------------------
+		 장소 사이의 육로 연결
+		 도시 → 교외 → 2차 필드처럼 걸어서 들어가는 곳과, 도시 사이의 육로
+		---------------------------------------------------------------------------*/
+		public class Link {
+			public Info from;
+			public Info to;
+			public bool is_road;		// 도시 사이의 육로면 true(점선으로 그린다)
+		}
+		private List<Link> m_links = new List<Link>();
+		public List<Link> Links { get { return m_links; } }
+
+		// 한 줄: 종류(path, road),들어가는 곳,장소
+		// 파일이 없거나 이름을 찾지 못하면 그 연결만 빠진다
+		private void load_links(string file_name) {
+			m_links.Clear();
+			foreach (Info i in m_world) i.ClearLinks();
+			try {
+				if (!File.Exists(file_name)) return;
+				// <links><link type="path|road" from="들어가는 곳" to="장소" /></links>
+				XmlDocument doc = new XmlDocument();
+				doc.Load(file_name);
+				foreach (XmlNode n in doc.DocumentElement.ChildNodes) {
+					if (n.Name != "link") continue;
+					Link link = new Link();
+					link.from = FindInfo(Useful.XmlGetAttribute(n, "from", ""));
+					link.to = FindInfo(Useful.XmlGetAttribute(n, "to", ""));
+					link.is_road = Useful.XmlGetAttribute(n, "type", "") == "road";
+					if ((link.from == null) || (link.to == null)) continue;
+					m_links.Add(link);
+					link.to.AddLinkFrom(link.from.Name);
+					link.from.AddLinkTo(link.to.Name);
+					if (link.is_road) {
+						// 도시 사이의 육로는 어느 쪽에서든 갈 수 있다
+						link.from.AddLinkFrom(link.to.Name);
+						link.to.AddLinkTo(link.from.Name);
+					}
+				}
+			} catch (Exception ex) {
+				Console.WriteLine("load_links()");
+				Console.WriteLine(ex.ToString());
+			}
+		}
+
+		// 장소의 조이 페이지 번호: <pages><page name="장소" kind="city|field|sea" id="번호" /></pages>
+		private void load_joy_pages(string file_name) {
+			try {
+				if (!File.Exists(file_name)) return;
+				XmlDocument doc = new XmlDocument();
+				doc.Load(file_name);
+				foreach (XmlNode n in doc.DocumentElement.ChildNodes) {
+					if (n.Name != "page") continue;
+					Info i = FindInfo(Useful.XmlGetAttribute(n, "name", ""));
+					if (i != null) i.JoyId = Useful.ToInt32(Useful.XmlGetAttribute(n, "id", ""), 0);
+				}
+			} catch (Exception ex) {
+				Console.WriteLine("load_joy_pages()");
+				Console.WriteLine(ex.ToString());
+			}
 		}
 
 		private void load_info_xml(string file_name) {
@@ -542,7 +705,29 @@ namespace gvtrademap_cs {
 			xmlDocument.Save(file_name);
 		}
 
-		private void load_items_xml(string file_name) {
+		/*-------------------------------------------------------------------------
+		 경유 퀘스트: 퀘스트의 중간 목적지(via. 공략에 나오는 장소)마다 그 장소의 "경유 퀘스트"에 넣는다
+		 받는 도시의 [퀘스트] 줄이 원본이고, 여기서 만드는 것은 그 사본이다(파일에는 없다)
+		---------------------------------------------------------------------------*/
+		public const string VIA_SEPARATOR = " → ";
+		private void build_via_quests() {
+			foreach (Info from in m_world) {
+				Info.Group g = from.GetGroup(Info.GroupIndex._14);
+				if (g == null) continue;
+				for (int k = 0; k < g.GetCount(); k++) {
+					Info.Group.Data d = g.GetData(k);
+					if (d.Via == "") continue;
+					foreach (string place in d.Via.Split(new string[] { VIA_SEPARATOR }, StringSplitOptions.RemoveEmptyEntries)) {
+						if (place == from.Name) continue;		// 받는 도시에는 이미 있다
+						Info to = FindInfo(place);
+						if (to != null) to.AddViaQuest(d, from.Name);
+					}
+				}
+			}
+		}
+
+		// is_append 면 이미 읽은 항목을 지우지 않고 뒤에 붙인다
+		private void load_items_xml(string file_name, bool is_append) {
 			try {
 				XmlDocument xmlDocument = new XmlDocument();
 				xmlDocument.Load(file_name);
@@ -552,7 +737,7 @@ namespace gvtrademap_cs {
 					if (n.Attributes != null && n.Attributes["name"] != null) {
 						GvoWorldInfo.Info info = FindInfo(n.Attributes["name"].Value);
 						if (info != null)
-							info.LoadItemsXml(n);
+							info.LoadItemsXml(n, is_append);
 					}
 				}
 			} catch (Exception ex) {
@@ -640,6 +825,12 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 서버 표시명을 얻는다
 		---------------------------------------------------------------------------*/
+		// 서버의 짧은 이름: 폴섭, 헬섭, 엘섭(에이레네. 사용자 결정 2026-12-25. 자리가 좁은 정보 창에만 쓴다. 알림은 긴 이름 그대로)
+		public static string GetServerShortString(Server _server) {
+			string s = GetServerString(_server);
+			// 첫 글자만 쓴다: 폴, 헬, 에(사용자 결정 2026-12-26)
+			return (s.Length > 0) ? s.Substring(0, 1) : "";
+		}
 		public static string GetServerString(Server _server) {
 			return EnumParserUtility<GvoWorldInfo.Server>.ToString(GvoWorldInfo.m_server_enum_param, _server, "");
 		}
@@ -699,7 +890,7 @@ namespace gvtrademap_cs {
 												"[교역]", "[도구]", "[공방]", "[인물]",
 												"[배]", "[조선공]", "[대포]", "[추가장갑]",
 												"[돛]", "[선수상]", "[행상인]", "[주점 종업원]", "[부관]",
-												"[할 일]",
+												"[할 일]", "[서고 지도]", "[퀘스트]",
 												"",
 											};
 
@@ -725,6 +916,7 @@ namespace gvtrademap_cs {
 			private d3d_sprite_rects.rect m_string_rect;        // 문자표시용 사각형
 
 			private List<Group> m_groups;    // group_index 만큼의 데이터
+			private Group m_via_group;       // 경유 퀘스트(다른 곳에서 받아 이 장소를 거쳐 가는 퀘스트). 파일의 그룹이 아니라 읽은 뒤에 만든다
 
 			/*-------------------------------------------------------------------------
 
@@ -734,6 +926,7 @@ namespace gvtrademap_cs {
 			public InfoType InfoType { get { return m_info_type; } }
 			public string InfoTypeStr { get { return GvoWorldInfo.GetInfoTypeString(m_info_type); } }
 			public int UrlIndex { get { return m_url_index; } }
+			public int JoyId { get; set; }		// 대항해시대 조이의 페이지 번호. 없으면 0
 			public string Url { get { return m_url; } }
 
 			public GvoWorldInfo.Server MyServer { get { return m_server; } }
@@ -827,6 +1020,13 @@ namespace gvtrademap_cs {
 			// 툴팁
 			public string TooltipString { get { return __get_tool_tip_string(); } }
 
+			// 육로 연결(place_links.txt). 이름만 둔다. 툴팁에 쓴다
+			private List<string> m_link_from = new List<string>();	// 이곳으로 들어오는 곳
+			private List<string> m_link_to = new List<string>();	// 이곳에서 갈 수 있는 곳
+			internal void ClearLinks() { m_link_from.Clear(); m_link_to.Clear(); }
+			internal void AddLinkFrom(string name) { if (!m_link_from.Contains(name)) m_link_from.Add(name); }
+			internal void AddLinkTo(string name) { if (!m_link_to.Contains(name)) m_link_to.Add(name); }
+
 			/*-------------------------------------------------------------------------
 
 			---------------------------------------------------------------------------*/
@@ -836,6 +1036,7 @@ namespace gvtrademap_cs {
 				foreach (string s in m_group_name_tbl) {
 					m_groups.Add(new Group(s, this, i++));
 				}
+				m_via_group = new Group("[경유 퀘스트]", this, (int)GroupIndex._14);
 
 				m_memo = "";
 				div_memo_lines();
@@ -925,9 +1126,21 @@ namespace gvtrademap_cs {
 			}
 
 			/*-------------------------------------------------------------------------
+			 경유 퀘스트를 넣는다(같은 퀘스트는 한 번만)
+			---------------------------------------------------------------------------*/
+			internal void AddViaQuest(Group.Data quest, string from) {
+				for (int k = 0; k < m_via_group.GetCount(); k++) {
+					Group.Data d = m_via_group.GetData(k);
+					if ((d.Name == quest.Name) && (d.ViaFrom == from)) return;
+				}
+				m_via_group.Add(quest.CloneVia(this, from));
+			}
+
+			/*-------------------------------------------------------------------------
 			 개수를 얻는다
 			---------------------------------------------------------------------------*/
 			public int GetCount(GroupIndex index) {
+				if (index == GroupIndex.via) return m_via_group.GetCount();
 				if (index < 0) return 0;
 				if (index >= GroupIndex.max) return 0;
 				return m_groups[(int)index].GetCount();
@@ -937,6 +1150,7 @@ namespace gvtrademap_cs {
 			 그룹을 얻는다
 			---------------------------------------------------------------------------*/
 			public Group GetGroup(GroupIndex index) {
+				if (index == GroupIndex.via) return m_via_group;
 				if (index < 0) return null;
 				if (index >= GroupIndex.max) return null;
 				return m_groups[(int)index];
@@ -966,12 +1180,22 @@ namespace gvtrademap_cs {
 			/*-------------------------------------------------------------------------
 			 참조용으로 데이터 갱신
 			---------------------------------------------------------------------------*/
+			private bool m_is_tax;
+			public bool IsTax { get { return m_is_tax; } }		// 내 캐릭터에게 관세가 붙는 도시인가
 			public void UpdateDomains(GvoItemTypeDatabase type, GvoWorldInfo.Server server, GvoWorldInfo.Country my_country) {
 				m_server = server;  // 플레이 중인 서버 갱신
 				foreach (Group g in m_groups) {
-					g.UpdateDomains(type, this.MyCountry != my_country);
+					// 관세는 다른 나라 깃발의 도시에서 붙는다(제노바 같은 NPC 국가도 다른 나라 동맹항과 같다).
+					// 깃발이 없는 곳(무소속)과 사그레스(관세 0% 인 도시)에는 붙지 않는다(사용자 확인 2026-12-25)
+					m_is_tax = (this.MyCountry != my_country) && (this.MyCountry != Country.Unknown) && (this.Name != "사그레스");
+					g.UpdateDomains(type, m_is_tax);
 				}
 			}
+
+			// 보급항(교역소 등이 없는 작은 항구). 출처: dhoSQL 의 city."분류"
+			private static readonly string[] SUPPLY_PORTS = new string[] {
+				"우수아이아", "나르비크", "틱시", "페트로 파블롭스크", "만가제야", "시트카", "처칠", "배로우" };
+			public bool IsSupplyPort { get { return (m_info_type == InfoType.City) && (Array.IndexOf(SUPPLY_PORTS, Name) >= 0); } }
 
 			/*-------------------------------------------------------------------------
 			 그리기용의 사각형을 갱신
@@ -985,36 +1209,44 @@ namespace gvtrademap_cs {
 							m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_capital);
 							break;
 						case GvoWorldInfo.CityType.City:
-							m_icon_rect = lib.icons.GetIcon((this.AllianceType == GvoWorldInfo.AllianceType.Territory) ? icons.icon_index.map_city_territory : icons.icon_index.map_city);
+							m_icon_rect = lib.icons.GetIcon(draw_infonames.is_big_city(this) ? icons.icon_index.map_city_territory : icons.icon_index.map_city);
 							break;
 						case GvoWorldInfo.CityType.CapitalIslam:
 							m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_capital_islam);
 							break;
 						case GvoWorldInfo.CityType.CityIslam:
-							m_icon_rect = lib.icons.GetIcon((this.AllianceType == GvoWorldInfo.AllianceType.Territory) ? icons.icon_index.map_city_islam_territory : icons.icon_index.map_city_islam);
+							m_icon_rect = lib.icons.GetIcon(draw_infonames.is_big_city(this) ? icons.icon_index.map_city_islam_territory : icons.icon_index.map_city_islam);
 							break;
 					}
-					m_small_icon_rect = lib.icons.GetIcon(icons.icon_index.map_red_rect);
+					// 보급항은 가상 도시처럼 작은 흰 네모(사용자 결정 2026-12)
+					if (IsSupplyPort) m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_white_rect);
+					// 지도를 줄였을 때도 같은 기호를 쓴다(등급을 어느 배율에서나 같은 모양으로 알아보게)
+					m_small_icon_rect = m_icon_rect;
 					//m_string_rect = lib.nameTexture.getRect(name);
 				} else {
 					switch (InfoType) {
 						case InfoType.Shore:
 							m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_cyan_circle);
 							break;
+						// 2차 필드는 내륙 도시와, 농장은 개척도시와 같은 색(사용자 결정 2026-12)
 						case InfoType.Shore2:
-							m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_blue_circle);
+							m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_magenta_circle);
 							break;
 						case InfoType.OutsideCity:
 							m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_orange_circle);
 							break;
 						case InfoType.PF:
-							m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_yellow_circle);
+							m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_green_circle);
 							break;
+						// 도시는 네모, 걸어 들어가는 곳은 원으로 통일한다. 항구가 없는 도시는 작은 네모에 다른 색
 						case InfoType.InlandCity:
-							m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_magenta_circle);
+							m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_magenta_rect);
 							break;
 						case InfoType.GuildCity:
-							m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_red_circle);
+							m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_green_rect);
+							break;
+						case InfoType.VirtualCity:
+							m_icon_rect = lib.icons.GetIcon(icons.icon_index.map_white_rect);
 							break;
 					}
 					m_small_icon_rect = m_icon_rect;        // 같은 아이콘을 사용한다
@@ -1027,21 +1259,24 @@ namespace gvtrademap_cs {
 			---------------------------------------------------------------------------*/
 			static public string GetGroupName(GroupIndex index) {
 				switch (index) {
-					case Info.GroupIndex._0: return "교역소주인";
-					case Info.GroupIndex._1: return "도구점주인";
-					case Info.GroupIndex._2: return "대장장이";
+					case Info.GroupIndex._0: return "교역품";		// 교역소 주인이 파는 것만이 아니라 채집·낚시로 얻는 교역품(멸치 등)도 있다(사용자 결정 2026-12-25)
+					case Info.GroupIndex._1: return "도구점";
+					case Info.GroupIndex._2: return "공방";
 					case Info.GroupIndex._3: return "인물";
-					case Info.GroupIndex._4: return "조선소주인";
+					case Info.GroupIndex._4: return "배";
 					case Info.GroupIndex._4_1: return "조선공";
-					case Info.GroupIndex._5: return "무기장인";
-					case Info.GroupIndex._6: return "제재소장인";
-					case Info.GroupIndex._7: return "돛제작자";
-					case Info.GroupIndex._8: return "조각가";
+					case Info.GroupIndex._5: return "대포";
+					case Info.GroupIndex._6: return "장갑";
+					case Info.GroupIndex._7: return "돛";
+					case Info.GroupIndex._8: return "선수상";
 					case Info.GroupIndex._9: return "행상인";
 					case Info.GroupIndex._10: return "주점 종업원";
 					case Info.GroupIndex._11: return "부관";
-					case Info.GroupIndex._12: return "할 일";
+					case Info.GroupIndex._12: return "보상·던전 (투자·거래 보상, 낚시, 재조사 보상, 진입 퀘스트, 유적, 던전)";
+					case Info.GroupIndex._13: return "서고 지도 (이 도시의 서고에서 얻는 지도)";
+					case Info.GroupIndex._14: return "퀘스트 (이 도시에서 받는 퀘스트)";
 					case Info.GroupIndex.max: return "메모";
+					case Info.GroupIndex.via: return "경유 퀘스트 (다른 곳에서 받아 이 장소를 거쳐 가는 퀘스트)";
 				}
 				return "기타";
 			}
@@ -1167,6 +1402,9 @@ namespace gvtrademap_cs {
 							tip += InfoTypeStr;
 							break;
 					}
+					// 육로 연결
+					if (m_link_from.Count > 0) tip += (tip.EndsWith("\n") ? "" : "\n") + "들어가는 곳:" + String.Join(", ", m_link_from.ToArray());
+					if (m_link_to.Count > 0) tip += (tip.EndsWith("\n") ? "" : "\n") + "이어진 곳:" + String.Join(", ", m_link_to.ToArray());
 					return tip;
 				}
 			}
@@ -1224,14 +1462,14 @@ namespace gvtrademap_cs {
 				m_seainfo.WriteXml(node);
 			}
 
-			internal void LoadItemsXml(XmlNode n) {
+			internal void LoadItemsXml(XmlNode n, bool is_append) {
 				if (n.ChildNodes == null || n.ChildNodes.Count <= 0)
 					return;
 				foreach (XmlNode n1 in n.ChildNodes) {
 					if (n1.Attributes["name"] != null) {
 						Group group = get_group(n1.Attributes["name"].Value);
 						if (group != null)
-							group.LoadXml(n1);
+							group.LoadXml(n1, is_append);
 					}
 				}
 			}
@@ -1270,8 +1508,11 @@ namespace gvtrademap_cs {
 				_9,  // 행상인
 				_10,  // 주점 종업원
 				_11,  // 부관
-				_12,  // 할 일(투자·거래 보상, 서고 지도, 낚시)
-				max
+				_12,  // 할 일(투자·거래 보상, 낚시, 재조사 보상, 진입 퀘스트, 유적, 던전)
+				_13,  // 서고 지도(그 도시의 서고에서 얻는 지도)
+				_14,  // 퀘스트(그 도시에서 받는 퀘스트)
+				max,
+				via,  // 경유 퀘스트. 파일의 그룹이 아니다(m_groups 에 없다). GetGroup·GetCount 로만 얻는다
 			};
 
 			/*-------------------------------------------------------------------------
@@ -1376,7 +1617,7 @@ namespace gvtrademap_cs {
 							list.Add(new GvoDatabase.Find(GvoDatabase.Find.FindType.Data, info_name, d));
 						}
 						// 할 일은 price 에 조건과 목적지가 들어 있다. 이름을 앞에 보이고 한 번만 넣는다
-						if (m_index == (int)GroupIndex._12) {
+						if (m_index >= (int)GroupIndex._12) {
 							if (!handler(d.Name, find_string) && handler(d.Price, find_string)) {
 								list.Add(new GvoDatabase.Find(GvoDatabase.Find.FindType.Data, info_name, d));
 							}
@@ -1400,8 +1641,12 @@ namespace gvtrademap_cs {
 					}
 				}
 
-				internal void LoadXml(XmlNode n) {
-					m_datas.Clear();
+				internal void Add(Data d) {
+					m_datas.Add(d);
+				}
+
+				internal void LoadXml(XmlNode n, bool is_append) {
+					if (!is_append) m_datas.Clear();
 					if (n.ChildNodes == null || n.ChildNodes.Count <= 0)
 						return;
 					foreach (XmlNode nn in n.ChildNodes) {
@@ -1440,6 +1685,11 @@ namespace gvtrademap_cs {
 					private string m_kind;                  // 출처의 분류(예: 대포 (선측포), 서고 지도)
 					private string m_npc;                   // 파는 NPC(행상인 칸 등)
 					private string m_note;                  // 입수 방법 메모(예: 금괴교환)
+					private string m_progress = "";         // 팔기 시작하는 도시 발전도(숫자가 없으면 "필요")
+					private string m_era = "";              // 파는 시대
+					private int m_page_id;                  // 조이의 페이지 번호(퀘스트, 서고 지도). 없으면 0
+					private string m_via = "";              // 퀘스트의 중간 목적지("알렉산드리아 → 바스라")
+					private string m_via_from = "";         // 경유 퀘스트의 사본이면 받는 도시
 					private ItemDatabaseCustom.Data m_item_db;        // 아이템 DB 의 상세
 
 					/*-------------------------------------------------------------------------
@@ -1456,6 +1706,47 @@ namespace gvtrademap_cs {
 					public string Kind { get { return m_kind; } }
 					public string Npc { get { return m_npc; } }
 					public string Note { get { return m_note; } }
+					public string Progress { get { return m_progress; } }
+					public string Era { get { return m_era; } }
+					public int PageId { get { return m_page_id; } }
+					public string Via { get { return m_via; } }
+					public string ViaFrom { get { return m_via_from; } }
+					// 경유 퀘스트의 줄: 받는 곳과 경로를 내용 앞에 적는다
+					internal Data CloneVia(Info to, string from) {
+						Data d = (Data)MemberwiseClone();
+						d.m_info = to;
+						d.m_via_from = from;
+						d.m_tag2 = "받는 곳: " + from + " / 경로: " + m_via + " / " + m_tag2;
+						d.m_price = d.m_tag2;
+						return d;
+					}
+					// 목록의 "조건" 칸: 투자 금액이 있으면 그것, 없으면 발전도·시대가 걸려 있다는 표시
+					public string ConditionString {
+						get {
+							if (m_investment != "") return m_investment;
+							if (m_progress != "") return "발전도";
+							if (m_era != "") return "시대";
+							return "";
+						}
+					}
+					// 툴팁용. 조건이 없으면 ""
+					public string ConditionToolTip {
+						get {
+							string str = "";
+							if (m_investment != "") str += "\n필요 투자:" + investment_string();
+							if (m_progress != "") str += "\n필요 발전도:" + m_progress;
+							if (m_era != "") str += "\n파는 시대:" + m_era;
+							return str;
+						}
+					}
+					// "160k" 를 "160,000 두캇"으로
+					private string investment_string() {
+						string s = m_investment;
+						int v;
+						if (s.EndsWith("k") && int.TryParse(s.Substring(0, s.Length - 1), out v)) return (v * 1000).ToString("#,0") + " 두캇";
+						if (int.TryParse(s, out v)) return v.ToString("#,0") + " 두캇";
+						return s;
+					}
 					public ItemDatabaseCustom.Data ItemDb { get { return m_item_db; } }
 					public bool HasTooltip { get { return (ItemDb == null) ? false : true; } }
 					public string TooltipString {
@@ -1470,11 +1761,13 @@ namespace gvtrademap_cs {
 							if (ItemDb == null) {
 								str = "명칭:" + Name;
 								if (m_kind != "") str += "\n종류:" + m_kind;
+								str += ConditionToolTip;
 								str += "\n아이템DB에서 내용을 찾을 수 없습니다. \n";
 								str += "명칭이 미묘하게 잘못되었거나 미지의 데이터입니다. \n";
 							} else {
 								str = getMixedToolTipString();
 							}
+							str += TaxToolTip;
 							if (m_npc != "") str += "\n판매:" + m_npc;
 							if (m_note != "") str += "\n입수:" + m_note;
 							return str;
@@ -1499,6 +1792,16 @@ namespace gvtrademap_cs {
 						}
 					}
 
+					// [인물] 항목의 종류: "s" 스킬, "h" 우대 보고, "%" 레시피·물건
+					public string Option { get { return m_tag; } }
+					static public string GetPersonKind(string option) {
+						switch (option) {
+							case "s": return "스킬";
+							case "h": return "우대 보고";
+							case "%": return "레시피";
+						}
+						return "인물";
+					}
 					internal string Tag {
 						get { return m_tag; }
 						set { m_tag = value; }
@@ -1602,14 +1905,44 @@ namespace gvtrademap_cs {
 					private string calc_price(bool is_tax) {
 						int p;
 						if (!Int32.TryParse(m_tag2, out p)) p = 0;
+						if (p <= 0) return "";		// 가격 자료가 없는 품목(-1)은 빈칸으로 둔다(사용자 결정 2026-12-25)
 						if (is_tax) p = GetTaxPrice(p);
 						return String.Format("{0:#,0}", p);
+					}
+					// 가격 자료가 없는 품목에 게임 화면에서 본 시세로 구한 100% 가격을 넣는다. 자료가 있으면 건드리지 않는다
+					private bool m_is_learned_price;
+					public bool IsLearnedPrice { get { return m_is_learned_price; } }
+					public bool HasBasePrice { get { int p; return Int32.TryParse(m_tag2, out p) && (p > 0); } }
+					public bool SetLearnedPrice(int base_price) {
+						if ((m_group_index != 0) || (base_price <= 0)) return false;
+						if (HasBasePrice && !m_is_learned_price) return false;
+						if (m_tag2 == base_price.ToString()) return false;
+						m_tag2 = base_price.ToString();
+						m_is_learned_price = true;
+						if (m_info.InfoType == InfoType.City) m_price = calc_price(m_is_tax);
+						return true;
 					}
 
 					/*-------------------------------------------------------------------------
 					 업데이트
 					---------------------------------------------------------------------------*/
+					private bool m_is_tax;		// 목록의 가격에 관세를 더했는가(내 나라의 동맹항이 아닐 때)
+
+					// 교역소 품목의 가격을 관세 없는 값과 관세를 더한 값으로 나란히 적는다
+					// 관세율은 GvoWorldInfo.TaxRate(사용자가 고른 값). 실제 게임에서는 나라의 세력·작위·투자 순위·우호도에 따라 달라진다
+					// (인벤 2011-04 글: 큰 나라 약 14%, 작은 나라 약 6~12%. 지금 서버의 값은 확인하지 못했다)
+					private string TaxToolTip {
+						get {
+							int p;
+							if ((m_group_index != 0) || (m_info.InfoType != InfoType.City) || !Int32.TryParse(m_tag2, out p) || (p <= 0)) return "";
+							// 과세 여부는 따로 적지 않는다(사용자 결정 2026-12-25). 목록의 값이 내 나라와 이 도시의 나라로 정한 값이다
+							return String.Format("\n100% 가격: {0:#,0}", p)
+								+ (m_is_learned_price ? "\n(가격 자료가 없어 게임 화면에서 본 시세로 구한 값입니다)" : "");
+						}
+					}
+
 					internal void UpdateDomains(GvoItemTypeDatabase item_type_db, bool is_tax) {
+						m_is_tax = is_tax;
 						// 색
 						m_color = _get_color();
 						m_price_color = m_color;
@@ -1667,11 +2000,11 @@ namespace gvtrademap_cs {
 
 					/*-------------------------------------------------------------------------
 					 랭크를 문자열로 변환한다
-					 R1~R19 이외는 ?? 로 변환된다
+					 R1~R19 이외는 ? 로 변환된다
 					---------------------------------------------------------------------------*/
 					private string rank_to_str(int rank) {
-						if (rank < 1) return "??";
-						if (rank >= 20) return "??";
+						if (rank < 1) return "?";
+						if (rank >= 20) return "?";
 						return rank.ToString();
 					}
 
@@ -1683,7 +2016,7 @@ namespace gvtrademap_cs {
 						switch ((Info.GroupIndex)m_group_index) {
 							case Info.GroupIndex._0: return ItemDatabase.GetCategolyFromType(type) != ItemDatabase.Categoly.Unknown;
 							case Info.GroupIndex._3: return type.EndsWith("스킬") || (type == "보고");
-							case Info.GroupIndex._4: return type.EndsWith("범선") || type.EndsWith("갤리");
+							case Info.GroupIndex._4: return type.EndsWith("범선") || type.EndsWith("갤리") || (type == "선박");
 							case Info.GroupIndex._5: return type.EndsWith("포");
 							case Info.GroupIndex._6: return type == "추가장갑";
 							case Info.GroupIndex._7: return type == "보조돛";
@@ -1760,11 +2093,12 @@ namespace gvtrademap_cs {
 						} else {
 							str += "종류:" + Type + "\n";
 						}
-						if (this.Investment != "") {
-							str += "가격:" + this.Investment + "\n";
-						}
+						if (ConditionToolTip != "") str += ConditionToolTip.Substring(1) + "\n";
 						if (!ItemDb.IsRegistered) str += "상태:" + ItemDb.StatusString + "\n";
 						str += "설명:\n" + ItemDb.Document;
+						// 배의 성능, 레시피 책의 내용
+						string extra = item_extra.Get(ItemDb.Id, ItemDb.Name);
+						if (extra != "") str += "\n\n" + extra;
 						return str;
 					}
 					internal static Group.Data FromXml(XmlNode nn, Info info, int index) {
@@ -1776,6 +2110,10 @@ namespace gvtrademap_cs {
 						data.m_kind = Useful.XmlGetAttribute(nn, "kind", data.m_kind);
 						data.m_npc = Useful.XmlGetAttribute(nn, "npc", data.m_npc);
 						data.m_note = Useful.XmlGetAttribute(nn, "note", data.m_note);
+						data.m_progress = Useful.XmlGetAttribute(nn, "progress", data.m_progress);
+						data.m_era = Useful.XmlGetAttribute(nn, "era", data.m_era);
+						data.m_page_id = Useful.ToInt32(Useful.XmlGetAttribute(nn, "id", "0"), 0);
+						data.m_via = Useful.XmlGetAttribute(nn, "via", data.m_via);
 						return data;
 					}
 
@@ -1788,6 +2126,9 @@ namespace gvtrademap_cs {
 						if (m_kind != "") Useful.XmlAddAttribute(node1, "kind", m_kind);
 						if (m_npc != "") Useful.XmlAddAttribute(node1, "npc", m_npc);
 						if (m_note != "") Useful.XmlAddAttribute(node1, "note", m_note);
+						if (m_progress != "") Useful.XmlAddAttribute(node1, "progress", m_progress);
+						if (m_era != "") Useful.XmlAddAttribute(node1, "era", m_era);
+						if (m_page_id > 0) Useful.XmlAddAttribute(node1, "id", m_page_id.ToString());
 					}
 				}
 			}
@@ -1981,6 +2322,13 @@ namespace gvtrademap_cs {
 				// 동맹국일 때는 일괄 설정 무효
 				if (this.AllianceType == GvoWorldInfo.AllianceType.Alliance) return;
 
+				for (int i = 0; i < this.m_domains.Length; i++) {
+					m_domains[i] = country_index;
+				}
+			}
+
+			// 도시의 동맹 종류와 상관없이 모든 서버에 같은 값을 넣는다(특수 국가의 본거지, 해적섬)
+			public void ForceDomain(GvoWorldInfo.Country country_index) {
 				for (int i = 0; i < this.m_domains.Length; i++) {
 					m_domains[i] = country_index;
 				}

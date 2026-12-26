@@ -1,0 +1,393 @@
+# -*- coding: utf-8 -*-
+"""자료 파일의 자리와 형식(2026-12 에 계층 구조 + XML 로 정리)
+
+tools 의 스크립트는 경로를 여기서 가져다 쓴다. 앱 쪽 경로는 gvtrademap_cs/def.cs 에 있고 둘이 같아야 한다.
+
+    database/
+      world/      worldinfos.xml  sea_regions.xml  links.xml  domaininfo.xml  webicons.txt
+      place/      city.xml(도시별 판매 품목·인물)  place.xml(던전·유적·재조사 보상)  fieldmaps/
+      discovery/  NN_이름.xml(지도의 점: 침몰선, 낚시, 보물지도 …)  library_maps.xml(도시 서고의 지도)
+                  discovery.xml  treasuremap.xml(상세 글)
+      quest/      quest_list.xml(도시별 퀘스트 목록)  quest.xml(상세 글: 의뢰 내용·공략)
+      item/       items.xml  itemtype.xml  recipebook.xml
+      ship/       ship.xml  shipparts.xml
+      guide/      NN_이름.xml(글로 된 자료: 부관, 이벤트 …)
+      manual/     extra.xml(손으로 적는 자료)  renames.xml(이름이 바뀐 자료)
+
+webicons.txt 만 텍스트다(서버에서 받는 파일과 같은 형식이어야 한다).
+"""
+import io
+import os
+import re
+from xml.sax.saxutils import escape, quoteattr
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DB = os.path.join(ROOT, "gvtrademap_cs", "database")
+
+
+def p(*a):
+    return os.path.join(DB, *a)
+
+
+WORLDINFOS = p("world", "worldinfos.xml")
+SEA_REGIONS = p("world", "sea_regions.xml")
+LINKS = p("world", "links.xml")
+CITY = p("place", "city.xml")
+PLACE = p("place", "place.xml")
+FIELDMAPS = p("place", "fieldmaps")
+DISCOVERY_DIR = p("discovery")
+GUIDE_DIR = p("guide")
+LIBRARY_MAPS = p("discovery", "library_maps.xml")
+DETAIL_DISCOVERY = p("discovery", "discovery.xml")
+DETAIL_TREASUREMAP = p("discovery", "treasuremap.xml")
+QUEST_LIST = p("quest", "quest_list.xml")
+DETAIL_QUEST = p("quest", "quest.xml")
+ITEMS = p("item", "items.xml")
+RECIPEBOOK = p("item", "recipebook.xml")
+SHIP = p("ship", "ship.xml")
+EXTRA = p("manual", "extra.xml")
+DONE_RENAMES = p("manual", "renames.xml")      # 이름이 바뀐 자료(앱이 끝냄 기록을 새 이름으로 옮긴다)
+
+HEAD = '<?xml version="1.0" encoding="utf-8"?>'
+
+
+def text(s):
+    """XML 본문으로. XML 에 쓸 수 없는 제어 문자는 뺀다"""
+    return escape(re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", s))
+
+
+def attr(s):
+    return quoteattr(re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", str(s)))
+
+
+# 칸 이름(영문)의 한글 뜻. 파일마다 머리에 주석으로 넣는다(사용자 결정 2026-12-25: 저장 이름은 영문, 뜻은 주석으로)
+# 뿌리 요소 이름 → 줄들. 칸을 더하거나 뜻을 바꾸면 여기를 고치고 python tools/put_legend.py 를 돌린다
+LEGEND_MARK = "[칸 이름]"
+_SRC = ["  src      이 줄의 출처 (없으면 파일의 src 와 같다)",
+        "  at       이 줄을 수집한 날 (없으면 파일의 at 과 같다)"]
+_ROOT = ["맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다",
+         "  src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음",
+         "  at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름"]
+
+# 파일 전체의 출처와 수집한 날(database/ 기준 경로 → (src, at)). 모든 자료에 수집한 날이 있어야 한다(사용자 결정 2026-12-25)
+# 조이 자료로 바꾼 파일은 여기를 joy 와 그날로 고친다. 표에 없는 파일은 src="unknown"
+FILE_STAMPS = {
+    "world/worldinfos.xml": ("original", "unknown"),
+    "world/sea_regions.xml": ("map", "2026-12-21"),
+    "world/links.xml": ("dhosql", "2025-10"),
+    "world/joy_pages.xml": ("dhosql", "2025-10"),
+    "world/domaininfo.xml": ("manual", "unknown"),
+    "place/city.xml": ("dhosql", "2025-10"),
+    "place/place.xml": ("dhosql", "2025-10"),
+    "place/fieldmaps/index.xml": ("joy", "2026-12-22"),
+    "discovery/library_maps.xml": ("dhosql", "2025-10"),
+    "discovery/discovery.xml": ("dhosql", "2025-10"),
+    "discovery/treasuremap.xml": ("dhosql", "2025-10"),
+    "discovery/19_memorial_album.xml": ("joy", "2026-12-25"),
+    "quest/quest_list.xml": ("dhosql", "2025-10"),
+    "quest/quest.xml": ("dhosql", "2025-10"),
+    "item/items.xml": ("dhosql", "2025-10"),
+    "item/itemtype.xml": ("original", "unknown"),
+    "item/recipebook.xml": ("dhosql", "2025-10"),
+    "ship/ship.xml": ("dhosql", "2025-10"),
+    "ship/shipparts.xml": ("original", "unknown"),
+    "manual/extra.xml": ("manual", "2026-12-22"),
+    "manual/renames.xml": ("joy", "2026-12-26"),
+}
+for _n in ("01_shipwreck", "02_fishing", "03_weather", "04_astronomy", "11_city_discovery", "12_treasure_map", "13_resurvey_reward",
+           "14_entry_quest", "15_dungeon", "16_treasure_hunt", "17_pursuit", "18_legacy"):
+    FILE_STAMPS["discovery/%s.xml" % _n] = ("dhosql", "2025-10")
+for _n in ("04_constellation_survey", "05_land_survey", "06_sea_survey", "09_aide", "10_event"):
+    FILE_STAMPS["guide/%s.xml" % _n] = ("manual", "unknown")
+
+
+def stamp_of(path):
+    rel = os.path.relpath(path, DB).replace("\\", "/") if path else ""
+    return FILE_STAMPS.get(rel, ("unknown", "unknown"))
+LEGENDS = {
+    "cityinfo_root": [
+        "cityinfo  장소 하나",
+        "  name     장소 이름 (world/worldinfos.xml 의 이름과 같아야 한다)",
+        "group     장소 안의 묶음",
+        "  name     묶음 이름: [교역] 교역품, [도구] 도구점, [공방] 대장장이, [인물], [배], [조선공], [대포], [추가장갑], [돛], [행상인], [부관], [할 일] 보상·던전, [선수상], [서고 지도], [퀘스트]",
+        "item      줄 하나 (파는 품목, 인물, 퀘스트 …)",
+        "  name     이름",
+        "  price    가격. option 이 있는 줄(인물, 퀘스트, 보상 등)에서는 내용 글",
+        "  option   줄의 종류: 없음 = 파는 품목, ~ = 글, s = 스킬, h = 우대 보고, % = 레시피, ^ = 주점 종업원",
+        "  kind     분류 (아이템의 종류, 퀘스트의 계열·종류, 보상의 종류)",
+        "  investment  필요 투자",
+        "  progress    필요 발전도 (숫자가 없으면 \"필요\")",
+        "  era      파는 시대",
+        "  npc      파는 NPC",
+        "  note     입수 방법",
+        "  via      퀘스트의 중간 목적지: 공략 글에 나오는 장소를 차례대로 \" > \" 로 이은 것 (tools/make_quest_route.py 가 적는다)",
+        "  id       조이 쪽 번호"] + _SRC,
+    "items": [
+        "item      아이템 하나. 본문 = 설명",
+        "  id       조이 쪽 번호 (0 = 번호 없음)",
+        "  status   상태: 등록 = 조이에 있는 이름, 미등록 = 조이에 없는 이름",
+        "  type     분류",
+        "  name     게임 속 이름 (쉼표를 쓰지 않는다)",
+        "  sub      부기명: 게임에서 이름이 같은 아이템을 가르는 꼬리표(괄호·♂♀. 조이의 표기). 앱은 name 뒤에 붙여 한 이름으로 쓴다"] + _SRC,
+    "gameinfo": [
+        "gameinfo  분류 하나",
+        "  name     분류 이름 (화면에 나오는 이름)",
+        "  check    0 = 체크 상자가 없는 참고 표",
+        "text      분류 설명",
+        "group     구역 (해역, 장소, 테마, 앨범 …)",
+        "  name     구역 이름",
+        "  reward, npc, place  (메모리얼 앨범) 완성 보상 아이템, 보상을 주는 사람, 그 사람이 있는 곳",
+        "  kind, note, id      (메모리얼 앨범) 앨범의 분류, 앨범 설명, 조이 쪽 번호",
+        "point     항목 하나. 본문 = 상세 글",
+        "  name     이름",
+        "  x, y     게임 좌표 (없으면 자리를 모르는 항목: 목록에만 나온다)",
+        "  note     한 줄 설명"] + _SRC,
+    "details": [
+        "details   상세 글 묶음",
+        "  kind     종류 (퀘스트, 지도, 발견물)",
+        "entry     항목 하나. 본문 = 상세 글",
+        "  name     이름",
+        "  id       조이 쪽 번호"] + _SRC,
+    "extras": [
+        "item      아이템에 덧붙는 글 하나. 본문 = 글",
+        "  id       조이 쪽 번호",
+        "  name     이름",
+        "  short    배 탭에 쓰는 값: 모험/교역/전투 필요 레벨;건조 일수"] + _SRC,
+    "renames": [
+        "rename    이름이 바뀐 자료 하나. 앱이 사용자의 끝냄 기록을 새 이름으로 옮긴다(끝냄은 이름으로 기록한다)",
+        "  kind     끝냄 기록의 분류: 퀘스트, 서고 지도, 또는 게임 자료의 분류 이름(기상현상 등)",
+        "  old      옛 이름",
+        "  name     새 이름 (옛 이름 하나가 둘로 나뉘었으면 줄을 둘 적는다)"] + _SRC,
+    "info_root": [
+        "info      지도의 장소 하나",
+        "  name     장소 이름",
+        "  url_index   인벤 지리 DB 의 번호 (-1 = 없음)",
+        "  info_type   종류 (City 도시, Sea 해역, Shore 상륙지 …)",
+        "  angle    이름의 각도 (쓰지 않는다)",
+        "position  자리. x, y = 게임 좌표의 1/4",
+        "name_offset1, name_offset2  이름을 어느 쪽에 둘지의 힌트",
+        "city_detail  도시의 내용",
+        "  index    도시 번호",
+        "  city_type       도시 종류 (Capital 수도 …)",
+        "  alliance_type   동맹 종류",
+        "  cultural_sphere 문화권",
+        "  default_country 기본 소속 국가",
+        "  lang1, lang2    언어",
+        "  bar_flags       시설 (주점·서고·번역·무역상의 비트 값)",
+        "  has_name_image  지도 그림에 이름이 있는지",
+        "sea_detail   해역의 내용",
+        "  speedup_rate    최대 속도 증가",
+        "  summer_angle_deg, winter_angle_deg  여름·겨울 풍향(도)"],
+    "links": [
+        "link      장소 사이의 연결 하나",
+        "  type     path = 걸어서 들어가는 곳(실선), road = 도시 사이의 육로(점선)",
+        "  from     들어가는 쪽 장소",
+        "  to       이어진 장소"],
+    "pages": [
+        "page      장소의 조이 쪽 하나",
+        "  name     장소 이름",
+        "  kind     조이의 분류 (city, field, sea …)",
+        "  id       조이 쪽 번호"],
+    "seas": [
+        "sea       해역 하나",
+        "  id       해역 번호 (map/worldmap_sea_regions.png 의 픽셀 값)",
+        "  name     해역 이름"],
+    "maps": [
+        "map       필드·던전 지도 그림 하나",
+        "  place    장소 이름",
+        "  title    그림 제목",
+        "  file     그림 파일",
+        "  source   그림을 만든 사람(출처)"],
+    "ship_parts_root": [
+        "ship_part 선박 부품 하나",
+        "  name     이름",
+        "  PartsType       종류 (선체, 돛, 대포, 병기)",
+        "  ShipSizeType    배 크기 (소형, 중형, 대형, 전부)",
+        "  IsGeneralPurpose  범용 부품인지",
+        "data_values  성능 값 하나. name = 성능 이름, Min·Max = 범위",
+        "detail    얻는 방법. Citys 도시, Materials 재료, NPC, Price 가격, ShipType 배 종류, Skill 필요 스킬"],
+    "itemtype_db_root": [
+        "group     묶음. name = 묶음 이름 (fish_rank 등)",
+        "item      항목 하나. name = 이름, rank = 랭크"] + _SRC,
+}
+
+
+def put_legend(body, path=None):
+    """XML 글의 머리(선언 바로 뒤)에 칸 이름의 뜻을 주석으로 넣고, path 를 주면 맨 위 요소에 src·at 을 적는다
+    이미 있으면 바꾼다. 줄바꿈은 \\n 기준"""
+    body = re.sub(r"<!-- \[칸 이름\].*?-->\n", "", body, flags=re.S)
+    m = re.search(r"<([A-Za-z_][\w.-]*)[\s>/]", re.sub(r"<\?.*?\?>|<!--.*?-->", lambda x: " " * len(x.group(0)), body, flags=re.S))
+    if not m:
+        return body
+    if path:
+        src, at = stamp_of(path)
+        i = m.start()
+        j = body.index(">", i)
+        slash = body[j - 1] == "/"
+        tag = re.sub(r'\s(?:src|at)="[^"]*"', "", body[i:j - 1 if slash else j]).rstrip()
+        body = body[:i] + tag + ' src="%s" at="%s"' % (src, at) + (" /" if slash else "") + body[j:]
+    if m.group(1) not in LEGENDS:
+        return body
+    note = "<!-- %s 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)\n%s\n-->\n" % (
+        LEGEND_MARK, "\n".join("  " + l for l in LEGENDS[m.group(1)] + _ROOT))
+    d = re.match(r"(\ufeff?<\?xml.*?\?>\n)", body)
+    return body[:d.end()] + note + body[d.end():] if d else note + body
+
+
+def write(path, lines):
+    """UTF-8(BOM 없음) + CRLF 로 쓴다"""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    body = "\n".join(lines).replace("\r\n", "\n") + "\n"
+    if path.lower().endswith(".xml"):
+        body = put_legend(body, path)
+    body = body.replace("\n", "\r\n")
+    with io.open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(body)
+
+
+# ---------------------------------------------------------------- 아이템
+def add_done_renames(pairs, day=None):
+    """이름이 바뀐 것을 manual/renames.xml 에 적는다. pairs = [(분류, 옛 이름, 새 이름)]. 이미 있는 줄은 두고 새 것만 더한다 -> 더한 수"""
+    lines = []
+    if os.path.exists(DONE_RENAMES):
+        lines = [l.rstrip("\r\n") for l in io.open(DONE_RENAMES, encoding="utf-8-sig") if "<rename " in l]
+    n = 0
+    for kind, old, new in pairs:
+        head = "  <rename kind=%s old=%s name=%s" % (attr(kind), attr(old), attr(new))
+        if old == new or any(l.startswith(head) for l in lines):
+            continue
+        lines.append(head + (' at=%s' % attr(day) if day else "") + " />")
+        n += 1
+    if n or not os.path.exists(DONE_RENAMES):
+        write(DONE_RENAMES, ['<?xml version="1.0" encoding="utf-8"?>', "<renames>"] + lines + ["</renames>"])
+    return n
+
+
+def read_items():
+    """items.xml 을 [{id,status,type,name,desc(,src,at)}] 로. desc 의 줄바꿈은 쉼표로 돌려준다(옛 item_db.txt 와 같은 값)"""
+    import xml.etree.ElementTree as ET
+    rows = []
+    for e in ET.parse(ITEMS).getroot().iter("item"):
+        rows.append({"id": e.get("id", "0"), "status": e.get("status", ""), "type": e.get("type", ""),
+                     "name": e.get("name", ""), "desc": (e.text or "").replace("\r", "").replace("\n", ",")})
+        for k in ("sub", "src", "at"):        # 부기명과 줄에 따로 적힌 출처·수집한 날은 그대로 지닌다
+            if e.get(k):
+                rows[-1][k] = e.get(k)
+    return rows
+
+
+def write_items(rows):
+    out = [HEAD, "<!-- 아이템. 상태 '등록' 은 tools/import_dhosql.py 가 dhoSQL 에서 만든다(손으로 고치지 말 것). '미등록' 은 손으로 고친다. 설명의 줄바꿈이 그대로 줄바꿈이다 -->", "<items>"]
+    for r in rows:
+        stamp = "".join(" %s=%s" % (k, attr(r[k])) for k in ("sub", "src", "at") if r.get(k))
+        out.append("  <item id=%s status=%s type=%s name=%s%s>%s</item>" % (
+            attr(r["id"]), attr(r["status"]), attr(r["type"]), attr(r["name"]), stamp, text(r["desc"].replace(",", "\n"))))
+    out.append("</items>")
+    write(ITEMS, out)
+
+
+def item_names():
+    """번호 -> 이름"""
+    return dict((r["id"], r["name"]) for r in read_items() if r["id"] != "0")
+
+
+# ---------------------------------------------------------------- 게임 자료(지도의 점, 글 자료)
+def write_gameinfo(path, name, text_lines, groups, source=None):
+    """groups: [(구역명, [(이름, x, y) 또는 (이름, None, None)])]"""
+    out = [HEAD, "<gameinfo name=%s>" % attr(name)]
+    body = "\n".join(text_lines).strip()
+    if body:
+        out.append("  <text>%s</text>" % text(body))
+    for g, pts in groups:
+        if not pts:
+            continue
+        out.append("  <group name=%s>" % attr(g))
+        for n, x, y in pts:
+            if x is None:
+                out.append("    <point name=%s />" % attr(n))
+            else:
+                out.append("    <point name=%s x=\"%d\" y=\"%d\" />" % (attr(n), x, y))
+        out.append("  </group>")
+    out.append("</gameinfo>")
+    write(path, out)
+
+
+# 게임 자료의 파일 이름. 파일 이름은 영문으로 통일하고(사용자 결정 2026-12-25) 분류의 한글 이름은 파일 안의 <gameinfo name> 에 둔다
+# 도구에서는 종전처럼 "NN_한글 이름" 으로 부르고, 여기서 실제 파일 이름으로 바꾼다. 새 분류를 넣으면 여기에도 넣는다
+GAMEINFO_FILES = {
+    "01_침몰선": "01_shipwreck",
+    "02_낚시": "02_fishing",
+    "03_기상현상": "03_weather",
+    "04_천문": "04_astronomy",
+    "11_도시 발견물": "11_city_discovery",
+    "12_보물지도": "12_treasure_map",
+    "13_재조사 보상": "13_resurvey_reward",
+    "14_진입 퀘스트": "14_entry_quest",
+    "15_던전": "15_dungeon",
+    "16_트레져 헌트": "16_treasure_hunt",
+    "17_추구": "17_pursuit",
+    "18_레거시": "18_legacy",
+    "19_메모리얼 앨범": "19_memorial_album",
+    "04_별자리조사": "04_constellation_survey",
+    "05_육지조사": "05_land_survey",
+    "06_해역조사": "06_sea_survey",
+    "09_부관": "09_aide",
+    "10_이벤트": "10_event",
+}
+
+
+def gameinfo_file(base):
+    """"NN_한글 이름"(확장자 없이) → 실제 파일 이름(확장자 없이)"""
+    if base not in GAMEINFO_FILES:
+        raise KeyError("dblayout.GAMEINFO_FILES 에 없는 분류: " + base)
+    return GAMEINFO_FILES[base]
+
+
+def write_gameinfo_lines(fname, lines):
+    """옛 텍스트 형식의 줄들(이름=x,y / 이름=- / // 구역 / 설명문)로 NN_이름.xml 을 쓴다
+    좌표가 있는 분류는 discovery/, 글만 있는 분류는 guide/ 에 둔다"""
+    texts, groups = parse_gameinfo_lines(lines)
+    base = os.path.splitext(fname)[0]
+    path = os.path.join(DISCOVERY_DIR if groups else GUIDE_DIR, gameinfo_file(base) + ".xml")
+    write_gameinfo(path, re.sub(r"^[0-9]+_", "", base), texts, groups)
+    return path
+
+
+def parse_gameinfo_txt(path):
+    return parse_gameinfo_lines(io.open(path, encoding="utf-8-sig").read().replace("\r", "").split("\n"))
+
+
+def parse_gameinfo_lines(lines):
+    """옛 gameinfo/*.txt 의 줄들을 (글 줄들, groups) 로. 앱의 옛 읽기 규칙과 같다"""
+    group = ""
+    texts, groups = [], []
+    for line in lines:
+        m = re.match(r"^(.*?)=\s*([0-9]+)\s*[,.]\s*([0-9]+)\s*$", line)
+        if m:
+            pt = (m.group(1).strip(), int(m.group(2)), int(m.group(3)))
+        elif not line.startswith("//") and line.rstrip().endswith("=-"):
+            pt = (line[:line.rindex("=-")].strip(), None, None)
+        elif line.startswith("//"):
+            title = line[2:].strip()
+            if title.startswith("출처"):
+                texts.append(title)
+            else:
+                group = title
+            continue
+        else:
+            texts.append(line)
+            continue
+        if not groups or groups[-1][0] != group:
+            groups.append((group, []))
+        groups[-1][1].append(pt)
+    return texts, groups
+
+
+# ---------------------------------------------------------------- 상세 글
+def write_details(path, kind, entries):
+    """entries: [(이름, 번호, 글)]"""
+    out = [HEAD, "<!-- 관리 창의 상세 정보. tools/make_details.py 가 만든다(손으로 고치지 말 것) -->", "<details kind=%s>" % attr(kind)]
+    for name, page, body in entries:
+        out.append("  <entry name=%s id=%s>%s</entry>" % (attr(name), attr(page), text(body.strip())))
+    out.append("</details>")
+    write(path, out)

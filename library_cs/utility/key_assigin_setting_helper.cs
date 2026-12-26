@@ -125,9 +125,13 @@ namespace Utility.KeyAssign
 		/// </summary>
 		private void init()
 		{
-			m_list_view.Columns.Add("그룹", 90);
-			m_list_view.Columns.Add("기능", 180);
-			m_list_view.Columns.Add("할당", 100);
+			// 화면 배율에 맞춘 너비. 기능 칸이 남는 자리를 모두 쓴다
+			float	dpi		= Useful.GetDpiRatio();
+			int		group_w	= (int)(90 * dpi), key_w	= (int)(130 * dpi);
+			int		name_w	= Math.Max((int)(150 * dpi), m_list_view.ClientSize.Width - group_w - key_w - SystemInformation.VerticalScrollBarWidth - 4);
+			m_list_view.Columns.Add("묶음", group_w);
+			m_list_view.Columns.Add("기능", name_w);
+			m_list_view.Columns.Add("단축키", key_w);
 
 			List<string>	glist	= m_assign_list.GetGroupList();
 			if(glist == null)	return;

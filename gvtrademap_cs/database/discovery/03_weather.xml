@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  gameinfo  분류 하나
+    name     분류 이름 (화면에 나오는 이름)
+    check    0 = 체크 상자가 없는 참고 표
+  text      분류 설명
+  group     구역 (해역, 장소, 테마, 앨범 …)
+    name     구역 이름
+  point     항목 하나. 본문 = 상세 글
+    name     이름
+    x, y     게임 좌표 (없으면 자리를 모르는 항목: 목록에만 나온다)
+    note     한 줄 설명
+    src      이 줄의 출처 (없으면 파일의 src 와 같다)
+    at       이 줄을 수집한 날 (없으면 파일의 at 과 같다)
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
+<gameinfo name="기상현상" src="dhosql" at="2025-10">
+  <text>기상 현상. 괄호 안은 인식 랭크, 시간대, 날씨입니다. 좌표가 없는 것은 발견 장소 위치(대략)에 찍습니다.
+출처: dhoSQL(오프라인 조이) 2025-10 https://github.com/dhosql/dhoSQL</text>
+  <group name="가봉">
+    <point name="붉은 무지개 (인식 6 초저녁) (장소 위치, 대략)" x="365" y="4804" />
+  </group>
+  <group name="갈라파고스 섬 안쪽">
+    <point name="이차 무지개 (인식 5 낮) (장소 위치, 대략)" x="12096" y="4855" />
+  </group>
+  <group name="괌">
+    <point name="반박명광선 (인식 9 낮) (장소 위치, 대략)" x="6588" y="4208" />
+  </group>
+  <group name="나소">
+    <point name="세인트 엘모의 불 (인식 7 밤 비) (장소 위치, 대략)" x="13101" y="3723" />
+  </group>
+  <group name="나이아가라 강 유역">
+    <point name="태양 기둥 (인식 8 초저녁 맑음) (장소 위치, 대략)" x="12777" y="2971" />
+  </group>
+  <group name="남 카리브 해">
+    <point name="블랙 스모커 (인식 7 초저녁)" x="13736" y="4414" />
+    <point name="슈퍼셀 (인식 8 낮 흐림)" x="13513" y="4175" />
+    <point name="카타톰보의 등대 (인식 7 초저녁 흐림)" x="13109" y="4439" />
+  </group>
+  <group name="남그린란드섬 앞바다">
+    <point name="화산뢰 (인식 8 밤 맑음)" x="14770" y="1480" />
+  </group>
+  <group name="남미 북서해안">
+    <point name="채운 (인식 5 낮 맑음) (장소 위치, 대략)" x="12681" y="4564" />
+  </group>
+  <group name="노르웨이 해">
+    <point name="유성우 (인식 8 밤 맑음)" x="342" y="1666" />
+  </group>
+  <group name="뉴기니 섬 남해안">
+    <point name="발광 동기 현상 (인식 7 밤 맑음) (장소 위치, 대략)" x="6482" y="5073" />
+  </group>
+  <group name="동 베링해">
+    <point name="구멍 구름 (인식 9 낮 맑음)" x="8568" y="1716" />
+  </group>
+  <group name="동 지중해">
+    <point name="해저화산 (인식 5 초저녁)" x="1273" y="3325" />
+  </group>
+  <group name="동아시아 동부">
+    <point name="거꾸로 뜬 무지개 (인식 11 해지기 직전 맑음)" x="6331" y="3530" />
+    <point name="렌즈운 (인식 6 낮 맑음)" x="6516" y="3384" />
+    <point name="소용돌이 (인식 6 낮, 밤)" x="6318" y="3389" />
+  </group>
+  <group name="동아시아 서부">
+    <point name="신기루 (인식 9 낮 맑음) (장소 위치, 대략)" x="5272" y="3966" />
+  </group>
+  <group name="록키 지방">
+    <point name="다이아몬드 더스트 (인식 7 밤) (장소 위치, 대략)" x="10727" y="2516" />
+    <point name="무빙 (인식 4 밤) (장소 위치, 대략)" x="10727" y="2516" />
+    <point name="프로스트 플라워 (인식 7 낮) (장소 위치, 대략)" x="10727" y="2516" />
+  </group>
+  <group name="멕시코만">
+    <point name="적란운 (인식 5 낮~저녁)" x="12260" y="4000" />
+  </group>
+  <group name="바이칼 호 주변">
+    <point name="야곱의 사다리 (인식 6 낮 흐림) (장소 위치, 대략)" x="5716" y="2254" />
+  </group>
+  <group name="반다 해">
+    <point name="명주실구름 (인식 낮)" x="5905" y="5018" />
+  </group>
+  <group name="발트해 남서쪽">
+    <point name="무지개 (인식 2 낮) (장소 위치, 대략)" x="752" y="2328" />
+  </group>
+  <group name="보스니아만 서쪽 해안">
+    <point name="야광운 (인식 5 초저녁) (장소 위치, 대략)" x="854" y="1699" />
+  </group>
+  <group name="보스턴">
+    <point name="구상번개 (인식 5 낮 비) (장소 위치, 대략)" x="13234" y="3056" />
+  </group>
+  <group name="부에노스아이레스 앞바다">
+    <point name="공중 토네이도 (인식 6 낮 흐림)" x="14180" y="5890" />
+    <point name="적조 (인식 6 낮) (장소 위치, 대략)" x="13942" y="6243" />
+  </group>
+  <group name="북미 대륙 동쪽 연안">
+    <point name="환수평호 (인식 9 낮) (장소 위치, 대략)" x="13074" y="2796" />
+  </group>
+  <group name="브리튼 섬 북쪽">
+    <point name="헤일로 (인식 10 낮 맑음) (장소 위치, 대략)" x="16093" y="2058" />
+  </group>
+  <group name="비스케이만 남쪽 해안">
+    <point name="접선호 (인식 11 낮) (장소 위치, 대략)" x="15949" y="2936" />
+  </group>
+  <group name="사그레스">
+    <point name="말굽 구름 (인식 흐림) (장소 위치, 대략)" x="15786" y="3232" />
+  </group>
+  <group name="사하라">
+    <point name="모래 폭풍 (인식 4 낮 맑음) (장소 위치, 대략)" x="16154" y="3589" />
+    <point name="하부브 (인식 6 낮) (장소 위치, 대략)" x="16154" y="3589" />
+  </group>
+  <group name="산호해">
+    <point name="생물발광 (인식 4 밤) (장소 위치, 대략)" x="7624" y="5750" />
+  </group>
+  <group name="상트 페테르부르크">
+    <point name="물안개 (인식 5 낮, 밤 맑음) (장소 위치, 대략)" x="1230" y="1965" />
+  </group>
+  <group name="샌프란시스코 앞바다">
+    <point name="하얀 폭풍 (인식 6 낮 흐림)" x="10545" y="3338" />
+  </group>
+  <group name="서시베리아 평원">
+    <point name="자개구름 (인식 5 밤(새벽녘 ~ 아침) 맑음) (장소 위치, 대략)" x="1066" y="1848" />
+  </group>
+  <group name="스톡홀름">
+    <point name="빛의 기둥 (인식 5 맑음) (장소 위치, 대략)" x="841" y="1979" />
+  </group>
+  <group name="시베리아 지방">
+    <point name="흑설 (인식 8) (장소 위치, 대략)" x="3269" y="1446" />
+  </group>
+  <group name="시암만">
+    <point name="방파이 파야낙 (인식 8 초저녁)" x="4913" y="4388" />
+  </group>
+  <group name="아라푸라 해">
+    <point name="모닝글로리 (인식 7 아침 맑음)" x="6566" y="5765" />
+    <point name="아치형 구름 (인식 10 낮 흐림)" x="6358" y="5669" />
+  </group>
+  <group name="아마존강 유역">
+    <point name="포로로카 (인식 9 초저녁 흐림)" x="13850" y="4967" />
+  </group>
+  <group name="아조레스">
+    <point name="어화 광주 (인식 10 밤 맑음) (장소 위치, 대략)" x="14742" y="3148" />
+  </group>
+  <group name="아프리카 남쪽 해안">
+    <point name="토네이도 (인식 4 낮 흐림) (장소 위치, 대략)" x="1251" y="6065" />
+  </group>
+  <group name="오스트레일리아 북서해안">
+    <point name="파상운 (인식 5 낮 흐림) (장소 위치, 대략)" x="5822" y="6000" />
+    <point name="파이어 데빌 (인식 7 밤 흐림) (장소 위치, 대략)" x="5822" y="6000" />
+  </group>
+  <group name="오호츠크 해">
+    <point name="레드 스프라이트 (인식 9 밤 맑음)" x="6605" y="1968" />
+  </group>
+  <group name="왕가누이 서쪽">
+    <point name="간헐천 (인식 4 낮 맑음) (장소 위치, 대략)" x="8315" y="6482" />
+  </group>
+  <group name="우스튜르트 고원">
+    <point name="유방운 (인식 6 아침 흐림) (장소 위치, 대략)" x="2109" y="2806" />
+  </group>
+  <group name="인도 서쪽 해안">
+    <point name="더스트 데블 (인식 4 낮 맑음) (장소 위치, 대략)" x="3309" y="3979" />
+  </group>
+  <group name="인도 서쪽 해안 앞바다">
+    <point name="블루 제트 (인식 7 밤)" x="3167" y="3965" />
+  </group>
+  <group name="일본 열도 남동쪽 해안">
+    <point name="짙은 안개 (인식 4 낮) (장소 위치, 대략)" x="6424" y="3360" />
+  </group>
+  <group name="자바 해">
+    <point name="야광충 (인식 6 밤)" x="4898" y="4883" />
+  </group>
+  <group name="자바섬 북해안">
+    <point name="블루 파이어 (인식 9 밤 맑음) (장소 위치, 대략)" x="5012" y="5008" />
+    <point name="화산 쇄설물 (인식 5 낮 맑음) (장소 위치, 대략)" x="5012" y="5008" />
+  </group>
+  <group name="잠베지 강 중류">
+    <point name="밤무지개 (인식 3 밤 맑음) (장소 위치, 대략)" x="1449" y="5682" />
+  </group>
+  <group name="조선 반도 서쪽 해안">
+    <point name="회전 구름 (인식 7) (장소 위치, 대략)" x="5781" y="3289" />
+  </group>
+  <group name="카나리아 앞바다">
+    <point name="수상 토네이도 (인식 6 낮 흐림)" x="15382" y="3656" />
+  </group>
+  <group name="캘리컷 북쪽">
+    <point name="우박 (인식 6 초저녁 흐림) (장소 위치, 대략)" x="3429" y="4239" />
+    <point name="케랄라의 붉은 비 (인식 6 밤) (장소 위치, 대략)" x="3429" y="4239" />
+  </group>
+  <group name="케이프타운">
+    <point name="플라잉 더치맨 (인식 9 밤 비) (장소 위치, 대략)" x="974" y="6000" />
+  </group>
+  <group name="콜로라도 고원">
+    <point name="멀티플 볼텍스 토네이도 (인식 5 낮 흐림 또는 비) (장소 위치, 대략)" x="12137" y="3634" />
+  </group>
+  <group name="쿠가리">
+    <point name="카푸치노 코스트 (인식 6 낮 맑음) (장소 위치, 대략)" x="7292" y="6253" />
+  </group>
+  <group name="테라 노바 북쪽 해안">
+    <point name="환일 (인식 10 초저녁) (장소 위치, 대략)" x="13282" y="2177" />
+  </group>
+  <group name="퍼스 해저분지">
+    <point name="꼬리구름 (인식 10 낮 흐림)" x="5555" y="6479" />
+  </group>
+  <group name="허드슨 만">
+    <point name="오로라 폭발 (인식 11 밤 맑음)" x="12385" y="1911" />
+  </group>
+  <group name="호바트 북쪽">
+    <point name="오로라 (인식 3 밤) (장소 위치, 대략)" x="7019" y="6872" />
+  </group>
+  <group name="홍해">
+    <point name="화구 (인식 5 밤 맑음)" x="2000" y="4332" />
+  </group>
+  <group name="황토고원">
+    <point name="황사 (인식 7 낮) (장소 위치, 대략)" x="5227" y="3189" />
+  </group>
+  <group name="흑해">
+    <point name="윌 오 위스프 (인식 8 밤 맑음)" x="1396" y="3063" />
+  </group>
+  <group name="흑해 북서쪽 해안">
+    <point name="달 기둥 (인식 8 밤) (장소 위치, 대략)" x="1340" y="2858" />
+  </group>
+  <group name="히말라야 산맥 주변">
+    <point name="눈보라 (인식 8 밤 맑음) (장소 위치, 대략)" x="4153" y="3757" />
+    <point name="브로켄의 요괴 (인식 10 낮) (장소 위치, 대략)" x="4153" y="3757" />
+    <point name="홍설 (인식 6 낮) (장소 위치, 대략)" x="4153" y="3757" />
+  </group>
+</gameinfo>

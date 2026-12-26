@@ -10,7 +10,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>directx</RootNamespace>
     <AssemblyName>directx</AssemblyName>
-    <TargetFrameworkVersion>v2.0</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <FileUpgradeFlags>
     </FileUpgradeFlags>
@@ -42,49 +42,39 @@
     <PlatformTarget>x86</PlatformTarget>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <CodeAnalysisRuleSet>ManagedMinimumRules.ruleset</CodeAnalysisRuleSet>
-    <LangVersion>3</LangVersion>
+    <LangVersion>7.3</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Microsoft.DirectX, Version=1.0.2902.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" />
-    <Reference Include="Microsoft.DirectX.Direct3D, Version=1.0.2902.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" />
-    <Reference Include="Microsoft.DirectX.Direct3DX, Version=1.0.2911.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" />
-    <Reference Include="Microsoft.VisualC" />
+    <Reference Include="SkiaSharp">
+      <HintPath>..\..\tools\_deps\SkiaSharp.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Memory">
+      <HintPath>..\..\tools\_deps\System.Memory.dll</HintPath>
+    </Reference>
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="d3d_base_device.cs" />
     <Compile Include="d3d_bb2d.cs" />
     <Compile Include="d3d_device.cs" />
-    <Compile Include="d3d_point.cs" />
     <Compile Include="d3d_sprite.cs" />
     <Compile Include="d3d_textured_font.cs" />
     <Compile Include="d3d_sprite_rect.cs" />
     <Compile Include="d3d_systemfont.cs" />
-    <Compile Include="d3d_utility.cs" />
+    <Compile Include="d3d_line.cs" />
+    <Compile Include="gv_font.cs" />
+    <Compile Include="gv_gdi.cs" />
+    <Compile Include="gv_sprite_batch.cs" />
+    <Compile Include="gv_texture.cs" />
     <Compile Include="d3d_window.cs" />
-    <Compile Include="d3d_writable_vb.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="fx\sprite.fxo" />
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="image\systemfont_8x16_ui_gothic.dds" />
+    <EmbeddedResource Include="image\systemfont_8x16_ui_gothic.png" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\utility\utility.csproj">

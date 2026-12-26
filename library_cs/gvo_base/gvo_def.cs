@@ -36,6 +36,8 @@ namespace gvo_base
 		// URL (검색어는 UTF-8 로 URL 인코드해서 끝에 붙인다)
 		// 레시피 책 검색 (대항해시대 조이)
 		public const string		URL2						= @"https://www.ssjoy.org/dho/?act=&mid=recipeBook&vid=&citySrl%5B%5D=&city%5B%5D=&searchKeyword=";
+		// 아이템 페이지 (대항해시대 조이). 끝에 아이템 번호를 붙인다. 종류에 맞는 페이지로 넘어간다
+		public const string		URL_ITEM					= @"https://www.ssjoy.org/dho/?document_srl=";
 		// 레시피 검색 (대항해시대 조이)
 		public const string		URL3						= @"https://www.ssjoy.org/dho/?act=&mid=recipe&vid=&ingredientSrl%5B%5D=&ingredient%5B%5D=&productSrl%5B%5D=&product%5B%5D=&searchKeyword=";
 

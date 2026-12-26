@@ -45,6 +45,8 @@ namespace gvtrademap_cs
 			m_sea_area		= area;
 	
 			InitializeComponent();
+	
+			Useful.SetDoubleBuffered(this);		// 목록이 깜박이지 않게
 			Useful.SetFontMeiryo(this, def.MEIRYO_POINT);
 
 			// tooltip
@@ -180,16 +182,6 @@ namespace gvtrademap_cs
 		private void listView1_ColumnWidthChanged(object sender, ColumnWidthChangedEventArgs e)
 		{
 			ajust_combobox_size();
-		}
-
-		/*-------------------------------------------------------------------------
-		 해역 정보 수집을 시작한다
-		---------------------------------------------------------------------------*/
-		private void button4_Click(object sender, EventArgs e)
-		{
-			if(gvtrademap_cs_form.ExecSeaAreaApp()){
-				button2.PerformClick();		// 취소 취급
-			}
 		}
 	}
 }

@@ -10,7 +10,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Utility</RootNamespace>
     <AssemblyName>utility</AssemblyName>
-    <TargetFrameworkVersion>v2.0</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <FileUpgradeFlags>
     </FileUpgradeFlags>
@@ -49,6 +49,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="date_timer.cs" />
+    <Compile Include="win_ocr.cs" />
     <Compile Include="EnumParser.cs" />
     <Compile Include="EnumParserUtility.cs" />
     <Compile Include="HashDatabase.cs" />
@@ -60,6 +61,8 @@
       <DependentUpon>error_form.cs</DependentUpon>
     </Compile>
     <Compile Include="file_ctrl.cs" />
+    <Compile Include="smoke_option.cs" />
+    <Compile Include="vecmath.cs" />
     <Compile Include="hittest.cs" />
     <Compile Include="IIni.cs" />
     <Compile Include="ini.cs" />

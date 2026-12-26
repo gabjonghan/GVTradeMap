@@ -19,8 +19,6 @@ using System.Collections;
 
 using directx;
 using gvo_base;
-using Microsoft.DirectX;
-using Microsoft.DirectX.Direct3D;
 using Utility;
 
 /*-------------------------------------------------------------------------
@@ -48,6 +46,8 @@ namespace gvtrademap_cs {
 			m_db = db;
 
 			InitializeComponent();
+
+			Useful.SetDoubleBuffered(this);		// 목록이 깜박이지 않게
 
 			Useful.SetFontMeiryo(this, def.MEIRYO_POINT);
 

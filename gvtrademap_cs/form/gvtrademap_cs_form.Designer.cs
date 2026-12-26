@@ -68,7 +68,6 @@
 			this.toolStripSeparator5 = new System.Windows.Forms.ToolStripSeparator();
 			this.openpathscreenshot2ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.setseaareastateToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.exexgvoacToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.toolStripSeparator6 = new System.Windows.Forms.ToolStripSeparator();
 			this.normal_sea_area_ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.safty_sea_area_ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -329,7 +328,6 @@
 			// setseaareastateToolStripMenuItem
 			// 
 			this.setseaareastateToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-			this.exexgvoacToolStripMenuItem,
 			this.toolStripSeparator6,
 			this.normal_sea_area_ToolStripMenuItem,
 			this.safty_sea_area_ToolStripMenuItem,
@@ -337,12 +335,6 @@
 			this.setseaareastateToolStripMenuItem.Name = "setseaareastateToolStripMenuItem";
 			this.setseaareastateToolStripMenuItem.Size = new System.Drawing.Size(328, 22);
 			this.setseaareastateToolStripMenuItem.Text = "해역 변동 시스템 설정";
-			// 
-			// exexgvoacToolStripMenuItem
-			// 
-			this.exexgvoacToolStripMenuItem.Name = "exexgvoacToolStripMenuItem";
-			this.exexgvoacToolStripMenuItem.Size = new System.Drawing.Size(220, 22);
-			this.exexgvoacToolStripMenuItem.Text = "해역 변동 수집 시작 (일본판 전용)...";
 			// 
 			// toolStripSeparator6
 			// 
@@ -550,7 +542,6 @@
 		private System.Windows.Forms.ToolStripMenuItem safty_sea_area_ToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem lawless_sea_area_ToolStripMenuItem;
 		private System.Windows.Forms.ToolStripSeparator toolStripSeparator6;
-		private System.Windows.Forms.ToolStripMenuItem exexgvoacToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem openpathscreenshot2ToolStripMenuItem;
 		private System.Windows.Forms.ToolStripSeparator toolStripSeparator7;
 		private System.Windows.Forms.ToolStripMenuItem changeBorderStyleToolStripMenuItem;

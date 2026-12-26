@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  sea       해역 하나
+    id       해역 번호 (map/worldmap_sea_regions.png 의 픽셀 값)
+    name     해역 이름
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
+<!-- 해역 번호와 이름. tools/make_sea_regions.py 가 만든다(손으로 고치지 말 것). 그림은 map/worldmap_sea_regions.png -->
+<seas src="map" at="2026-12-21">
+  <sea id="1" name="노르웨이 해" />
+  <sea id="2" name="유틀란드 반도 앞바다" />
+  <sea id="3" name="북해" />
+  <sea id="4" name="발트해" />
+  <sea id="5" name="브리튼 섬 남부" />
+  <sea id="6" name="브리튼 섬 북부" />
+  <sea id="7" name="비스케이만" />
+  <sea id="8" name="북동대서양" />
+  <sea id="9" name="북대서양" />
+  <sea id="10" name="리스본 앞바다" />
+  <sea id="11" name="마데이라 앞바다" />
+  <sea id="12" name="지브롤터 해협" />
+  <sea id="13" name="발레아레스제도 앞바다" />
+  <sea id="14" name="리그리아 해" />
+  <sea id="15" name="티레니아 해" />
+  <sea id="16" name="이오니아 해" />
+  <sea id="17" name="아드리아 해" />
+  <sea id="18" name="동 지중해" />
+  <sea id="19" name="흑해" />
+  <sea id="20" name="카나리아 앞바다" />
+  <sea id="21" name="곡물해안 앞바다" />
+  <sea id="22" name="황금해안 앞바다" />
+  <sea id="23" name="남대서양" />
+  <sea id="24" name="기니 만" />
+  <sea id="25" name="나미비아 앞바다" />
+  <sea id="26" name="희망봉 앞바다" />
+  <sea id="27" name="아굴라스 곶" />
+  <sea id="28" name="케이프 해저분지" />
+  <sea id="29" name="아굴라스 해저분지" />
+  <sea id="30" name="모잠비크해협" />
+  <sea id="31" name="남서인도양" />
+  <sea id="32" name="마다가스카르 앞바다" />
+  <sea id="33" name="잔지바르 앞바다" />
+  <sea id="34" name="아라비아 해" />
+  <sea id="35" name="홍해" />
+  <sea id="36" name="페르시아만" />
+  <sea id="37" name="인도 서쪽 해안 앞바다" />
+  <sea id="38" name="인도 남쪽 해안 앞바다" />
+  <sea id="39" name="안다만 해" />
+  <sea id="40" name="중부 인도양" />
+  <sea id="41" name="벵갈만" />
+  <sea id="42" name="산후안 앞바다" />
+  <sea id="43" name="안틸 제도 앞바다" />
+  <sea id="44" name="서 카리브 해" />
+  <sea id="45" name="버뮤다제도 앞바다" />
+  <sea id="46" name="코드 곶 앞바다" />
+  <sea id="47" name="멕시코만" />
+  <sea id="48" name="남 카리브 해" />
+  <sea id="49" name="중앙대서양" />
+  <sea id="50" name="아마존강 유역" />
+  <sea id="51" name="산로케곶 앞바다" />
+  <sea id="52" name="남서 대서양" />
+  <sea id="53" name="부에노스아이레스 앞바다" />
+  <sea id="54" name="아르헨티나 해저분지" />
+  <sea id="55" name="조지아 해저분지" />
+  <sea id="56" name="남인도양" />
+  <sea id="57" name="남동인도양" />
+  <sea id="58" name="자바섬 남쪽 앞바다" />
+  <sea id="59" name="자바 해" />
+  <sea id="60" name="시암만" />
+  <sea id="61" name="셀레베스 해" />
+  <sea id="62" name="반다 해" />
+  <sea id="63" name="서캐롤린 해저분지" />
+  <sea id="64" name="동 캐롤라인 해저분지" />
+  <sea id="65" name="오스트레일리아 서부 해저분지" />
+  <sea id="66" name="퍼스 해저분지" />
+  <sea id="67" name="아라푸라 해" />
+  <sea id="68" name="오스트레일리아 남부 해저분지" />
+  <sea id="69" name="산호해" />
+  <sea id="70" name="태즈먼 해" />
+  <sea id="71" name="사모아 해저분지" />
+  <sea id="72" name="남태평양 해저분지 서쪽" />
+  <sea id="73" name="남태평양 해저분지 북쪽" />
+  <sea id="74" name="남태평양 해저분지" />
+  <sea id="75" name="남태평양 해저분지 동쪽" />
+  <sea id="76" name="페루 해저분지" />
+  <sea id="77" name="칠레 해저분지" />
+  <sea id="78" name="멜라네시아 해저분지" />
+  <sea id="79" name="중앙 태평양 해저분지 서쪽" />
+  <sea id="80" name="중앙 태평양 해저분지" />
+  <sea id="81" name="중앙 태평양 해저분지 동쪽" />
+  <sea id="82" name="테우안테펙 만" />
+  <sea id="83" name="파나마 만" />
+  <sea id="84" name="갈라파고스 제도 앞바다" />
+  <sea id="85" name="과야킬 만" />
+  <sea id="86" name="동아시아 서부" />
+  <sea id="87" name="동아시아 동부" />
+  <sea id="88" name="북서 태평양 해저분지" />
+  <sea id="89" name="테라 노바 앞바다" />
+  <sea id="90" name="아이슬란드 해저분지" />
+  <sea id="91" name="래브라도 해" />
+  <sea id="92" name="덴마크 해저분지" />
+  <sea id="93" name="노르웨이 해저분지" />
+  <sea id="94" name="북 노르웨이해" />
+  <sea id="95" name="프람 해협" />
+  <sea id="96" name="로포텐 해저분지" />
+  <sea id="97" name="서 바렌츠해" />
+  <sea id="98" name="동 바렌츠해" />
+  <sea id="99" name="백해" />
+  <sea id="100" name="서 카라해" />
+  <sea id="101" name="동 카라해" />
+  <sea id="102" name="라프테프 해" />
+  <sea id="103" name="코텔니 섬 앞바다" />
+  <sea id="104" name="동 시베리아해" />
+  <sea id="105" name="추크치 해" />
+  <sea id="106" name="동 베링해" />
+  <sea id="107" name="서 베링해" />
+  <sea id="108" name="캄차카 반도 앞바다" />
+  <sea id="109" name="오호츠크 해" />
+  <sea id="110" name="북그린란드섬 앞바다" />
+  <sea id="111" name="남그린란드섬 앞바다" />
+  <sea id="112" name="하와이 앞바다" />
+  <sea id="113" name="허드슨 만" />
+  <sea id="114" name="허드슨 해협" />
+  <sea id="115" name="캘리포니아 만" />
+  <sea id="116" name="샌프란시스코 앞바다" />
+  <sea id="117" name="알렉산더 제도 앞바다" />
+  <sea id="118" name="북동태평양" />
+  <sea id="119" name="알래스카 만" />
+  <sea id="120" name="배로우 곶 앞바다" />
+  <sea id="121" name="보퍼트 해" />
+  <sea id="122" name="북극제도 앞바다" />
+  <sea id="123" name="엘즈미어 앞바다" />
+  <sea id="124" name="배핀 앞바다" />
+  <sea id="125" name="배핀 만" />
+</seas>

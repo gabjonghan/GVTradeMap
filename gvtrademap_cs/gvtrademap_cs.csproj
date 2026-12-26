@@ -9,8 +9,8 @@
     <OutputType>WinExe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>gvtrademap_cs</RootNamespace>
-    <AssemblyName>gvtrademap_cs_</AssemblyName>
-    <TargetFrameworkVersion>v2.0</TargetFrameworkVersion>
+    <AssemblyName>gvtrademap_cs</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <ApplicationIcon>gvicon.ico</ApplicationIcon>
     <IsWebBootstrapper>false</IsWebBootstrapper>
@@ -20,7 +20,6 @@
     <TargetZone>LocalIntranet</TargetZone>
     <SignManifests>false</SignManifests>
     <SignAssembly>false</SignAssembly>
-    <RunPostBuildEvent>OnOutputUpdated</RunPostBuildEvent>
     <StartupObject>
     </StartupObject>
     <FileUpgradeFlags>
@@ -74,19 +73,12 @@
     <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Microsoft.DirectX, Version=1.0.2902.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" />
-    <Reference Include="Microsoft.DirectX.Direct3D, Version=1.0.2902.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" />
-    <Reference Include="Microsoft.DirectX.Direct3DX, Version=1.0.2911.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" />
-    <Reference Include="Microsoft.DirectX.DirectDraw, Version=1.0.2902.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\..\..\..\..\..\Windows\Microsoft.NET\DirectX for Managed Code\1.0.2902.0\Microsoft.DirectX.DirectDraw.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.VisualC" />
     <Reference Include="System" />
     <Reference Include="System.Data" />
     <Reference Include="System.Deployment" />
     <Reference Include="System.Design" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Security" />
     <Reference Include="System.Web" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
@@ -97,12 +89,6 @@
     <Compile Include="def.cs" />
     <Compile Include="draw_infonames.cs" />
     <Compile Include="favoriteroute.cs" />
-    <Compile Include="form\assembly_load_error_form.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="form\assembly_load_error_form.Designer.cs">
-      <DependentUpon>assembly_load_error_form.cs</DependentUpon>
-    </Compile>
     <Compile Include="form\check_update_result.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -145,6 +131,8 @@
     <Compile Include="globalmouse_hook.cs" />
     <Compile Include="gvo\gvo_build_ship_counter.cs" />
     <Compile Include="gvo\gvo_capture.cs" />
+    <Compile Include="gvo\gvo_screen_reader.cs" />
+    <Compile Include="gvo\gvo_text_match.cs" />
     <Compile Include="gvo\gvo_chat.cs" />
     <Compile Include="form\gvtrademap_cs_form.cs">
       <SubType>Form</SubType>
@@ -173,6 +161,7 @@
     <Compile Include="database\sea_area.cs" />
     <Compile Include="Settings.cs" />
     <Compile Include="window\setting_window.cs" />
+    <Compile Include="window\zoom_window.cs" />
     <Compile Include="database\share_routes.cs" />
     <Compile Include="form\share_routes_form.cs">
       <SubType>Form</SubType>
@@ -189,10 +178,6 @@
     <Compile Include="loop_x_image.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="form\assembly_load_error_form.resx">
-      <DependentUpon>assembly_load_error_form.cs</DependentUpon>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
     <EmbeddedResource Include="form\check_update_result.resx">
       <DependentUpon>check_update_result.cs</DependentUpon>
       <SubType>Designer</SubType>
@@ -235,11 +220,18 @@
       <DesignTime>True</DesignTime>
     </Compile>
     <None Include="app.config" />
+    <None Include="README.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="app.manifest" />
     <None Include="font\NanumGothicExtraBold.ttf">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="map\gv_pics20.dds">
+    <None Include="..\tools\_deps\*.dll;..\tools\_deps\*.txt">
+      <Link>%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="map\gv_pics20.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="map\gv_pics20.pdn" />
@@ -258,6 +250,19 @@
     <Compile Include="setting.cs" />
     <Compile Include="database\web_icons.cs" />
     <Compile Include="database\game_info.cs" />
+    <Compile Include="database\market_price.cs" />
+    <Compile Include="database\nation_rank.cs" />
+    <Compile Include="database\market_state.cs" />
+    <Compile Include="discord_share.cs" />
+    <Compile Include="form\discord_form.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="database\field_maps.cs" />
+    <Compile Include="database\item_extra.cs" />
+    <Compile Include="database\game_details.cs" />
+    <Compile Include="form\field_map_form.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="form\game_info_form.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -293,36 +298,48 @@
     <Content Include="image\memo_icon19.bmp" />
     <Content Include="image\memo_icon20.bmp" />
     <Content Include="image\memo_icon21.bmp" />
-    <Content Include="database\cityinfos.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <SubType>Designer</SubType>
-    </Content>
-    <Content Include="database\domaininfo.xml">
+    <Content Include="database\world\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="database\itemtype_db.xml">
+    <Content Include="database\world\flags\*.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="database\item_db.txt">
+    <Content Include="database\place\*.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="database\ShipParts.xml">
+    <Content Include="database\place\fieldmaps\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="database\gameinfo\*.txt">
+    <Content Include="database\discovery\*.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="database\webicons.txt">
+    <Content Include="database\quest\*.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="database\worldinfos.xml">
+    <Content Include="database\item\*.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <SubType>Designer</SubType>
+    </Content>
+    <Content Include="database\ship\*.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="database\guide\*.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="database\manual\*.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="map\worldmap_c.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="map\worldmap_mask.png" />
+    <Content Include="map\worldmap_mask.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="map\worldmap_sea_regions.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="map\worldmap_safe_mask.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="map\worldmap_r.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -390,7 +407,4 @@
   <Target Name="AfterBuild">
   </Target>
   -->
-  <PropertyGroup>
-    <PostBuildEvent>"c:\Program Files (x86)\Microsoft\ILMerge\ILMerge.exe" /out:gvtrademap_cs.exe $(TargetFileName) utility.dll directx.dll gvo_base.dll net.dll gvo_net_base.dll PanelManager.dll</PostBuildEvent>
-  </PropertyGroup>
 </Project>

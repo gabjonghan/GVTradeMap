@@ -11,7 +11,6 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
-using Microsoft.DirectX;
 
 using directx;
 using Utility;
@@ -80,18 +79,20 @@ namespace gvtrademap_cs {
 				 그리기
 				---------------------------------------------------------------------------*/
 				public void Draw(Vector2 offset, LoopXImage image, int color) {
+					// 해역의 위치와 마스크는 BASE_MAP_WIDTH 너비의 지도 기준이므로 지금 지도의 크기에 맞춘다
+					float ratio = get_map_ratio(image);
 					if (IsCreate) {
 						// 마스크에서 만든 텍스쳐 있음
-						Draw(new Vector3(offset.X, offset.Y, 0.79f), image.ImageScale, color);
+						Draw(new Vector3(offset.X, offset.Y, 0.79f), image.ImageScale, color, ratio);
 					} else {
 						// 단순한 사각형
 						// 마스크를 만들지 않는 만큼 텍스쳐 용량을 줄인다
-						Vector2 pos0 = m_pos;
+						Vector2 pos0 = m_pos * ratio;
 						Vector2 pos = image.GlobalPos2LocalPos(pos0, offset);
 						Vector2 size = m_size;
 						size.X -= 1;
 						size.Y -= 1;
-						size *= image.ImageScale;
+						size *= image.ImageScale * ratio;
 
 						// 화면외컬링
 						if (pos.X + size.X < 0) return;
@@ -196,8 +197,9 @@ namespace gvtrademap_cs {
 				// 지도 종류에 따라 색을 약간 바꾼다
 				if (m_type == sea_type.safty) {
 					// 안전
-					if (type == color_type.type1) color = Color.FromArgb(alpha, 0, 128, 220).ToArgb();
-					else color = Color.FromArgb(alpha, 0, 64, 200).ToArgb();
+					// 바다가 파란색이라 파란 계열은 무법(빨강)과도, 보통 바다와도 구분이 잘 안 된다. 녹색으로 한다
+					if (type == color_type.type1) color = Color.FromArgb(alpha, 0, 210, 90).ToArgb();
+					else color = Color.FromArgb(alpha, 0, 190, 70).ToArgb();
 				} else {
 					// 무법
 					if (type == color_type.type1) color = Color.FromArgb(alpha2, 200, 0, 0).ToArgb();
@@ -251,6 +253,14 @@ namespace gvtrademap_cs {
 			type2,
 		};
 
+		// 해역의 위치, 크기와 마스크 그림이 기준으로 삼는 지도의 너비(픽셀)
+		// 지도 그림의 너비가 이와 다르면(worldmap_r.png 는 4096) 비율만큼 줄이거나 늘려 맞춘다
+		private const float BASE_MAP_WIDTH = 4792;
+		static private float get_map_ratio(LoopXImage image) {
+			float width = image.ImageSize.X;
+			return (width > 0) ? (width / BASE_MAP_WIDTH) : 1;
+		}
+
 		private const int ALPHA_MIN = 35;
 		private const int ALPHA_MAX = 60;
 		private const int ALPHA_CENTER = (ALPHA_MAX - ALPHA_MIN) / 2;
@@ -263,6 +273,10 @@ namespace gvtrademap_cs {
 		private int m_alpha;
 		private int m_alpha2;
 		private List<sea_area_once> m_groups;
+		// 늘 안전한 해역(유럽 근해). 변동하지 않으므로 설정 창과 저장 대상인 m_groups 에는 넣지 않고 그리기만 한다
+		// 범위는 tools/make_safe_mask.py 가 만든 마스크 그림에서 얻는다
+		private sea_area_once m_always_safe;
+		private bool m_is_always_safe_created;		// 마스크에서 텍스쳐를 만들었으면 true
 		private color_type m_color_type;
 
 		private int m_progress_max;
@@ -302,6 +316,12 @@ namespace gvtrademap_cs {
 			m_is_loaded_mask = false;
 
 			sea_area_once once;
+
+			// 늘 안전한 해역. 유럽이 지도 이음매에 걸쳐 있어 서쪽과 동쪽으로 나눈다(make_safe_mask.py 가 알려 주는 범위)
+			m_always_safe = new sea_area_once("유럽 근해");
+			m_always_safe.type = sea_area_once.sea_type.safty;
+			m_always_safe.Add("", new Vector2(4418, 446), new Vector2(374, 604), true);
+			m_always_safe.Add("", new Vector2(0, 446), new Vector2(480, 604), true);
 
 			// 카리브해
 			once = new sea_area_once("카리브해");
@@ -509,6 +529,7 @@ namespace gvtrademap_cs {
 			foreach (sea_area_once i in m_groups) {
 				i.Dispose();
 			}
+			if (m_always_safe != null) m_always_safe.Dispose();
 			m_groups.Clear();
 		}
 
@@ -608,12 +629,36 @@ namespace gvtrademap_cs {
 				image = null;
 				m_is_loaded_mask = true;		// 마스크 읽기 완료
 
+				create_always_safe(Path.Combine(Path.GetDirectoryName(fname), def.MAP_SAFE_MASK_FNAME));
+
 				System.GC.Collect();
 			} catch {
 				// 무언가 실패
 				return false;
 			}
 			return true;
+		}
+
+		/*-------------------------------------------------------------------------
+		 늘 안전한 해역을 그 마스크 그림에서 만든다
+		 그림이 없거나 읽지 못하면 그리지 않을 뿐이다
+		---------------------------------------------------------------------------*/
+		private void create_always_safe(string fname) {
+			try {
+				if (!File.Exists(fname)) return;
+				using (Bitmap bitmap = new Bitmap(fname)) {
+					Size size = new Size(bitmap.Width, bitmap.Height);
+					BitmapData bmpdata = bitmap.LockBits(new Rectangle(0, 0, bitmap.Width, bitmap.Height),
+														ImageLockMode.ReadOnly, PixelFormat.Format16bppRgb565);
+					int stride = bmpdata.Stride;
+					byte[] image = new byte[bmpdata.Height * stride];
+					Marshal.Copy(bmpdata.Scan0, image, 0, image.Length);
+					bitmap.UnlockBits(bmpdata);
+					m_always_safe.CreateFromMask(m_lib.device, ref image, size, stride);
+					m_is_always_safe_created = true;
+				}
+			} catch {
+			}
 		}
 
 		/*-------------------------------------------------------------------------
@@ -638,15 +683,17 @@ namespace gvtrademap_cs {
 		 그리기
 		---------------------------------------------------------------------------*/
 		public void Draw() {
-			m_lib.device.device.RenderState.ZBufferEnable = false;
+			m_lib.device.SetDepthTest(false);
 			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_proc), 0);
-			m_lib.device.device.RenderState.ZBufferEnable = true;
+			m_lib.device.SetDepthTest(true);
 		}
 
 		/*-------------------------------------------------------------------------
 		 그리기
 		---------------------------------------------------------------------------*/
 		private void draw_proc(Vector2 offset, LoopXImage image) {
+			// 마스크를 읽지 못했으면 그리지 않는다. 그리면 범위 사각형 전체(육지와 흑해까지)가 칠해진다
+			if (m_is_always_safe_created) m_always_safe.Draw(offset, image, m_alpha, m_alpha2, m_color_type);
 			foreach (sea_area_once d in m_groups) {
 				// debug
 				//				d.Type	= sea_area_once.sea_type.lawless;
@@ -692,6 +739,9 @@ namespace gvtrademap_cs {
 			return Find(transform.ToPoint(pos));
 		}
 		public string Find(Point pos) {
+			// 해역의 위치는 기준 지도의 픽셀이다
+			float ratio = get_map_ratio(m_lib.loop_image);
+			pos = new Point((int)(pos.X / ratio), (int)(pos.Y / ratio));
 			foreach (sea_area.sea_area_once d in m_groups) {
 				if (d.HitTest(pos)) return d.name;	  // 발견된 해역군명을 반환한다
 			}

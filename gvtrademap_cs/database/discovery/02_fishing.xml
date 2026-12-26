@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  gameinfo  분류 하나
+    name     분류 이름 (화면에 나오는 이름)
+    check    0 = 체크 상자가 없는 참고 표
+  text      분류 설명
+  group     구역 (해역, 장소, 테마, 앨범 …)
+    name     구역 이름
+  point     항목 하나. 본문 = 상세 글
+    name     이름
+    x, y     게임 좌표 (없으면 자리를 모르는 항목: 목록에만 나온다)
+    note     한 줄 설명
+    src      이 줄의 출처 (없으면 파일의 src 와 같다)
+    at       이 줄을 수집한 날 (없으면 파일의 at 과 같다)
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
+<gameinfo name="낚시" src="dhosql" at="2025-10">
+  <text>낚시로 얻는 발견물. 좌표가 없는 것은 발견 장소(해역·상륙지) 위치(대략)에 찍습니다.
+출처: dhoSQL(오프라인 조이) 2025-10 https://github.com/dhosql/dhoSQL</text>
+  <group name="갈라파고스 제도 앞바다">
+    <point name="스톤 스콜피온 피쉬 (낚시 8)" x="12228" y="4870" />
+  </group>
+  <group name="곡물해안 앞바다">
+    <point name="블루마린 (낚시 8)" x="15321" y="4176" />
+  </group>
+  <group name="남대서양">
+    <point name="청새리상어 (낚시 10)" x="16244" y="6205" />
+  </group>
+  <group name="남태평양 해저분지 동쪽">
+    <point name="붉은개복치 (낚시 4) (장소 위치, 대략)" x="11453" y="6161" />
+  </group>
+  <group name="남태평양 해저분지 북쪽">
+    <point name="붉은개복치 (낚시 4) (장소 위치, 대략)" x="9771" y="5624" />
+  </group>
+  <group name="노르웨이 해">
+    <point name="넙치 (낚시 3) (장소 위치, 대략)" x="109" y="1695" />
+  </group>
+  <group name="동 지중해">
+    <point name="나일아로와나 (낚시 5)" x="1391" y="3936" />
+    <point name="나일파치 (낚시 2) (장소 위치, 대략)" x="1285" y="3371" />
+    <point name="담수복어 (낚시 1)" x="1503" y="3792" />
+    <point name="엘리펀트노즈 피쉬 (낚시 7)" x="1507" y="3855" />
+    <point name="전기메기 (낚시 2) (장소 위치, 대략)" x="1285" y="3371" />
+  </group>
+  <group name="동 카라해">
+    <point name="반줄무늬 등가시치 (낚시 6)" x="4525" y="590" />
+  </group>
+  <group name="동아시아 동부">
+    <point name="고블린 상어 (낚시 9)" x="6559" y="3339" />
+    <point name="아카메 (낚시 2)" x="6212" y="3462" />
+    <point name="아카메 (낚시 2)" x="6204" y="3455" />
+    <point name="이토우 (낚시 8)" x="6855" y="2923" />
+    <point name="자바리 (낚시 4)" x="5938" y="3434" />
+    <point name="자바리 (낚시 4)" x="5903" y="3438" />
+    <point name="홍대치 (낚시 6)" x="5900" y="3929" />
+    <point name="홍대치 (낚시 6)" x="5901" y="3911" />
+  </group>
+  <group name="동아시아 서부">
+    <point name="무태장어 (낚시 2)" x="5415" y="4060" />
+    <point name="차이니즈 바바바 (?)" x="5567" y="3498" />
+    <point name="차이니즈 바바바 (?)" x="5600" y="3492" />
+  </group>
+  <group name="리가">
+    <point name="넙치 (낚시 3) (장소 위치, 대략)" x="1073" y="2150" />
+  </group>
+  <group name="마다가스카르 앞바다">
+    <point name="블랙마린 (낚시 8)" x="2496" y="5484" />
+  </group>
+  <group name="멕시코만">
+    <point name="이상한 물고기 (낚시 5)" x="12130" y="3975" />
+    <point name="타폰 (낚시 3)" x="12450" y="4046" />
+  </group>
+  <group name="반다 해">
+    <point name="거대도루묵 (낚시 3)" x="6320" y="5000" />
+    <point name="범프헤드앵무고기 (낚시 2)" x="5550" y="5138" />
+    <point name="범프헤드앵무고기 (낚시 2)" x="5573" y="5176" />
+  </group>
+  <group name="발트해">
+    <point name="발트해 철갑상어 (낚시 4)" x="1218" y="1958" />
+  </group>
+  <group name="버뮤다제도 앞바다">
+    <point name="스트라이퍼 (낚시 4)" x="13169" y="3118" />
+  </group>
+  <group name="베르겐">
+    <point name="넙치 (낚시 3) (장소 위치, 대략)" x="242" y="1952" />
+  </group>
+  <group name="벵갈만">
+    <point name="전기가오리 (낚시 5)" x="4573" y="4287" />
+  </group>
+  <group name="북대서양">
+    <point name="덤보 문어 (낚시 4)" x="14729" y="3178" />
+    <point name="샛비늘치 (낚시 2)" x="14431" y="4027" />
+  </group>
+  <group name="브리튼 섬 북부">
+    <point name="천수새우 (낚시 3)" x="16235" y="2050" />
+  </group>
+  <group name="산후안 앞바다">
+    <point name="백상어 (낚시 8) (장소 위치, 대략)" x="13635" y="3842" />
+  </group>
+  <group name="샌프란시스코 앞바다">
+    <point name="곰장어 (낚시 8)" x="10819" y="3452" />
+  </group>
+  <group name="서 베링해">
+    <point name="왕연어 (낚시 7)" x="7983" y="2416" />
+  </group>
+  <group name="서 카리브 해">
+    <point name="백상어 (낚시 8) (장소 위치, 대략)" x="12677" y="3911" />
+    <point name="스넠 (낚시 3)" x="12796" y="3742" />
+    <point name="청상아리 (낚시 8)" x="12675" y="4019" />
+    <point name="청상아리 (낚시 8)" x="1511" y="5955" />
+    <point name="청상아리 (낚시 8)" x="12675" y="4019" />
+  </group>
+  <group name="셀레베스 해">
+    <point name="루리도루묵 (낚시 4)" x="5380" y="4629" />
+    <point name="목탁수구리 (낚시 6)" x="5816" y="4480" />
+    <point name="자이언트갑오징어 (낚시 3)" x="5160" y="4220" />
+    <point name="쭉지성대 (낚시 4)" x="5526" y="4320" />
+    <point name="큰양놀래기 (낚시 6)" x="5375" y="4478" />
+  </group>
+  <group name="아라푸라 해">
+    <point name="레드엠퍼러 (낚시 5)" x="6909" y="5765" />
+    <point name="바라만디 (낚시 4)" x="6990" y="5972" />
+    <point name="붉돔 (낚시 3)" x="6161" y="5803" />
+  </group>
+  <group name="아르헨티나 해저분지">
+    <point name="마젤란 쥐노래미 (낚시 4)" x="13638" y="6969" />
+    <point name="마젤란 쥐노래미 (낚시 4)" x="13638" y="6838" />
+    <point name="체장메기 (낚시 3)" x="13638" y="6838" />
+    <point name="체장메기 (낚시 3)" x="13549" y="6985" />
+  </group>
+  <group name="아마존강 유역">
+    <point name="갑옷메기 (낚시 3)" x="13846" y="4973" />
+    <point name="레드테일캣 (낚시 3)" x="14132" y="4952" />
+    <point name="블랙아로와나 (낚시 5)" x="13367" y="4791" />
+    <point name="아마존 담수가오리 (낚시 5)" x="13989" y="4950" />
+    <point name="쟈우 (낚시 5)" x="13480" y="4843" />
+    <point name="타라이론 (낚시 3)" x="13347" y="4984" />
+    <point name="탐바퀴 (낚시 3)" x="13642" y="4950" />
+    <point name="탐바퀴 (낚시 3)" x="13552" y="4938" />
+    <point name="플레코스토무스 (낚시 5)" x="13716" y="4900" />
+    <point name="피라이바 (낚시 2)" x="13483" y="4922" />
+    <point name="피라피틴가 (낚시 2)" x="13560" y="4925" />
+  </group>
+  <group name="안다만 해">
+    <point name="톱가오리 (낚시 5)" x="4522" y="4580" />
+  </group>
+  <group name="알래스카 만">
+    <point name="분홍 연어 (낚시 3)" x="9749" y="2073" />
+  </group>
+  <group name="오데사">
+    <point name="유럽메기 (낚시 3)" x="1773" y="2778" />
+  </group>
+  <group name="오스트레일리아 남부 해저분지">
+    <point name="붉은개복치 (낚시 4) (장소 위치, 대략)" x="6284" y="6858" />
+  </group>
+  <group name="오슬로">
+    <point name="넙치 (낚시 3) (장소 위치, 대략)" x="492" y="1948" />
+  </group>
+  <group name="오호츠크 해">
+    <point name="큰새머리쏨뱅이 (낚시 5)" x="6531" y="2509" />
+  </group>
+  <group name="이오니아 해">
+    <point name="지중해 청새치 (낚시 8)" x="590" y="3349" />
+  </group>
+  <group name="인도 남쪽 해안 앞바다">
+    <point name="세일피쉬 (낚시 9)" x="3264" y="4878" />
+  </group>
+  <group name="코드 곶 앞바다">
+    <point name="게르치 (낚시 6)" x="13710" y="3045" />
+  </group>
+  <group name="태즈먼 해">
+    <point name="카우아이 (낚시 2)" x="8290" y="6593" />
+  </group>
+  <group name="테라 노바 앞바다">
+    <point name="날개다랑어 (낚시 6)" x="13319" y="2447" />
+    <point name="베링 이리치 (낚시 3)" x="13210" y="2317" />
+  </group>
+  <group name="티레니아 해">
+    <point name="노랑촉수 (낚시 1)" x="444" y="3103" />
+  </group>
+  <group name="파라과이 강 상류">
+    <point name="도라도 (낚시 8) (장소 위치, 대략)" x="13994" y="5829" />
+    <point name="보드워드 (낚시 5) (장소 위치, 대략)" x="13994" y="5829" />
+    <point name="즈루비 (낚시 4) (장소 위치, 대략)" x="13994" y="5829" />
+  </group>
+  <group name="퍼스 해저분지">
+    <point name="톱상어 (낚시 4)" x="7066" y="6803" />
+    <point name="톱상어 (낚시 4)" x="5570" y="6590" />
+  </group>
+  <group name="페루 해저분지">
+    <point name="앨퉁이 (낚시 2)" x="12804" y="5259" />
+  </group>
+  <group name="하와이 앞바다">
+    <point name="오오호모라 (낚시 8)" x="9040" y="3970" />
+  </group>
+  <group name="허드슨 만">
+    <point name="노던 파이크 (낚시 7)" x="12556" y="2310" />
+  </group>
+  <group name="홍해">
+    <point name="소하르 탱 (낚시 6)" x="1957" y="4250" />
+    <point name="아스퍼 (낚시 6)" x="1867" y="4042" />
+  </group>
+  <group name="흑해">
+    <point name="베루가 (낚시 5)" x="1885" y="3001" />
+    <point name="베루가 (낚시 5)" x="1773" y="2778" />
+  </group>
+  <group name="희망봉 앞바다">
+    <point name="백상어 (낚시 8) (장소 위치, 대략)" x="437" y="6041" />
+  </group>
+</gameinfo>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  gameinfo  분류 하나
+    name     분류 이름 (화면에 나오는 이름)
+    check    0 = 체크 상자가 없는 참고 표
+  text      분류 설명
+  group     구역 (해역, 장소, 테마, 앨범 …)
+    name     구역 이름
+  point     항목 하나. 본문 = 상세 글
+    name     이름
+    x, y     게임 좌표 (없으면 자리를 모르는 항목: 목록에만 나온다)
+    note     한 줄 설명
+    src      이 줄의 출처 (없으면 파일의 src 와 같다)
+    at       이 줄을 수집한 날 (없으면 파일의 at 과 같다)
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
+<gameinfo name="육지조사" src="manual" at="unknown">
+  <text>옥스포드에서 대학교수와의 이벤트로 시작하며, 튜토리얼 지역은 간디아 서쪽과 크레타섬 내륙입니다.
+인식 좌표가 아니라 인식 구역 사이의 넓이로 측정합니다. 해역조사의 낚시가 육지조사에서는 채집으로 바뀝니다.
+파티원 중 한 명만 인식합니다. 해역조사와 병행할 수 없습니다.
+
+공략
+육지조사 하기: https://www.inven.co.kr/board/dho/2597/2397
+육지조사 따라해 봅시다: https://www.inven.co.kr/board/dho/498/15535
+육지조사와 아크로폴리스: https://www.inven.co.kr/board/dho/498/18777</text>
+</gameinfo>

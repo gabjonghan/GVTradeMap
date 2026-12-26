@@ -40,6 +40,17 @@
 			this.comboBox5 = new System.Windows.Forms.ComboBox();
 			this.groupBox4 = new System.Windows.Forms.GroupBox();
 			this.checkBox8 = new System.Windows.Forms.CheckBox();
+			this.groupBoxName = new System.Windows.Forms.GroupBox();
+			this.groupBoxCityIcon = new System.Windows.Forms.GroupBox();
+			this.labelCityIconSize = new System.Windows.Forms.Label();
+			this.numericCityIconSize = new System.Windows.Forms.NumericUpDown();
+			this.labelNameFont = new System.Windows.Forms.Label();
+			this.comboBoxNameFont = new System.Windows.Forms.ComboBox();
+			this.labelNameSize = new System.Windows.Forms.Label();
+			this.numericNameSize = new System.Windows.Forms.NumericUpDown();
+			this.labelNameZoom = new System.Windows.Forms.Label();
+			this.numericNameZoom = new System.Windows.Forms.NumericUpDown();
+			this.checkBoxNameBold = new System.Windows.Forms.CheckBox();
 			this.comboBox7 = new System.Windows.Forms.ComboBox();
 			this.comboBox6 = new System.Windows.Forms.ComboBox();
 			this.comboBox1 = new System.Windows.Forms.ComboBox();
@@ -228,8 +239,8 @@
 			this.listBox1.Items.AddRange(new object[] {
             "기본 설정",
             "항로도 설정",
-            "캡처, 로그 분석",
-            "인터넷 연결, 항로 공유",
+            "게임 화면 캡처",
+            "정보 공유",
             "표시 항목",
             "기타",
             "키보드 할당",
@@ -311,6 +322,8 @@
 			// 
 			// groupBox1
 			// 
+			this.groupBox1.Controls.Add(this.groupBoxCityIcon);
+			this.groupBox1.Controls.Add(this.groupBoxName);
 			this.groupBox1.Controls.Add(this.groupBox8);
 			this.groupBox1.Controls.Add(this.groupBox7);
 			this.groupBox1.Controls.Add(this.groupBox4);
@@ -321,6 +334,123 @@
 			this.groupBox1.TabIndex = 0;
 			this.groupBox1.TabStop = false;
 			this.groupBox1.Text = "기본 설정";
+			// 
+			// groupBoxName
+			// 
+			this.groupBoxName.Controls.Add(this.checkBoxNameBold);
+			this.groupBoxName.Controls.Add(this.numericNameZoom);
+			this.groupBoxName.Controls.Add(this.labelNameZoom);
+			this.groupBoxName.Controls.Add(this.numericNameSize);
+			this.groupBoxName.Controls.Add(this.labelNameSize);
+			this.groupBoxName.Controls.Add(this.comboBoxNameFont);
+			this.groupBoxName.Controls.Add(this.labelNameFont);
+			this.groupBoxName.Location = new System.Drawing.Point(250, 132);
+			this.groupBoxName.Name = "groupBoxName";
+			this.groupBoxName.Size = new System.Drawing.Size(200, 122);
+			this.groupBoxName.TabIndex = 20;
+			this.groupBoxName.TabStop = false;
+			this.groupBoxName.Text = "도시, 해역 이름";
+			// 
+			// groupBoxCityIcon
+			// 
+			this.groupBoxCityIcon.Controls.Add(this.numericCityIconSize);
+			this.groupBoxCityIcon.Controls.Add(this.labelCityIconSize);
+			this.groupBoxCityIcon.Location = new System.Drawing.Point(250, 257);
+			this.groupBoxCityIcon.Name = "groupBoxCityIcon";
+			this.groupBoxCityIcon.Size = new System.Drawing.Size(200, 46);
+			this.groupBoxCityIcon.TabIndex = 21;
+			this.groupBoxCityIcon.TabStop = false;
+			this.groupBoxCityIcon.Text = "도시 기호";
+			// 
+			// labelCityIconSize
+			// 
+			this.labelCityIconSize.AutoSize = true;
+			this.labelCityIconSize.Location = new System.Drawing.Point(7, 22);
+			this.labelCityIconSize.Name = "labelCityIconSize";
+			this.labelCityIconSize.Size = new System.Drawing.Size(51, 12);
+			this.labelCityIconSize.TabIndex = 0;
+			this.labelCityIconSize.Text = "크기(%)";
+			// 
+			// numericCityIconSize
+			// 
+			this.numericCityIconSize.Increment = new decimal(new int[] {
+            10,
+            0,
+            0,
+            0});
+			this.numericCityIconSize.Location = new System.Drawing.Point(132, 18);
+			this.numericCityIconSize.Name = "numericCityIconSize";
+			this.numericCityIconSize.Size = new System.Drawing.Size(60, 21);
+			this.numericCityIconSize.TabIndex = 1;
+			this.numericCityIconSize.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+			// 
+			// labelNameFont
+			// 
+			this.labelNameFont.AutoSize = true;
+			this.labelNameFont.Location = new System.Drawing.Point(7, 22);
+			this.labelNameFont.Name = "labelNameFont";
+			this.labelNameFont.Size = new System.Drawing.Size(29, 12);
+			this.labelNameFont.TabIndex = 0;
+			this.labelNameFont.Text = "글꼴";
+			// 
+			// comboBoxNameFont
+			// 
+			this.comboBoxNameFont.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+			this.comboBoxNameFont.DropDownWidth = 260;
+			this.comboBoxNameFont.FormattingEnabled = true;
+			this.comboBoxNameFont.Location = new System.Drawing.Point(48, 18);
+			this.comboBoxNameFont.Name = "comboBoxNameFont";
+			this.comboBoxNameFont.Size = new System.Drawing.Size(144, 20);
+			this.comboBoxNameFont.TabIndex = 1;
+			// 
+			// labelNameSize
+			// 
+			this.labelNameSize.AutoSize = true;
+			this.labelNameSize.Location = new System.Drawing.Point(7, 48);
+			this.labelNameSize.Name = "labelNameSize";
+			this.labelNameSize.Size = new System.Drawing.Size(57, 12);
+			this.labelNameSize.TabIndex = 2;
+			this.labelNameSize.Text = "글자 크기";
+			// 
+			// numericNameSize
+			// 
+			this.numericNameSize.Location = new System.Drawing.Point(132, 44);
+			this.numericNameSize.Name = "numericNameSize";
+			this.numericNameSize.Size = new System.Drawing.Size(60, 21);
+			this.numericNameSize.TabIndex = 3;
+			this.numericNameSize.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+			// 
+			// labelNameZoom
+			// 
+			this.labelNameZoom.AutoSize = true;
+			this.labelNameZoom.Location = new System.Drawing.Point(7, 74);
+			this.labelNameZoom.Name = "labelNameZoom";
+			this.labelNameZoom.Size = new System.Drawing.Size(109, 12);
+			this.labelNameZoom.TabIndex = 4;
+			this.labelNameZoom.Text = "확대 따라가기(%)";
+			// 
+			// numericNameZoom
+			// 
+			this.numericNameZoom.Increment = new decimal(new int[] {
+            10,
+            0,
+            0,
+            0});
+			this.numericNameZoom.Location = new System.Drawing.Point(132, 70);
+			this.numericNameZoom.Name = "numericNameZoom";
+			this.numericNameZoom.Size = new System.Drawing.Size(60, 21);
+			this.numericNameZoom.TabIndex = 5;
+			this.numericNameZoom.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+			// 
+			// checkBoxNameBold
+			// 
+			this.checkBoxNameBold.AutoSize = true;
+			this.checkBoxNameBold.Location = new System.Drawing.Point(7, 98);
+			this.checkBoxNameBold.Name = "checkBoxNameBold";
+			this.checkBoxNameBold.Size = new System.Drawing.Size(48, 16);
+			this.checkBoxNameBold.TabIndex = 6;
+			this.checkBoxNameBold.Text = "굵게";
+			this.checkBoxNameBold.UseVisualStyleBackColor = true;
 			// 
 			// groupBox8
 			// 
@@ -498,7 +628,7 @@
 			this.groupBox5.Size = new System.Drawing.Size(478, 307);
 			this.groupBox5.TabIndex = 0;
 			this.groupBox5.TabStop = false;
-			this.groupBox5.Text = "캡처, 로그 분석";
+			this.groupBox5.Text = "게임 화면 캡처";
 			// 
 			// groupBox14
 			// 
@@ -1390,18 +1520,18 @@
 			this.label1.Name = "label1";
 			this.label1.Size = new System.Drawing.Size(399, 12);
 			this.label1.TabIndex = 17;
-			this.label1.Text = "에 공개된 교역MAP C#판을 모험가용으로 기능 확장한 것입니다";
+			this.label1.Text = "이 프로그램은 원본을 한국 서버에 맞게 옮기고 기능을 더한 한국어판입니다.";
 			// 
 			// linkLabel2
 			// 
 			this.linkLabel2.AutoSize = true;
-			this.linkLabel2.LinkArea = new System.Windows.Forms.LinkArea(9, 18);
+			this.linkLabel2.LinkArea = new System.Windows.Forms.LinkArea(4, 18);
 			this.linkLabel2.Location = new System.Drawing.Point(7, 15);
 			this.linkLabel2.Name = "linkLabel2";
 			this.linkLabel2.Size = new System.Drawing.Size(276, 19);
 			this.linkLabel2.TabIndex = 16;
 			this.linkLabel2.TabStop = true;
-			this.linkLabel2.Text = "본 소프트웨어는 대항해시대 Online 툴 배포처";
+			this.linkLabel2.Text = "원본: 대항해시대 Online 툴 배포처 의 교역MAP C#";
 			this.linkLabel2.UseCompatibleTextRendering = true;
 			this.linkLabel2.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel2_LinkClicked);
 			// 
@@ -1423,7 +1553,7 @@
 			this.label2.Name = "label2";
 			this.label2.Size = new System.Drawing.Size(251, 12);
 			this.label2.TabIndex = 22;
-			this.label2.Text = "Copyright (C) 2009-2011  cookie@Zephyros";
+			this.label2.Text = "원작자: cookie@Zephyros";
 			// 
 			// label5
 			// 
@@ -1990,6 +2120,17 @@
 		private System.Windows.Forms.CheckBox checkBox4;
 		private System.Windows.Forms.CheckBox checkBox7;
 		private System.Windows.Forms.CheckBox checkBox15;
+		private System.Windows.Forms.GroupBox groupBoxName;
+		private System.Windows.Forms.Label labelNameFont;
+		private System.Windows.Forms.ComboBox comboBoxNameFont;
+		private System.Windows.Forms.Label labelNameSize;
+		private System.Windows.Forms.NumericUpDown numericNameSize;
+		private System.Windows.Forms.Label labelNameZoom;
+		private System.Windows.Forms.NumericUpDown numericNameZoom;
+		private System.Windows.Forms.CheckBox checkBoxNameBold;
+		private System.Windows.Forms.GroupBox groupBoxCityIcon;
+		private System.Windows.Forms.Label labelCityIconSize;
+		private System.Windows.Forms.NumericUpDown numericCityIconSize;
 		private System.Windows.Forms.CheckBox checkBox208;
 	}
 }

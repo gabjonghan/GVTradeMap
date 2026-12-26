@@ -1,0 +1,447 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  page      장소의 조이 쪽 하나
+    name     장소 이름
+    kind     조이의 분류 (city, field, sea …)
+    id       조이 쪽 번호
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
+<pages src="dhosql" at="2025-10">
+	<page name="가봉" kind="city" id="1909426" />
+	<page name="간디아" kind="city" id="11650" />
+	<page name="간디아 서쪽" kind="field" id="11936" />
+	<page name="갈라파고스 섬 남쪽 해안" kind="field" id="12166" />
+	<page name="갈라파고스 섬 안쪽" kind="field" id="12168" />
+	<page name="갈라파고스 제도 앞바다" kind="sea" id="3208" />
+	<page name="고어" kind="city" id="11682" />
+	<page name="곡물해안 앞바다" kind="sea" id="3150" />
+	<page name="공주 북쪽" kind="field" id="12181" />
+	<page name="과테말라" kind="city" id="11755" />
+	<page name="과테말라 북동쪽" kind="field" id="12167" />
+	<page name="괌" kind="city" id="11764" />
+	<page name="그랜드케이맨" kind="city" id="11723" />
+	<page name="그레이트플레인스" kind="city" id="25007" />
+	<page name="그로닝겐" kind="city" id="11694" />
+	<page name="기자지방" kind="field" id="11945" />
+	<page name="나가사키" kind="city" id="11772" />
+	<page name="나가사키 북쪽" kind="field" id="12186" />
+	<page name="나르비크" kind="city" id="61761" />
+	<page name="나소" kind="city" id="11724" />
+	<page name="나이아가라 강 유역" kind="field" id="1268458" />
+	<page name="나일강 상류" kind="field" id="11942" />
+	<page name="나일강 중부" kind="field" id="11940" />
+	<page name="나탈" kind="city" id="11698" />
+	<page name="나폴리" kind="city" id="11641" />
+	<page name="나폴리 근교" kind="field" id="11786" />
+	<page name="남 지중해 아프리카 북쪽 해안" kind="field" id="11972" />
+	<page name="남 카리브 해" kind="sea" id="3174" />
+	<page name="남미 남동쪽 해안" kind="field" id="12063" />
+	<page name="남미 남서해안" kind="field" id="12099" />
+	<page name="남미 북동쪽 해안" kind="field" id="12057" />
+	<page name="남미 북서해안" kind="field" id="12127" />
+	<page name="남미 북해안 고지" kind="field" id="11988" />
+	<page name="남서 대서양" kind="sea" id="3184" />
+	<page name="낭트" kind="city" id="11615" />
+	<page name="낭트 남쪽" kind="field" id="11788" />
+	<page name="뉴기니 섬 남해안" kind="field" id="12122" />
+	<page name="다바오" kind="city" id="11740" />
+	<page name="단수이" kind="city" id="11771" />
+	<page name="단수이 강 서쪽" kind="field" id="12203" />
+	<page name="단수이 남동쪽" kind="field" id="12202" />
+	<page name="단치히" kind="city" id="11693" />
+	<page name="대만 남동쪽 해안" kind="field" id="12178" />
+	<page name="대서양중앙 서쪽 해안" kind="field" id="11971" />
+	<page name="더블린" kind="city" id="11613" />
+	<page name="더블린 북쪽" kind="field" id="11790" />
+	<page name="도버" kind="city" id="11610" />
+	<page name="도원향" kind="city" id="3209337" />
+	<page name="도파르" kind="city" id="11708" />
+	<page name="동아시아 동부" kind="sea" id="3217" />
+	<page name="동아시아 서부" kind="sea" id="3216" />
+	<page name="두알라" kind="city" id="11706" />
+	<page name="디우" kind="city" id="11683" />
+	<page name="딜리" kind="city" id="11743" />
+	<page name="라구사" kind="city" id="11647" />
+	<page name="라스팔마스" kind="city" id="11624" />
+	<page name="라파누이 서해안" kind="field" id="12095" />
+	<page name="라파누이 오지" kind="field" id="12096" />
+	<page name="람바예케" kind="city" id="11757" />
+	<page name="래브라도 해" kind="sea" id="3221" />
+	<page name="런던" kind="city" id="11609" />
+	<page name="렙티스마그나 유적" kind="field" id="11926" />
+	<page name="로마" kind="city" id="11783" />
+	<page name="로테르담" kind="city" id="1016317" />
+	<page name="로프부리" kind="city" id="11738" />
+	<page name="록키 지방" kind="field" id="1268315" />
+	<page name="루안다" kind="city" id="11665" />
+	<page name="루안다 북쪽" kind="field" id="12037" />
+	<page name="룩소르지방" kind="field" id="11941" />
+	<page name="룬" kind="city" id="11736" />
+	<page name="뤼베크" kind="city" id="11604" />
+	<page name="뤼베크 남동쪽" kind="field" id="11990" />
+	<page name="르아브르" kind="city" id="1016417" />
+	<page name="리가" kind="city" id="11599" />
+	<page name="리그리아 해" kind="sea" id="3145" />
+	<page name="리마" kind="city" id="11761" />
+	<page name="리마 북동쪽" kind="field" id="12130" />
+	<page name="리마 북쪽" kind="field" id="12129" />
+	<page name="리스본" kind="city" id="11619" />
+	<page name="리우데자네이루" kind="city" id="11718" />
+	<page name="마나마" kind="city" id="3430226" />
+	<page name="마닐라" kind="city" id="11741" />
+	<page name="마다가스카르 서쪽 해안" kind="field" id="11981" />
+	<page name="마데이라" kind="city" id="11622" />
+	<page name="마라카이보" kind="city" id="11721" />
+	<page name="마르세이유" kind="city" id="11632" />
+	<page name="마사와" kind="city" id="11675" />
+	<page name="마사와 서남쪽" kind="field" id="11789" />
+	<page name="마술리파탐" kind="city" id="11686" />
+	<page name="마야 저지대" kind="field" id="12065" />
+	<page name="마추픽추" kind="city" id="11763" />
+	<page name="마카사르" kind="city" id="11735" />
+	<page name="마카오" kind="city" id="11779" />
+	<page name="마케도니아 지방" kind="field" id="11929" />
+	<page name="만가제야" kind="city" id="78037" />
+	<page name="말라가" kind="city" id="11627" />
+	<page name="말라카" kind="city" id="11730" />
+	<page name="말라카 북서쪽" kind="field" id="12081" />
+	<page name="말린디" kind="city" id="11707" />
+	<page name="망갈" kind="city" id="1909542" />
+	<page name="맨체스터" kind="city" id="1016423" />
+	<page name="메리다" kind="city" id="11715" />
+	<page name="메리다 남서쪽" kind="field" id="12060" />
+	<page name="멕시코만 남서쪽 해안" kind="field" id="12053" />
+	<page name="모가디슈" kind="city" id="11673" />
+	<page name="모로코 서쪽 해안" kind="field" id="11967" />
+	<page name="모잠비크" kind="city" id="11669" />
+	<page name="몸바사" kind="city" id="11672" />
+	<page name="몸바사 서쪽" kind="field" id="12032" />
+	<page name="몽펠리에" kind="city" id="11631" />
+	<page name="무스카트" kind="city" id="11677" />
+	<page name="바르셀로나" kind="city" id="11630" />
+	<page name="바빌론" kind="city" id="377331" />
+	<page name="바스라" kind="city" id="11679" />
+	<page name="바스라 북서쪽" kind="field" id="11952" />
+	<page name="바이아" kind="city" id="11717" />
+	<page name="바이칼 호 주변" kind="field" id="1519306" />
+	<page name="반자르마신" kind="city" id="11733" />
+	<page name="발렌시아" kind="city" id="11628" />
+	<page name="발트해 남동쪽" kind="field" id="11961" />
+	<page name="발트해 남서쪽" kind="field" id="11962" />
+	<page name="발트해 북쪽" kind="field" id="11958" />
+	<page name="발파라이소" kind="city" id="11759" />
+	<page name="배로우" kind="city" id="242711" />
+	<page name="베냉" kind="city" id="11705" />
+	<page name="베네치아" kind="city" id="11643" />
+	<page name="베라크루스" kind="city" id="11713" />
+	<page name="베라크루스 남동쪽" kind="field" id="12061" />
+	<page name="베라크루스 남쪽" kind="field" id="12062" />
+	<page name="베르겐" kind="city" id="11602" />
+	<page name="베이루트" kind="city" id="11656" />
+	<page name="베이루트 북쪽" kind="field" id="11938" />
+	<page name="벵가지" kind="city" id="11695" />
+	<page name="벵갈만 북동쪽 해안" kind="field" id="11987" />
+	<page name="벵갈만 북해안" kind="field" id="1518517" />
+	<page name="벵겔라" kind="city" id="11697" />
+	<page name="보르도" kind="city" id="11616" />
+	<page name="보스니아만 서쪽 해안" kind="field" id="11959" />
+	<page name="보스턴" kind="city" id="1268158" />
+	<page name="보인 계곡" kind="field" id="11924" />
+	<page name="부산" kind="city" id="11768" />
+	<page name="부에노스아이레스" kind="city" id="11714" />
+	<page name="북대서양" kind="sea" id="3171" />
+	<page name="북미 대륙 남동쪽 연안" kind="field" id="12226" />
+	<page name="북미 대륙 동쪽 연안" kind="field" id="12227" />
+	<page name="북미 대륙 서해안" kind="field" id="241064" />
+	<page name="북해" kind="sea" id="3134" />
+	<page name="브레멘" kind="city" id="11703" />
+	<page name="브루나이" kind="city" id="11742" />
+	<page name="브루나이 남동쪽" kind="field" id="12082" />
+	<page name="브리튼 섬 남쪽 해안" kind="field" id="11785" />
+	<page name="브리튼 섬 동쪽 해안" kind="field" id="11963" />
+	<page name="브리튼 섬 북쪽" kind="field" id="11964" />
+	<page name="비루사의 언덕" kind="field" id="11925" />
+	<page name="비블로스" kind="field" id="11939" />
+	<page name="비샤카파트남" kind="city" id="3430341" />
+	<page name="비스뷔" kind="city" id="11702" />
+	<page name="비스케이만" kind="sea" id="3137" />
+	<page name="비스케이만 남쪽 해안" kind="field" id="11966" />
+	<page name="비아나두카스텔루" kind="city" id="1016591" />
+	<page name="빈란드 곶" kind="field" id="12230" />
+	<page name="빌바오" kind="city" id="1016888" />
+	<page name="사그레스" kind="city" id="1801042" />
+	<page name="사마라이" kind="city" id="11766" />
+	<page name="사사리" kind="city" id="11635" />
+	<page name="사카이" kind="city" id="11773" />
+	<page name="사하라" kind="field" id="704917" />
+	<page name="산안토니오" kind="city" id="11716" />
+	<page name="산토도밍고" kind="city" id="11688" />
+	<page name="산토도밍고 서쪽" kind="field" id="11995" />
+	<page name="산티아고" kind="city" id="11690" />
+	<page name="산후안" kind="city" id="11689" />
+	<page name="살로니카" kind="city" id="11651" />
+	<page name="살로니카 남서쪽" kind="field" id="11918" />
+	<page name="상투메" kind="city" id="11664" />
+	<page name="상트 페테르부르크" kind="city" id="59391" />
+	<page name="새크라멘토" kind="city" id="1268162" />
+	<page name="샌프란시스코" kind="city" id="240930" />
+	<page name="샌프란시스코 앞바다" kind="sea" id="241111" />
+	<page name="서시베리아 평원" kind="field" id="509543" />
+	<page name="세바스토폴" kind="city" id="11704" />
+	<page name="세비야" kind="city" id="11621" />
+	<page name="세우타" kind="city" id="11626" />
+	<page name="세이라" kind="city" id="11709" />
+	<page name="세인트조지스" kind="city" id="11663" />
+	<page name="셀레베스 섬 동쪽해안" kind="field" id="12073" />
+	<page name="소코트라" kind="city" id="11700" />
+	<page name="소팔라" kind="city" id="11668" />
+	<page name="솔즈베리 평원" kind="field" id="11919" />
+	<page name="수라바야" kind="city" id="11734" />
+	<page name="수마트라 섬 남서쪽해안" kind="field" id="12067" />
+	<page name="수에즈" kind="city" id="11676" />
+	<page name="수에즈 북서쪽" kind="field" id="12155" />
+	<page name="스칸디나비아 서쪽 해안" kind="field" id="11960" />
+	<page name="스톡홀름" kind="city" id="11600" />
+	<page name="시라쿠사" kind="city" id="11642" />
+	<page name="시베리아 지방" kind="field" id="1518730" />
+	<page name="시에라리온" kind="city" id="11661" />
+	<page name="시엠레아브 근교" kind="field" id="12070" />
+	<page name="시트카" kind="city" id="241043" />
+	<page name="신드 지방" kind="field" id="11951" />
+	<page name="실론" kind="city" id="11684" />
+	<page name="실론 동쪽" kind="field" id="12048" />
+	<page name="아나트리아 고원" kind="field" id="11933" />
+	<page name="아덴" kind="city" id="11674" />
+	<page name="아라비아 해 북동쪽 해안" kind="field" id="11950" />
+	<page name="아라비아 해 북서쪽 해안" kind="field" id="11985" />
+	<page name="아르긴" kind="city" id="11625" />
+	<page name="아마존 오지" kind="field" id="873935" />
+	<page name="아마존강 상류" kind="field" id="12046" />
+	<page name="아미산 동쪽" kind="field" id="12210" />
+	<page name="아발론" kind="city" id="3209376" />
+	<page name="아비장" kind="city" id="11662" />
+	<page name="아스완 남부" kind="field" id="11943" />
+	<page name="아조레스" kind="city" id="11725" />
+	<page name="아체" kind="city" id="11727" />
+	<page name="아카풀코" kind="city" id="11754" />
+	<page name="아크로폴리스" kind="city" id="875700" />
+	<page name="아테네" kind="city" id="11648" />
+	<page name="아테네 북서쪽" kind="field" id="11877" />
+	<page name="아테네 서쪽" kind="field" id="11835" />
+	<page name="아프리카 기니 만 북쪽" kind="field" id="11976" />
+	<page name="아프리카 남남동쪽 해안" kind="field" id="11980" />
+	<page name="아프리카 남남서쪽 해안" kind="field" id="11978" />
+	<page name="아프리카 남동쪽 해안" kind="field" id="11946" />
+	<page name="아프리카 남서쪽 해안" kind="field" id="11977" />
+	<page name="아프리카 남쪽 해안" kind="field" id="11979" />
+	<page name="아프리카 북서쪽 해안" kind="field" id="11968" />
+	<page name="아프리카 북쪽 해안" kind="field" id="11969" />
+	<page name="아프리카 서쪽" kind="field" id="11970" />
+	<page name="안코나" kind="city" id="11644" />
+	<page name="안평" kind="city" id="11770" />
+	<page name="알렉산드리아" kind="city" id="11653" />
+	<page name="알제" kind="city" id="11638" />
+	<page name="암보이나" kind="city" id="11745" />
+	<page name="암스테르담" kind="city" id="11606" />
+	<page name="앤트워프" kind="city" id="11608" />
+	<page name="야파" kind="city" id="11655" />
+	<page name="야파 남동쪽" kind="field" id="11993" />
+	<page name="얀부" kind="city" id="3430005" />
+	<page name="에도" kind="city" id="11774" />
+	<page name="에도 북쪽" kind="field" id="12189" />
+	<page name="에딘버러" kind="city" id="11611" />
+	<page name="예테보리" kind="city" id="3558110" />
+	<page name="오데사" kind="city" id="11696" />
+	<page name="오마하" kind="city" id="1268164" />
+	<page name="오스트레일리아 북서해안" kind="field" id="12100" />
+	<page name="오슬로" kind="city" id="11601" />
+	<page name="오슬로 북쪽" kind="field" id="11989" />
+	<page name="오우미" kind="field" id="12192" />
+	<page name="오호츠크 해 서해안" kind="field" id="1519291" />
+	<page name="옥스포드" kind="city" id="11784" />
+	<page name="올림피아 지방" kind="field" id="11927" />
+	<page name="왕가누이" kind="city" id="11751" />
+	<page name="왕가누이 서쪽" kind="field" id="12098" />
+	<page name="우르 지방" kind="field" id="11953" />
+	<page name="우수아이아" kind="city" id="11748" />
+	<page name="우스튜르트 고원" kind="field" id="1518732" />
+	<page name="운대산" kind="city" id="11775" />
+	<page name="운대산 서쪽" kind="field" id="12208" />
+	<page name="울루루 주변" kind="field" id="12123" />
+	<page name="윌렘스타트" kind="city" id="11720" />
+	<page name="유카탄반도 내륙" kind="field" id="12064" />
+	<page name="유프라테스 강 상류" kind="field" id="374395" />
+	<page name="이냠바느" kind="city" id="1909502" />
+	<page name="이디오피아 북부" kind="field" id="11923" />
+	<page name="이스탄불" kind="city" id="11657" />
+	<page name="이집트 북쪽 해안" kind="field" id="11973" />
+	<page name="인도 서쪽 해안" kind="field" id="11986" />
+	<page name="인도양 아프리카 동쪽 해안" kind="field" id="11982" />
+	<page name="일본 열도 남동쪽 해안" kind="field" id="12176" />
+	<page name="일본 열도 서쪽 해안" kind="field" id="12177" />
+	<page name="자다르" kind="city" id="11646" />
+	<page name="자메이카" kind="city" id="11691" />
+	<page name="자바섬 북해안" kind="field" id="12069" />
+	<page name="자바섬 오지" kind="field" id="12083" />
+	<page name="자카르타" kind="city" id="11732" />
+	<page name="잔지바르" kind="city" id="11671" />
+	<page name="잠베지 강 중류" kind="field" id="704856" />
+	<page name="잠비" kind="city" id="11744" />
+	<page name="제너두" kind="city" id="60947" />
+	<page name="제노바" kind="city" id="11633" />
+	<page name="제노바 북서쪽" kind="field" id="11992" />
+	<page name="제다" kind="city" id="11701" />
+	<page name="조선 반도 북쪽 해안" kind="field" id="12173" />
+	<page name="조선 반도 서쪽 해안" kind="field" id="12171" />
+	<page name="중경" kind="city" id="11777" />
+	<page name="중경 남서쪽" kind="field" id="12209" />
+	<page name="중국 남동쪽 해안" kind="field" id="12175" />
+	<page name="중앙대서양" kind="sea" id="3179" />
+	<page name="지아딘" kind="city" id="11728" />
+	<page name="지아딘 북서쪽" kind="field" id="12075" />
+	<page name="짐바브웨 내륙" kind="field" id="11947" />
+	<page name="처칠" kind="city" id="242701" />
+	<page name="천주" kind="city" id="11778" />
+	<page name="카나리아 앞바다" kind="sea" id="3141" />
+	<page name="카라카스" kind="city" id="11719" />
+	<page name="카르낙" kind="field" id="11922" />
+	<page name="카리비브" kind="city" id="11666" />
+	<page name="카보베르데" kind="city" id="11660" />
+	<page name="카사블랑카" kind="city" id="11623" />
+	<page name="카옌" kind="city" id="11711" />
+	<page name="카이로" kind="city" id="11654" />
+	<page name="카이로 건너편" kind="field" id="11944" />
+	<page name="카이로 남동쪽" kind="field" id="12154" />
+	<page name="카카두" kind="city" id="11749" />
+	<page name="카파" kind="city" id="11658" />
+	<page name="칼레" kind="city" id="11614" />
+	<page name="칼레 남쪽" kind="field" id="11991" />
+	<page name="칼리아리" kind="city" id="11636" />
+	<page name="칼비" kind="city" id="11634" />
+	<page name="캄파니아 지방" kind="field" id="11787" />
+	<page name="캘리컷" kind="city" id="11680" />
+	<page name="캘리컷 북쪽" kind="field" id="11994" />
+	<page name="캘커타" kind="city" id="11687" />
+	<page name="캘커타 남서쪽" kind="field" id="11956" />
+	<page name="케이프타운" kind="city" id="11667" />
+	<page name="코나라크 지방" kind="field" id="11957" />
+	<page name="코드 곶 앞바다" kind="sea" id="3178" />
+	<page name="코친" kind="city" id="11681" />
+	<page name="코카서스" kind="field" id="509808" />
+	<page name="코콜라" kind="city" id="31993" />
+	<page name="코토르" kind="city" id="1016487" />
+	<page name="코판 강 북쪽 해안" kind="field" id="12169" />
+	<page name="코펜하겐" kind="city" id="11603" />
+	<page name="코피아포" kind="city" id="11760" />
+	<page name="코피아포 북서쪽" kind="field" id="12128" />
+	<page name="콜로라도 고원" kind="field" id="12232" />
+	<page name="쿠가리" kind="city" id="11752" />
+	<page name="쿠스코" kind="city" id="11762" />
+	<page name="쿠칭" kind="city" id="11739" />
+	<page name="쿠헤라흐마트" kind="field" id="11949" />
+	<page name="크레타섬 내륙" kind="field" id="11937" />
+	<page name="킬와" kind="city" id="11699" />
+	<page name="타마타브" kind="city" id="11670" />
+	<page name="타코마" kind="city" id="240928" />
+	<page name="타코마 근교" kind="field" id="240938" />
+	<page name="탄자울지방" kind="field" id="11955" />
+	<page name="터키 북쪽 해안" kind="field" id="11932" />
+	<page name="터키 서쪽 해안" kind="field" id="11930" />
+	<page name="테노치티틀란" kind="city" id="11737" />
+	<page name="테라 노바 북쪽 해안" kind="field" id="12228" />
+	<page name="테르나테" kind="city" id="11746" />
+	<page name="테우안테펙 만" kind="sea" id="3211" />
+	<page name="툼베스" kind="city" id="11758" />
+	<page name="튀니스" kind="city" id="11639" />
+	<page name="튀니스 서쪽" kind="field" id="11791" />
+	<page name="트레비존드" kind="city" id="11659" />
+	<page name="트루히요" kind="city" id="11722" />
+	<page name="트리에스테" kind="city" id="11645" />
+	<page name="트리폴리" kind="city" id="11640" />
+	<page name="트리폴리 동쪽" kind="field" id="11792" />
+	<page name="틱시" kind="city" id="61957" />
+	<page name="파간지방" kind="field" id="12087" />
+	<page name="파나마" kind="city" id="11756" />
+	<page name="파나마 북동쪽" kind="field" id="12135" />
+	<page name="파라과이 강 상류" kind="field" id="873927" />
+	<page name="파루" kind="city" id="11620" />
+	<page name="파리" kind="city" id="11780" />
+	<page name="파마구스타" kind="city" id="11652" />
+	<page name="파마구스타 서쪽" kind="field" id="11934" />
+	<page name="파타니" kind="city" id="11729" />
+	<page name="파포스" kind="field" id="11935" />
+	<page name="팔렘방" kind="city" id="11731" />
+	<page name="팔마" kind="city" id="11629" />
+	<page name="페구" kind="city" id="11726" />
+	<page name="페구 북쪽" kind="field" id="12074" />
+	<page name="페르남부쿠" kind="city" id="11712" />
+	<page name="페르시아만 북쪽 해안" kind="field" id="11948" />
+	<page name="페트로 파블롭스크" kind="city" id="63051" />
+	<page name="포르토벨로" kind="city" id="11710" />
+	<page name="포르토벨로 북서쪽" kind="field" id="12134" />
+	<page name="포르투" kind="city" id="11618" />
+	<page name="포츠머스" kind="city" id="1016704" />
+	<page name="포키스 지방" kind="field" id="11928" />
+	<page name="포트 로얄" kind="city" id="60980" />
+	<page name="포항" kind="city" id="11769" />
+	<page name="포항 서쪽" kind="field" id="12172" />
+	<page name="폰페이 섬 남쪽 해안" kind="field" id="12165" />
+	<page name="폰페이 섬 안쪽" kind="field" id="12170" />
+	<page name="퐁디셰리" kind="city" id="11685" />
+	<page name="퐁디셰리 남쪽" kind="field" id="11954" />
+	<page name="프랑스 북서쪽 해안" kind="field" id="11965" />
+	<page name="프랑크 프루트" kind="city" id="29365" />
+	<page name="플리머스" kind="city" id="11612" />
+	<page name="피렌체" kind="city" id="11781" />
+	<page name="피사" kind="city" id="11637" />
+	<page name="핀자라" kind="city" id="11753" />
+	<page name="하바나" kind="city" id="11692" />
+	<page name="하바나 동쪽" kind="field" id="11996" />
+	<page name="하와이" kind="city" id="23541" />
+	<page name="한양" kind="city" id="11767" />
+	<page name="함부르크" kind="city" id="11605" />
+	<page name="항주" kind="city" id="11776" />
+	<page name="헤르데르" kind="city" id="11607" />
+	<page name="호르무즈" kind="city" id="11678" />
+	<page name="호바트" kind="city" id="11750" />
+	<page name="호바트 북쪽" kind="field" id="12097" />
+	<page name="홀로" kind="city" id="11747" />
+	<page name="홍해" kind="sea" id="3164" />
+	<page name="홍해 동쪽 해안" kind="field" id="11984" />
+	<page name="홍해 서쪽 해안" kind="field" id="11983" />
+	<page name="황금해안 앞바다" kind="sea" id="3151" />
+	<page name="황토고원" kind="field" id="12213" />
+	<page name="황하 하류" kind="field" id="12174" />
+	<page name="흑해 동쪽 해안" kind="field" id="11975" />
+	<page name="흑해 북동쪽 해안" kind="field" id="1518675" />
+	<page name="흑해 북서쪽 해안" kind="field" id="11974" />
+	<page name="희망봉 앞바다" kind="sea" id="3155" />
+	<page name="히말라야 산맥 주변" kind="field" id="1519109" />
+	<page name="히바오아" kind="city" id="11765" />
+	<page name="히살리크 언덕" kind="field" id="11931" />
+	<page name="히혼" kind="city" id="11617" />
+	<page name="서안" kind="city" id="3949948" />
+	<page name="사마르칸드" kind="city" id="4095612" />
+	<page name="누벨프랑스1" kind="city" id="11782" />
+	<page name="누벨프랑스2" kind="city" id="11782" />
+	<page name="누벨프랑스3" kind="city" id="11782" />
+	<page name="누벨프랑스4" kind="city" id="11782" />
+	<page name="뉴잉글랜드1" kind="city" id="11782" />
+	<page name="뉴잉글랜드2" kind="city" id="11782" />
+	<page name="뉴잉글랜드3" kind="city" id="11782" />
+	<page name="뉴잉글랜드4" kind="city" id="11782" />
+	<page name="뉴네덜란드1" kind="city" id="11782" />
+	<page name="뉴네덜란드2" kind="city" id="11782" />
+	<page name="버지니아1" kind="city" id="11782" />
+	<page name="버지니아2" kind="city" id="11782" />
+	<page name="캐롤라이나1" kind="city" id="11782" />
+	<page name="캐롤라이나2" kind="city" id="11782" />
+	<page name="조지아1" kind="city" id="11782" />
+	<page name="조지아2" kind="city" id="11782" />
+	<page name="플로리다1" kind="city" id="11782" />
+	<page name="플로리다2" kind="city" id="11782" />
+	<page name="루이지애나1" kind="city" id="11782" />
+	<page name="루이지애나2" kind="city" id="11782" />
+</pages>

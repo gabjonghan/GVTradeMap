@@ -12,7 +12,6 @@ using System.Collections.Generic;
 using gvo_base;
 using Utility;
 using System.IO;
-using Microsoft.DirectX;
 using System.Diagnostics;
 
 /*-------------------------------------------------------------------------
@@ -28,6 +27,9 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		private GvoWorldInfo m_world_info;	  // 세계 정보
 		private gvo_capture m_capture;		  // 캡처
+		private learned_price m_learned_price = new learned_price();	// 시세로 구한 100% 가격
+		private market_price m_market_price = new market_price();	// 교역품 시세
+		private market_state m_market_state = new market_state();	// 도시의 폭락·폭등
 		private SeaRoutes m_searoute;		   // 항로도
 		private speed_calculator m_speed;		   // 속도
 		private ShareRoutes m_share_routes;	 // 항로공유
@@ -37,6 +39,7 @@ namespace gvtrademap_cs {
 		private gvo_build_ship_counter m_build_ship_counter;	// 조선일수관리
 		private map_mark m_map_mark;			// 메모아이콘
 		private game_info m_game_info;			// 게임 자료
+		private field_maps m_field_maps;		// 필드·던전 지도 그림
 		private ItemDatabaseCustom m_item_database; // 아이템DB
 		private ShipPartsDataBase m_ship_parts_database;	// 배부품DB
 		private sea_area m_sea_area;			// 위험해역변동시스템
@@ -49,6 +52,9 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		public GvoWorldInfo World { get { return m_world_info; } }
 		public gvo_capture Capture { get { return m_capture; } }
+		public market_state MarketState { get { return m_market_state; } }
+		public learned_price LearnedPrice { get { return m_learned_price; } }
+		public market_price MarketPrice { get { return m_market_price; } }
 		public SeaRoutes SeaRoute { get { return m_searoute; } }
 		public speed_calculator SpeedCalculator { get { return m_speed; } }
 		public ShareRoutes ShareRoutes { get { return m_share_routes; } }
@@ -58,6 +64,7 @@ namespace gvtrademap_cs {
 		public gvo_build_ship_counter BuildShipCounter { get { return m_build_ship_counter; } }
 		public map_mark MapMark { get { return m_map_mark; } }
 		public game_info GameInfo { get { return m_game_info; } }
+		public field_maps FieldMaps { get { return m_field_maps; } }
 		public ItemDatabaseCustom ItemDatabase { get { return m_item_database; } }
 		public sea_area SeaArea { get { return m_sea_area; } }
 		public gvo_season GvoSeason { get { return m_season; } }
@@ -76,6 +83,7 @@ namespace gvtrademap_cs {
 
 			// 아이템DB
 			m_item_database = new ItemDatabaseCustom(def.ITEMDB_FULLNAME);
+			item_extra.Load(def.ITEM_EXTRA_FULLNAMES);
 
 			// 선박 재료
 			m_ship_parts_database = new ShipPartsDataBase(def.SHIP_PARTS_FULLNAME);
@@ -91,11 +99,17 @@ namespace gvtrademap_cs {
 			m_web_icons = new WebIcons(lib);
 			// 메모아이콘
 			m_map_mark = new map_mark(lib, def.MEMO_ICONS_FULLFNAME);
-			m_game_info = new game_info(lib, def.GAME_INFO_PATH, def.GAME_INFO_SETTING_FULLFNAME);
+			m_game_info = new game_info(lib, def.GAME_INFO_PATHS, def.GAME_INFO_SETTING_FULLFNAME);
+			m_game_info.World = m_world_info;
+			m_field_maps = new field_maps(def.FIELD_MAPS_PATH);
 			// 항로공유
 			m_share_routes = new ShareRoutes(lib);
 			// 화면캡처
 			m_capture = new gvo_capture(lib);
+			m_market_state.Load(def.MARKET_STATE_FULLFNAME);
+			m_market_price.Load(def.MARKET_PRICE_FULLFNAME);
+			m_learned_price.Load(def.LEARNED_PRICE_FULLFNAME);
+			nation_rank.Instance.Load(def.NATION_RANK_FULLFNAME);
 
 			// 이자로부터의 경과 일수
 			m_interest_days = new interest_days(lib.setting);
@@ -139,6 +153,9 @@ namespace gvtrademap_cs {
 
 			// 상세 정보 기록
 			m_world_info.WriteDomains(def.LOCAL_NEW_DOMAINS_INDEX_FULLFNAME);
+			m_market_state.Save(def.MARKET_STATE_FULLFNAME);
+			m_market_price.Save(def.MARKET_PRICE_FULLFNAME);
+			m_learned_price.Save(def.LEARNED_PRICE_FULLFNAME);
 
 			// 메모 기록
 			m_world_info.WriteMemo(def.MEMO_PATH);

@@ -1,0 +1,79 @@
+﻿/*-------------------------------------------------------------------------
+
+ 필드·던전 지도 그림
+ database/fieldmaps/index.txt 가 장소와 그림 파일을 잇는다(tools/make_field_maps.py 가 만든다)
+ 그림은 대항해시대 조이(ssjoy.org)의 필드·던전 페이지에 실린 것이며 출처를 함께 보여 준다
+
+---------------------------------------------------------------------------*/
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+
+namespace gvtrademap_cs
+{
+	public class field_maps
+	{
+		public class map
+		{
+			public string place;		// 지도의 장소 이름(worldinfos.xml)
+			public string title;		// 필드·던전 이름과 층
+			public string file_name;	// 그림 파일 이름
+			public string source;		// 지도 출처(만든 사람)
+		}
+
+		private readonly string m_path;
+		private readonly Dictionary<string, List<map>> m_maps = new Dictionary<string, List<map>>();
+		private static readonly List<map> EMPTY = new List<map>();
+
+		/*-------------------------------------------------------------------------
+		 path 는 그림 폴더
+		---------------------------------------------------------------------------*/
+		public field_maps(string path)
+		{
+			m_path = path;
+			try {
+				string index = Path.Combine(path, "index.xml");
+				if (!File.Exists(index)) return;
+				// <maps><map place="장소" title="제목" file="파일" source="지도 출처" /></maps>
+				System.Xml.XmlDocument doc = new System.Xml.XmlDocument();
+				doc.Load(index);
+				foreach (System.Xml.XmlNode n in doc.DocumentElement.ChildNodes) {
+					if (n.Name != "map") continue;
+					map m = new map();
+					m.place = Utility.Useful.XmlGetAttribute(n, "place", "");
+					m.title = Utility.Useful.XmlGetAttribute(n, "title", "");
+					m.file_name = Utility.Useful.XmlGetAttribute(n, "file", "");
+					m.source = Utility.Useful.XmlGetAttribute(n, "source", "");
+					if (m.file_name == "") continue;
+					// 그림이 없는 줄은 버린다
+					if (!File.Exists(Path.Combine(path, m.file_name))) continue;
+					List<map> list;
+					if (!m_maps.TryGetValue(m.place, out list)) {
+						list = new List<map>();
+						m_maps.Add(m.place, list);
+					}
+					list.Add(m);
+				}
+			} catch (Exception ex) {
+				// 지도 그림이 없어도 앱은 뜬다
+				Console.WriteLine(ex.ToString());
+			}
+		}
+
+		/*-------------------------------------------------------------------------
+		 장소의 지도 목록. 없으면 빈 목록
+		---------------------------------------------------------------------------*/
+		public List<map> Get(string place)
+		{
+			List<map> list;
+			if ((place != null) && m_maps.TryGetValue(place, out list)) return list;
+			return EMPTY;
+		}
+
+		public string GetFullName(map m)
+		{
+			return Path.Combine(m_path, m.file_name);
+		}
+	}
+}

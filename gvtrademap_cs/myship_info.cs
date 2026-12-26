@@ -15,8 +15,6 @@ using System.Text;
 
 using directx;
 using gvo_base;
-using Microsoft.DirectX;
-using Microsoft.DirectX.Direct3D;
 using Utility;
 using win32;
 
@@ -382,18 +380,31 @@ namespace gvtrademap_cs {
 		public void Draw() {
 			if (!is_analized_pos) return;
 
+			// 각도선은 깊이 판정을 끄고 그리므로, 그때까지 모아 둔 것이 먼저 그려진다
+			// 배를 먼저 그리면 나중에 그리는 장소 강조의 어두운 막에 덮이므로 각도선을 모두 그린 뒤에 그린다
+			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_angle_line_proc), ANGLE_LINE_LENGTH);
 			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_myship_proc), ANGLE_LINE_LENGTH);
+		}
+
+		/*-------------------------------------------------------------------------
+		 본인 배의 화면 좌표
+		---------------------------------------------------------------------------*/
+		private Vector2 get_myship_local_pos(Vector2 offset, LoopXImage image) {
+			return image.GlobalPos2LocalPos(transform.game_pos2_map_pos(transform.ToVector2(m_pos), m_lib.loop_image), offset);
+		}
+
+		/*-------------------------------------------------------------------------
+		 본인 배의 각도선 그리기
+		---------------------------------------------------------------------------*/
+		private void draw_angle_line_proc(Vector2 offset, LoopXImage image) {
+			draw_angle_line_all(get_myship_local_pos(offset, image), image);
 		}
 
 		/*-------------------------------------------------------------------------
 		 본인 배 그리기
 		---------------------------------------------------------------------------*/
 		private void draw_myship_proc(Vector2 offset, LoopXImage image) {
-			// 지도좌표로 변환
-			Vector2 pos = image.GlobalPos2LocalPos(transform.game_pos2_map_pos(transform.ToVector2(m_pos), m_lib.loop_image), offset);
-
-			// 각도
-			draw_angle_line_all(pos, image);
+			Vector2 pos = get_myship_local_pos(offset, image);
 
 			m_lib.device.sprites.BeginDrawSprites(m_lib.icons.texture);
 			// 도달예상위치
@@ -460,13 +471,10 @@ namespace gvtrademap_cs {
 			// 표시용 속도를 구한다
 			speed = transform_speed(speed, image);
 
-			m_lib.device.device.RenderState.ZBufferEnable = false;
+			m_lib.device.SetDepthTest(false);
 
 			m_lib.device.line.Width = 1;
 			m_lib.device.line.Antialias = m_lib.setting.enable_line_antialias;
-			m_lib.device.line.Pattern = -1;
-			m_lib.device.line.PatternScale = 1.0f;
-			m_lib.device.line.Begin();
 
 			float length = 0;
 			int count = 1;
@@ -518,10 +526,9 @@ namespace gvtrademap_cs {
 				// 일수제한
 				if (++count > STEP_POSITION_DAYS_MAX) break;
 			}
-			m_lib.device.line.End();
 			//
 
-			m_lib.device.device.RenderState.ZBufferEnable = true;
+			m_lib.device.SetDepthTest(true);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -574,13 +581,10 @@ namespace gvtrademap_cs {
 		private void draw_angle_line(Vector2 pos, LoopXImage image, float angle, Color color, float width = 1.0f) {
 			if (angle < 0) return;
 
-			m_lib.device.device.RenderState.ZBufferEnable = false;
+			m_lib.device.SetDepthTest(false);
 
 			m_lib.device.line.Width = width;
 			m_lib.device.line.Antialias = m_lib.setting.enable_line_antialias;
-			m_lib.device.line.Pattern = -1;
-			m_lib.device.line.PatternScale = 1.0f;
-			m_lib.device.line.Begin();
 
 			Vector2 vec = transform.ToVector2(gvo_capture.AngleToVector(angle));
 			Vector2[] points = new Vector2[2];
@@ -588,8 +592,7 @@ namespace gvtrademap_cs {
 			points[1] = pos + (vec * (ANGLE_LINE_LENGTH * image.ImageScale));
 			m_lib.device.line.Draw(points, color);
 
-			m_lib.device.line.End();
-			m_lib.device.device.RenderState.ZBufferEnable = true;
+			m_lib.device.SetDepthTest(true);
 		}
 
 		/*-------------------------------------------------------------------------
