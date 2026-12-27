@@ -84,6 +84,9 @@ FILE_STAMPS = {
     "discovery/discovery.xml": ("dhosql", "2025-10"),
     "discovery/treasuremap.xml": ("dhosql", "2025-10"),
     "discovery/19_memorial_album.xml": ("joy", "2026-12-25"),
+    "discovery/20_legacy_piece.xml": ("joy", "2026-12-26"),
+    "discovery/21_relic.xml": ("joy", "2026-12-26"),
+    "place/sea.xml": ("joy", "2026-12-26"),
     "quest/quest_list.xml": ("dhosql", "2025-10"),
     "quest/quest.xml": ("dhosql", "2025-10"),
     "item/items.xml": ("dhosql", "2025-10"),
@@ -97,8 +100,75 @@ FILE_STAMPS = {
 for _n in ("01_shipwreck", "02_fishing", "03_weather", "04_astronomy", "11_city_discovery", "12_treasure_map", "13_resurvey_reward",
            "14_entry_quest", "15_dungeon", "16_treasure_hunt", "17_pursuit", "18_legacy"):
     FILE_STAMPS["discovery/%s.xml" % _n] = ("dhosql", "2025-10")
+FILE_STAMPS["discovery/18_legacy.xml"] = ("joy", "2026-12-26")   # tools/make_joy_legacy.py
 for _n in ("04_constellation_survey", "05_land_survey", "06_sea_survey", "09_aide", "10_event"):
     FILE_STAMPS["guide/%s.xml" % _n] = ("manual", "unknown")
+
+
+# 백과사전의 어느 묶음 아래에 보일지(<gameinfo menu>). 없으면 끝냄을 적는 분류는 "발견물", 글·참고 표는 "자료"
+# 조이 목록으로 만드는 파일(tools/make_joy_lists.py 의 LISTS)은 그 표가 여기에 더한다
+GAMEINFO_MENUS = {
+    "discovery/16_treasure_hunt.xml": "트레져 헌트·레거시",
+    "discovery/17_pursuit.xml": "트레져 헌트·레거시",
+    "discovery/18_legacy.xml": "트레져 헌트·레거시",
+    "discovery/20_legacy_piece.xml": "트레져 헌트·레거시",
+    "discovery/21_relic.xml": "트레져 헌트·레거시",
+    "guide/04_constellation_survey.xml": "발견물",
+    "guide/05_land_survey.xml": "발견물",
+    "guide/06_sea_survey.xml": "발견물",
+    "guide/09_aide.xml": "인물",
+    "guide/10_event.xml": "이벤트",
+}
+
+
+# 조이 목록으로 만드는 참고 표(tools/make_joy_lists.py)
+# (조이 분류, 파일, 화면 이름, 묶음)
+JOY_LISTS = [
+    ("job", "30_job", "직업", "캐릭터"),
+    ("skill", "31_skill", "스킬 목록", "캐릭터"),
+    ("title", "32_title", "호칭", "캐릭터"),
+    ("courtRank", "33_court_rank", "작위", "캐릭터"),
+    ("certificate", "34_certificate", "추천장", "캐릭터"),
+    ("protection", "35_protection", "가호", "캐릭터"),
+    ("major", "36_major", "전공", "캐릭터"),
+    ("tarotCard", "37_tarot_card", "타로 카드", "캐릭터"),
+    ("pet", "38_pet", "애완동물", "캐릭터"),
+    ("skillRefinementEffect", "39_skill_refinement", "스킬 연성 효과", "캐릭터"),
+    ("cityNpc", "40_city_npc", "도시 인물", "인물"),
+    ("aide", "41_aide_list", "부관 목록", "인물"),
+    ("ganador", "42_ganador", "가나돌", "인물"),
+    ("cannon", "50_cannon", "대포", "선박"),
+    ("studdingSail", "51_studding_sail", "보조돛", "선박"),
+    ("figurehead", "52_figurehead", "선수상", "선박"),
+    ("extraArmor", "53_extra_armor", "추가장갑", "선박"),
+    ("specialEquipment", "54_special_equipment", "특수장비", "선박"),
+    ("sailorEquipment", "55_sailor_equipment", "선원 장비", "선박"),
+    ("crest", "56_crest", "문장", "선박"),
+    ("shipDecor", "57_ship_decor", "선박 데코", "선박"),
+    ("shipMaterial", "58_ship_material", "선박 재료", "선박"),
+    ("shipBaseMaterial", "59_ship_base_material", "선박 기본 재질", "선박"),
+    ("gradePerformance", "60_grade_performance", "그레이드 성능", "선박"),
+    ("gradeBonus", "61_grade_bonus", "그레이드 보너스", "선박"),
+    ("equippedEffect", "65_equipped_effect", "장비효과", "아이템"),
+    ("treasureBox", "66_treasure_box", "트레져박스", "아이템"),
+    ("nation", "70_nation", "국가", "세계"),
+    ("culture", "71_culture", "문화", "세계"),
+    ("region", "72_region", "지역", "세계"),
+    ("portPermit", "73_port_permit", "입항허가", "세계"),
+    ("liner", "74_liner", "정기선", "세계"),
+    ("privateFarm", "75_private_farm", "개인 농장", "세계"),
+    ("historicalEvent", "76_historical_event", "역사적 사건", "세계"),
+    ("furniture", "80_furniture", "가구", "아파트"),
+    ("installationEffect", "81_installation_effect", "설치 효과", "아파트"),
+    ("event", "85_event", "이벤트 목록", "이벤트"),
+]
+for _c, _f, _n, _m in JOY_LISTS:
+    GAMEINFO_MENUS["guide/%s.xml" % _f] = _m
+    FILE_STAMPS["guide/%s.xml" % _f] = ("joy", "2026-12-26")
+
+
+def rel_of(path):
+    return os.path.relpath(path, DB).replace("\\", "/") if path else ""
 
 
 def stamp_of(path):
@@ -133,6 +203,7 @@ LEGENDS = {
         "gameinfo  분류 하나",
         "  name     분류 이름 (화면에 나오는 이름)",
         "  check    0 = 체크 상자가 없는 참고 표",
+        "  menu     백과사전에서 이 분류가 놓이는 묶음 (캐릭터, 인물, 선박 … 없으면 발견물 또는 자료)",
         "text      분류 설명",
         "group     구역 (해역, 장소, 테마, 앨범 …)",
         "  name     구역 이름",
@@ -224,8 +295,9 @@ def put_legend(body, path=None):
         i = m.start()
         j = body.index(">", i)
         slash = body[j - 1] == "/"
-        tag = re.sub(r'\s(?:src|at)="[^"]*"', "", body[i:j - 1 if slash else j]).rstrip()
-        body = body[:i] + tag + ' src="%s" at="%s"' % (src, at) + (" /" if slash else "") + body[j:]
+        tag = re.sub(r'\s(?:src|at|menu)="[^"]*"', "", body[i:j - 1 if slash else j]).rstrip()
+        menu = GAMEINFO_MENUS.get(rel_of(path)) if m.group(1) == "gameinfo" else None
+        body = body[:i] + tag + (' menu="%s"' % menu if menu else "") + ' src="%s" at="%s"' % (src, at) + (" /" if slash else "") + body[j:]
     if m.group(1) not in LEGENDS:
         return body
     note = "<!-- %s 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)\n%s\n-->\n" % (
@@ -328,6 +400,8 @@ GAMEINFO_FILES = {
     "17_추구": "17_pursuit",
     "18_레거시": "18_legacy",
     "19_메모리얼 앨범": "19_memorial_album",
+    "20_레거시 피스": "20_legacy_piece",
+    "21_렐릭": "21_relic",
     "04_별자리조사": "04_constellation_survey",
     "05_육지조사": "05_land_survey",
     "06_해역조사": "06_sea_survey",

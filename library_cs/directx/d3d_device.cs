@@ -560,6 +560,33 @@ namespace directx
 		}
 
 		/*-------------------------------------------------------------------------
+		 윤곽선을 채우거나(width 가 0) 테두리를 그린다
+		 윤곽선의 좌표에 scale 을 곱하고 offset(화면 픽셀)을 더한 자리에 그린다. width 는 화면 픽셀
+		---------------------------------------------------------------------------*/
+		public void DrawPath(gv_path path, Vector2 offset, float scale, int color, float width)
+		{
+			if((path == null) || (path.path == null))	return;
+
+			SKPath	p	= path.path;
+			add(0.9f, canvas => {
+				m_paint.Reset();
+				m_paint.IsAntialias	= true;
+				m_paint.Color		= new SKColor((uint)color);
+				if(width > 0){
+					m_paint.Style		= SKPaintStyle.Stroke;
+					m_paint.StrokeWidth	= width / scale;
+					m_paint.StrokeJoin	= SKStrokeJoin.Round;
+					m_paint.StrokeCap	= SKStrokeCap.Round;		// 토막으로 나눠 그린 선이 이어져 보이게
+				}
+				canvas.Save();
+				canvas.Translate(offset.X, offset.Y);
+				canvas.Scale(scale);
+				canvas.DrawPath(p, m_paint);
+				canvas.Restore();
+			});
+		}
+
+		/*-------------------------------------------------------------------------
 		 사각형 테두리 그리기
 		 오른쪽과 아래 테두리는 pos + size 의 픽셀이다
 		---------------------------------------------------------------------------*/

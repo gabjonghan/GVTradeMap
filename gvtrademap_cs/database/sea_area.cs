@@ -81,6 +81,12 @@ namespace gvtrademap_cs {
 				public void Draw(Vector2 offset, LoopXImage image, int color) {
 					// 해역의 위치와 마스크는 BASE_MAP_WIDTH 너비의 지도 기준이므로 지금 지도의 크기에 맞춘다
 					float ratio = get_map_ratio(image);
+					// 윤곽선 지도에서는 해역의 도형으로 칠한다(사각형·마스크 그림은 키우면 경계가 계단으로 보인다)
+					if ((image.VectorMap != null) && image.VectorMap.DrawSea(m_name,
+							image.GlobalPos2LocalPos(new Vector2(0, 0), offset), image.ImageSize.X * image.ImageScale, color)) return;
+					// 해역의 도형이 지도 전체를 덮으므로, 도형이 없는 조각(이름 없는 칸, 한 해역의 둘째 조각)은 그리지 않는다
+					// 그리면 이웃 해역의 도형과 겹쳐 그 자리만 색이 짙어진다
+					if ((image.VectorMap != null) && image.VectorMap.HasSeaMask) return;
 					if (IsCreate) {
 						// 마스크에서 만든 텍스쳐 있음
 						Draw(new Vector3(offset.X, offset.Y, 0.79f), image.ImageScale, color, ratio);
@@ -276,6 +282,11 @@ namespace gvtrademap_cs {
 		// 늘 안전한 해역(유럽 근해). 변동하지 않으므로 설정 창과 저장 대상인 m_groups 에는 넣지 않고 그리기만 한다
 		// 범위는 tools/make_safe_mask.py 가 만든 마스크 그림에서 얻는다
 		private sea_area_once m_always_safe;
+		static private readonly string[] ALWAYS_SAFE_SEAS = new string[]{
+			"노르웨이 해", "유틀란드 반도 앞바다", "북해", "발트해", "브리튼 섬 남부", "브리튼 섬 북부", "비스케이만",
+			"리스본 앞바다", "마데이라 앞바다", "지브롤터 해협", "발레아레스제도 앞바다", "리그리아 해", "티레니아 해",
+			"이오니아 해", "아드리아 해", "동 지중해",
+		};
 		private bool m_is_always_safe_created;		// 마스크에서 텍스쳐를 만들었으면 true
 		private color_type m_color_type;
 
@@ -693,6 +704,12 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		private void draw_proc(Vector2 offset, LoopXImage image) {
 			// 마스크를 읽지 못했으면 그리지 않는다. 그리면 범위 사각형 전체(육지와 흑해까지)가 칠해진다
+			if ((image.VectorMap != null) && image.VectorMap.HasSeaMask) {
+				// 윤곽선 지도: 늘 안전한 해역도 해역의 도형으로 칠한다(목록은 tools/make_safe_mask.py 의 SAFE 와 같다)
+				int color = (m_color_type == color_type.type1) ? Color.FromArgb(m_alpha, 0, 210, 90).ToArgb() : Color.FromArgb(m_alpha, 0, 190, 70).ToArgb();
+				Vector2 origin = image.GlobalPos2LocalPos(new Vector2(0, 0), offset);
+				foreach (string name in ALWAYS_SAFE_SEAS) image.VectorMap.DrawSea(name, origin, image.ImageSize.X * image.ImageScale, color);
+			} else
 			if (m_is_always_safe_created) m_always_safe.Draw(offset, image, m_alpha, m_alpha2, m_color_type);
 			foreach (sea_area_once d in m_groups) {
 				// debug

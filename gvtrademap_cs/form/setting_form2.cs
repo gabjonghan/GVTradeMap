@@ -383,7 +383,7 @@ namespace gvtrademap_cs {
 			toolTip1.SetToolTip(checkBox19, "즐겨찾기 항로도의 재해 팝업도 그리기");
 			str = "과거 항로도를 몇 개까지 목록에 저장할지 설정\n";
 			str += "그리지 않으므로 CPU 부하가 낮아 많은 항로도를 보존해도 문제가 없습니다.\n";
-			str += "초기값은 200";
+			str += "초기값은 10000";
 			toolTip1.SetToolTip(textBox9, str);
 
 			str = "항로도를 보관할 개수를 지정합니다\n";
@@ -768,6 +768,7 @@ namespace gvtrademap_cs {
 		private int m_legend_map = -1;
 		private bool m_is_legend_updating;
 
+		private CheckBox m_watch_show;
 		private void init_legend() {
 			int row = line_height();
 			int pad = checkBox10.Left;
@@ -977,6 +978,25 @@ namespace gvtrademap_cs {
 					etc_y += row;
 				}
 			}
+			// 관심 품목의 시세 칸(watch_prices)도 지도에 그리는 것이라 여기서 켜고 끈다(사용자 요청 2026-12-27)
+			if (watch_prices.Instance != null) {
+				m_watch_show = new CheckBox();
+				m_watch_show.Text = "시세: 관심 품목의 시세 칸 (문화권마다 5개까지)";
+				m_watch_show.AutoSize = true;
+				m_watch_show.Location = new Point(pad, etc_y);
+				m_watch_show.Checked = watch_prices.Instance.IsShow;
+				m_watch_show.Parent = etc;
+				Button watch_edit = new Button();
+				watch_edit.Text = "관심 품목 설정...";
+				watch_edit.AutoSize = true;
+				watch_edit.Location = new Point(pad + m_watch_show.PreferredSize.Width + pad, etc_y - 3);
+				watch_edit.Parent = etc;
+				watch_edit.Click += delegate {
+					watch_items_form.Show(this, watch_prices.Instance.Db, watch_prices.Instance, -1);
+					m_watch_show.Checked = watch_prices.Instance.IsShow;
+				};
+				etc_y += row;
+			}
 			etc.ImageIndex = tabPage4.ImageIndex;		// 탭 이름 앞의 그림은 항로 예상선의 것을 쓴다
 			tabControl1.TabPages.Remove(tabPage4);
 			m_all_routes.Checked = m_setting.draw_sea_routes;
@@ -1153,6 +1173,10 @@ namespace gvtrademap_cs {
 			m_setting.draw_place_links = st.links;
 			m_setting.SetMapView((MapIndex)Math.Max(0, m_legend_map), map_view.Pack(st));
 			m_setting.draw_sea_routes = m_all_routes.Checked;
+			if ((m_watch_show != null) && (watch_prices.Instance != null) && (watch_prices.Instance.IsShow != m_watch_show.Checked)) {
+				watch_prices.Instance.SetShow(m_watch_show.Checked);
+				watch_prices.Instance.Apply();
+			}
 			m_setting.draw_accident = m_all_accident.Checked;
 			m_setting.draw_icons = m_all_memo.Checked;
 			m_setting.draw_myship_angle = m_all_angle.Checked;
@@ -1209,6 +1233,8 @@ namespace gvtrademap_cs {
 		 닫혔다
 		---------------------------------------------------------------------------*/
 		private void setting_form2_FormClosed(object sender, FormClosedEventArgs e) {
+			// 취소로 닫을 때는 읽지 않는다(쓰이지 않는 값이고, 디스코드 주소 경고가 한 번 더 뜬다)
+			if (DialogResult != DialogResult.OK) return;
 			store_settings();
 		}
 		// "적용": 창을 닫지 않고 지금 고른 것을 반영한다(사용자 요청 2026-12-26). 단추는 확인 / 적용 / 취소

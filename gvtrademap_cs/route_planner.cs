@@ -1,0 +1,586 @@
+﻿/*-------------------------------------------------------------------------
+
+ 추천 항로 (1단계: 육지를 피하는 가장 짧은 뱃길 + 변침점)
+ (사용자 결정 2026-12-27. 설계와 시뮬레이션은 "추천 항로 설계안" 문서)
+
+ 바다를 2048x1024 칸(한 칸이 측량 좌표 8)으로 나눠 16방향으로 가장 짧은 길을 찾는다(Dijkstra).
+ 땅에서 KEEP 칸 안은 불리하게 쳐서 해안을 바짝 감고 돌지 않게 하고(사용자 지적: 육지에 너무 가깝게 붙어서 감는다),
+ 변침 한 번을 각도에 따른 거리(turn_cost)로 쳐서 변침을 줄인다(사용자 지적: 변침이 적어야 속도가 유지된다).
+ 찾은 길은 계단 모양이라, 길이가 거의 늘지 않는 범위에서 곧게 펴 변침점만 남긴다.
+ 바람은 아직 보지 않는다(시뮬레이션에서 이득이 0~4% 였다).
+
+ 계산은 뒤에서 돌리고 끝나면 그린다. 지도 전체도 0.4초쯤이다.
+
+---------------------------------------------------------------------------*/
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Threading;
+using directx;
+using Utility;
+
+namespace gvtrademap_cs
+{
+	public class route_planner
+	{
+		// 칸은 지도 그림의 픽셀과 같다(4096x2048, 한 칸이 측량 좌표 4. 땅 자료의 크기를 따른다).
+		// 2048x1024(한 칸 8)은 너무 거칠다는 사용자 지적(2026-12-27)으로 바꿨다. 아래 값은 측량 좌표로 적고 칸으로 바꿔 쓴다
+		private int			W, H, CELL;
+		private const int	KEEP_UNITS	= 8;			// 해안선과 지도 1 픽셀(측량 좌표 4)쯤 떨어져 간다(사용자 결정 2026-12-27. 64·24·12 는 너무 띄웠다): 땅에 닿은 칸만 불리하게 친다
+		private const int	SNAP_UNITS	= 112;			// 항구에서 바다 칸을 찾는 범위
+		private int			KEEP, SNAP;
+		static private readonly int[]	DX	= {1,2,1,1,0,-1,-1,-2,-1,-2,-1,-1,0,1,1,2};
+		static private readonly int[]	DY	= {0,1,1,2,1,2,1,1,0,-1,-1,-2,-1,-2,-1,-1};
+
+		private gvt_lib		m_lib;
+		private byte[]		m_dland;					// 땅까지의 칸 수(0 = 땅, KEEP 이상은 KEEP)
+		private float[]		m_dist;
+		private bool[]		m_closed;
+		private byte[]		m_dir;						// 그 칸에 들어온 방향(0~15), 출발 칸은 255
+		private bool		m_is_loaded, m_is_load_failed;
+
+		private object		m_lock	= new object();
+		private int			m_job;						// 새 계산을 시작할 때마다 는다(앞선 계산의 결과는 버린다)
+		private bool		m_is_busy;
+		private List<PointF>	m_points;				// 변침점(측량 좌표. 이음매를 넘으면 x 가 0 미만이거나 16384 이상)
+		private string		m_from	= "", m_to	= "";
+		private Point		m_goal;
+		private string		m_message;					// 계산이 끝났을 때 알릴 말(한 번)
+		private bool		m_is_on;
+
+		public bool IsOn{			get{	return m_is_on;	}}
+		public string Destination{	get{	return m_to;	}}
+		public Point Goal{			get{	return m_goal;	}}
+
+		public route_planner(gvt_lib lib)
+		{
+			m_lib	= lib;
+		}
+
+		/*-------------------------------------------------------------------------
+		 땅 자료(map\worldmap_land.dat. tools/make_map_outline.py 가 만든다)
+		---------------------------------------------------------------------------*/
+		private bool load()
+		{
+			if(m_is_loaded)			return true;
+			if(m_is_load_failed)	return false;
+			try{
+				byte[]	d	= File.ReadAllBytes(def.MAP_LAND_FULLFNAME);
+				if((d.Length < 12) || (d[0] != 'G') || (d[1] != 'V') || (d[2] != 'L') || (d[3] != 'M')) throw new InvalidDataException();
+				W		= BitConverter.ToInt32(d, 4);
+				H		= BitConverter.ToInt32(d, 8);
+				if((W < 256) || (W > 4096) || (H != W / 2) || (d.Length < 12 + (W * H + 7) / 8) || (def.GAME_WIDTH % W != 0)) throw new InvalidDataException();
+				CELL	= def.GAME_WIDTH / W;
+				KEEP	= Math.Max(2, KEEP_UNITS / CELL);
+				SNAP	= SNAP_UNITS / CELL;
+				byte[]		dl	= new byte[W * H];
+				Queue<int>	q	= new Queue<int>();
+				for(int i=0; i<W*H; i++){
+					if(((d[12 + (i >> 3)] >> (i & 7)) & 1) != 0){	dl[i]	= 0;	q.Enqueue(i);	}
+					else	dl[i]	= (byte)KEEP;
+				}
+				while(q.Count > 0){
+					int	u	= q.Dequeue();
+					if(dl[u] >= KEEP - 1)	continue;
+					int	ux	= u % W, uy	= u / W;
+					for(int j=-1; j<=1; j++){
+						int	vy	= uy + j;
+						if((vy < 0) || (vy >= H))	continue;
+						for(int k=-1; k<=1; k++){
+							int	v	= vy * W + ((ux + k) % W + W) % W;
+							if(dl[v] > dl[u] + 1){	dl[v]	= (byte)(dl[u] + 1);	q.Enqueue(v);	}
+						}
+					}
+				}
+				m_dland		= dl;
+				m_dist		= new float[W * H];
+				m_closed	= new bool[W * H];
+				m_dir		= new byte[W * H];
+				m_is_loaded	= true;
+			}catch{
+				m_is_load_failed	= true;
+			}
+			return m_is_loaded;
+		}
+		// 갈 수 있는 칸인가. m_strict 이면 땅에 닿은 칸도 못 간다(해안선과 1 픽셀을 띄운다. 사용자 지적 2026-12-27:
+		// 불리하게만 쳤더니 제노바 앞에서 해안을 스쳐 충돌할 만했다). 출발·도착 칸의 둘레만은 풀어 준다(항구는 땅에 붙어 있다)
+		private bool	m_strict;
+		private int		m_free_s, m_free_t;
+		private const int	FREE	= 4;
+		private bool sea(int x, int y)
+		{
+			if((y < 0) || (y >= H))	return false;
+			x	= ((x % W) + W) % W;
+			int	d	= m_dland[y * W + x];
+			if(d == 0)	return false;
+			if(!m_strict || (d >= 2))	return true;
+			return near_cell(x, y, m_free_s) || near_cell(x, y, m_free_t);
+		}
+		private bool near_cell(int x, int y, int u)
+		{
+			int	dy	= Math.Abs(y - u / W);
+			if(dy > FREE)	return false;
+			int	dx	= Math.Abs(x - u % W);
+			if(dx > W / 2)	dx	= W - dx;
+			return dx <= FREE;
+		}
+		// KEEP 안(땅에 닿은 칸)은 4배, 그 밖은 1배. 넓게 완만히 매기면 해안을 따라 둥글게 돌아 변침이 늘어난다
+		private float pen(int u)
+		{
+			int	d	= m_dland[u];
+			if(d >= KEEP)	return 1f;
+			return 4f;
+		}
+		private bool edge_ok(int ux, int uy, int d)
+		{
+			if(!sea(ux + DX[d], uy + DY[d]))	return false;
+			int	ax	= Math.Abs(DX[d]), ay	= Math.Abs(DY[d]), sx	= Math.Sign(DX[d]), sy	= Math.Sign(DY[d]);
+			if((ax == 1) && (ay == 1))	return sea(ux + sx, uy) && sea(ux, uy + sy);
+			if(ax == 2)	return sea(ux + sx, uy) && sea(ux + sx, uy + sy);
+			if(ay == 2)	return sea(ux, uy + sy) && sea(ux + sx, uy + sy);
+			return true;
+		}
+		// 그 자리에서 가장 가까운 바다 칸(되도록 땅에서 한 칸 떨어진 곳)
+		private int snap(Point game)
+		{
+			int	cx	= ((game.X / CELL) % W + W) % W, cy	= Math.Max(0, Math.Min(H - 1, game.Y / CELL));
+			for(int pass=0; pass<2; pass++){
+				int		best	= -1;
+				long	best_d	= long.MaxValue;
+				for(int y=cy-SNAP; y<=cy+SNAP; y++){
+					for(int x=cx-SNAP; x<=cx+SNAP; x++){
+						if(!sea(x, y))	continue;
+						int	u	= y * W + ((x % W) + W) % W;
+						if((pass == 0) && (m_dland[u] < 2))	continue;
+						long	dd	= (long)(x - cx) * (x - cx) + (long)(y - cy) * (y - cy);
+						if(dd < best_d){	best_d	= dd;	best	= u;	}
+					}
+				}
+				if(best >= 0)	return best;
+			}
+			return -1;
+		}
+
+		/*-------------------------------------------------------------------------
+		 길 찾기. 못 찾으면 null
+		---------------------------------------------------------------------------*/
+		private List<Point> search(int s, int t)
+		{
+			float[]	len	= new float[16];
+			for(int i=0; i<16; i++)	len[i]	= (float)Math.Sqrt(DX[i] * DX[i] + DY[i] * DY[i]);
+			for(int i=0; i<m_dist.Length; i++)	m_dist[i]	= float.MaxValue;
+			heap	pq	= new heap(1 << 20);
+			m_dist[s]	= 0;
+			m_dir[s]	= 255;
+			pq.Push(0, s);
+			// A*: 남은 직선 거리를 어림값으로 쓴다(칸의 값이 1 이상이라 넘치지 않는다). 시뮬레이션에서 Dijkstra 와 같은 길을 2~5배 빨리 찾았다
+			int		tx	= t % W, ty	= t / W;
+			Array.Clear(m_closed, 0, m_closed.Length);
+			while(pq.Count > 0){
+				float	f;
+				int		u;
+				pq.Pop(out f, out u);
+				if(m_closed[u])	continue;
+				m_closed[u]	= true;
+				f	= m_dist[u];
+				if(u == t)	break;
+				int		ux	= u % W, uy	= u / W;
+				float	p	= pen(u);
+				for(int d=0; d<16; d++){
+					if(!edge_ok(ux, uy, d))	continue;
+					int		v	= (uy + DY[d]) * W + ((ux + DX[d]) % W + W) % W;
+					float	nd	= f + len[d] * p;
+					if(!m_closed[v] && (nd < m_dist[v])){
+						m_dist[v]	= nd;
+						m_dir[v]	= (byte)d;
+						int	hx	= Math.Abs((ux + DX[d]) - tx) % W, hy	= (uy + DY[d]) - ty;
+						if(hx > W / 2)	hx	= W - hx;
+						pq.Push(nd + (float)Math.Sqrt((double)hx * hx + (double)hy * hy), v);
+					}
+				}
+			}
+			if(m_dist[t] == float.MaxValue)	return null;
+			List<int>	cells	= new List<int>();
+			for(int u=t; ; ){
+				cells.Add(u);
+				int	d	= m_dir[u];
+				if(d == 255)	break;
+				u	= (u / W - DY[d]) * W + ((u % W - DX[d]) % W + W) % W;
+			}
+			cells.Reverse();
+			// 이음매를 넘어도 이어지게 x 를 풀어 둔다
+			List<Point>	path	= new List<Point>();
+			int	px	= cells[0] % W;
+			path.Add(new Point(px, cells[0] / W));
+			for(int i=1; i<cells.Count; i++){
+				int	dx	= cells[i] % W - ((px % W) + W) % W;
+				if(dx > W / 2)	dx	-= W;
+				if(dx < -W / 2)	dx	+= W;
+				px	+= dx;
+				path.Add(new Point(px, cells[i] / W));
+			}
+			return path;
+		}
+		// 곧은 선분의 값(땅 가까이는 불리하게). 땅을 지나면 -1
+		private float segment(Point a, Point b)
+		{
+			float	dx	= b.X - a.X, dy	= b.Y - a.Y;
+			float	l	= (float)Math.Sqrt(dx * dx + dy * dy);
+			if(l == 0)	return 0;
+			int		n	= (int)Math.Ceiling(l * 2);
+			float	t	= 0;
+			for(int i=0; i<n; i++){
+				float	f	= (i + 0.5f) / n;
+				int		x	= (int)Math.Round(a.X + dx * f), y	= (int)Math.Round(a.Y + dy * f);
+				if(!sea(x, y))	return -1;
+				t	+= l / n * pen(y * W + ((x % W) + W) % W);
+			}
+			return t;
+		}
+		// 변침 한 번의 값(칸). 고정 몫(급가속을 끄고 켜는 시간 등) + 꺾는 각도에 비례하는 몫(도는 동안 느려진다).
+		// 사용자 설명 2026-12-27: 변침의 종류·길이에 따라 1~3초, 급가속을 끄고 켜면 1~2초 추가.
+		// 20노트(초당 측량 좌표 6)로 고정 3초 = 18, 90도에서 3초 더 = 도당 0.2 로 잡았다. 항해 기록(temp\sail_log.txt)으로 재서 맞출 값이다
+		private const float	TURN_FIX_UNITS	= 18f;
+		private const float	TURN_DEG_UNITS	= 0.2f;
+		private float turn_cost(Point a, Point b, Point c)
+		{
+			double	x1	= b.X - a.X, y1	= b.Y - a.Y, x2	= c.X - b.X, y2	= c.Y - b.Y;
+			double	deg	= Math.Abs(Math.Atan2(x1 * y2 - y1 * x2, x1 * x2 + y1 * y2)) * 180 / Math.PI;
+			if(deg < 1)	return 0;
+			return (TURN_FIX_UNITS + TURN_DEG_UNITS * (float)deg) / CELL;
+		}
+		// o[i0..i1] 의 값(토막 + 안쪽 점의 변침). skip 은 빼고 본 점, rep 는 자리를 q 로 바꿔 본 점. 못 가는 토막이 있으면 -1
+		private float chain(List<Point> o, int i0, int i1, int skip, Point q, int rep)
+		{
+			float	t		= 0;
+			int		n		= 0;
+			Point	p0		= Point.Empty, p1	= Point.Empty;
+			for(int i=i0; i<=i1; i++){
+				if(i == skip)	continue;
+				Point	p	= (i == rep)? q: o[i];
+				if(n >= 1){
+					float	s	= segment(p1, p);
+					if(s < 0)	return -1;
+					t	+= s;
+				}
+				if(n >= 2)	t	+= turn_cost(p0, p1, p);
+				p0	= p1;
+				p1	= p;
+				n++;
+			}
+			return t;
+		}
+		// 값이 1% 넘게 늘지 않는 범위에서 곧게 편다
+		private List<Point> simplify(List<Point> p)
+		{
+			float[]	acc	= new float[p.Count];
+			for(int k=1; k<p.Count; k++){
+				float	s	= segment(p[k - 1], p[k]);
+				acc[k]	= acc[k - 1] + ((s < 0)? 100f: s);
+			}
+			List<Point>	o	= new List<Point>();
+			o.Add(p[0]);
+			int	i	= 0;
+			while(i < p.Count - 1){
+				int	best	= i + 1, step	= 1;
+				for(int j=p.Count-1; j>i+1; j-=step){
+					float	s	= segment(p[i], p[j]);
+					if((s >= 0) && (s <= (acc[j] - acc[i]) * 1.03f)){	best	= j;	break;	}
+					step	= Math.Max(1, (j - i) / 40);
+				}
+				o.Add(p[best]);
+				i	= best;
+			}
+			// 변침을 줄인다(사용자 지적: 변침이 적어야 속도가 유지된다).
+			// 변침 한 번의 값은 꺾는 각도에 따라 다르다(turn_cost. 사용자 요청 2026-12-27). 값 = 토막의 길이 + 변침 값으로 보고
+			// 점을 빼거나, 잇닿은 두 점을 둘레의 자리 하나로 바꿔서 값이 줄면 받아들인다
+			for(int guard=0; guard<256; guard++){
+				float		best_gain	= 0.01f;
+				List<Point>	best		= null;
+				for(int k=1; k<o.Count-1; k++){
+					// 점 빼기
+					int		i0	= Math.Max(0, k - 2), i1	= Math.Min(o.Count - 1, k + 2);
+					float	now	= chain(o, i0, i1, -1, Point.Empty, -1);
+					if(now < 0){	best	= new List<Point>(o);	best.RemoveAt(k);	best_gain	= float.MaxValue;	break;	}
+					float	c	= chain(o, i0, i1, k, Point.Empty, -1);
+					if((c >= 0) && (now - c > best_gain)){	best_gain	= now - c;	best	= new List<Point>(o);	best.RemoveAt(k);	}
+				}
+				if(best_gain != float.MaxValue){
+					for(int k=1; k<o.Count-2; k++){
+						// 두 점(k, k+1)을 자리 하나로
+						int		i0	= Math.Max(0, k - 2), i1	= Math.Min(o.Count - 1, k + 3);
+						float	now	= chain(o, i0, i1, -1, Point.Empty, -1);
+						if(now < 0)	continue;
+						Point	p1	= o[k], p2	= o[k + 1];
+						float	dx	= p2.X - p1.X, dy	= p2.Y - p1.Y;
+						int		r	= (int)Math.Ceiling(Math.Sqrt(dx * dx + dy * dy)) + 2;
+						int		st	= Math.Max(1, r / 8);
+						int		cx	= (p1.X + p2.X) / 2, cy	= (p1.Y + p2.Y) / 2;
+						for(int y=cy-r; y<=cy+r; y+=st){
+							for(int x=cx-r; x<=cx+r; x+=st){
+								if(!sea(x, y))	continue;
+								Point	q	= new Point(x, y);
+								float	c	= chain(o, i0, i1, k + 1, q, k);
+								if((c >= 0) && (now - c > best_gain)){
+									best_gain	= now - c;
+									best		= new List<Point>(o);
+									best[k]		= q;
+									best.RemoveAt(k + 1);
+								}
+							}
+						}
+					}
+				}
+				if(best == null)	break;
+				o	= best;
+			}
+			return o;
+		}
+
+		/*-------------------------------------------------------------------------
+		 from 에서 to 로 가는 길을 뒤에서 계산한다(둘 다 측량 좌표)
+		---------------------------------------------------------------------------*/
+		public void Plan(Point from, string from_name, Point to, string to_name, bool is_notify)
+		{
+			int	job;
+			lock(m_lock){
+				job			= ++m_job;
+				m_from		= from_name ?? "";
+				m_to		= to_name ?? "";
+				m_goal		= to;
+				m_is_on		= true;
+				m_is_busy	= true;
+			}
+			ThreadPool.QueueUserWorkItem(delegate{
+				List<PointF>	res	= null;
+				string			msg	= null;
+				try{
+					lock(this){		// 계산은 한 번에 하나만(배열을 함께 쓴다)
+						if(job != m_job)	return;
+						if(!load())	msg	= "추천 항로: 지도의 땅 자료(map\\worldmap_land.dat)를 읽지 못했습니다";
+						else{
+							m_strict	= false;
+							int	s	= snap(from), t	= snap(to);
+							List<Point>	path	= null;
+							if((s >= 0) && (t >= 0)){
+								m_free_s	= s;
+								m_free_t	= t;
+								m_strict	= true;
+								path		= search(s, t);
+								// 한두 칸 너비의 해협을 지나야 하는 길은 띄우지 않고 다시 찾는다
+								if(path == null){	m_strict	= false;	path	= search(s, t);	}
+							}
+							if(path == null)	msg	= "추천 항로: " + to_name + "까지 바닷길을 찾지 못했습니다" + (((s < 0) || (t < 0))? " (근처에 바다가 없습니다)": "");
+							else{
+								List<Point>	wp	= simplify(path);
+								res	= new List<PointF>();
+								foreach(Point p in wp)	res.Add(new PointF(p.X * CELL + CELL / 2f, p.Y * CELL + CELL / 2f));
+								// 길은 항구 앞의 바다 칸에서 시작하고 끝난다. 항구(출발지·목적지의 자리)까지 이어 그린다
+								// 바다 칸이 항구 바로 옆이면 그 점은 빼서 변침이 늘지 않게 한다
+								add_end(res, from, true);
+								add_end(res, to, false);
+								float	total	= 0;
+								for(int i=1; i<res.Count; i++){
+									float	dx	= res[i].X - res[i - 1].X, dy	= res[i].Y - res[i - 1].Y;
+									total	+= (float)Math.Sqrt(dx * dx + dy * dy);
+								}
+								// 거리는 측량 좌표 그대로 적는다(사용자 결정 2026-12-27: 적도 길이 같은 것으로 환산하지 않는다)
+								msg	= "추천 항로: " + ((from_name != "")? from_name + " → ": "") + to_name + "  거리 " + total.ToString("#,0") + ", 변침 " + Math.Max(0, res.Count - 2).ToString() + "곳";
+							}
+						}
+					}
+				}catch(Exception e){
+					msg	= "추천 항로를 계산하지 못했습니다: " + e.Message;
+				}
+				lock(m_lock){
+					if(job != m_job)	return;
+					m_points	= res;
+					m_is_busy	= false;
+					if(is_notify || (res == null))	m_message	= msg;
+					if(res == null)	m_is_on	= false;
+				}
+			});
+		}
+		private void add_end(List<PointF> res, Point game, bool is_head)
+		{
+			PointF	near	= is_head? res[0]: res[res.Count - 1];
+			float	x		= game.X;
+			while(x - near.X > def.GAME_WIDTH / 2)	x	-= def.GAME_WIDTH;		// 이음매를 넘은 길은 x 가 풀려 있다
+			while(near.X - x > def.GAME_WIDTH / 2)	x	+= def.GAME_WIDTH;
+			PointF	p	= new PointF(x, game.Y);
+			float	dx	= p.X - near.X, dy	= p.Y - near.Y;
+			bool	is_close	= (dx * dx + dy * dy < 24 * 24) && (res.Count > 2);
+			if(is_head){
+				if(is_close)	res[0]	= p;
+				else			res.Insert(0, p);
+			}else{
+				if(is_close)	res[res.Count - 1]	= p;
+				else			res.Add(p);
+			}
+		}
+		/*-------------------------------------------------------------------------
+		 항해 안내: 배의 자리로 지금 어느 토막 위에 있는지 찾아 다음 변침점을 알려 준다
+		 (사용자 요청 2026-12-27: 현재 위치·방향·속도로 다음 변침점을 저절로 판단한다)
+		 next	다음 변침점(마지막이면 도착지)
+		 dist	거기까지의 거리(측량 좌표)
+		 turn_to	거기서 틀 방향(나침반 각도, 북 0 시계 방향). 도착지면 -1
+		 off	항로에서 벗어난 거리(측량 좌표)
+		---------------------------------------------------------------------------*/
+		public bool GetGuide(Point ship, out int next, out float dist, out float head_to, out float turn_to, out float off, out bool is_goal)
+		{
+			next	= -1;	dist	= 0;	head_to	= -1;	turn_to	= -1;	off	= 0;	is_goal	= false;
+			List<PointF>	pts;
+			lock(m_lock){	pts	= m_is_on? m_points: null;	}
+			if((pts == null) || (pts.Count < 2))	return false;
+			float	best	= float.MaxValue;
+			int		bi		= -1;
+			float	sx		= 0;
+			for(int i=0; i<pts.Count-1; i++){
+				// 이음매를 넘은 길은 x 가 풀려 있으니 배의 x 를 토막 가까이로 맞춘다
+				float	x	= ship.X, mid	= (pts[i].X + pts[i + 1].X) / 2;
+				while(x - mid > def.GAME_WIDTH / 2)	x	-= def.GAME_WIDTH;
+				while(mid - x > def.GAME_WIDTH / 2)	x	+= def.GAME_WIDTH;
+				float	ax	= pts[i].X, ay	= pts[i].Y, bx	= pts[i + 1].X - ax, by	= pts[i + 1].Y - ay;
+				float	l2	= bx * bx + by * by;
+				float	t	= (l2 <= 0)? 0: ((x - ax) * bx + (ship.Y - ay) * by) / l2;
+				t	= Math.Max(0f, Math.Min(1f, t));
+				float	dx	= x - (ax + bx * t), dy	= ship.Y - (ay + by * t);
+				float	d	= dx * dx + dy * dy;
+				if(d <= best){	best	= d;	bi	= i;	sx	= x;	}		// 같으면 뒤 토막(이미 지난 변침점은 넘긴다)
+			}
+			if(bi < 0)	return false;
+			next	= bi + 1;
+			off		= (float)Math.Sqrt(best);
+			float	nx	= pts[next].X - sx, ny	= pts[next].Y - ship.Y;
+			dist	= (float)Math.Sqrt(nx * nx + ny * ny);
+			head_to	= bearing(nx, ny);
+			is_goal	= next == pts.Count - 1;
+			if(!is_goal)	turn_to	= bearing(pts[next + 1].X - pts[next].X, pts[next + 1].Y - pts[next].Y);
+			m_next	= next;
+			return true;
+		}
+		// 나침반 각도(북 0, 동 90). 지도는 아래가 남쪽이다
+		static private float bearing(float dx, float dy)
+		{
+			double	a	= Math.Atan2(dx, -dy) * 180 / Math.PI;
+			if(a < 0)	a	+= 360;
+			return (float)a;
+		}
+		private int	m_next	= -1;		// 다음 변침점(그릴 때 밝힌다)
+
+		public void Clear()
+		{
+			lock(m_lock){
+				m_job++;
+				m_points	= null;
+				m_is_on		= false;
+				m_is_busy	= false;
+				m_next		= -1;
+			}
+		}
+		// 알릴 말이 있으면 한 번 돌려준다
+		public string TakeMessage()
+		{
+			lock(m_lock){
+				string	s	= m_message;
+				m_message	= null;
+				return s;
+			}
+		}
+
+		/*-------------------------------------------------------------------------
+		 그리기
+		---------------------------------------------------------------------------*/
+		private const int	LINE_COLOR	= unchecked((int)0xFFFF7A1A);
+		private const int	HALO_COLOR	= unchecked((int)0xE0FFFFFF);
+		private const int	DOT_COLOR	= unchecked((int)0xFFFFFFFF);
+		private const int	GOAL_COLOR	= unchecked((int)0xFFE02020);
+		private List<PointF>	m_draw_points;
+
+		public void Draw()
+		{
+			lock(m_lock){	m_draw_points	= m_is_on? m_points: null;	}
+			if((m_draw_points == null) || (m_draw_points.Count < 2))	return;
+			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_proc), 0);
+		}
+		private void draw_proc(Vector2 offset, LoopXImage image)
+		{
+			float		dpi		= Useful.GetDpiRatio();
+			float		rate	= image.ImageSize.X / (float)def.GAME_WIDTH;		// 측량 좌표 -> 지도 그림의 픽셀
+			List<PointF>	pts	= m_draw_points;
+			// 길이 이음매를 넘으면 지도 한 벌 옆에도 그려야 이어진다
+			for(int shift=-1; shift<=1; shift++){
+				Vector2[]	v		= new Vector2[pts.Count];
+				float		min_x	= float.MaxValue, max_x	= float.MinValue;
+				for(int i=0; i<pts.Count; i++){
+					v[i]	= image.GlobalPos2LocalPos(new Vector2(pts[i].X * rate + shift * image.ImageSize.X, pts[i].Y * rate), offset);
+					min_x	= Math.Min(min_x, v[i].X);
+					max_x	= Math.Max(max_x, v[i].X);
+				}
+				if((max_x < 0) || (min_x > m_lib.device.client_size.X))	continue;
+
+				d3d_line	line	= m_lib.device.line;
+				float		old_w	= line.Width;
+				bool		old_aa	= line.Antialias;
+				float[]		old_d	= line.Dash;
+				line.Antialias	= true;
+				line.Dash		= null;
+				line.Width		= 5f * dpi;
+				line.Draw(v, HALO_COLOR);
+				line.Width		= 2.5f * dpi;
+				line.Draw(v, LINE_COLOR);
+				line.Width		= old_w;
+				line.Antialias	= old_aa;
+				line.Dash		= old_d;
+
+				// 변침점: 흰 테두리의 주황 네모. 도착지는 빨강
+				for(int i=1; i<v.Length; i++){
+					bool	is_goal	= i == v.Length - 1;
+					float	r		= (is_goal? 5f: ((i == m_next)? 5.5f: 3.5f)) * dpi;
+					m_lib.device.DrawFillRect(new Vector3(v[i].X - r - dpi, v[i].Y - r - dpi, 0.1f), new Vector2((r + dpi) * 2, (r + dpi) * 2), DOT_COLOR);
+					m_lib.device.DrawFillRect(new Vector3(v[i].X - r, v[i].Y - r, 0.1f), new Vector2(r * 2, r * 2), is_goal? GOAL_COLOR: LINE_COLOR);
+				}
+			}
+		}
+
+		/*-------------------------------------------------------------------------
+		 작은 힙
+		---------------------------------------------------------------------------*/
+		private class heap
+		{
+			private float[]	m_k;
+			private int[]	m_v;
+			public int		Count;
+			public heap(int n){	m_k	= new float[n];	m_v	= new int[n];	}
+			public void Push(float key, int val)
+			{
+				if(Count == m_k.Length){	Array.Resize(ref m_k, Count * 2);	Array.Resize(ref m_v, Count * 2);	}
+				int	i	= Count++;
+				while(i > 0){
+					int	p	= (i - 1) >> 1;
+					if(m_k[p] <= key)	break;
+					m_k[i]	= m_k[p];	m_v[i]	= m_v[p];	i	= p;
+				}
+				m_k[i]	= key;	m_v[i]	= val;
+			}
+			public void Pop(out float key, out int val)
+			{
+				key	= m_k[0];	val	= m_v[0];
+				Count--;
+				if(Count == 0)	return;
+				float	lk	= m_k[Count];
+				int		lv	= m_v[Count];
+				int		i	= 0;
+				while(true){
+					int	c	= i * 2 + 1;
+					if(c >= Count)	break;
+					if((c + 1 < Count) && (m_k[c + 1] < m_k[c]))	c++;
+					if(m_k[c] >= lk)	break;
+					m_k[i]	= m_k[c];	m_v[i]	= m_v[c];	i	= c;
+				}
+				m_k[i]	= lk;	m_v[i]	= lv;
+			}
+		}
+	}
+}

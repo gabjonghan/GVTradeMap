@@ -270,16 +270,7 @@ def main():
             lines2 += ["%s=-" % x for x in special[cat][None]]
         dblayout.write_gameinfo_lines(fname, lines2)
         out.write("%s %d 건 (목적지 미상 %d)\n" % (fname, sum(len(v) for v in special[cat].values()), len(special[cat].get(None, []))))
-    # 레거시로 찾는 발견물: 위치 자료가 없어 좌표 없이 테마별로 적는다
-    legacy = {}
-    for name, cat, diff, loc in q("select name,category,difficulty,discovery_location from discovery where discovery_method='레거시' order by discovery_location,name"):
-        legacy.setdefault((re.findall(r"\d+", loc or "") or ["?"])[0], []).append("%s [%s] ★%s" % (name, cat or "", diff if diff is not None else "?"))
-    lines2 = ["레거시(테마를 완성하면 얻는 단서로 찾는 발견물). dhoSQL 에 테마 이름과 위치가 없어 테마의 조이 번호로 묶었습니다. 지도에는 표시되지 않습니다.", "// 출처: " + SRC, ""]
-    for k, (theme, names) in enumerate(sorted(legacy.items())):
-        lines2.append("// 레거시 테마 %d (조이 번호 %s)" % (k + 1, theme))
-        lines2 += ["%s=-" % n.replace("=", ":") for n in names]
-    dblayout.write_gameinfo_lines("18_레거시.txt", lines2)
-    out.write("18_레거시.txt %d 건, 테마 %d\n" % (sum(len(v) for v in legacy.values()), len(legacy)))
+    # 레거시(18_legacy)는 조이에서 모은 자료로 tools/make_joy_legacy.py 가 만든다(2026-12-26. 테마 이름·위치·목적지가 dhoSQL 에 없다)
     for g in sorted(extra):
         out.write("%s 장소 %d 곳, 항목 %d 개\n" % (g, len(extra[g]), sum(len(v) for v in extra[g].values())))
     if unknown:

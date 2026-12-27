@@ -96,7 +96,7 @@ namespace gvtrademap_cs {
 		};
 		// 칩이 많은 쪽이 있어 이름을 짧게 쓴다
 		private static readonly string[] CHIP_NAMES = new string[] {
-			"교역품", "도구점", "공방", "인물 목록", "배", "조선공", "대포", "장갑",
+			"교역품", "도구점", "공방", "NPC", "배", "조선공", "대포", "장갑",
 			"돛", "선수상", "행상인", "종업원", "부관", "보상·던전", "서고 지도", "퀘스트", "발견물", "메모",
 			"스킬", "우대보고", "레시피", "시세", "경유 퀘스트",
 		};
@@ -916,6 +916,11 @@ namespace gvtrademap_cs {
 			int max = info.GetCount(GvoWorldInfo.Info.GroupIndex._3);
 			for (int i = 0; i < max; i++) {
 				GvoWorldInfo.Info.Group.Data d = info.GetData(GvoWorldInfo.Info.GroupIndex._3, i);
+				if (d.IsSeaNpc) {
+					// 해역의 해상 NPC: 이름과 함대 수를 그대로 한 줄로
+					list.Add(new KeyValuePair<string, string>(d.Name, (d.Price != "") ? d.Price : GvoWorldInfo.Info.Group.Data.SEA_NPC_KIND));
+					continue;
+				}
 				int k = Array.IndexOf(options, d.Option);
 				if (k < 0) continue;
 				List<string>[] v;
@@ -1090,6 +1095,8 @@ namespace gvtrademap_cs {
 		 쪽을 고른다
 		 항목이 있는 첫 그룹을 연다. 같은 쪽을 다시 누르면 그대로 둔다
 		---------------------------------------------------------------------------*/
+		// 화면 확인용(--show-linked 장소:이름,쪽): 쪽을 바꾼다
+		public void SmokeSelectPage(int page) { select_page(page); }
 		private void select_page(int page) {
 			if (page < 0) page = PAGE_NAMES.Length - 1;
 			if (page >= PAGE_NAMES.Length) page = 0;
@@ -1533,7 +1540,7 @@ namespace gvtrademap_cs {
 			if (g == TAB_SKILL) return "이 도시의 사람에게서 배우는 스킬\n더블클릭하면 그 스킬을 배우는 모든 곳이 관리 창에 나옵니다";
 			if (g == TAB_REPORT) return "발견물을 보고하면 우대받는 사람과 그 종류\n더블클릭하면 같은 종류를 우대하는 모든 곳이 관리 창에 나옵니다";
 			if (g == TAB_RECIPE) return "이 도시의 사람에게서 얻는 레시피·물건\n더블클릭하면 같은 것을 얻는 모든 곳이 관리 창에 나옵니다";
-			if (g == TAB_PERSON) return "이 도시의 인물 목록\n더블클릭하면 그 사람에게서 얻는 것이 관리 창에 나옵니다";
+			if (g == TAB_PERSON) return "이곳의 NPC\n더블클릭하면 그 사람에게서 얻는 것이 관리 창에 나옵니다";
 			string str = GvoWorldInfo.Info.GetGroupName((GvoWorldInfo.Info.GroupIndex)g);
 			if ((g < TAB_TODO) || (g == TAB_MEMO)) str += "\n우클릭으로 장소 표시";
 			return str;
@@ -1937,26 +1944,57 @@ namespace gvtrademap_cs {
 			string option = person_option(m_tab_index);
 			if (m_tab_index == TAB_PRICE) {
 				// 시세. 매입 먼저, 새 것부터
+				// 이 문화권의 관심 품목은 맨 위에 관심 품목 순서로 놓고, 시세가 없어도 줄을 낸다(사용자 요청 2026-12-27)
 				count = 0;
+				List<string> watch = ((watch_prices.Instance != null) && (info.CulturalSphere != GvoWorldInfo.CulturalSphere.Unknown))
+										? watch_prices.Instance.GetItems((int)info.CulturalSphere) : new List<string>();
+				List<ListViewItem>[] watch_rows = new List<ListViewItem>[watch.Count];
+				for (int w = 0; w < watch.Count; w++) watch_rows[w] = new List<ListViewItem>();
+				List<ListViewItem> rows = new List<ListViewItem>();
+				Color watch_back = Color.FromArgb(255, 248, 214);
 				foreach (market_price.entry e0 in m_db.MarketPrice.Get(info.Name)) {
 					// 공유받은 것을 빼면 내가 마지막으로 읽은 값을 보인다(없으면 줄을 뺀다)
 					market_price.entry e = m_filter_mine ? e0.LatestMine() : e0;
 					if (e == null) { m_filter_hidden++; continue; }
 					if (!match_text(e.item, e.KindText, "") || ((m_filter_trade == 1) && e.is_sell) || ((m_filter_trade == 2) && !e.is_sell)
 						|| (m_filter_recent && ((DateTime.Now - e.time).TotalHours > 3))) { m_filter_hidden++; continue; }
+					int wi = watch.IndexOf(e.item);
 					Color c = e.IsOld ? Color.Gray : Color.Black;
 					ListViewItem item = new ListViewItem(e.item, 0);
+					item.Tag = e;		// 우클릭 메뉴(지도에 시세 표시)가 품목 이름을 얻는다
 					item.UseItemStyleForSubItems = false;
 					item.ForeColor = c;
+					if (wi >= 0) item.BackColor = watch_back;
 					item.SubItems.Add(e.KindText, e.is_sell ? Color.SaddleBrown : Color.DimGray, item.BackColor, font);
 					item.SubItems.Add(e.PriceText, c, item.BackColor, font);
 					item.SubItems.Add(e.PercentText, e.IsOld ? Color.Gray : e.Color, item.BackColor, font);
 					item.SubItems.Add(e.ElapsedText, Color.DimGray, item.BackColor, font);
-					item.ToolTipText = e.item + " " + e.KindText + "\n" + e.time.ToString("M/d HH:mm") + " (" + e.ElapsedText + ")"
+					item.ToolTipText = e.item + " " + e.KindText + ((wi >= 0) ? "  (관심 품목)" : "") + "\n" + e.time.ToString("M/d HH:mm") + " (" + e.ElapsedText + ")"
 										+ "\n" + ((e.source == "") ? "내가 읽음" : "공유: " + e.source)
 										+ ((e.history.Count > 0) ? "\n\n변한 내역\n" + e.HistoryText : "");
-					m_list_view.Items.Add(item);
+					if (wi >= 0) watch_rows[wi].Add(item); else rows.Add(item);
 				}
+				for (int w = 0; w < watch.Count; w++) {
+					if ((watch_rows[w].Count == 0) && match_text(watch[w], "", "")) {
+						// 시세를 모르는 관심 품목
+						market_price.entry e = new market_price.entry();
+						e.city = info.Name;
+						e.item = watch[w];
+						ListViewItem item = new ListViewItem(watch[w], 0);
+						item.Tag = e;
+						item.UseItemStyleForSubItems = false;
+						item.ForeColor = Color.Gray;
+						item.BackColor = watch_back;
+						item.SubItems.Add("", Color.Gray, watch_back, font);
+						item.SubItems.Add("", Color.Gray, watch_back, font);
+						item.SubItems.Add("-", Color.Gray, watch_back, font);
+						item.SubItems.Add("모름", Color.Gray, watch_back, font);
+						item.ToolTipText = watch[w] + "  (관심 품목)\n이 도시의 시세를 아직 모릅니다";
+						watch_rows[w].Add(item);
+					}
+					foreach (ListViewItem item in watch_rows[w]) m_list_view.Items.Add(item);
+				}
+				foreach (ListViewItem item in rows) m_list_view.Items.Add(item);
 			}
 			if (m_tab_index == TAB_PERSON) {
 				// 사람 목록. 줄은 사람 이름이고, 그 사람에게서 얻는 것을 옆에 적는다

@@ -254,7 +254,24 @@ namespace gvtrademap_cs {
 			m_lib.device.sprites.DrawBatch(tex, batch, offset, image.ImageScale, new Vector2(m_name_scale, m_name_scale));
 		}
 		private float get_icon_scale() {
-			return 1.01f * GetDpiScaleRatio();
+			return 1.01f * GetDpiScaleRatio() * get_size_zoom(m_lib.loop_image.ImageScale);
+		}
+		/*-------------------------------------------------------------------------
+		 글자와 기호의 크기 배율(사용자 결정 2026-12-27)
+		 지도 배율을 그대로 따라가지 않고 구간마다 정해 둔 값을 쓴다. 글자와 기호가 같은 값을 써서 서로의 비율이 늘 같다.
+		 구간의 경계는 배율 칸(ZOOM_SCALES)의 사이에 둔다. 커지는 쪽은 설정의 한도(100~150%)에서 멈춘다
+		   30·40% 0.75 / 50~70% 0.85 / 80·90% 0.93 / 100~145% 1 / 170~240% 1.15 / 290~500% 1.3
+		---------------------------------------------------------------------------*/
+		static private readonly float[] SIZE_ZOOM_STEPS = new float[] { 0.45f, 0.75f, 0.75f, 0.85f, 0.95f, 0.93f, 1.57f, 1f, 2.65f, 1.15f, float.MaxValue, 1.3f };
+		static public float IconZoom(float scale) {
+			for (int i = 0; i < SIZE_ZOOM_STEPS.Length; i += 2) {
+				if (scale < SIZE_ZOOM_STEPS[i]) return SIZE_ZOOM_STEPS[i + 1];
+			}
+			return 1;
+		}
+		private float get_size_zoom(float scale) {
+			float max = (float)Math.Max(1.0, Math.Min(NAME_ZOOM_MAX, m_lib.setting.map_name_zoom_max / 100.0));
+			return Math.Min(max, IconZoom(scale));
 		}
 
 		/*-------------------------------------------------------------------------
@@ -283,14 +300,15 @@ namespace gvtrademap_cs {
 			int mask = m_lib.setting.map_icon_mask;
 			int max_kind = get_max_kind(image.ImageScale);
 			if (max_kind < 0 || icon == MapIcon.OnlyBigCity) {
-				if ((mask & 1) != 0) draw_icons(m_icons3, offset, image);
+				draw_icons(m_icons3, offset, image);
 				return;
 			}
-			// 묶음에는 도시, 1차 상륙지, 그 밖의 순서로 들어 있다. 켠 종류만 그린다(종류마다 따로 켜고 끈다)
+			// 묶음에는 도시, 1차 상륙지, 그 밖의 순서로 들어 있고 배율에 따라 앞에서부터 그린다.
+			// 범례에서 끈 종류는 묶음에 빈 칸으로 들어 있다(create_batches)
 			int c0 = m_world.Cities.Count, c1 = m_world.Shores.Count, c2 = m_world.NoSeas.Count;
-			if ((mask & 1) != 0) draw_icons(m_icons2, offset, image, c0, 0);
-			if (((mask & 2) != 0) && (max_kind >= 1)) draw_icons(m_icons2, offset, image, c1, c0);
-			if (((mask & 4) != 0) && (max_kind >= 2)) draw_icons(m_icons2, offset, image, c2, c0 + c1);
+			draw_icons(m_icons2, offset, image, c0, 0);
+			if (max_kind >= 1) draw_icons(m_icons2, offset, image, c1, c0);
+			if (max_kind >= 2) draw_icons(m_icons2, offset, image, c2, c0 + c1);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -354,7 +372,6 @@ namespace gvtrademap_cs {
 		private void draw_citytop_proc(Vector2 offset, LoopXImage image) {
 			MapIcon icon = m_lib.setting.map_icon;
 			if (icon == MapIcon.Hide) return;
-			if ((m_lib.setting.map_icon_mask & 1) == 0) return;
 			if (get_max_kind(image.ImageScale) < 0 || icon == MapIcon.OnlyBigCity) {
 				draw_icons(m_icons3, offset, image);
 				return;
@@ -380,10 +397,8 @@ namespace gvtrademap_cs {
 		private const double NAME_ZOOM_MAX = 1.5;
 		private int get_name_size(float map_scale) {
 			GlobalSettings s = m_lib.setting;
-			// 배율의 제곱근만큼 따라 커지고 작아진다(옛 "확대 따라가기" 50%). 커지는 쪽은 설정한 한도(100~150%)에서 멈춘다.
-			// 한도가 더 크면 이름이 아이콘 간격보다 넓어져 자리가 모자란다
-			double max = Math.Max(1.0, Math.Min(NAME_ZOOM_MAX, s.map_name_zoom_max / 100.0));
-			double size = s.map_name_size * GetDpiScaleRatio() * Math.Min(max, Math.Sqrt(map_scale));
+			// 기호와 같은 구간별 배율을 쓴다(get_size_zoom)
+			double size = s.map_name_size * GetDpiScaleRatio() * get_size_zoom(map_scale);
 			return (int)Math.Round(size);
 		}
 
@@ -412,8 +427,10 @@ namespace gvtrademap_cs {
 				m_is_placed = false;
 			}
 
+			if (m_batch_mask != s.map_icon_mask) m_is_create = false;		// 끈 종류는 묶음에서 빠진다
 			if (!m_is_create) {
 				m_is_create = true;
+				m_batch_mask = s.map_icon_mask;
 				create_batches();
 			}
 
@@ -454,7 +471,7 @@ namespace gvtrademap_cs {
 			foreach (GvoWorldInfo.Info i in m_world.Cities) {
 				set_icons(icon++, i);
 				if (is_big_city(i)) {
-					m_icons3.Set(index, transform.ToVector2(i.position), new Vector2(0, 0), i.SmallIconRect, 0);
+					m_icons3.Set(index, transform.ToVector2(i.position), new Vector2(0, 0), is_icon_on(i) ? i.SmallIconRect : null, 0);
 				}
 				index++;
 			}
@@ -480,7 +497,29 @@ namespace gvtrademap_cs {
 		}
 		private void set_icons(int index, GvoWorldInfo.Info i) {
 			m_icons1.Set(index, transform.ToVector2(i.position), new Vector2(0, 0), i.IconRect, 0);
-			m_icons2.Set(index, transform.ToVector2(i.position), new Vector2(0, 0), i.SmallIconRect, 0);
+			m_icons2.Set(index, transform.ToVector2(i.position), new Vector2(0, 0), is_icon_on(i) ? i.SmallIconRect : null, 0);
+		}
+		private int m_batch_mask = -1;
+		/*-------------------------------------------------------------------------
+		 범례의 줄(설정 창의 "도시·장소" 탭)과 장소의 종류
+		 목록(Cities / Shores / NoSeas)은 배율 단계를 위한 것이라 범례의 줄과 다르다
+		 (Shores 에 농장·개척도시가, NoSeas 에 교외·내륙 도시가 있다). 범례는 장소의 종류로 정한다(리뷰 지적 2026-12-26)
+		   1 도시(내륙 도시, 개척도시, 가상 도시 포함)  2 상륙지·교외  4 2차 필드·농장
+		---------------------------------------------------------------------------*/
+		static public int LegendBit(GvoWorldInfo.Info i) {
+			switch (i.InfoType) {
+				case GvoWorldInfo.InfoType.Shore:
+				case GvoWorldInfo.InfoType.OutsideCity: return 2;
+				case GvoWorldInfo.InfoType.Shore2:
+				case GvoWorldInfo.InfoType.PF: return 4;
+			}
+			return 1;
+		}
+		private bool is_icon_on(GvoWorldInfo.Info i) {
+			return (m_lib.setting.map_icon_mask & LegendBit(i)) != 0;
+		}
+		private bool is_name_on(GvoWorldInfo.Info i) {
+			return (m_lib.setting.map_draw_names != MapDrawNames.Hide) && ((m_lib.setting.map_name_mask & LegendBit(i)) != 0);
 		}
 		// 풍향 아이콘의 위치와 화면 오프셋
 		static private Vector2 get_wind_pos(GvoWorldInfo.Info i) {
@@ -499,7 +538,7 @@ namespace gvtrademap_cs {
 			MapIcon icon = m_lib.setting.map_icon;
 			if (icon == MapIcon.Hide) return null;
 			int max_kind = get_max_kind(scale);
-			if ((m_lib.setting.map_icon_mask & (1 << kind)) == 0) return null;		// 끈 종류
+			if (!is_icon_on(i)) return null;		// 범례에서 끈 종류
 			if (max_kind < 0 || icon == MapIcon.OnlyBigCity) {
 				return ((kind == 0) && is_big_city(i)) ? i.SmallIconRect : null;
 			}
@@ -540,6 +579,10 @@ namespace gvtrademap_cs {
 		 게임 자료의 점이 아이콘을 덮지 않게 비켜 놓는 데 쓴다
 		 자리를 정하지 않았으면 false
 		---------------------------------------------------------------------------*/
+		// 기호 아래에 비워 둘 크기(화면 픽셀)를 돌려주는 함수(관심 품목의 시세 칸). 달라지면 Invalidate 를 부른다
+		public Func<GvoWorldInfo.Info, float, SizeF> ReserveBelow;
+		public void Invalidate() { m_is_placed = false; }
+
 		public bool GetIconBoxes(List<RectangleF> boxes, out int serial) {
 			serial = m_place_serial;
 			if (!m_is_placed || (m_placed_scale != m_lib.loop_image.ImageScale)) return false;
@@ -561,6 +604,8 @@ namespace gvtrademap_cs {
 			float min_size = 14 * dpi;
 			info = find_hit(m_hit_icons, map_pos.X * scale, map_pos.Y * scale, loop_width, min_size, 2 * dpi);
 			if (info == null) info = find_hit(m_hit_names, map_pos.X * scale, map_pos.Y * scale, loop_width, 0, dpi);
+			// 기호를 끈 종류가 있으면 그 장소는 범위가 없다. 못 찾았으면 좌표로 찾게 한다(기호를 꺼도 그 자리를 누를 수 있게)
+			if ((info == null) && (m_lib.setting.map_icon_mask != 7)) return false;
 			return true;
 		}
 
@@ -597,9 +642,10 @@ namespace gvtrademap_cs {
 			bool only_big = is_only_big_city(scale);
 			int max_kind = get_max_kind(scale);
 			int name_mask = (names == MapDrawNames.Hide) ? 0 : m_lib.setting.map_name_mask;
-			bool draw_city = (name_mask & 1) != 0;
-			bool draw_shore = ((name_mask & 2) != 0) && !only_big && (max_kind >= 1);
-			bool draw_land = ((name_mask & 4) != 0) && !only_big && (max_kind >= 2);
+			// 범례에서 끈 종류의 이름은 장소마다 가린다(is_name_on). 여기서는 배율 단계만 본다
+			bool draw_city = name_mask != 0;
+			bool draw_shore = (name_mask != 0) && !only_big && (max_kind >= 1);
+			bool draw_land = (name_mask != 0) && !only_big && (max_kind >= 2);
 			bool draw_sea = is_draw_sea_name(scale);
 			float icon_scale = get_icon_scale();
 			Vector2 no_offset = new Vector2(0, 0);
@@ -624,6 +670,14 @@ namespace gvtrademap_cs {
 					picon.Add(icon_box);
 					m_hit_icons.Add(new hit_box(icon_box, i));
 					if (kind == 0) pcity.Add(icon_box);
+					// 기호 아래에 시세 칸이 붙는 도시는 그 자리를 비워 둔다(이름이 칸을 덮지 않게)
+					if ((kind == 0) && (ReserveBelow != null)) {
+						SizeF reserve = ReserveBelow(i, scale);
+						if (reserve.Width > 0) {
+							float cx = icon_box.X + icon_box.Width / 2;
+							picon.Add(new RectangleF(cx - reserve.Width / 2 - 1, icon_box.Bottom, reserve.Width + 2, reserve.Height + 4 * dpi));
+						}
+					}
 				}
 			}
 			if (is_draw_wind(scale)) {
@@ -643,7 +697,7 @@ namespace gvtrademap_cs {
 					int rank = is_capital(i) ? 0 : (is_big_city(i) ? 1 : 2);
 					if (rank != pass) continue;
 
-					d3d_sprite_rects.rect name = (draw_city && (!only_big || is_big_city(i))) ? i.NameRect : null;
+					d3d_sprite_rects.rect name = (draw_city && is_name_on(i) && (!only_big || is_big_city(i))) ? i.NameRect : null;
 					RectangleF icon = get_box(get_draw_icon(i, 0, scale), icon_scale, no_offset);
 					Point hint = is_big_icon ? i.StringOffset1 : i.StringOffset2;
 					m_place_info = i;
@@ -670,8 +724,8 @@ namespace gvtrademap_cs {
 			foreach (GvoWorldInfo.Info i in list) {
 				RectangleF icon = get_box(get_draw_icon(i, kind, scale), get_icon_scale(), new Vector2(0, 0));
 				m_place_info = i;
-				place(p, batch, index++, transform.ToVector2(i.position), is_draw ? i.NameRect : null, icon,
-						transform.ToVector2(i.StringOffset2), scale, dpi, false, false, false);
+				place(p, batch, index++, transform.ToVector2(i.position), (is_draw && is_name_on(i)) ? i.NameRect : null, icon,
+						transform.ToVector2(i.StringOffset2), scale, dpi, false, false, false, false, true);
 			}
 		}
 
@@ -684,7 +738,7 @@ namespace gvtrademap_cs {
 		 over_city 면 덮을 것이 다른 도시의 기호뿐일 때 그것도 덮는다
 		---------------------------------------------------------------------------*/
 		private void place(placer p, gv_sprite_batch batch, int index, Vector2 pos, d3d_sprite_rects.rect name,
-							RectangleF icon, Vector2 hint, float scale, float dpi, bool force, bool over_icon, bool is_wide, bool over_city = false) {
+							RectangleF icon, Vector2 hint, float scale, float dpi, bool force, bool over_icon, bool is_wide, bool over_city = false, bool is_side_first = false) {
 			if (name == null) {
 				batch.Set(index, pos, new Vector2(0, 0), null, 0);
 				return;
@@ -721,12 +775,34 @@ namespace gvtrademap_cs {
 			// 데이터에 적힌 위치와 가까운 순서
 			// 그 위치는 배율 1 의 글자 크기 기준이므로 대강의 방향으로만 쓴다
 			float[] distance = new float[candidates.Length];
+			Vector2 inland = is_wide ? new Vector2(0, 0) : get_inland(pos);
+			bool has_inland = (inland.X != 0) || (inland.Y != 0);
 			for (int i = 0; i < candidates.Length; i++) {
 				float dx = candidates[i].X - hint.X * dpi;
 				float dy = candidates[i].Y - hint.Y * dpi;
 				distance[i] = dx * dx + dy * dy;
+				// 도시 이름은 기호에 가장 가까운 자리부터 살핀다: 옆 → 위아래 → 대각선. 힌트는 같은 단계 안에서만 쓴다
+				// (대각선 자리는 글자 모서리만 기호에 닿아 떨어져 보인다. 사용자 지적 2026-12-27)
+				if (!is_wide) distance[i] += ((i < 2) ? 0 : (i < 4) ? 1 : 2) * 1e11f;
+				// 이름은 내륙 쪽(해안선에 수직인 쪽)으로 둔다(사용자 결정 2026-12-27). 그 방향에서 60° 안의 자리가 먼저, 다음이 옆(100° 안), 바다 쪽이 마지막.
+				// 같은 묶음 안에서는 종전 순서(옆 → 위아래 → 대각선)다
+				if (!is_wide && (i < 8) && (inland.X != 0 || inland.Y != 0)) {
+					float dot = CAND_DIRS[i * 2] * inland.X + CAND_DIRS[i * 2 + 1] * inland.Y;
+					distance[i] += ((dot >= 0.5f) ? 0 : (dot >= -0.17f) ? 1 : 2) * 1e12f;
+				}
+				// 항구의 이름은 땅 쪽에 놓는다(사용자 요청 2026-12-27: 같은 해안의 이름이 같은 쪽에 놓이게)
+				// 글자의 양쪽과 가운데 가운데 바다에 걸린 곳의 수만큼 뒤로 미룬다. 단계(옆 → 위아래 → 대각선)가 먼저다:
+				// 땅 쪽을 앞세우면 대각선 자리가 옆 자리보다 먼저 잡혀 이름이 옆 도시의 기호 곁에 놓였다(사그레스가 리스본 옆에)
+				if (!is_wide && !is_side_first) {
+					float bx = (float)Math.Floor(pos.X * scale) + candidates[i].X, by = (float)Math.Floor(pos.Y * scale) + candidates[i].Y + h / 2;
+					for (int k = 0; k < 3; k++) {
+						if (!is_land((bx + w * (0.1f + 0.4f * k)) / scale, by / scale)) distance[i] += 1e10f;
+					}
+				}
 			}
-			Array.Sort(distance, candidates);
+			// 점으로 그리는 장소(상륙지·교외·2차 필드)는 힌트를 쓰지 않고 옆 → 위아래 → 대각선 순서로 살핀다
+			// (점이 줄지어 있는 곳에서 대각선에 놓인 이름은 어느 점의 것인지 알 수 없다. 사용자 지적 2026-12-27)
+			if (!is_side_first || has_inland) Array.Sort(distance, candidates);
 
 			float x = (float)Math.Floor(pos.X * scale);
 			float y = (float)Math.Floor(pos.Y * scale);
@@ -736,8 +812,24 @@ namespace gvtrademap_cs {
 			int found_over_icon = -1;
 			int found_over_city = -1;
 			int found_near = -1;		// 빈 자리지만 다른 도시의 기호가 가까운 곳
+			// 해역 이름은 제 해역 안에 놓는다(옆 해역이나 경계선 위에 놓이면 어느 해역의 이름인지 알 수 없다. 사용자 지적 2026-12-27)
+			// 글자의 양쪽과 가운데가 모두 제 해역 안인 자리 → 가운데만 안인 자리 → 아무 자리 순서로 찾는다
+			bool is_sea = is_wide && (m_place_info != null) && (m_place_info.InfoType == GvoWorldInfo.InfoType.Sea) && (m_world.SeaRegionOf != null);
+			// 가운데도 제 해역 밖인 자리밖에 없으면 그리지 않는다
+			for (int strict = is_sea ? 2 : 0; (strict >= (is_sea ? 1 : 0)) && (found < 0); strict--)
 			for (int i = 0; i < candidates.Length; i++) {
 				RectangleF r = new RectangleF(x + candidates[i].X - space, y + candidates[i].Y + 1, w + space * 2, h - 2);
+				if (strict > 0) {
+					bool is_in = true;
+					for (int k = (strict == 2) ? 0 : 1; k <= ((strict == 2) ? 2 : 1); k++) {
+						// Info.position 은 게임 좌표의 1/4 이다
+						float mx = (x + candidates[i].X + w * (0.1f + 0.4f * k)) / scale * 4;
+						float my = (y + candidates[i].Y + h / 2) / scale * 4;
+						int gx = (((int)mx % def.GAME_WIDTH) + def.GAME_WIDTH) % def.GAME_WIDTH;
+						if (m_world.SeaRegionOf(new Point(gx, (int)my)) != m_place_info.Name) { is_in = false; break; }
+					}
+					if (!is_in) continue;
+				}
 				if (!p.IsFree(r)) continue;
 				// 아이콘과는 위아래로도 간격을 둔다. 닿기만 해도 그 아이콘의 이름처럼 보인다
 				RectangleF ri = new RectangleF(x + candidates[i].X - (gap - 1), r.Y - gap, w + (gap - 1) * 2, r.Height + gap * 2);
@@ -746,7 +838,9 @@ namespace gvtrademap_cs {
 					// 두 기호 사이에 낀 이름은 어느 쪽 것인지 알 수 없다
 					RectangleF near = new RectangleF(ri.X - h * 0.5f, ri.Y - h * 0.5f, ri.Width + h, ri.Height + h);
 					if (!over_icon || (m_city_icon_placer.Count(near) <= 1)) {
-						found = i;
+						// 다른 기호가 가까워도 옆·위아래(가운데 맞춤) 자리가 있으면 대각선 자리보다 그쪽을 쓴다
+						// (사용자 요청 2026-12-27: 이름은 기호를 가운데에 두고 바짝 붙인다)
+						found = ((found_near >= 0) && (get_tier(list, candidates[found_near], is_wide) < get_tier(list, candidates[i], is_wide))) ? found_near : i;
 						break;
 					}
 					if (found_near < 0) found_near = i;
@@ -765,7 +859,9 @@ namespace gvtrademap_cs {
 			if (found < 0) found = found_near;
 			// 다른 도시의 기호까지 덮는 것은 조합 도시 이상만. 작은 도시는 그럴 바에는 이름을 숨긴다
 			if ((found_over_icon < 0) && over_city) found_over_icon = found_over_city;
-			if ((found < 0) && over_icon && !(force && (found_over_icon >= 0)) && place_tilted(p, batch, index, pos, name, icon, x, y, w, h, gap_tilt, space, 0)) return;
+			if ((found < 0) && over_icon && !(force && (found_over_icon >= 0)) && place_tilted(p, batch, index, pos, name, icon, x, y, w, h, gap_tilt, space, 0, get_tilt_angles(inland, TILT_ANGLES), (inland.X < 0) ? 1 : 0)) return;
+			// 점으로 그리는 장소도 바로 놓을 자리가 없으면 기울여 본다(사용자 요청 2026-12-27: 가로로만 쓰려 하지 말 것)
+			if ((found < 0) && is_side_first && place_tilted(p, batch, index, pos, name, icon, x, y, w, h, gap_tilt, space, 0, get_tilt_angles(inland, DOT_TILT_ANGLES), (inland.X < 0) ? 1 : 0)) return;
 			if ((found < 0) && (over_icon || force)) found = found_over_icon;
 			if ((found < 0) && force) found = 0;		// 빈 자리가 없어도 첫 자리에 그린다
 			if (found < 0) {
@@ -781,6 +877,87 @@ namespace gvtrademap_cs {
 		}
 
 		/*-------------------------------------------------------------------------
+		 지도 픽셀(Info.position 과 같은 단위. 게임 좌표의 1/4)이 땅인가. 표가 없으면 늘 true
+		---------------------------------------------------------------------------*/
+		private byte[] m_land;
+		private int m_land_w, m_land_h;
+		private bool m_is_land_loaded;
+		// 자리 후보(오른쪽, 왼쪽, 위, 아래, 대각선 넷)가 기호에서 향하는 방향
+		static private readonly float[] CAND_DIRS = new float[] { 1, 0, -1, 0, 0, -1, 0, 1, 0.707f, -0.707f, 0.707f, 0.707f, -0.707f, -0.707f, -0.707f, 0.707f };
+		private Dictionary<long, Vector2> m_inland = new Dictionary<long, Vector2>();
+
+		/*-------------------------------------------------------------------------
+		 그 자리에서 내륙 쪽을 가리키는 단위 벡터(해안선에 수직인 방향의 어림)
+		 둘레의 땅은 +, 바다는 - 로 더한다. 온통 땅이거나 바다여서 방향이 없으면 (0, 0)
+		 pos 는 Info.position(게임 좌표의 1/4)
+		---------------------------------------------------------------------------*/
+		private Vector2 get_inland(Vector2 pos) {
+			long key = ((long)pos.X << 20) ^ (long)pos.Y;
+			Vector2 res;
+			if (m_inland.TryGetValue(key, out res)) return res;
+			float sx = 0, sy = 0;
+			int count = 0;
+			for (int r = 3; r <= 12; r += 3) {
+				for (int a = 0; a < 24; a++) {
+					float cs = (float)Math.Cos(a * Math.PI / 12), sn = (float)Math.Sin(a * Math.PI / 12);
+					float sign = is_land(pos.X + cs * r, pos.Y + sn * r) ? 1 : -1;
+					sx += cs * sign;
+					sy += sn * sign;
+					count++;
+				}
+			}
+			float len = (float)Math.Sqrt(sx * sx + sy * sy);
+			res = ((m_land == null) || (len < count * 0.08f)) ? new Vector2(0, 0) : new Vector2(sx / len, sy / len);
+			m_inland[key] = res;
+			return res;
+		}
+		// 기울일 각도: 내륙 방향(글자가 왼쪽에서 오른쪽으로 읽히게 ±65° 안으로)을 먼저, 그다음 종전 각도
+		static private float[] get_tilt_angles(Vector2 inland, float[] angles) {
+			if ((inland.X == 0) && (inland.Y == 0)) return angles;
+			float deg = (float)(Math.Atan2(inland.Y, inland.X) * 180 / Math.PI);
+			if (deg > 90) deg -= 180;
+			if (deg < -90) deg += 180;
+			deg = Math.Max(-65, Math.Min(65, deg));
+			if (Math.Abs(deg) < 12) return angles;
+			List<float> list = new List<float>();
+			list.Add((float)Math.Round(deg / 5) * 5);
+			list.AddRange(angles);
+			return list.ToArray();
+		}
+
+		private bool is_land(float mx, float my) {
+			if (!m_is_land_loaded) {
+				m_is_land_loaded = true;
+				try {
+					byte[] d = System.IO.File.ReadAllBytes(def.MAP_LAND_FULLFNAME);
+					if ((d.Length > 12) && (d[0] == 'G') && (d[1] == 'V') && (d[2] == 'L') && (d[3] == 'M')) {
+						int lw = BitConverter.ToInt32(d, 4), lh = BitConverter.ToInt32(d, 8);
+						if ((lw > 0) && (lh > 0) && (d.Length >= 12 + (lw * lh + 7) / 8)) {
+							m_land = d;
+							m_land_w = lw;
+							m_land_h = lh;
+						}
+					}
+				} catch {
+				}
+			}
+			if (m_land == null) return true;
+			int x = (int)Math.Floor(mx * 4 * m_land_w / def.GAME_WIDTH) % m_land_w;
+			int y = (int)Math.Floor(my * 4 * m_land_h / def.GAME_HEIGHT);
+			if (x < 0) x += m_land_w;
+			if ((y < 0) || (y >= m_land_h)) return true;
+			int n = y * m_land_w + x;
+			return (m_land[12 + (n >> 3)] & (1 << (n & 7))) != 0;
+		}
+
+		// 자리의 단계: 0 옆, 1 위아래, 2 대각선·그 밖
+		static private int get_tier(List<PointF> list, PointF c, bool is_wide) {
+			if (is_wide) return 0;
+			int i = list.IndexOf(c);
+			return (i < 2) ? 0 : (i < 4) ? 1 : 2;
+		}
+
+		/*-------------------------------------------------------------------------
 		 이름을 기울여 놓는다. 놓았으면 true
 		 아이콘의 오른쪽이나 왼쪽에서 비스듬히 뻗게 한다
 		 겹침은 기운 글자를 따라 늘어놓은 작은 사각형들로 판정한다
@@ -788,19 +965,22 @@ namespace gvtrademap_cs {
 		// 25° 만 쓴다. 더 가파른 각도(45°, 65°)는 글자의 첫 칸이 제 기호와 겹친 것으로 판정돼 한 번도 쓰인 적이 없고,
 		// 지금의 배치는 그 상태에서 눈으로 맞춘 것이라 그대로 둔다(사용자 결정 2026-12). 가파른 이름은 읽기도 어렵다
 		static private readonly float[] TILT_ANGLES = new float[] { -25, 25 };
+		// 점으로 그리는 장소(상륙지·교외·2차 필드)는 더 가파르게도 놓는다
+		static private readonly float[] DOT_TILT_ANGLES = new float[] { -25, 25, -45, 45, -65, 65 };
 		private bool place_tilted(placer p, gv_sprite_batch batch, int index, Vector2 pos, d3d_sprite_rects.rect name,
-									RectangleF icon, float x, float y, float w, float h, float gap_x, float space, int far) {
+									RectangleF icon, float x, float y, float w, float h, float gap_x, float space, int far, float[] angles = null, int first_side = 0) {
 			float cy = icon.Top + icon.Height / 2;
 			int count = (int)Math.Max(1, Math.Ceiling(w / h));
 			float seg = w / count;
 
 			// 완만한 각도부터 쓴다(가파를수록 읽기 어렵다)
 			// far 는 아이콘에서 글자 높이의 몇 배만큼 떨어뜨릴지
-			foreach (float degree in TILT_ANGLES) {
+			foreach (float degree in (angles ?? TILT_ANGLES)) {
 				float rad = Useful.ToRadian(degree);
 				float cs = (float)Math.Cos(rad);
 				float sn = (float)Math.Sin(rad);
-				for (int side = 0; side < 2; side++) {
+				for (int n = 0; n < 2; n++) {
+					int side = (n == 0) ? first_side : 1 - first_side;
 					// 글자의 왼쪽 가운데(오른쪽에 놓을 때)나 오른쪽 가운데(왼쪽에 놓을 때)를 아이콘 옆에 맞춘다
 					// 떨어뜨릴 때는 글자가 뻗는 방향으로 민다
 					float lx = (side == 0) ? 0 : w;

@@ -151,7 +151,8 @@ namespace gvtrademap_cs
 	{
 		// 항로도 보관 개수의 초기값
 		private const int				DEF_SEAROUTES_GROUP_MAX			= 20;
-		private const int				DEF_TRASH_SEAROUTES_GROUP_MAX	= 200;
+		private const int				DEF_TRASH_SEAROUTES_GROUP_MAX	= 10000;	// 사용자 결정 2026-12-27: 200 → 10000. 쌓인 항로도로 추천 항로를 다듬으려면 많이 남아야 한다
+		private const int				OLD_TRASH_SEAROUTES_GROUP_MAX	= 200;		// 옛 기본값. ini 에 이 값이 있으면 새 기본값으로 올린다
 		// 지도 이름의 글자 높이 범위
 		public const int				MAP_NAME_SIZE_MIN				= 8;
 		public const int				MAP_NAME_SIZE_MAX				= 40;
@@ -438,7 +439,7 @@ namespace gvtrademap_cs
 		public int	map_name_mask{			get{	return m_map_name_mask;		}
 												set{	m_map_name_mask	= value & 7;
 														if(m_map_name_mask == 0)							m_map_draw_names	= MapDrawNames.Hide;
-														else if(m_map_draw_names != MapDrawNames.OnlyBigCity)	m_map_draw_names	= MapDrawNames.Draw;	}}
+														else												m_map_draw_names	= MapDrawNames.Draw;	}}	// 옛 "큰 도시만"도 그리기로(고를 자리가 없어졌다)
 		public GvoWorldInfo.Server server{			get{	return m_server;						}
 												set{	m_server	= value;					}}
 		public GvoWorldInfo.Country country{			get{	return m_country;						}
@@ -1172,6 +1173,7 @@ namespace gvtrademap_cs
 			share_group_myname		= p.GetProfile("dialog", "share_group_myname",		share_group_myname);
 			searoutes_group_max		= p.GetProfile("dialog", "searoutes_group_max",		searoutes_group_max);
 			trash_searoutes_group_max	= p.GetProfile("dialog", "trash_searoutes_group_max",		trash_searoutes_group_max);
+			if(trash_searoutes_group_max == OLD_TRASH_SEAROUTES_GROUP_MAX)	trash_searoutes_group_max	= DEF_TRASH_SEAROUTES_GROUP_MAX;
 			connect_network			= p.GetProfile("dialog", "connect_network",			connect_network);
 			hook_mouse				= p.GetProfile("dialog", "hook_mouse",				hook_mouse);
 			windows_vista_aero		= p.GetProfile("dialog", "windows_vista_aero",		windows_vista_aero);

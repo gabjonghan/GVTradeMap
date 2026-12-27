@@ -176,6 +176,7 @@
     <Compile Include="sprite_rects\icons.cs" />
     <Compile Include="window\item_window.cs" />
     <Compile Include="loop_x_image.cs" />
+    <Compile Include="vector_map.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="form\check_update_result.resx">
@@ -253,6 +254,16 @@
     <Compile Include="database\market_price.cs" />
     <Compile Include="database\nation_rank.cs" />
     <Compile Include="database\market_state.cs" />
+    <Compile Include="database\user_timers.cs" />
+    <Compile Include="price_bubbles.cs" />
+    <Compile Include="route_planner.cs" />
+    <Compile Include="watch_prices.cs" />
+    <Compile Include="form\watch_items_form.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="form\timer_form.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="discord_share.cs" />
     <Compile Include="form\discord_form.cs">
       <SubType>Form</SubType>
@@ -338,6 +349,15 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="map\worldmap_safe_mask.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="map\worldmap_outline.dat">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="map\worldmap_sea_mask.dat">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="map\worldmap_land.dat">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="map\worldmap_r.png">

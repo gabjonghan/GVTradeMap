@@ -230,6 +230,8 @@ namespace gvtrademap_cs {
 		public GvoWorldInfo.Country MyCountry { get { return m_my_country; } }
 
 		public hittest_list Seas { get { return m_seas; } }
+		// 게임 좌표가 속한 해역의 이름(해역 이름을 제 해역 안에 놓는 데 쓴다). 없으면 null
+		public Func<Point, string> SeaRegionOf;
 		public hittest_list Cities { get { return m_cities; } }
 		public hittest_list Shores { get { return m_shores; } }
 		public hittest_list NoSeas { get { return m_nonseas; } }
@@ -370,6 +372,7 @@ namespace gvtrademap_cs {
 		 좌표만으로 찾으면 도시가 모인 곳에서 먼저 등록된 도시가 둘레를 모두 차지한다
 		 자리를 정하지 않는 설정에서는 좌표로 찾되, 확대해도 범위가 화면에서 아이콘 크기 정도가 되게 한다
 		---------------------------------------------------------------------------*/
+		internal draw_infonames DrawNames { get { return m_draw_infonames; } }
 		public bool GetIconBoxes(List<RectangleF> boxes, out int serial) {
 			serial = 0;
 			return (m_draw_infonames != null) && m_draw_infonames.GetIconBoxes(boxes, out serial);
@@ -1794,6 +1797,9 @@ namespace gvtrademap_cs {
 
 					// [인물] 항목의 종류: "s" 스킬, "h" 우대 보고, "%" 레시피·물건
 					public string Option { get { return m_tag; } }
+					// 해역의 해상 NPC 줄(place/sea.xml): option "~", kind 가 이 값이다
+					public const string SEA_NPC_KIND = "해상 NPC";
+					public bool IsSeaNpc { get { return (m_tag == "~") && (m_kind == SEA_NPC_KIND); } }
 					static public string GetPersonKind(string option) {
 						switch (option) {
 							case "s": return "스킬";

@@ -14,6 +14,7 @@
     era      파는 시대
     npc      파는 NPC
     note     입수 방법
+    via      퀘스트의 중간 목적지: 공략 글에 나오는 장소를 차례대로 " > " 로 이은 것 (tools/make_quest_route.py 가 적는다)
     id       조이 쪽 번호
     src      이 줄의 출처 (없으면 파일의 src 와 같다)
     at       이 줄을 수집한 날 (없으면 파일의 at 과 같다)

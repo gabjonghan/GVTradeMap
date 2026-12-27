@@ -195,7 +195,7 @@
 - 필드 이름 4 건을 글에서 바꿨다: 런던 광장 앞 교회 → 런던 교회(광장 앞), 마르세이유 광장앞 교회 → 마르세이유 교회(광장 앞), 코나라크 사원내부 → 브리하디스바라 사원내부, 튀니스 저택(북동쪽) → 튀니스 빈집. 기상현상 홍운 → 홍설.
 - 넣지 않은 것: 새 필드 8 곳(코콜라 주점과 저택 7 곳. 도시 안의 건물이라 지도에 자리가 없다), 소비품(목록을 받는 중), 던전(이름·랭크가 같다. 상자 품목은 앱이 줄여 적어 견주지 않았다), 전각 숫자만 다른 발견물 이름 2 건.
 - `make_joy_quest.py` 는 자기가 넣은 72 건의 줄만 지우고 다시 넣는다(전에는 `src="joy"` 인 줄을 모두 지웠다).
-- `import_dhosql.py`·`make_details.py`·`make_place_info.py`·`make_item_extra.py` 로 파일을 새로 만들면 이 반영이 사라진다. 뒤에 `make_joy_quest.py` → `make_joy_quest_fix.py` → `make_joy_items.py` → `make_joy_discovery.py` → `make_joy_city.py` 를 다시 돌린다.
+- `import_dhosql.py`·`make_details.py`·`make_place_info.py`·`make_item_extra.py` 로 파일을 새로 만들면 이 반영이 사라진다. 뒤에 `make_joy_quest.py` → `make_joy_quest_fix.py` → `make_joy_items.py` → `make_joy_discovery.py` → `make_joy_city.py` → `make_joy_city_extra.py` → `make_joy_aide.py` 를 다시 돌린다. 지도 쪽은 `make_sea_regions.py` → `make_map_outline.py` → `make_sea_mask.py`, 좌표는 `make_city_coast.py` → `make_field_layout.py` → `make_ruin_layout.py`, 해역은 `make_joy_sea.py`·`make_joy_sea_speed.py`, 참고 표와 레거시는 `make_joy_lists.py`·`make_joy_legacy.py` 다(서로 순서가 없다).
 
 ## 이름과 부기명 (2026-12-26)
 

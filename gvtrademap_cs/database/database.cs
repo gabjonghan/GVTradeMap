@@ -29,6 +29,8 @@ namespace gvtrademap_cs {
 		private gvo_capture m_capture;		  // 캡처
 		private learned_price m_learned_price = new learned_price();	// 시세로 구한 100% 가격
 		private market_price m_market_price = new market_price();	// 교역품 시세
+		private user_timers m_timers = new user_timers();		// 사용자 타이머(타로, 기간제 아이템)
+		public user_timers Timers { get { return m_timers; } }
 		private market_state m_market_state = new market_state();	// 도시의 폭락·폭등
 		private SeaRoutes m_searoute;		   // 항로도
 		private speed_calculator m_speed;		   // 속도
@@ -101,12 +103,14 @@ namespace gvtrademap_cs {
 			m_map_mark = new map_mark(lib, def.MEMO_ICONS_FULLFNAME);
 			m_game_info = new game_info(lib, def.GAME_INFO_PATHS, def.GAME_INFO_SETTING_FULLFNAME);
 			m_game_info.World = m_world_info;
+			m_world_info.SeaRegionOf = m_game_info.GetSeaRegionName;
 			m_field_maps = new field_maps(def.FIELD_MAPS_PATH);
 			// 항로공유
 			m_share_routes = new ShareRoutes(lib);
 			// 화면캡처
 			m_capture = new gvo_capture(lib);
 			m_market_state.Load(def.MARKET_STATE_FULLFNAME);
+			m_timers.Load(def.TIMERS_FULLFNAME);
 			m_market_price.Load(def.MARKET_PRICE_FULLFNAME);
 			m_learned_price.Load(def.LEARNED_PRICE_FULLFNAME);
 			nation_rank.Instance.Load(def.NATION_RANK_FULLFNAME);
@@ -154,6 +158,7 @@ namespace gvtrademap_cs {
 			// 상세 정보 기록
 			m_world_info.WriteDomains(def.LOCAL_NEW_DOMAINS_INDEX_FULLFNAME);
 			m_market_state.Save(def.MARKET_STATE_FULLFNAME);
+			m_timers.Save();
 			m_market_price.Save(def.MARKET_PRICE_FULLFNAME);
 			m_learned_price.Save(def.LEARNED_PRICE_FULLFNAME);
 

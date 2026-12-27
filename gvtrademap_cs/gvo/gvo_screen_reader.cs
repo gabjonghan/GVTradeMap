@@ -270,9 +270,11 @@ namespace gvtrademap_cs
 			return days > 0;
 		}
 		private int	m_build_tick;
+		public volatile bool	AtSea;		// 측량 좌표가 읽히고 있다(메인 창이 넣는다)
 		private void read_build_window(Bitmap full)
 		{
 			if(!m_lib.setting.read_build)	return;
+			if(AtSea)	return;		// 조선소는 도시 안에 있다. 바다에서는 넓은 범위의 글자 인식을 돌리지 않는다
 			// 화면의 넓은 범위를 읽으므로 두 번에 한 번만 한다
 			if((++m_build_tick & 1) != 0)	return;
 			string	type;
@@ -282,32 +284,58 @@ namespace gvtrademap_cs
 			if((DateTime.Now - m_build_seen).TotalMinutes > 5)	m_build_type	= "";
 			if(type != "")	m_build_type	= type;
 			m_build_days	= days;
+			// 조선 창을 새로 보기 시작했으면 그때의 채팅을 기준으로 삼는다
+			if((DateTime.Now - m_build_seen).TotalMinutes > 3)	m_build_sig_at_seen	= m_build_sig;
 			m_build_seen	= DateTime.Now;
 		}
+		// 채팅 창에는 지난 글이 남고, 사용자가 올려 보거나 탭을 바꾸면 더 옛 글이 다시 보인다.
+		// 그래서 "맨 아래 글이 주문인가"만으로 정하지 않는다(리뷰 지적 2026-12-26):
+		//  - 주문: 조선 창을 본 뒤에 조선 글이 달라졌을 때만(조선 창을 다시 열어 보기만 한 것으로 옛 주문이 되살아나지 않게)
+		//  - 진수: 주문할 때 이미 보이던 진수 글이 아니거나, 그 주문 글 아래에 있을 때만
+		private string				m_build_sig			= "";		// 채팅 창에 보이는 조선 글 전체
+		private string				m_build_sig_at_seen	= null;		// 조선 창을 보기 시작했을 때의 것
+		private List<string>		m_build_old_done	= new List<string>();	// 주문할 때 이미 보이던 진수 글
 		private void read_build_chat(List<string> lines)
 		{
 			if(!m_lib.setting.read_build)	return;
-			// 채팅 창에는 지난 글이 남아 있다. 조선에 관한 글 가운데 맨 아래 것만 본다
 			string	last	= null;
 			bool	is_order	= false;
 			string	name	= "";
+			int		order_index	= -1, done_index	= -1, index	= 0;
+			List<string>	dones	= new List<string>();
+			System.Text.StringBuilder	sig	= new System.Text.StringBuilder();
 			foreach(string l in lines){
+				index++;
 				System.Text.RegularExpressions.Match	m	= BUILD_ORDER_RE.Match(l.Trim());
 				if(m.Success){
 					last		= l;
 					is_order	= true;
 					name		= m.Groups[1].Value.Trim();
+					order_index	= index;
+					sig.Append(l.Replace(" ", "")).Append('\n');
 				}else if(BUILD_DONE_RE.IsMatch(l)){
 					last		= l;
 					is_order	= false;
+					done_index	= index;
+					dones.Add(l.Replace(" ", ""));
+					sig.Append(l.Replace(" ", "")).Append('\n');
 				}
 			}
 			bool	is_ready	= m_build_chat_ready;
 			m_build_chat_ready	= true;
+			m_build_sig			= sig.ToString();
+			if(!is_ready){
+				// 켰을 때 이미 떠 있던 글
+				m_build_sig_at_seen	= m_build_sig;
+				foreach(string d in dones)	m_build_old_done.Add(d);
+				if(dones.Count > 0)	m_build_done_key	= dones[dones.Count - 1];
+				return;
+			}
 			if(last == null)	return;
 			if(is_order){
-				// 조금 전에 조선 창에서 일수를 읽었을 때만 주문으로 본다(남아 있는 옛 글로 다시 시작하지 않게)
+				// 조금 전에 조선 창에서 일수를 읽었고, 그 뒤에 조선 글이 달라졌을 때만 주문으로 본다
 				if((DateTime.Now - m_build_seen).TotalMinutes > 3)	return;
+				if(m_build_sig == m_build_sig_at_seen)	return;
 				build_event	e	= new build_event();
 				e.is_start		= true;
 				e.ship_type		= m_build_type;
@@ -315,13 +343,17 @@ namespace gvtrademap_cs
 				e.days			= m_build_days;
 				m_build_seen	= DateTime.MinValue;
 				m_build_type	= "";
+				m_build_sig_at_seen	= m_build_sig;
 				m_build_done_key	= null;
+				m_build_old_done.Clear();
+				foreach(string d in dones)	m_build_old_done.Add(d);
 				lock(m_sync){	m_build_events.Add(e);	}
 			}else{
 				string	key	= last.Replace(" ", "");
 				if(key == m_build_done_key)	return;
+				// 주문 전부터 보이던 진수 글이 (올려 보기 등으로) 다시 맨 아래에 온 것은 끝이 아니다
+				if(m_build_old_done.Contains(key) && !((order_index >= 0) && (order_index < done_index)))	return;
 				m_build_done_key	= key;
-				if(!is_ready)	return;		// 켰을 때 이미 떠 있던 글
 				build_event	e	= new build_event();
 				e.is_start		= false;
 				lock(m_sync){	m_build_events.Add(e);	}
@@ -421,14 +453,16 @@ namespace gvtrademap_cs
 			foreach(GvoWorldInfo.Country c in Enum.GetValues(typeof(GvoWorldInfo.Country))){
 				if(c == GvoWorldInfo.Country.Unknown)	continue;
 				// 사용자가 배운 것이 먼저, 없으면 함께 배포하는 기본 국기(사용자 결정 2026-12-26: 배워 둔 국기를 기본으로 넣는다)
-				string	file	= Path.Combine(m_flag_path, c.ToString() + ".png");
-				if(!File.Exists(file))	file	= Path.Combine(def.FLAGS_PATH, c.ToString() + ".png");
-				if(!File.Exists(file))	continue;
-				try{
-					using(Bitmap b = new Bitmap(file)){
-						if((b.Width == FLAG_W) && (b.Height == FLAG_H))	m_flags[c]	= new Bitmap(b);
+				foreach(string dir in new string[]{ m_flag_path, def.FLAGS_PATH }){
+					string	file	= Path.Combine(dir, c.ToString() + ".png");
+					if(!File.Exists(file))	continue;
+					try{
+						using(Bitmap b = new Bitmap(file)){
+							if((b.Width == FLAG_W) && (b.Height == FLAG_H))	m_flags[c]	= new Bitmap(b);
+						}
+					}catch{
 					}
-				}catch{
+					if(m_flags.ContainsKey(c))	break;		// 읽지 못한 파일(깨짐, 크기 다름)이면 기본 국기로 넘어간다
 				}
 			}
 			if(Directory.Exists(m_flag_path)){
@@ -547,7 +581,7 @@ namespace gvtrademap_cs
 		private Bitmap capture_window()
 		{
 			Rectangle	rect;
-			IntPtr		hwnd	= gvo_capture_base.FindGvoWindow(out rect);
+			IntPtr		hwnd	= gvo_capture_base.FindGvoWindow(out rect, !m_lib.setting.windows_vista_aero);
 			if(hwnd == IntPtr.Zero)		return null;
 			int		w	= Math.Min(2560, rect.Width);
 			int		h	= Math.Min(1600, rect.Height);
@@ -644,6 +678,14 @@ namespace gvtrademap_cs
 				lock(m_sync){
 					Bitmap	old;
 					if(m_flags.TryGetValue(t.country, out old) && (Diff(old, flag) < FLAG_DIFF_MAX))	is_known	= true;
+					if(!is_known){
+						// 나라 이름을 잘못 읽었을 수 있다. 다른 나라의 국기로 아는 그림이면 배우지 않는다
+						foreach(KeyValuePair<GvoWorldInfo.Country, Bitmap> kv in m_flags){
+							if((kv.Key != t.country) && (Diff(kv.Value, flag) < FLAG_DIFF_MAX))	is_known	= true;
+						}
+						// 이미 아는 나라인데 어두워진 그림이면 바꾸지 않는다(밝은 국기를 못 알아보게 된다)
+						if(!is_known && (old != null) && (max_level(flag) < 150))	is_known	= true;
+					}
 				}
 				if(!is_known)	LearnFlag(flag, t.country);
 				if(t.is_home)	return;
@@ -921,6 +963,14 @@ namespace gvtrademap_cs
 		{
 			int	i	= y * stride + x * 4;
 			return Math.Max(px[i], Math.Max(px[i + 1], px[i + 2]));
+		}
+		static private int max_level(Bitmap b)
+		{
+			int	max	= 0;
+			for(int y=1; y<b.Height-1; y+=2){
+				for(int x=1; x<b.Width-1; x+=2)	max	= Math.Max(max, level(b.GetPixel(x, y)));
+			}
+			return max;
 		}
 		static private int level(Color c)
 		{

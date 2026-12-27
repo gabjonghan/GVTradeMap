@@ -241,6 +241,34 @@ namespace gvtrademap_cs
 		// 그릴 때의 X 방향 루프에 대응해 오프셋을 해결한다
 		// 이 델리게이트가 몇 번 호출되는지는 클라이언트 크기와 이미지 크기에 따라 다르다
 		public delegate void DrawHandler(Vector2 draw_offset, LoopXImage image);
+		private DrawHandler m_merge_handler;
+
+		/*-------------------------------------------------------------------------
+		 지도 그림에 합성하는 것(해역 변동의 색 등)을 지금 그리는 곳에 그린다
+		 윤곽선 지도가 조각을 만들 때 쓴다. origin 은 조각의 왼쪽 위(지도 왼쪽 위로부터의 화면 픽셀)
+		---------------------------------------------------------------------------*/
+		public void DrawMergeTo(Vector2 origin, float scale)
+		{
+			if (m_merge_handler == null) return;
+			PushDrawParams();
+			try
+			{
+				m_scale = scale;
+				m_offset = new Vector2(-origin.X / scale, -origin.Y / scale);
+				m_merge_handler(m_offset, this);
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine("지도 합성 중 예외를 캐치\n" + ex.ToString());
+			}
+			finally
+			{
+				PopDrawParams();
+			}
+		}
+
+		// 윤곽선으로 그리는 지도. null 이면 지도 그림만 그린다(지도 1 에서만 넣는다)
+		public vector_map VectorMap;
 
 		public int MargeImageMS;
 
@@ -473,7 +501,10 @@ namespace gvtrademap_cs
 		---------------------------------------------------------------------------*/
 		public void MergeImage(DrawHandler handler, bool must_merge)
 		{
+			m_merge_handler = handler;
 			if (!must_merge) return;
+			// 윤곽선 지도의 조각에도 같은 것이 그려져 있다. 다시 만들게 한다
+			if (VectorMap != null) VectorMap.ClearTiles();
 
 			DateTimer d = new DateTimer();
 
@@ -530,6 +561,7 @@ namespace gvtrademap_cs
 			// 읽기 확인
 			if (m_image_size.X <= 0) return;
 			if (m_image_size.Y <= 0) return;
+			if (VectorMap != null) VectorMap.BeginFrame();
 
 			// Y 방향 클램프 없음
 			// 자유롭게 스크롤한다
@@ -560,6 +592,8 @@ namespace gvtrademap_cs
 			{
 				tex.Draw(pos, ImageScale);
 			}
+			// 윤곽선으로 그리는 지도는 그림 위에 덮어 그린다(조각이 아직 없는 자리에는 그림이 보인다)
+			if (VectorMap != null) VectorMap.Draw(offset, this);
 		}
 
 		/*-------------------------------------------------------------------------

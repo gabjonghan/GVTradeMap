@@ -14,6 +14,7 @@
  using
 ---------------------------------------------------------------------------*/
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -108,6 +109,7 @@ namespace gvtrademap_cs {
 				for (int i = (int)window_index.share; i <= (int)window_index.where; i++) {
 					if (m_windows[i].enable && (m_windows[i].rect.Y < top)) top = m_windows[i].rect.Y;
 				}
+				foreach (Rectangle r in m_timer_rects) if (r.Y < top) top = r.Y;
 				return top;
 			}
 		}
@@ -214,6 +216,19 @@ namespace gvtrademap_cs {
 				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - space, size.Width, size.Height);
 			}
 
+			// 사용자 타이머. 끝나는 순서로 TIMER_BARS 개까지 쌓고, 더 있으면 마지막 줄에 "+N"
+			m_timer_rects.Clear();
+			m_timer_shown = m_db.Timers.Sorted;
+			{
+				Rectangle prect = get_parent_window_rect((int)window_index.where);
+				int count = Math.Min(m_timer_shown.Count, TIMER_BARS);
+				int y = prect.Y;
+				for (int i = 0; i < count; i++) {
+					y -= bar_height + space;
+					m_timer_rects.Add(new Rectangle(rect.Width - width, y, width, bar_height));
+				}
+			}
+
 			// 서버와 지금 있는 곳. 글이 길면 왼쪽으로 넓힌다
 			{
 				hittest ht = m_windows[(int)window_index.where];
@@ -223,8 +238,25 @@ namespace gvtrademap_cs {
 				int need = text_width(WhereServer) + scaled(PADDING) * 3 + ((WhereText != "") ? big.Width : 0);
 				Size size = new Size(Math.Max(width, need), Math.Max(bar_height, big.Height + scaled(2)));
 				Rectangle prect = get_parent_window_rect((int)window_index.where);
+				if (m_timer_rects.Count > 0) prect = m_timer_rects[m_timer_rects.Count - 1];
 				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - space, size.Width, size.Height);
 			}
+		}
+		// 타이머 막대(m_windows 와 따로 둔다. 개수가 바뀐다)
+		private const int TIMER_BARS = 4;
+		private List<Rectangle> m_timer_rects = new List<Rectangle>();
+		private List<user_timers.timer> m_timer_shown = new List<user_timers.timer>();
+		private int timer_index(Point point) {
+			for (int i = 0; i < m_timer_rects.Count; i++) if (m_timer_rects[i].Contains(point)) return i;
+			return -1;
+		}
+		// 막대에 쓰는 이름. 값이 들어갈 자리를 남기고 넘치면 줄인다
+		private string timer_label(user_timers.timer t, string value, int width) {
+			int room = width - scaled(PADDING) * 3 - text_width(value);
+			string name = t.name;
+			if (text_width(name) <= room) return name;
+			while ((name.Length > 1) && (text_width(name + "…") > room)) name = name.Substring(0, name.Length - 1);
+			return name + "…";
 		}
 		// 서버와 지금 있는 곳의 글(메인 창이 넣는다. 사용자 요청 2026-12-25: 이자일수 위에 같은 모양으로)
 		// 막대에는 다섯 글자까지만 쓴다. 넘으면 네 글자 + "…"(말줄임표 한 글자. 사용자 요청 2026-12-26). 온전한 이름은 툴팁에 나온다
@@ -268,6 +300,24 @@ namespace gvtrademap_cs {
 			draw_bar(window_index.build_ship, m_db.BuildShipCounter.GetBarLabel(), m_db.BuildShipCounter.GetBarString());
 			// TCP서버
 			draw_bar(window_index.tcp_server, "TCP SERVER", "");
+			// 타이머
+			for (int i = 0; i < m_timer_rects.Count; i++) {
+				Rectangle r = m_timer_rects[i];
+				user_timers.timer t = m_timer_shown[i];
+				bool is_more = (i == TIMER_BARS - 1) && (m_timer_shown.Count > TIMER_BARS);
+				string value = is_more ? "+" + (m_timer_shown.Count - TIMER_BARS + 1).ToString() : t.RemainShort;
+				string label = is_more ? "타이머" : timer_label(t, value, r.Width);
+				// 끝난 것은 노랑, 10분 안쪽은 주황
+				Color color = Color.White;
+				if (!is_more) {
+					if (t.IsDone) color = Color.FromArgb(255, 255, 225, 90);
+					else if (t.Remain.TotalMinutes < 10) color = Color.FromArgb(255, 255, 170, 80);
+				}
+				draw_back(r);
+				int pos_y = r.Y + (r.Height - m_text_height) / 2;
+				draw_text(label, r.X + scaled(PADDING), pos_y, m_label_color);
+				draw_text_r(value, r.Right - scaled(PADDING), pos_y, color);
+			}
 			// 서버와 지금 있는 곳
 			{
 				hittest ht = m_windows[(int)window_index.where];
@@ -430,6 +480,7 @@ namespace gvtrademap_cs {
 		 히트 테스트
 		---------------------------------------------------------------------------*/
 		public bool HitTest(Point point) {
+			if (timer_index(point) >= 0) return true;
 			switch (m_windows.HitTest_Index(point)) {
 				case (int)window_index.position: return true;
 				case (int)window_index.speed: return true;
@@ -445,6 +496,11 @@ namespace gvtrademap_cs {
 		 대화상자 표시용으로 form 이 필요하다
 		---------------------------------------------------------------------------*/
 		public bool OnMouseClick(Point point, MouseButtons mouseButtons, Form form) {
+			if (timer_index(point) >= 0) {
+				// 우클릭으로 타이머 창
+				if ((mouseButtons & MouseButtons.Right) != 0) timer_form.Show(form, m_db);
+				return true;
+			}
 			switch (m_windows.HitTest_Index(point)) {
 				case (int)window_index.position: return true;
 				case (int)window_index.speed: return true;
@@ -484,6 +540,19 @@ namespace gvtrademap_cs {
 		 툴팁용 문자열을 얻는다
 		---------------------------------------------------------------------------*/
 		public string OnToolTipString(Point pos) {
+			{
+				int index = timer_index(pos);
+				if (index >= 0) {
+					bool is_more = (index == TIMER_BARS - 1) && (m_timer_shown.Count > TIMER_BARS);
+					string str = "";
+					for (int i = index; i < m_timer_shown.Count; i++) {
+						user_timers.timer t = m_timer_shown[i];
+						str += t.name + " (" + t.kind + ")\n남은 시간: " + t.RemainLong + "\n끝나는 시각: " + t.EndString + "\n";
+						if (!is_more) break;
+					}
+					return str + "(우클릭으로 타이머 창)";
+				}
+			}
 			switch (m_windows.HitTest_Index(pos)) {
 				case (int)window_index.position: {
 						string str = "지도 확대/축소 비율\n계절(";

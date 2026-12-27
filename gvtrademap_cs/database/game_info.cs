@@ -184,6 +184,8 @@ namespace gvtrademap_cs
 			public bool			visible;
 			// false 면 끝냄을 기록하지 않는 표(보조 돛, 문화권 같은 참고 자료. <gameinfo check="0">). 백과사전의 "자료" 아래에 목록으로 나온다
 			public bool			is_check	= true;
+			// 백과사전에서 놓이는 묶음(<gameinfo menu>. 캐릭터, 인물, 선박 …). "" 이면 끝냄을 적는 분류는 발견물, 나머지는 자료
+			public string		menu		= "";
 
 			/*-------------------------------------------------------------------------
 			 읽기
@@ -206,6 +208,7 @@ namespace gvtrademap_cs
 				category	c	= new category();
 				c.name			= Useful.XmlGetAttribute(root, "name", Regex.Replace(Path.GetFileNameWithoutExtension(fname), @"^[0-9]+_", ""));
 				c.is_check		= Useful.XmlGetAttribute(root, "check", "1") != "0";
+				c.menu			= Useful.XmlGetAttribute(root, "menu", "");
 				foreach(XmlNode g in root.ChildNodes){
 					if(g.Name == "text"){
 						c.text	= g.InnerText.Replace("\r", "").Trim();
@@ -564,7 +567,8 @@ namespace gvtrademap_cs
 
 		private float get_dpi()
 		{
-			return m_lib.setting.enable_dpi_scaling? Useful.GetDpiRatio(): 1;
+			// 장소의 기호와 같이 지도 배율을 따라 조금 줄고 커진다
+			return (m_lib.setting.enable_dpi_scaling? Useful.GetDpiRatio(): 1) * Math.Min(Math.Max(1f, Math.Min(1.5f, m_lib.setting.map_name_zoom_max / 100f)), draw_infonames.IconZoom(m_lib.loop_image.ImageScale));
 		}
 
 		private List<placed> get_layout()
@@ -848,6 +852,7 @@ namespace gvtrademap_cs
 			build_owners();
 			List<found>	list	= new List<found>();
 			foreach(category c in m_categories){
+				if(!c.is_check)	continue;		// 참고 표(직업, 대포 …)는 장소의 발견물이 아니다
 				foreach(point p in c.points){
 					string	owner;
 					if(!m_owners.TryGetValue(p, out owner) || (owner != place_name))	continue;

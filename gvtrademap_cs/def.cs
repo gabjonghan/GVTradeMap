@@ -62,8 +62,8 @@ namespace gvtrademap_cs {
 		public const string SEA_REGIONS_MAP_FULLNAME = "map\\worldmap_sea_regions.png";			// 해역의 범위(픽셀 값이 해역 번호)
 		public const string DONE_RENAMES_FULLNAME = DB_PATH + "manual\\renames.xml";	// 이름이 바뀐 자료(끝냄 기록을 새 이름으로 옮긴다)
 		public const string EXTRA_INFOS_FULLNAME = DB_PATH + "manual\\extra.xml";		// 스크립트가 만들지 않는 장소의 자료(손으로 적는다)
-		// city.xml 뒤에 덧붙여 읽는 파일(던전·유적·보상, 서고 지도, 퀘스트 목록). tools/make_place_info.py 가 만든다
-		public static readonly string[] PLACE_INFOS_FULLNAMES = new string[] { DB_PATH + "place\\place.xml", DB_PATH + "discovery\\library_maps.xml", DB_PATH + "quest\\quest_list.xml" };
+		// city.xml 뒤에 덧붙여 읽는 파일(던전·유적·보상, 서고 지도, 퀘스트 목록: tools/make_place_info.py. 해역의 해상 NPC: tools/make_joy_sea.py)
+		public static readonly string[] PLACE_INFOS_FULLNAMES = new string[] { DB_PATH + "place\\place.xml", DB_PATH + "discovery\\library_maps.xml", DB_PATH + "quest\\quest_list.xml", DB_PATH + "place\\sea.xml" };
 		public const string FIELD_MAPS_PATH = DB_PATH + "place\\fieldmaps";		// 필드·던전 지도 그림. tools/make_field_maps.py 가 만든다
 		public const string JOY_PAGES_FULLNAME = DB_PATH + "world\\joy_pages.xml";	// 장소의 조이 페이지 번호. tools/make_joy_pages.py 가 만든다
 		public const string PLACE_LINKS_FULLNAME = DB_PATH + "world\\links.xml";		// 장소 사이의 육로 연결. tools/make_links.py 가 만든다
@@ -74,6 +74,9 @@ namespace gvtrademap_cs {
 		public const string MARKET_PRICE_FULLFNAME = SEAROUTE_PATH + "market_price.txt";	// 교역품 시세
 		public const string NATION_RANK_FULLFNAME = SEAROUTE_PATH + "nation_rank.txt";	// 국가 순위·개척도시(공식 홈페이지에서 받은 것)
 		public const string OFFICIAL_URL = "https://dho.papayaplay.co.kr/";			// 공식 홈페이지(국가 순위, 중심도시)
+		public const string TIMERS_FULLFNAME = SEAROUTE_PATH + "timers.txt";	// 사용자 타이머
+		public const string WATCH_ITEMS_FULLFNAME = SEAROUTE_PATH + "watch_items.txt";	// 문화권별 관심 품목(watch_prices)
+		public const string SAIL_LOG_FULLFNAME = SEAROUTE_PATH + "sail_log.txt";		// 항해 중의 자리·방향 기록(변침 손실을 재는 데 쓴다. tools/analyze_sail_log.py)
 		public const string MARKET_STATE_FULLFNAME = SEAROUTE_PATH + "market_state.txt";	// 도시의 폭락·폭등
 		public const string SEAROUTE_FULLFNAME = SEAROUTE_PATH + "searoute.txt";
 		public const string FAVORITE_SEAROUTE_FULLFNAME = SEAROUTE_PATH + "favorite_searoute.txt";
@@ -100,6 +103,12 @@ namespace gvtrademap_cs {
 		// 지도 파일(경로 포함)
 		public const string MAP_FULLFNAME1 = MAP_PATH + "worldmap_r.png";
 		public const string MAP_FULLFNAME2 = MAP_PATH + "worldmap_c.png";
+		// 지도 1 의 땅 윤곽선. tools/make_map_outline.py 가 worldmap_r.png 에서 만든다. 있으면 지도 1 을 윤곽선으로 그린다
+		public const string MAP_OUTLINE_FULLFNAME = MAP_PATH + "worldmap_outline.dat";
+		// 해역의 범위(도형). tools/make_sea_mask.py 가 만든다. 윤곽선 지도에서 해역 변동의 색을 이 도형으로 칠한다
+		public const string MAP_SEA_MASK_FULLFNAME = MAP_PATH + "worldmap_sea_mask.dat";
+		// 땅인지 바다인지의 표. tools/make_map_outline.py 가 만든다. 도시 이름을 땅 쪽에 놓는 데 쓴다
+		public const string MAP_LAND_FULLFNAME = MAP_PATH + "worldmap_land.dat";
 		public const string MIX_MAP_FULLFNAME1 = MAP_PATH + "worldmap_r_mix.png";
 		public const string MIX_MAP_FULLFNAME2 = MAP_PATH + "worldmap_c_mix.png";
 

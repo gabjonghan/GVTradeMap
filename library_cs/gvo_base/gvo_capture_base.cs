@@ -191,6 +191,11 @@ namespace gvo_base {
 		[System.Runtime.InteropServices.DllImport("user32.dll")]
 		private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
 		static public IntPtr FindGvoWindow(out Rectangle rect) {
+			return FindGvoWindow(out rect, true);
+		}
+		// is_physical_size: 크기를 실제 픽셀로 구한다. 창의 DC 에서 읽을 때만 쓴다.
+		// 데스크톱의 DC(Aero 설정)는 위치와 크기가 같은 좌표계여야 하므로 종전 값을 그대로 쓴다
+		static public IntPtr FindGvoWindow(out Rectangle rect, bool is_physical_size) {
 			rect = new Rectangle();
 
 			// 윈도우를 찾는다
@@ -204,7 +209,7 @@ namespace gvo_base {
 			user32.ClientToScreen(hwnd, ref p);
 			// 게임 창이 화면 배율이 다른 모니터에 있으면 위의 크기는 실제 픽셀 수가 아니다(1280 이 1536 으로).
 			// 창의 DC 는 실제 픽셀이라 오른쪽·아래에서 재는 자리(측량 좌표, 나침반, 채팅)가 어긋난다. 실제 크기로 바꾼다
-			try {
+			if (is_physical_size) try {
 				IntPtr old = SetThreadDpiAwarenessContext(new IntPtr(-4));	// 모니터별 배율(v2)
 				if (old != IntPtr.Zero) {
 					Rectangle real = new Rectangle();
@@ -261,7 +266,7 @@ namespace gvo_base {
 		---------------------------------------------------------------------------*/
 		private bool capture_dol_window() {
 			Rectangle rect;
-			IntPtr hwnd = FindGvoWindow(out rect);
+			IntPtr hwnd = FindGvoWindow(out rect, capture_mode == mode.xp);
 			if (hwnd == IntPtr.Zero) return false;	  // 찾지 못했다
 
 			if (capture_mode == mode.xp) {

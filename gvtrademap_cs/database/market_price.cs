@@ -209,6 +209,15 @@ namespace gvtrademap_cs
 			if(m_list.RemoveAll(delegate(entry e){ return e.city == city; }) > 0)	m_is_changed	= true;
 		}
 		// 도시의 시세(매입 먼저, 그 안에서는 새 것부터)
+		// 품목 하나의 시세(모든 도시)
+		public List<entry> GetItem(string item)
+		{
+			List<entry>	list	= new List<entry>();
+			foreach(entry e in m_list){
+				if((e.item == item) && ((DateTime.Now - e.time).TotalHours <= KEEP_HOURS))	list.Add(e);
+			}
+			return list;
+		}
 		public List<entry> Get(string city)
 		{
 			List<entry>	list	= new List<entry>();

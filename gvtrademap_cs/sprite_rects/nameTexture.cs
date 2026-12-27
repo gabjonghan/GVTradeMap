@@ -74,7 +74,7 @@ namespace gvtrademap_cs {
 		static public float GetSizeRatio(GvoWorldInfo.Info i) {
 			switch (i.InfoType) {
 				case GvoWorldInfo.InfoType.Sea:
-					return 1;		// 해역, 본거지, 조합 도시는 같은 크기(설정한 크기 그대로)
+					return 0.85f;	// 해역은 본거지·조합 도시보다 조금 작게(사용자 요청 2026-12-27: 해역 이름을 더 작게)
 				case GvoWorldInfo.InfoType.City:
 				case GvoWorldInfo.InfoType.GuildCity:
 					if (draw_infonames.is_capital(i)) return 1;

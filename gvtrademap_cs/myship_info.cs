@@ -75,6 +75,30 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 
 		---------------------------------------------------------------------------*/
+		/*-------------------------------------------------------------------------
+		 항해 기록(측정용): 읽힌 자리와 방향을 시각과 함께 temp\sail_log.txt 에 적는다
+		 변침할 때 실제로 얼마나 늦어지는지 재려는 것이다(사용자 요청 2026-12-27. tools/analyze_sail_log.py 가 읽는다)
+		 줄: 시각(ms)<탭>x<탭>y<탭>방향<탭>일수. 5 MB 를 넘으면 .old 로 넘긴다
+		---------------------------------------------------------------------------*/
+		private System.Text.StringBuilder m_sail_log = new System.Text.StringBuilder();
+		private int m_sail_log_lines;
+		private void write_sail_log(int days) {
+			m_sail_log.Append(DateTime.UtcNow.Ticks / 10000).Append('\t').Append(m_pos.X).Append('\t').Append(m_pos.Y).Append('\t')
+						.Append(m_angle.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)).Append('\t').Append(days).Append("\r\n");
+			if (++m_sail_log_lines < 10) return;
+			try {
+				System.IO.FileInfo fi = new System.IO.FileInfo(def.SAIL_LOG_FULLFNAME);
+				if (fi.Exists && (fi.Length > 5 * 1024 * 1024)) {
+					string old = def.SAIL_LOG_FULLFNAME + ".old";
+					if (System.IO.File.Exists(old)) System.IO.File.Delete(old);
+					System.IO.File.Move(def.SAIL_LOG_FULLFNAME, old);
+				}
+				System.IO.File.AppendAllText(def.SAIL_LOG_FULLFNAME, m_sail_log.ToString());
+			} catch {
+			}
+			m_sail_log.Length = 0;
+			m_sail_log_lines = 0;
+		}
 		public Point pos { get { return m_pos; } }
 		public float angle { get { return m_angle; } }
 		public gvo_server_service server_service { get { return m_server_service; } }
@@ -352,6 +376,7 @@ namespace gvtrademap_cs {
 			m_angle = data.angle;
 			m_is_in_the_sea = true;	 // 해상
 			m_capture_sucess = true;		// 캡처 성공
+			write_sail_log(data.days);
 
 			// 측량 위치를 추가한다
 			// 위치에 따라서는 추가되지 않는다
@@ -362,6 +387,7 @@ namespace gvtrademap_cs {
 			// 속도 산출
 			// 갱신 간격은 이미 설정되어 있다
 			m_db.SpeedCalculator.Add(m_pos, 0);
+			m_db.SeaRoute.NoteSpeed(m_db.SpeedCalculator.speed_knot);		// 항해 기록의 최고 속도
 
 			// 캡처 시에는 그리기를 스킵하지 않는다
 			m_lib.device.SetMustDrawFlag();

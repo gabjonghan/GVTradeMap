@@ -201,13 +201,44 @@ PR 병합과 GitHub 릴리스는 아직 승인되지 않았다.
   - 조이에서 온 아이템 줄 28 곳에 `src="joy"`·`at` 을 붙였다. 상트 페테르부르크의 도시 번호를 조이 번호 59391 로 바꿨다(암스테르담과 10 이 겹쳤다).
   - 대조 결과: 같음 12,881 / 다름 87 / 조이에만 16(작전본부·가나돌 사령부) / 앱에만 26 / 중복 0.
 - **메모리얼 앨범**: 상세 170 쪽을 모두 받아 다시 만들었다. 항목 637 → 1,231 개, "(일부)" 앨범 0.
-- **수집 상태(2026-12-26, 원본은 `tools/_raw/joy/`, git 제외)**
-  - 목록과 상세를 모두 받은 것: city 232, dungeon 35, memorialAlbum 170, legacy 91, relic 49, 그 밖의 작은 분류(certificate, courtRank, culture, furniture, pet, region, tarotCard 등).
-  - 목록만 받은 것: discovery 3,910, quest 5,071(상세는 새 72 건만), equipment 3,536, ship 750, tradeGoods 663, field 563, recipeBook 534, consumable 440.
-  - 상세가 덜 된 것: job 77/91.
-  - 첫 쪽만 받은 것(20 줄): aide, cannon, cityNpc, sea, skill, title 등.
+- **수집 상태(2026-12-26 밤, 원본은 `tools/_raw/joy/`, git 제외)**
+  - 목록과 상세를 모두 받은 것: city 232, dungeon 35, memorialAlbum 170, legacy 91, relic 49, sea 127, job 91, treasureHuntTheme 27, legacyTheme 13, 그 밖의 작은 분류(certificate, courtRank, culture, furniture, pet, region, tarotCard, portPermit, sailorEquipment, studdingSail 등).
+  - 목록만 받은 것: discovery 3,910, quest 5,071(상세는 새 72 건만), equipment 3,536, recipe 3,045, consumable 2,547, treasureMap 1,232, ship 750, tradeGoods 663, cannon 567, field 563, recipeBook 534, skill 489, treasureBox 355, shipMaterial 288, event 257, legacyClue 195, major 181, aide 162, figurehead 144 등.
+  - 상세를 받는 중: cityNpc 215(시간당 50 쪽 안팎으로 낮춰 진행. 봇 확인 화면이 잦아져서).
+  - 첫 쪽만 받은 것(20 줄. 옛 형식일 수 있다): debateCombo, itemEffect, itemShop, marineNpc, ornament, relicClue, research, researchAction, transmutation. sailPaint 는 목록이 없다.
+- **반영(2026-12-26 밤)**: 해역의 해상 NPC(`place/sea.xml`, 해역 114 곳 813 줄. `make_joy_sea.py`), 레거시 91 건·레거시 피스 194 건·렐릭 49 건(`discovery/18_legacy.xml`·`20_legacy_piece.xml`·`21_relic.xml`. `make_joy_legacy.py`). 해역 창의 "인물 목록"과 백과사전(인물 > 해상 NPC, 발견물 > 레거시·레거시 피스·렐릭)에서 화면으로 확인했다.
+  - 해상 NPC 표가 없는 해역 11 곳(남대서양, 해저분지들), 지도에 없어 넣지 않은 해역 2 곳(이상한 바다, 메소포타미아 유역).
+  - 레거시 피스는 목록이 195 줄인데 같은 테마에 같은 이름이 한 번 겹쳐 194 건이다. 얻는 방법의 상세 글은 레거시 쪽에 표가 있는 8 테마(120 건)만 있고 5 테마(74 건)는 방법의 종류만 있다.
+  - 렐릭 피스(912 건)는 목록을 첫 쪽만 받았다. 렐릭 쪽의 피스 표로 렐릭마다 본문에 적었다.
+  - 참고 표 37 개 4,372 줄(`guide/30~85_*.xml`. `make_joy_lists.py`): 직업·스킬 목록·호칭·작위·추천장·가호·전공·타로 카드·애완동물·스킬 연성 효과(캐릭터), 도시 인물·부관 목록·가나돌(인물), 대포·보조돛·선수상·추가장갑·특수장비·선원 장비·문장·선박 데코·선박 재료·선박 기본 재질·그레이드 성능·그레이드 보너스(선박), 장비효과·트레져박스(아이템), 국가·문화·지역·입항허가·정기선·개인 농장·역사적 사건(세계), 가구·설치 효과(아파트), 이벤트 목록(이벤트). 백과사전의 나무를 묶음으로 다시 짰다(사용자 결정. CLAUDE.md 의 "백과사전의 묶음").
+  - 도시 인물은 상세 쪽을 받는 중이라 215 줄 가운데 176 줄만 본문이 있다. 수집이 끝나면 `make_joy_lists.py` 를 다시 돌린다.
+  - 넣지 않은 것: 첫 쪽만 받은 분류(연구, 연구 행동, 논전 콤보, 변성연금, 장식품, 아이템 효과, 아이템 샵, 해상 NPC 목록, 렐릭 피스).
 - **아직 하지 않은 것**: discovery 목록·dungeon 상세와 앱 자료의 대조, field 이름 4 건·새 8 건 반영, 도시 쪽의 보상·인물·시설 대조.
 - 확인: 빌드·단위 테스트 통과, 화면 비교 17 장면 같음. 백과사전에서 "메모리얼 앨범 0/1231" 을 봤다. 고친 판매 줄은 화면이 아니라 파일에서 확인했다.
+
+## 2-D. 2026-12-26~27 세션: 윤곽선 지도, 관심 품목, 조이 목록 반영, 추천 항로
+
+### 한 것
+
+- **윤곽선 지도**: 지도 1 을 그림 대신 윤곽선으로 그린다(`vector_map.cs`, `make_map_outline.py`). 해역 구분선은 곧은 선, 해역의 색은 도형(`make_sea_mask.py`). 도시·상륙지의 기준 좌표를 해안선 위로 맞췄다(`make_city_coast.py`), 교외·2차 필드·유적의 자리(`make_field_layout.py`, `make_ruin_layout.py`).
+- **이름·기호**: 이름을 내륙 쪽으로, 기호·글자 크기를 배율 구간별로, 해역 이름을 작게.
+- **시세**: 품목 시세 말풍선(`price_bubbles.cs`), 문화권별 관심 품목(`watch_prices.cs`, `form/watch_items_form.cs`. 찾아 넣기 + 삭제·순서 바꾸기, 목록 우클릭의 넣기/빼기, 시세 쪽 맨 위에 관심 품목). 지도에 그리는 방식은 아직 고르는 중이다.
+- **타이머**(`user_timers.cs`, `form/timer_form.cs`), **항해 기록**(출발·도착·평균·최고 속도).
+- **조이 자료**: 참고 표 37 개(`make_joy_lists.py`. 스킬 상세 489 쪽 포함), 해상 NPC(`make_joy_sea.py`), 레거시·레거시 피스·렐릭(`make_joy_legacy.py`), 도시의 보상·인물·조선소·부관(`make_joy_city_extra.py`, `make_joy_aide.py`), 해역의 속도 상승(`make_joy_sea_speed.py`). 백과사전의 묶음을 다시 나눴다.
+- **추천 항로**(`route_planner.cs`): 1단계(육지를 피하는 뱃길 + 변침점 + 항해 안내). 설계와 시뮬레이션은 `docs/route-planner.md`.
+- 과거 항로도(숨김)의 기본 보존 수를 10000 으로.
+
+### 확인한 것 / 확인하지 못한 것
+
+- 앱을 빌드해 띄워 본 것: 윤곽선 지도, 관심 품목의 시세 쪽 줄, 추천 항로의 선(말라가 → 제노바).
+- 보지 못한 것: 관심 품목 창의 새 모양, 목록 우클릭의 체크 표시, 해역 색이 겹쳐 칠해지던 문제의 고친 화면, "NPC" 칩, 도시 창의 부관, 추천 항로의 메뉴·안내·다시 계산(게임이 있어야 한다).
+- 화면 비교(`tools/smoke`)는 다시 돌리지 않았다. 지도 그리기가 바뀌어 기준 화면을 새로 찍어야 한다.
+
+### 이어서 할 것
+
+- 관심 품목 시세를 지도에 그리는 방식 정하기(지금의 다섯 칸은 이웃 이름을 가린다).
+- 추천 항로: `docs/route-planner.md` 의 "남은 일".
+- 조이 수집: 호칭, 대포, 렐릭 단서, 연구·연금 등이 남았다. 끝나면 `make_joy_lists.py` 를 다시 돌린다.
 
 ## 3. 남은 작업
 

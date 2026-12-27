@@ -186,7 +186,9 @@ namespace gvtrademap_cs
 			// 전각 숫자를 반각으로 변환한다
 			name	= Useful.AdjustNumber(name);
 
-			Match	m	= Useful.match(@"([0-9]+)일", name);
+			// 자동 인식이 붙이는 끝의 "(N일)" 이 먼저다. 배 이름에 "1일호"처럼 숫자가 있어도 그것을 쓰지 않게(리뷰 지적 2026-12-26)
+			Match	m	= Useful.match(@"\(([0-9]+)일\)\s*$", name);
+			if(m == null)	m	= Useful.match(@"([0-9]+)일", name);
 			if(m == null)	return -1;		// 일수가 포함되지 않았다
 
 			// 일수로 변환

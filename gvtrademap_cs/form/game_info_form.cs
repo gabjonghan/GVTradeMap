@@ -331,42 +331,40 @@ namespace gvtrademap_cs
 			// (사용자 요청 2026-12-24: 창 이름은 백과사전, 발견물·퀘스트·교역품이 같은 층)
 			// 맨 위는 전체 검색(사용자 요청 2026-12-24: 검색 창을 백과사전에 합친다)
 			add_node(m_tree.Nodes, "전체 검색", new node_tag(node_kind.search, null, ""));
+			// 묶음(사용자 결정 2026-12-26): 발견물 / 트레져 헌트·레거시 / 퀘스트 / 서고 지도 / 메모리얼 앨범 / 교역품 /
+			// 아이템 / 선박 / 캐릭터 / 인물 / 세계 / 아파트 / 이벤트. 게임 자료의 분류는 <gameinfo menu> 의 묶음 아래에 놓인다
 			TreeNode	points	= add_node(m_tree.Nodes, "발견물", new node_tag(node_kind.points_all, null, ""));
-			foreach(game_info.category c in m_info.categories){
-				if((c.points.Count <= 0) || !c.is_check || is_album(c))	continue;
-				add_node(points.Nodes, c.name, new node_tag(node_kind.points, c, ""));
-			}
+			add_menu_categories(points, MENU_DISCOVERY);
+			add_menu_categories(add_node(m_tree.Nodes, MENU_HUNT, new node_tag(node_kind.group, null, MENU_HUNT)), MENU_HUNT);
 			// 퀘스트의 계열·종류는 위의 분류 상자로 고른다(사용자 요청 2026-12: 왼쪽 나무는 알기 어렵다)
 			add_node(m_tree.Nodes, "퀘스트", new node_tag(node_kind.quests, null, ""));
 			add_node(m_tree.Nodes, "서고 지도", new node_tag(node_kind.library, null, ""));
 			// 메모리얼 앨범은 발견물이 아니라 모으는 목록이므로 퀘스트와 같은 층에 둔다(사용자 요청 2026-12-26)
 			foreach(game_info.category c in m_info.categories){
-				if((c.points.Count > 0) && c.is_check && is_album(c))	add_node(m_tree.Nodes, c.name, new node_tag(node_kind.points, c, ""));
+				if(menu_of(c) == MENU_ALBUM)	add_node(m_tree.Nodes, c.name, new node_tag(node_kind.points, c, ""));
 			}
 			// 백과사전(사용자 요청 2026-12-24): 아이템 DB 전체를 묶음별로, 사람에게서 얻는 것(스킬·우대 보고·레시피)
 			// 도시 창의 목록과 서로 오간다(도시 창 더블클릭 → 연결, 여기 더블클릭 → 그것이 있는 곳)
 			if(m_dict_rows == null)	m_dict_rows	= collect_dict_rows();
-			foreach(string[] g in DICT_GROUPS){
-				TreeNode	node	= add_node(m_tree.Nodes, g[0], new node_tag(node_kind.dict, null, g[0]));
-				// 아래에 아이템 DB 의 분류(항목이 있는 것만). 하나뿐이면 두지 않는다
-				List<string>	types	= new List<string>();
-				foreach(row r in m_dict_rows[g[0]]){
-					if(!types.Contains(r.kind))	types.Add(r.kind);
+			add_dict_node(m_tree.Nodes, "교역품");
+			foreach(string[] m in MENUS){
+				TreeNode	node	= add_node(m_tree.Nodes, m[0], new node_tag(node_kind.group, null, m[0]));
+				for(int i=1; i<m.Length; i++)	add_dict_node(node.Nodes, m[i]);
+				if(m[0] == "인물"){
+					add_node(node.Nodes, "스킬 배우는 곳", new node_tag(node_kind.people, null, "s"));
+					add_node(node.Nodes, "우대 보고", new node_tag(node_kind.people, null, "h"));
+					add_node(node.Nodes, "레시피·물건", new node_tag(node_kind.people, null, "%"));
+					add_node(node.Nodes, "해상 NPC", new node_tag(node_kind.people, null, "npc"));
 				}
-				if(types.Count <= 1)	continue;
-				foreach(string type in types)	add_node(node.Nodes, type, new node_tag(node_kind.dict, null, g[0] + "\t" + type));
+				add_menu_categories(node, m[0]);
 			}
-			TreeNode	people	= add_node(m_tree.Nodes, "인물", new node_tag(node_kind.group, null, "people"));
-			add_node(people.Nodes, "스킬 배우는 곳", new node_tag(node_kind.people, null, "s"));
-			add_node(people.Nodes, "우대 보고", new node_tag(node_kind.people, null, "h"));
-			add_node(people.Nodes, "레시피·물건", new node_tag(node_kind.people, null, "%"));
-
-			TreeNode	texts	= add_node(m_tree.Nodes, "자료", new node_tag(node_kind.group, null, ""));
+			// 묶음이 정해지지 않은 글·참고 표(사용자가 넣은 파일 등)
+			TreeNode	texts	= new TreeNode("자료");
+			texts.Tag			= new node_tag(node_kind.group, null, MENU_ETC);
 			foreach(game_info.category c in m_info.categories){
-				// 글만 있는 분류와, 끝냄을 기록하지 않는 표(목록으로 보인다)
-				if(c.points.Count <= 0)		add_node(texts.Nodes, c.name, new node_tag(node_kind.text, c, ""));
-				else if(!c.is_check)		add_node(texts.Nodes, c.name, new node_tag(node_kind.points, c, ""));
+				if(!is_known_menu(menu_of(c)))	add_category_node(texts, c);
 			}
+			if(texts.Nodes.Count > 0)	m_tree.Nodes.Add(texts);
 
 			// 가지가 많아 접어 두고, 발견물과 고른 것만 편다
 			points.Expand();
@@ -428,7 +426,7 @@ namespace gvtrademap_cs
 					}else if(t.kind == node_kind.points_all){
 						int	done	= 0, total	= 0;
 						foreach(game_info.category c in m_info.categories){
-							if(!c.is_check || is_album(c))	continue;
+							if(!is_discovery(c))	continue;
 							foreach(game_info.point p in c.points){	total++;	if(m_info.IsDone(c, p))	done++;	}
 						}
 						n.Text	= String.Format("발견물  {0}/{1}", done, total);
@@ -470,17 +468,17 @@ namespace gvtrademap_cs
 						m_search_rows.Add(r);
 					}
 					m_search_rows.AddRange(get_rows(new node_tag(node_kind.points_all, null, "")));
-					foreach(game_info.category c in m_info.categories){	if(c.is_check && is_album(c))	add_point_rows(m_search_rows, c);	}
+					foreach(game_info.category c in m_info.categories){	if((c.points.Count > 0) && !is_discovery(c))	add_point_rows(m_search_rows, c);	}	// 앨범, 트레져 헌트·레거시, 참고 표
 					m_search_rows.AddRange(get_rows(new node_tag(node_kind.quests, null, "")));
 					m_search_rows.AddRange(get_rows(new node_tag(node_kind.library, null, "")));
 					if(m_dict_rows == null)	m_dict_rows	= collect_dict_rows();
 					foreach(string[] g in DICT_GROUPS)	m_search_rows.AddRange(m_dict_rows[g[0]]);
-					foreach(string o in new string[]{ "s", "h", "%" })	m_search_rows.AddRange(collect_people_rows(o));
+					foreach(string o in new string[]{ "s", "h", "%", "npc" })	m_search_rows.AddRange(collect_people_rows(o));
 				}
 				rows.AddRange(m_search_rows);
 				break;
 			case node_kind.points_all:
-				foreach(game_info.category c in m_info.categories){	if(c.is_check && !is_album(c))	add_point_rows(rows, c);	}
+				foreach(game_info.category c in m_info.categories){	if(is_discovery(c))	add_point_rows(rows, c);	}
 				break;
 			case node_kind.points:
 				add_point_rows(rows, t.c);
@@ -529,7 +527,7 @@ namespace gvtrademap_cs
 				row	r			= new row();
 				r.name			= p.name;
 				r.kind			= c.name;
-				r.place			= p.group;
+				r.place			= (!c.is_check && (p.group == c.name))? "": p.group;		// 구역을 나누지 않은 참고 표는 분류 이름이 되풀이될 뿐이다
 				r.text			= p.has_pos? String.Format("{0}, {1}", p.gpos.X, p.gpos.Y): ((p.note != "")? p.note: (c.is_check? "자리 모름": ""));
 				r.is_checkable	= c.is_check;
 				r.c				= c;
@@ -609,12 +607,15 @@ namespace gvtrademap_cs
 				int	count	= i.GetCount(GvoWorldInfo.Info.GroupIndex._3);
 				for(int k=0; k<count; k++){
 					GvoWorldInfo.Info.Group.Data	d	= i.GetData(GvoWorldInfo.Info.GroupIndex._3, k);
-					if((d == null) || (d.Option != option))	continue;
+					if(d == null)	continue;
+					// "npc" 는 해역의 해상 NPC(분류 칸은 "해상 NPC", 내용 칸은 함대 수)
+					bool	is_npc	= option == "npc";
+					if(is_npc? !d.IsSeaNpc: (d.Option != option))	continue;
 					row	r			= new row();
 					r.name			= d.Name;
-					r.kind			= d.Price;
+					r.kind			= is_npc? GvoWorldInfo.Info.Group.Data.SEA_NPC_KIND: d.Price;
 					r.place			= i.Name;
-					r.text			= GvoWorldInfo.Info.Group.Data.GetPersonKind(option);
+					r.text			= is_npc? d.Price: GvoWorldInfo.Info.Group.Data.GetPersonKind(option);
 					r.place_name	= i.Name;
 					r.has_pos		= true;
 					r.gpos			= new Point(i.position.X * 4, i.position.Y * 4);
@@ -646,6 +647,60 @@ namespace gvtrademap_cs
 		static private bool is_album(game_info.category c)
 		{
 			return c.name.Contains("메모리얼");
+		}
+		// 백과사전의 묶음. 맨 위 마디의 이름이고 게임 자료 파일의 <gameinfo menu> 와 같은 글자다
+		private const string	MENU_DISCOVERY	= "발견물";
+		private const string	MENU_HUNT		= "트레져 헌트·레거시";
+		private const string	MENU_ALBUM		= "앨범";		// 맨 위에 분류 이름 그대로 놓인다
+		private const string	MENU_ETC		= "자료";
+		// 묶음 이름, 그 아래에 놓는 아이템 DB 묶음(DICT_GROUPS 의 이름)
+		private static readonly string[][]	MENUS	= new string[][]{
+			new string[]{ "아이템", "장비품", "소비품·그 밖", "레시피" },
+			new string[]{ "선박", "선박", "선박 부품", "조선 재료" },
+			new string[]{ "캐릭터", "스킬·테크닉" },
+			new string[]{ "인물" },
+			new string[]{ "세계" },
+			new string[]{ "아파트" },
+			new string[]{ "이벤트" },
+		};
+		static private string menu_of(game_info.category c)
+		{
+			if(c.menu != "")	return c.menu;
+			if(c.is_check && (c.points.Count > 0))	return is_album(c)? MENU_ALBUM: MENU_DISCOVERY;
+			return MENU_ETC;
+		}
+		static private bool is_known_menu(string menu)
+		{
+			if((menu == MENU_DISCOVERY) || (menu == MENU_HUNT) || (menu == MENU_ALBUM))	return true;
+			foreach(string[] m in MENUS){	if(m[0] == menu)	return true;	}
+			return false;
+		}
+		// 일반 발견물인가("발견물" 마디의 전체 목록과 개수에 드는 분류)
+		static private bool is_discovery(game_info.category c)
+		{
+			return c.is_check && (c.points.Count > 0) && (menu_of(c) == MENU_DISCOVERY);
+		}
+		// 분류 하나의 마디: 줄이 있으면 목록, 없으면 글
+		static private void add_category_node(TreeNode parent, game_info.category c)
+		{
+			add_node(parent.Nodes, c.name, new node_tag((c.points.Count > 0)? node_kind.points: node_kind.text, c, ""));
+		}
+		private void add_menu_categories(TreeNode parent, string menu)
+		{
+			foreach(game_info.category c in m_info.categories){
+				if(menu_of(c) == menu)	add_category_node(parent, c);
+			}
+		}
+		// 아이템 DB 의 묶음 하나. 아래에 분류(항목이 있는 것만. 하나뿐이면 두지 않는다)
+		private void add_dict_node(TreeNodeCollection nodes, string group)
+		{
+			TreeNode	node	= add_node(nodes, group, new node_tag(node_kind.dict, null, group));
+			List<string>	types	= new List<string>();
+			foreach(row r in m_dict_rows[group]){
+				if(!types.Contains(r.kind))	types.Add(r.kind);
+			}
+			if(types.Count <= 1)	return;
+			foreach(string type in types)	add_node(node.Nodes, type, new node_tag(node_kind.dict, null, group + "\t" + type));
 		}
 		// 모든 장소의 한 그룹을 이름으로 모은다. 같은 것(이름·내용)은 장소를 이어 적는다
 		private List<row> collect_rows(GvoWorldInfo.Info.GroupIndex group, string done_kind)
@@ -780,14 +835,15 @@ namespace gvtrademap_cs
 				text	= "아이템 DB 의 \"" + t.arg.Replace("\t", " > ") + "\" 전체입니다. 장소 칸은 파는 곳(없으면 파는 곳이 자료에 없는 것)이고, 줄을 고르면 오른쪽에 설명이 나옵니다. 오른쪽의 \"있는 곳\"을 누르면 그 도시의 창이 열리고, 줄을 더블클릭하면 첫 번째 있는 곳으로 갑니다. 위의 분류 상자로 종류를 고릅니다.";
 				break;
 			case node_kind.people:
-				text	= "도시의 사람에게서 얻는 것입니다. 분류 칸은 사람, 장소 칸은 도시이고, 위의 분류 상자로 사람을, 찾기로 이름을 고릅니다. 더블클릭하면 그 도시로 지도를 옮깁니다.";
+				text	= (t.arg == "npc")? "해역에 나오는 해상 NPC 입니다. 장소 칸은 해역, 내용 칸은 함대 수와 특징(기습, 희귀)입니다. 더블클릭하면 그 해역으로 지도를 옮깁니다."
+									: "도시의 사람에게서 얻는 것입니다. 분류 칸은 사람, 장소 칸은 도시이고, 위의 분류 상자로 사람을, 찾기로 이름을 고릅니다. 더블클릭하면 그 도시로 지도를 옮깁니다.";
 				break;
 			case node_kind.linked:
 				text	= (m_linked_name == "")? "도시 창의 목록에서 교역품·아이템·퀘스트를 더블클릭하면, 그것이 있는 곳(파는 도시, 받는 도시)이 여기에 나옵니다."
 											: "\"" + m_linked_name + "\" 이(가) 있는 곳입니다. 더블클릭하면 그 장소로 지도를 옮기고 도시 창에 엽니다. 우클릭으로 조이·인벤 페이지를 엽니다.";
 				break;
 			case node_kind.group:
-				text	= (t.arg == "people")? "인물에게서 얻는 것입니다. 왼쪽에서 항목을 고르세요.": "글로 된 자료입니다. 왼쪽에서 항목을 고르세요.";
+				text	= "\"" + t.arg + "\" 묶음입니다. 왼쪽에서 항목을 고르세요.";
 				break;
 			}
 			m_text.Text			= text;
@@ -847,13 +903,16 @@ namespace gvtrademap_cs
 			m_points.SelectedIndices.Clear();
 			// 머리글의 "(체크: 끝냄)" 은 체크 상자가 있는 줄이 있을 때만 쓴다(교역품 같은 목록에는 체크 상자가 없다)
 			// 체크할 것이 없는 목록에는 체크 상자 자리, "끝낸 것 제외", 끝냄 수도 두지 않는다(사용자 요청 2026-12-26)
-			bool	has_check	= m_hide_done.Checked;		// 끝낸 것을 감춰서 줄이 없을 수도 있다
+			// 끝낸 것을 감춰서 줄이 없을 수도 있으므로 걸러 내기 전의 줄로 본다(감춘 채 교역품으로 가도 체크 상자가 나오지 않게)
+			bool	has_check	= false;
+			foreach(row r0 in m_base_rows){
+				if(r0.is_checkable || (r0.done_kind != null)){	has_check	= true;	break;	}
+			}
 			bool	has_disc	= false, has_via = false;
 			foreach(row r0 in shown){
-				if(r0.is_checkable || (r0.done_kind != null))	has_check	= true;
 				if(!String.IsNullOrEmpty(r0.discovery))		has_disc	= true;
 				if(!String.IsNullOrEmpty(r0.via))				has_via		= true;
-				if(has_check && has_disc && has_via)	break;
+				if(has_disc && has_via)	break;
 			}
 			// CheckBoxes 를 바꾸면 목록의 창이 다시 만들어진다. 줄이 있는 채로 바꾸면 예외가 나므로 비우고 바꾼다
 			m_shown					= new List<row>();
@@ -1334,7 +1393,7 @@ namespace gvtrademap_cs
 					row	r			= new row();
 					r.name			= p.name;
 					r.kind			= c.name;
-					r.place			= p.group;
+					r.place			= (!c.is_check && (p.group == c.name))? "": p.group;		// 구역을 나누지 않은 참고 표는 분류 이름이 되풀이될 뿐이다
 					r.text			= p.has_pos? String.Format("{0}, {1}", p.gpos.X, p.gpos.Y): ((p.note != "")? p.note: "자리 모름");
 					r.is_checkable	= c.is_check;
 					r.c				= c;
@@ -1393,6 +1452,15 @@ namespace gvtrademap_cs
 		public void ShowDict(string group)
 		{
 			select_node(new node_tag(node_kind.dict, null, group));
+		}
+		// 화면 검증용: 게임 자료의 분류(직업, 레거시 …)를 고른다
+		public void ShowCategory(string name)
+		{
+			foreach(game_info.category c in m_info.categories){
+				if(c.name != name)	continue;
+				select_node(new node_tag((c.points.Count > 0)? node_kind.points: node_kind.text, c, ""));
+				return;
+			}
 		}
 		// 화면 검증용: 퀘스트 전체를 띄우고 분류를 고른다
 		public void ShowQuests(string kind)

@@ -68,6 +68,7 @@
     <Compile Include="d3d_line.cs" />
     <Compile Include="gv_font.cs" />
     <Compile Include="gv_gdi.cs" />
+    <Compile Include="gv_path.cs" />
     <Compile Include="gv_sprite_batch.cs" />
     <Compile Include="gv_texture.cs" />
     <Compile Include="d3d_window.cs" />

@@ -28,13 +28,13 @@
 	<!-- 도시정보 -->
 
 	<info name="암스테르담" url_index="5" info_type="City" angle="0">
-		<position x="96" y="2497" />
+		<position x="94" y="2504" />
 		<name_offset1 x="4" y="-8" />
 		<name_offset2 x="4" y="-8" />
 		<city_detail index="10" city_type="Capital" alliance_type="Capital" cultural_sphere="Netherlands" has_name_image="True" default_country="Netherlands" lang1="네덜란드어" bar_flags="7" />
 	</info>
 	<info name="앤트워프" url_index="16" info_type="City" angle="-30">
-		<position x="48" y="2521" />
+		<position x="46" y="2528" />
 		<name_offset1 x="-6" y="3" />
 		<name_offset2 x="-6" y="3" />
 		<city_detail index="8" city_type="City" alliance_type="Alliance" cultural_sphere="Netherlands" has_name_image="True" lang1="네덜란드어" bar_flags="0" />
@@ -64,13 +64,13 @@
 		<city_detail index="16" city_type="City" alliance_type="Capital" cultural_sphere="NorthEurope" has_name_image="True" lang1="노르웨이어" bar_flags="5" />
 	</info>
 	<info name="단치히" url_index="96" info_type="City" angle="0">
-		<position x="861" y="2321" />
+		<position x="861" y="2320" />
 		<name_offset1 x="8" y="2" />
 		<name_offset2 x="8" y="2" />
 		<city_detail index="94" city_type="City" alliance_type="Alliance" cultural_sphere="NorthEurope" has_name_image="True" lang1="독일어" bar_flags="0" />
 	</info>
 	<info name="함부르크" url_index="17" info_type="City" angle="0">
-		<position x="358" y="2376" />
+		<position x="358" y="2372" />
 		<name_offset1 x="2" y="1" />
 		<name_offset2 x="2" y="1" />
 		<city_detail index="11" city_type="City" alliance_type="Alliance" cultural_sphere="Germany" has_name_image="True" lang1="독일어" bar_flags="0" />
@@ -82,7 +82,7 @@
 		<city_detail index="106" city_type="City" alliance_type="Alliance" cultural_sphere="Germany" has_name_image="True" lang1="독일어" bar_flags="0" />
 	</info>
 	<info name="그로닝겐" url_index="95" info_type="City" angle="0">
-		<position x="143" y="2452" />
+		<position x="142" y="2460" />
 		<name_offset1 x="8" y="-11" />
 		<name_offset2 x="8" y="-11" />
 		<city_detail index="93" city_type="City" alliance_type="Territory" cultural_sphere="Netherlands" has_name_image="True" default_country="Netherlands" lang1="네덜란드어" bar_flags="0" />
@@ -94,7 +94,7 @@
 		<city_detail index="12" city_type="City" alliance_type="Alliance" cultural_sphere="NorthEurope" has_name_image="True" lang1="노르웨이어" bar_flags="0" />
 	</info>
 	<info name="헤르데르" url_index="92" info_type="City" angle="30">
-		<position x="66" y="2466" />
+		<position x="66" y="2472" />
 		<name_offset1 x="0" y="-19" />
 		<name_offset2 x="0" y="-19" />
 		<city_detail index="9" city_type="City" alliance_type="Territory" cultural_sphere="Netherlands" has_name_image="True" default_country="Netherlands" lang1="네덜란드어" lang2="영어" bar_flags="0" />
@@ -106,13 +106,13 @@
 		<city_detail index="17" city_type="City" alliance_type="Alliance" cultural_sphere="NorthEurope" has_name_image="True" lang1="슬라브어" bar_flags="0" />
 	</info>
 	<info name="뤼베크" url_index="31" info_type="City" angle="0">
-		<position x="478" y="2342" />
+		<position x="480" y="2339" />
 		<name_offset1 x="0" y="1" />
 		<name_offset2 x="0" y="1" />
 		<city_detail index="15" city_type="City" alliance_type="Alliance" cultural_sphere="NorthEurope" has_name_image="True" lang1="독일어" bar_flags="0" />
 	</info>
 	<info name="에딘버러" url_index="81" info_type="City" angle="0">
-		<position x="16206" y="2123" />
+		<position x="16200" y="2122" />
 		<name_offset1 x="6" y="0" />
 		<name_offset2 x="6" y="0" />
 		<city_detail index="4" city_type="City" alliance_type="Territory" cultural_sphere="Britain" has_name_image="True" default_country="England" lang1="영어" lang2="켈트어" bar_flags="0" />
@@ -124,19 +124,19 @@
 		<city_detail index="3" city_type="City" alliance_type="Alliance" cultural_sphere="Britain" has_name_image="True" lang1="영어" bar_flags="0" />
 	</info>
 	<info name="도버" url_index="93" info_type="City" angle="0">
-		<position x="16319" y="2482" />
+		<position x="16321" y="2485" />
 		<name_offset1 x="2" y="1" />
 		<name_offset2 x="4" y="2" />
 		<city_detail index="1" city_type="City" alliance_type="Territory" cultural_sphere="Britain" has_name_image="True" default_country="England" lang1="영어" lang2="네덜란드어" bar_flags="0" />
 	</info>
 	<info name="플리머스" url_index="22" info_type="City" angle="0">
-		<position x="16083" y="2485" />
+		<position x="16083" y="2488" />
 		<name_offset1 x="-8" y="2" />
 		<name_offset2 x="-8" y="2" />
 		<city_detail index="2" city_type="City" alliance_type="Territory" cultural_sphere="Britain" has_name_image="True" default_country="England" lang1="영어" bar_flags="0" />
 	</info>
 	<info name="런던" url_index="6" info_type="City" angle="0">
-		<position x="16322" y="2406" />
+		<position x="16323" y="2412" />
 		<name_offset1 x="-11" y="-17" />
 		<name_offset2 x="-11" y="-17" />
 		<city_detail index="0" city_type="Capital" alliance_type="Capital" cultural_sphere="Britain" has_name_image="True" default_country="England" lang1="영어" bar_flags="15" />
@@ -148,79 +148,79 @@
 		<city_detail index="7" city_type="City" alliance_type="Territory" cultural_sphere="NorthFrance" has_name_image="True" default_country="France" lang1="프랑스어" bar_flags="0" />
 	</info>
 	<info name="낭트" url_index="15" info_type="City" angle="0">
-		<position x="16110" y="2731" />
+		<position x="16104" y="2734" />
 		<name_offset1 x="4" y="2" />
 		<name_offset2 x="3" y="2" />
 		<city_detail index="5" city_type="City" alliance_type="Territory" cultural_sphere="NorthFrance" has_name_image="True" default_country="France" lang1="프랑스어" bar_flags="0" />
 	</info>
 	<info name="보르도" url_index="14" info_type="City" angle="0">
-		<position x="16117" y="2834" />
+		<position x="16115" y="2835" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="3" y="0" />
 		<city_detail index="6" city_type="City" alliance_type="Territory" cultural_sphere="NorthFrance" has_name_image="True" default_country="France" lang1="프랑스어" bar_flags="0" />
 	</info>
 	<info name="포르투" url_index="7" info_type="City" angle="0">
-		<position x="15775" y="3118" />
+		<position x="15772" y="3118" />
 		<name_offset1 x="4" y="-2" />
 		<name_offset2 x="4" y="-2" />
 		<city_detail index="19" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="Portugal" lang1="포르투갈어" bar_flags="0" />
 	</info>
 	<info name="카사블랑카" url_index="84" info_type="City" angle="0">
-		<position x="15775" y="3453" />
+		<position x="15774" y="3452" />
 		<name_offset1 x="0" y="5" />
 		<name_offset2 x="0" y="5" />
 		<city_detail index="25" city_type="City" alliance_type="Alliance" cultural_sphere="Iberian" has_name_image="True" lang1="포르투갈어" lang2="아라비아어" bar_flags="0" />
 	</info>
 	<info name="세우타" url_index="12" info_type="City" angle="0">
-		<position x="15960" y="3367" />
+		<position x="15965" y="3364" />
 		<name_offset1 x="0" y="6" />
 		<name_offset2 x="0" y="6" />
 		<city_detail index="23" city_type="City" alliance_type="Alliance" cultural_sphere="Iberian" has_name_image="True" lang1="포르투갈어" bar_flags="0" />
 	</info>
 	<info name="세비야" url_index="1" info_type="City" angle="0">
-		<position x="15905" y="3261" />
+		<position x="15904" y="3264" />
 		<name_offset1 x="2" y="-10" />
 		<name_offset2 x="2" y="-10" />
 		<city_detail index="22" city_type="Capital" alliance_type="Capital" cultural_sphere="Iberian" has_name_image="True" default_country="Spain" lang1="스페인어" bar_flags="7" />
 	</info>
 	<info name="바르셀로나" url_index="10" info_type="City" angle="0">
-		<position x="16356" y="3097" />
+		<position x="16356" y="3104" />
 		<name_offset1 x="-10" y="-10" />
 		<name_offset2 x="-10" y="-6" />
 		<city_detail index="31" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="Spain" lang1="스페인어" bar_flags="0" />
 	</info>
 	<info name="팔마" url_index="11" info_type="City" angle="0">
-		<position x="16295" y="3213" />
+		<position x="16294" y="3211" />
 		<name_offset1 x="0" y="-10" />
 		<name_offset2 x="0" y="-8" />
 		<city_detail index="30" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="Spain" lang1="스페인어" bar_flags="0" />
 	</info>
 	<info name="발렌시아" url_index="9" info_type="City" angle="0">
-		<position x="16168" y="3159" />
+		<position x="16172" y="3159" />
 		<name_offset1 x="-12" y="-10" />
 		<name_offset2 x="-18" y="-5" />
 		<city_detail index="29" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="Spain" lang1="스페인어" bar_flags="0" />
 	</info>
 	<info name="히혼" url_index="83" info_type="City" angle="0">
-		<position x="15850" y="2933" />
+		<position x="15849" y="2928" />
 		<name_offset1 x="1" y="6" />
 		<name_offset2 x="1" y="6" />
 		<city_detail index="18" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="Spain" lang1="스페인어" lang2="포르투갈어" bar_flags="0" />
 	</info>
 	<info name="파루" url_index="82" info_type="City" angle="0">
-		<position x="15802" y="3258" />
+		<position x="15806" y="3260" />
 		<name_offset1 x="2" y="-5" />
 		<name_offset2 x="2" y="-4" />
 		<city_detail index="20" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="Portugal" lang1="포르투갈어" lang2="스페인어" bar_flags="0" />
 	</info>
 	<info name="마데이라" url_index="45" info_type="City" angle="0">
-		<position x="15477" y="3446" />
+		<position x="15481" y="3443" />
 		<name_offset1 x="0" y="8" />
 		<name_offset2 x="0" y="8" />
 		<city_detail index="26" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="Portugal" lang1="포르투갈어" bar_flags="0" />
 	</info>
 	<info name="말라가" url_index="8" info_type="City" angle="0">
-		<position x="16052" y="3268" />
+		<position x="16053" y="3269" />
 		<name_offset1 x="2" y="-8" />
 		<name_offset2 x="2" y="-8" />
 		<city_detail index="24" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="Spain" lang1="스페인어" bar_flags="0" />
@@ -232,25 +232,25 @@
 		<city_detail index="32" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="France" lang1="프랑스어" bar_flags="0" />
 	</info>
 	<info name="라스팔마스" url_index="46" info_type="City" angle="0">
-		<position x="15505" y="3665" />
+		<position x="15506" y="3666" />
 		<name_offset1 x="0" y="8" />
 		<name_offset2 x="0" y="8" />
 		<city_detail index="27" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="Spain" lang1="스페인어" bar_flags="0" />
 	</info>
 	<info name="리스본" url_index="2" info_type="City" angle="0">
-		<position x="15795" y="3203" />
+		<position x="15792" y="3204" />
 		<name_offset1 x="-37" y="-3" />
 		<name_offset2 x="-37" y="-3" />
 		<city_detail index="21" city_type="Capital" alliance_type="Capital" cultural_sphere="Iberian" has_name_image="True" default_country="Portugal" lang1="포르투갈어" bar_flags="15" />
 	</info>
 	<info name="안코나" url_index="91" info_type="City" angle="0">
-		<position x="574" y="2926" />
+		<position x="577" y="2925" />
 		<name_offset1 x="2" y="2" />
 		<name_offset2 x="2" y="2" />
 		<city_detail index="44" city_type="City" alliance_type="Alliance" cultural_sphere="ItalySouthFrance" has_name_image="True" lang1="이탈리아어" bar_flags="0" />
 	</info>
 	<info name="베네치아" url_index="3" info_type="City" angle="0">
-		<position x="543" y="2798" />
+		<position x="546" y="2796" />
 		<name_offset1 x="2" y="-15" />
 		<name_offset2 x="2" y="-15" />
 		<city_detail index="45" city_type="Capital" alliance_type="Capital" cultural_sphere="ItalySouthFrance" has_name_image="True" default_country="Venezia" lang1="이탈리아어" lang2="아라비아어" bar_flags="7" />
@@ -262,49 +262,49 @@
 		<city_detail index="37" city_type="City" alliance_type="Alliance" cultural_sphere="ItalySouthFrance" has_name_image="True" lang1="이탈리아어" lang2="스페인어" bar_flags="0" />
 	</info>
 	<info name="칼비" url_index="86" info_type="City" angle="0">
-		<position x="304" y="2977" />
+		<position x="300" y="2976" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="35" city_type="City" alliance_type="Alliance" cultural_sphere="ItalySouthFrance" has_name_image="True" lang1="이탈리아어" lang2="프랑스어" bar_flags="0" />
 	</info>
 	<info name="자다르" url_index="90" info_type="City" angle="0">
-		<position x="728" y="2909" />
+		<position x="723" y="2912" />
 		<name_offset1 x="6" y="-3" />
 		<name_offset2 x="5" y="-3" />
 		<city_detail index="47" city_type="City" alliance_type="Territory" cultural_sphere="ItalySouthFrance" has_name_image="True" default_country="Venezia" lang1="이탈리아어" bar_flags="0" />
 	</info>
 	<info name="사사리" url_index="88" info_type="City" angle="0">
-		<position x="270" y="3101" />
+		<position x="270" y="3100" />
 		<name_offset1 x="-4" y="-2" />
 		<name_offset2 x="-4" y="-2" />
 		<city_detail index="36" city_type="City" alliance_type="Alliance" cultural_sphere="ItalySouthFrance" has_name_image="True" lang1="이탈리아어" lang2="스페인어" bar_flags="0" />
 	</info>
 	<info name="제노바" url_index="24" info_type="City" angle="0">
-		<position x="304" y="2913" />
+		<position x="303" y="2914" />
 		<name_offset1 x="4" y="-8" />
 		<name_offset2 x="4" y="-8" />
 		<city_detail index="34" city_type="City" alliance_type="Capital" cultural_sphere="ItalySouthFrance" has_name_image="True" lang1="이탈리아어" bar_flags="7" />
 	</info>
 	<info name="시라쿠사" url_index="27" info_type="City" angle="0">
-		<position x="612" y="3234" />
+		<position x="612" y="3238" />
 		<name_offset1 x="8" y="6" />
 		<name_offset2 x="8" y="6" />
 		<city_detail index="43" city_type="City" alliance_type="Alliance" cultural_sphere="ItalySouthFrance" has_name_image="True" lang1="이탈리아어" bar_flags="0" />
 	</info>
 	<info name="트리에스테" url_index="89" info_type="City" angle="0">
-		<position x="649" y="2813" />
+		<position x="649" y="2816" />
 		<name_offset1 x="6" y="-2" />
 		<name_offset2 x="4" y="-2" />
 		<city_detail index="46" city_type="City" alliance_type="Territory" cultural_sphere="ItalySouthFrance" has_name_image="True" default_country="Venezia" lang1="이탈리아어" bar_flags="0" />
 	</info>
 	<info name="나폴리" url_index="23" info_type="City" angle="0">
-		<position x="620" y="3115" />
+		<position x="618" y="3112" />
 		<name_offset1 x="4" y="-9" />
 		<name_offset2 x="4" y="-9" />
 		<city_detail index="42" city_type="City" alliance_type="Alliance" cultural_sphere="ItalySouthFrance" has_name_image="True" lang1="이탈리아어" lang2="아라비아어" bar_flags="7" />
 	</info>
 	<info name="피사" url_index="25" info_type="City" angle="0">
-		<position x="369" y="2947" />
+		<position x="367" y="2948" />
 		<name_offset1 x="12" y="-8" />
 		<name_offset2 x="12" y="-4" />
 		<city_detail index="38" city_type="City" alliance_type="Alliance" cultural_sphere="ItalySouthFrance" has_name_image="True" lang1="이탈리아어" bar_flags="4" />
@@ -316,73 +316,73 @@
 		<city_detail index="33" city_type="Capital" alliance_type="Capital" cultural_sphere="ItalySouthFrance" has_name_image="True" default_country="France" lang1="프랑스어" bar_flags="7" />
 	</info>
 	<info name="라구사" url_index="26" info_type="City" angle="0">
-		<position x="803" y="2971" />
+		<position x="802" y="2973" />
 		<name_offset1 x="7" y="-3" />
 		<name_offset2 x="7" y="-3" />
 		<city_detail index="48" city_type="City" alliance_type="Territory" cultural_sphere="ItalySouthFrance" has_name_image="True" default_country="Venezia" lang1="이탈리아어" bar_flags="0" />
 	</info>
 	<info name="아테네" url_index="38" info_type="City" angle="0">
-		<position x="1088" y="3257" />
+		<position x="1086" y="3252" />
 		<name_offset1 x="2" y="1" />
 		<name_offset2 x="2" y="1" />
 		<city_detail index="50" city_type="City" alliance_type="Alliance" cultural_sphere="Balkan" has_name_image="True" lang1="그리스어" lang2="터키어" bar_flags="7" />
 	</info>
 	<info name="간디아" url_index="39" info_type="City" angle="0">
-		<position x="1148" y="3367" />
+		<position x="1176" y="3369" />
 		<name_offset1 x="0" y="8" />
 		<name_offset2 x="0" y="8" />
 		<city_detail index="49" city_type="City" alliance_type="Alliance" cultural_sphere="Balkan" has_name_image="True" lang1="이탈리아어" lang2="그리스어" bar_flags="0" />
 	</info>
 	<info name="살로니카" url_index="37" info_type="City" angle="0">
-		<position x="1035" y="3104" />
+		<position x="1036" y="3108" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="51" city_type="City" alliance_type="Alliance" cultural_sphere="Balkan" has_name_image="True" lang1="그리스어" lang2="터키어" bar_flags="0" />
 	</info>
 	<info name="파마구스타" url_index="34" info_type="City" angle="0">
-		<position x="1531" y="3378" />
+		<position x="1513" y="3363" />
 		<name_offset1 x="-2" y="12" />
 		<name_offset2 x="-2" y="12" />
 		<city_detail index="52" city_type="City" alliance_type="Alliance" cultural_sphere="Balkan" has_name_image="True" lang1="그리스어" lang2="터키어" bar_flags="0" />
 	</info>
 	<info name="알제" url_index="13" info_type="City" angle="0">
-		<position x="44" y="3289" />
+		<position x="40" y="3283" />
 		<name_offset1 x="2" y="9" />
 		<name_offset2 x="2" y="9" />
 		<city_detail index="39" city_type="CityIslam" alliance_type="Territory" cultural_sphere="NorthAfrica" has_name_image="True" default_country="Turkey" lang1="아라비아어" bar_flags="0" />
 	</info>
 	<info name="알렉산드리아" url_index="40" info_type="City" angle="0">
-		<position x="1340" y="3548" />
+		<position x="1342" y="3540" />
 		<name_offset1 x="-70" y="2" />
 		<name_offset2 x="-70" y="2" />
-		<city_detail index="53" city_type="CityIslam" alliance_type="Territory" cultural_sphere="NorthAfrica" has_name_image="True" default_country="Turkey" lang1="아라비아어" lang2="고대이집트어" bar_flags="7" />
+		<city_detail index="53" city_type="CityIslam" alliance_type="Territory" cultural_sphere="NorthAfrica" has_name_image="True" default_country="Turkey" lang1="아라비아어" lang2="고대 이집트어" bar_flags="7" src="joy" at="2026-12-25" />
 	</info>
 	<info name="이스탄불" url_index="42" info_type="City" angle="0">
-		<position x="1282" y="3046" />
+		<position x="1288" y="3046" />
 		<name_offset1 x="3" y="-17" />
 		<name_offset2 x="3" y="-17" />
 		<city_detail index="57" city_type="CapitalIslam" alliance_type="Capital" cultural_sphere="Turkey" has_name_image="True" default_country="Turkey" lang1="아라비아어" lang2="터키어" bar_flags="7" />
 	</info>
 	<info name="오데사" url_index="99" info_type="City" angle="0">
-		<position x="1374" y="2813" />
+		<position x="1380" y="2816" />
 		<name_offset1 x="-4" y="-1" />
 		<name_offset2 x="-2" y="-1" />
 		<city_detail index="96" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="Turkey" has_name_image="True" lang1="터키어" bar_flags="0" />
 	</info>
 	<info name="카이로" url_index="41" info_type="City" angle="0">
-		<position x="1429" y="3596" />
+		<position x="1424" y="3598" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
-		<city_detail index="54" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="NorthAfrica" has_name_image="True" lang1="아라비아어" lang2="고대이집트어" bar_flags="0" />
+		<city_detail index="54" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="NorthAfrica" has_name_image="True" lang1="아라비아어" lang2="고대 이집트어" bar_flags="0" src="joy" at="2026-12-25" />
 	</info>
 	<info name="카파" url_index="44" info_type="City" angle="0">
-		<position x="1647" y="2854" />
+		<position x="1660" y="2856" />
 		<name_offset1 x="22" y="0" />
 		<name_offset2 x="22" y="0" />
 		<city_detail index="58" city_type="CityIslam" alliance_type="Territory" cultural_sphere="Turkey" has_name_image="True" default_country="Turkey" lang1="터키어" bar_flags="0" />
 	</info>
 	<info name="세바스토폴" url_index="100" info_type="City" angle="0">
-		<position x="1511" y="2861" />
+		<position x="1502" y="2863" />
 		<name_offset1 x="4" y="-22" />
 		<name_offset2 x="4" y="-22" />
 		<city_detail index="104" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="Turkey" has_name_image="True" lang1="터키어" bar_flags="0" />
@@ -400,13 +400,13 @@
 		<city_detail index="41" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="NorthAfrica" has_name_image="True" lang1="아라비아어" bar_flags="0" />
 	</info>
 	<info name="트레비존드" url_index="43" info_type="City" angle="0">
-		<position x="1706" y="3049" />
+		<position x="1714" y="3048" />
 		<name_offset1 x="16" y="4" />
 		<name_offset2 x="16" y="4" />
 		<city_detail index="59" city_type="CityIslam" alliance_type="Territory" cultural_sphere="Turkey" has_name_image="True" default_country="Turkey" lang1="터키어" lang2="아라비아어" bar_flags="0" />
 	</info>
 	<info name="베이루트" url_index="35" info_type="City" angle="0">
-		<position x="1606" y="3401" />
+		<position x="1604" y="3400" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 		<city_detail index="56" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="NearEast" has_name_image="True" lang1="아라비아어" lang2="터키어" bar_flags="0" />
@@ -418,157 +418,157 @@
 		<city_detail index="95" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="NorthAfrica" has_name_image="True" lang1="아라비아어" bar_flags="0" />
 	</info>
 	<info name="야파" url_index="36" info_type="City" angle="0">
-		<position x="1555" y="3507" />
+		<position x="1560" y="3506" />
 		<name_offset1 x="5" y="-2" />
 		<name_offset2 x="5" y="-2" />
 		<city_detail index="55" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="NearEast" has_name_image="True" lang1="아라비아어" lang2="터키어" bar_flags="0" />
 	</info>
 	<info name="아조레스" url_index="114" info_type="City" angle="0">
-		<position x="14742" y="3148" />
+		<position x="14740" y="3148" />
 		<name_offset1 x="0" y="-10" />
 		<name_offset2 x="0" y="-10" />
 		<city_detail index="113" city_type="City" alliance_type="Territory" cultural_sphere="Atlantic" has_name_image="True" default_country="Portugal" lang1="포르투갈어" bar_flags="0" />
 	</info>
 	<info name="산티아고" url_index="78" info_type="City" angle="0">
-		<position x="13194" y="3962" />
+		<position x="13195" y="3968" />
 		<name_offset1 x="0" y="4" />
 		<name_offset2 x="0" y="4" />
 		<city_detail index="91" city_type="City" alliance_type="Alliance" cultural_sphere="Caribbean" has_name_image="True" lang1="스페인어" lang2="마야어" bar_flags="0" />
 	</info>
 	<info name="산토도밍고" url_index="77" info_type="City" angle="0">
-		<position x="13488" y="4027" />
+		<position x="13486" y="4032" />
 		<name_offset1 x="2" y="-17" />
 		<name_offset2 x="2" y="-17" />
 		<city_detail index="89" city_type="City" alliance_type="Alliance" cultural_sphere="Caribbean" has_name_image="True" lang1="스페인어" lang2="마야어" bar_flags="5" />
 	</info>
 	<info name="산후안" url_index="76" info_type="City" angle="0">
-		<position x="13607" y="4051" />
+		<position x="13602" y="4044" />
 		<name_offset1 x="0" y="-8" />
 		<name_offset2 x="0" y="-8" />
 		<city_detail index="88" city_type="City" alliance_type="Alliance" cultural_sphere="Caribbean" has_name_image="True" lang1="스페인어" lang2="마야어" bar_flags="0" />
 	</info>
 	<info name="자메이카" url_index="79" info_type="City" angle="0">
-		<position x="13173" y="4044" />
+		<position x="13174" y="4043" />
 		<name_offset1 x="5" y="-10" />
 		<name_offset2 x="5" y="-5" />
 		<city_detail index="90" city_type="City" alliance_type="Alliance" cultural_sphere="Caribbean" has_name_image="True" lang1="스페인어" lang2="마야어" bar_flags="0" />
 	</info>
 	<info name="하바나" url_index="80" info_type="City" angle="0">
-		<position x="12975" y="3860" />
+		<position x="12974" y="3856" />
 		<name_offset1 x="0" y="-5" />
 		<name_offset2 x="0" y="-5" />
 		<city_detail index="92" city_type="City" alliance_type="Alliance" cultural_sphere="Caribbean" has_name_image="True" lang1="스페인어" lang2="마야어" bar_flags="0" />
 	</info>
 	<info name="포르토벨로" url_index="111" info_type="City" angle="0">
-		<position x="12841" y="4164" />
+		<position x="12844" y="4165" />
 		<name_offset1 x="3" y="0" />
 		<name_offset2 x="3" y="0" />
 		<city_detail index="112" city_type="City" alliance_type="Alliance" cultural_sphere="EastLatinAmerica" has_name_image="True" lang1="스페인어" lang2="마야어" bar_flags="5" />
 	</info>
 	<info name="윌렘스타트" url_index="117" info_type="City" angle="0">
-		<position x="13252" y="4311" />
+		<position x="13248" y="4311" />
 		<name_offset1 x="0" y="-12" />
 		<name_offset2 x="0" y="-8" />
 		<city_detail index="124" city_type="City" alliance_type="Territory" cultural_sphere="Caribbean" has_name_image="True" default_country="Netherlands" lang1="네덜란드어" bar_flags="2" />
 	</info>
 	<info name="카라카스" url_index="126" info_type="City" angle="0">
-		<position x="13347" y="4424" />
+		<position x="13346" y="4420" />
 		<name_offset1 x="0" y="5" />
 		<name_offset2 x="0" y="5" />
 		<city_detail index="123" city_type="City" alliance_type="Territory" cultural_sphere="EastLatinAmerica" has_name_image="True" default_country="Venezia" lang1="이탈리아어" bar_flags="2" />
 	</info>
 	<info name="트루히요" url_index="120" info_type="City" angle="0">
-		<position x="12711" y="4037" />
+		<position x="12710" y="4036" />
 		<name_offset1 x="0" y="5" />
 		<name_offset2 x="0" y="5" />
 		<city_detail index="122" city_type="City" alliance_type="Territory" cultural_sphere="EastLatinAmerica" has_name_image="True" default_country="Spain" lang1="스페인어" bar_flags="2" />
 	</info>
 	<info name="나소" url_index="115" info_type="City" angle="0">
-		<position x="13101" y="3723" />
+		<position x="13102" y="3728" />
 		<name_offset1 x="10" y="0" />
 		<name_offset2 x="10" y="0" />
-		<city_detail index="116" city_type="City" alliance_type="Piratical" cultural_sphere="Caribbean" has_name_image="True" bar_flags="0" />
+		<city_detail index="116" city_type="City" alliance_type="Piratical" cultural_sphere="Caribbean" has_name_image="True" lang1="영어" lang2="네덜란드어" bar_flags="0" src="joy" at="2026-12-25" />
 	</info>
 	<info name="마라카이보" url_index="121" info_type="City" angle="0">
-		<position x="13132" y="4393" />
+		<position x="13136" y="4394" />
 		<name_offset1 x="-6" y="-12" />
 		<name_offset2 x="-6" y="-12" />
 		<city_detail index="125" city_type="City" alliance_type="Alliance" cultural_sphere="EastLatinAmerica" has_name_image="True" lang1="스페인어" lang2="마야어" bar_flags="0" />
 	</info>
 	<info name="베라크루스" url_index="118" info_type="City" angle="0">
-		<position x="12093" y="4048" />
+		<position x="12096" y="4043" />
 		<name_offset1 x="20" y="-14" />
 		<name_offset2 x="16" y="-12" />
 		<city_detail index="115" city_type="City" alliance_type="Alliance" cultural_sphere="EastLatinAmerica" has_name_image="True" lang1="스페인어" lang2="마야어" bar_flags="0" />
 	</info>
 	<info name="메리다" url_index="119" info_type="City" angle="0">
-		<position x="12404" y="3931" />
+		<position x="12402" y="3928" />
 		<name_offset1 x="0" y="-8" />
 		<name_offset2 x="0" y="-5" />
 		<city_detail index="114" city_type="City" alliance_type="Alliance" cultural_sphere="EastLatinAmerica" has_name_image="True" lang1="스페인어" lang2="마야어" bar_flags="0" />
 	</info>
 	<info name="그랜드케이맨" url_index="116" info_type="City" angle="0">
-		<position x="12992" y="3990" />
+		<position x="12987" y="3993" />
 		<name_offset1 x="-3" y="7" />
 		<name_offset2 x="-3" y="7" />
 		<city_detail index="121" city_type="City" alliance_type="Territory" cultural_sphere="Caribbean" has_name_image="True" default_country="England" lang1="영어" bar_flags="2" />
 	</info>
 	<info name="카옌" url_index="112" info_type="City" angle="0">
-		<position x="13918" y="4653" />
+		<position x="13919" y="4648" />
 		<name_offset1 x="-4" y="4" />
 		<name_offset2 x="-4" y="4" />
 		<city_detail index="102" city_type="City" alliance_type="Territory" cultural_sphere="EastLatinAmerica" has_name_image="True" default_country="France" lang1="프랑스어" bar_flags="2" />
 	</info>
 	<info name="바이아" url_index="122" info_type="City" angle="0">
-		<position x="14647" y="5326" />
+		<position x="14647" y="5328" />
 		<name_offset1 x="-4" y="-2" />
 		<name_offset2 x="-2" y="-2" />
 		<city_detail index="117" city_type="City" alliance_type="Alliance" cultural_sphere="EastLatinAmerica" has_name_image="True" lang1="포르투갈어" lang2="마야어" bar_flags="0" />
 	</info>
 	<info name="페르남부쿠" url_index="113" info_type="City" angle="0">
-		<position x="14807" y="5080" />
+		<position x="14812" y="5080" />
 		<name_offset1 x="-6" y="-2" />
 		<name_offset2 x="-4" y="-2" />
 		<city_detail index="103" city_type="City" alliance_type="Territory" cultural_sphere="EastLatinAmerica" has_name_image="True" default_country="Portugal" lang1="포르투갈어" bar_flags="2" />
 	</info>
 	<info name="리우데자네이루" url_index="123" info_type="City" angle="0">
-		<position x="14452" y="5699" />
+		<position x="14450" y="5704" />
 		<name_offset1 x="4" y="-10" />
 		<name_offset2 x="4" y="-8" />
 		<city_detail index="118" city_type="City" alliance_type="Alliance" cultural_sphere="EastLatinAmerica" has_name_image="True" lang1="포르투갈어" lang2="마야어" bar_flags="5" />
 	</info>
 	<info name="부에노스아이레스" url_index="124" info_type="City" angle="0">
-		<position x="13717" y="6106" />
+		<position x="13716" y="6110" />
 		<name_offset1 x="0" y="-10" />
 		<name_offset2 x="0" y="-10" />
 		<city_detail index="119" city_type="City" alliance_type="Alliance" cultural_sphere="EastLatinAmerica" has_name_image="True" lang1="스페인어" lang2="마야어" bar_flags="0" />
 	</info>
 	<info name="산안토니오" url_index="125" info_type="City" angle="0">
-		<position x="13477" y="6301" />
+		<position x="13480" y="6301" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 		<city_detail index="120" city_type="City" alliance_type="Alliance" cultural_sphere="EastLatinAmerica" has_name_image="True" lang1="스페인어" lang2="마야어" bar_flags="0" />
 	</info>
 	<info name="아비장" url_index="50" info_type="City" angle="0">
-		<position x="16195" y="4557" />
+		<position x="16197" y="4564" />
 		<name_offset1 x="0" y="-14" />
 		<name_offset2 x="0" y="-14" />
 		<city_detail index="62" city_type="City" alliance_type="Alliance" cultural_sphere="WestAfrica" has_name_image="True" lang1="포르투갈어" lang2="서아프리카어" bar_flags="0" />
 	</info>
 	<info name="아르긴" url_index="47" info_type="City" angle="0">
-		<position x="15604" y="3972" />
+		<position x="15599" y="3975" />
 		<name_offset1 x="5" y="-2" />
 		<name_offset2 x="5" y="-2" />
 		<city_detail index="28" city_type="City" alliance_type="Alliance" cultural_sphere="WestAfrica" has_name_image="True" lang1="포르투갈어" bar_flags="0" />
 	</info>
 	<info name="카보베르데" url_index="48" info_type="City" angle="0">
-		<position x="15467" y="4201" />
+		<position x="15466" y="4200" />
 		<name_offset1 x="0" y="12" />
 		<name_offset2 x="0" y="12" />
 		<city_detail index="60" city_type="City" alliance_type="Alliance" cultural_sphere="WestAfrica" has_name_image="True" lang1="포르투갈어" bar_flags="0" />
 	</info>
 	<info name="카리비브" url_index="54" info_type="City" angle="0">
-		<position x="615" y="5586" />
+		<position x="620" y="5586" />
 		<name_offset1 x="7" y="-2" />
 		<name_offset2 x="5" y="-2" />
 		<city_detail index="66" city_type="City" alliance_type="Alliance" cultural_sphere="WestAfrica" has_name_image="True" lang1="서아프리카어" bar_flags="0" />
@@ -580,13 +580,13 @@
 		<city_detail index="67" city_type="City" alliance_type="Alliance" cultural_sphere="WestAfrica" has_name_image="True" lang1="서아프리카어" bar_flags="5" />
 	</info>
 	<info name="세인트조지스" url_index="51" info_type="City" angle="0">
-		<position x="68" y="4523" />
+		<position x="70" y="4518" />
 		<name_offset1 x="2" y="-14" />
 		<name_offset2 x="2" y="-14" />
 		<city_detail index="63" city_type="City" alliance_type="Alliance" cultural_sphere="WestAfrica" has_name_image="True" lang1="포르투갈어" lang2="서아프리카어" bar_flags="5" />
 	</info>
 	<info name="상투메" url_index="52" info_type="City" angle="0">
-		<position x="229" y="4759" />
+		<position x="236" y="4760" />
 		<name_offset1 x="0" y="10" />
 		<name_offset2 x="0" y="10" />
 		<city_detail index="64" city_type="City" alliance_type="Alliance" cultural_sphere="WestAfrica" has_name_image="True" lang1="포르투갈어" lang2="서아프리카어" bar_flags="0" />
@@ -604,7 +604,7 @@
 		<city_detail index="108" city_type="City" alliance_type="Alliance" cultural_sphere="WestAfrica" has_name_image="True" lang1="서아프리카어" bar_flags="0" />
 	</info>
 	<info name="베냉" url_index="102" info_type="City" angle="0">
-		<position x="198" y="4537" />
+		<position x="196" y="4544" />
 		<name_offset1 x="7" y="-2" />
 		<name_offset2 x="5" y="-2" />
 		<city_detail index="107" city_type="City" alliance_type="Alliance" cultural_sphere="WestAfrica" has_name_image="True" lang1="서아프리카어" bar_flags="0" />
@@ -616,175 +616,175 @@
 		<city_detail index="97" city_type="City" alliance_type="Alliance" cultural_sphere="WestAfrica" has_name_image="True" lang1="서아프리카어" bar_flags="0" />
 	</info>
 	<info name="루안다" url_index="53" info_type="City" angle="0">
-		<position x="553" y="5019" />
+		<position x="552" y="5019" />
 		<name_offset1 x="6" y="-2" />
 		<name_offset2 x="5" y="-2" />
 		<city_detail index="65" city_type="City" alliance_type="Alliance" cultural_sphere="WestAfrica" has_name_image="True" lang1="서아프리카어" bar_flags="0" />
 	</info>
 	<info name="킬와" url_index="105" info_type="City" angle="0">
-		<position x="1767" y="5090" />
+		<position x="1768" y="5090" />
 		<name_offset1 x="-6" y="-2" />
 		<name_offset2 x="-4" y="-2" />
 		<city_detail index="99" city_type="City" alliance_type="Alliance" cultural_sphere="EastAfrica" has_name_image="True" lang1="스와힐리어" bar_flags="0" />
 	</info>
 	<info name="잔지바르" url_index="59" info_type="City" angle="0">
-		<position x="1822" y="4978" />
+		<position x="1820" y="4978" />
 		<name_offset1 x="5" y="-4" />
 		<name_offset2 x="5" y="-4" />
 		<city_detail index="72" city_type="City" alliance_type="Alliance" cultural_sphere="EastAfrica" has_name_image="True" lang1="스와힐리어" bar_flags="5" />
 	</info>
 	<info name="소팔라" url_index="56" info_type="City" angle="0">
-		<position x="1572" y="5497" />
+		<position x="1586" y="5496" />
 		<name_offset1 x="-5" y="-2" />
 		<name_offset2 x="-3" y="-2" />
 		<city_detail index="68" city_type="City" alliance_type="Alliance" cultural_sphere="EastAfrica" has_name_image="True" lang1="스와힐리어" bar_flags="0" />
 	</info>
 	<info name="타마타브" url_index="58" info_type="City" angle="0">
-		<position x="2253" y="5422" />
+		<position x="2250" y="5428" />
 		<name_offset1 x="-5" y="-2" />
 		<name_offset2 x="-3" y="-2" />
 		<city_detail index="71" city_type="City" alliance_type="Alliance" cultural_sphere="EastAfrica" has_name_image="True" lang1="스와힐리어" bar_flags="0" />
 	</info>
 	<info name="나탈" url_index="104" info_type="City" angle="0">
-		<position x="1477" y="5901" />
+		<position x="1479" y="5908" />
 		<name_offset1 x="-5" y="2" />
 		<name_offset2 x="-3" y="2" />
 		<city_detail index="98" city_type="City" alliance_type="Alliance" cultural_sphere="EastAfrica" has_name_image="True" lang1="스와힐리어" bar_flags="0" />
 	</info>
 	<info name="말린디" url_index="106" info_type="City" angle="0">
-		<position x="1900" y="4776" />
+		<position x="1905" y="4781" />
 		<name_offset1 x="0" y="-10" />
 		<name_offset2 x="1" y="-8" />
 		<city_detail index="109" city_type="City" alliance_type="Alliance" cultural_sphere="EastAfrica" has_name_image="True" lang1="스와힐리어" bar_flags="0" />
 	</info>
 	<info name="모가디슈" url_index="61" info_type="City" angle="0">
-		<position x="2177" y="4571" />
+		<position x="2174" y="4584" />
 		<name_offset1 x="-7" y="-2" />
 		<name_offset2 x="-5" y="-2" />
 		<city_detail index="73" city_type="City" alliance_type="Alliance" cultural_sphere="EastAfrica" has_name_image="True" lang1="스와힐리어" bar_flags="0" />
 	</info>
 	<info name="모잠비크" url_index="57" info_type="City" angle="0">
-		<position x="1873" y="5333" />
+		<position x="1872" y="5333" />
 		<name_offset1 x="7" y="-3" />
 		<name_offset2 x="7" y="-3" />
 		<city_detail index="69" city_type="City" alliance_type="Alliance" cultural_sphere="EastAfrica" has_name_image="True" lang1="스와힐리어" bar_flags="0" />
 	</info>
 	<info name="몸바사" url_index="60" info_type="City" angle="0">
-		<position x="1842" y="4831" />
+		<position x="1840" y="4838" />
 		<name_offset1 x="-6" y="-5" />
 		<name_offset2 x="-4" y="-5" />
 		<city_detail index="70" city_type="City" alliance_type="Alliance" cultural_sphere="EastAfrica" has_name_image="True" lang1="스와힐리어" bar_flags="0" />
 	</info>
 	<info name="아덴" url_index="62" info_type="City" angle="0">
-		<position x="2068" y="4260" />
+		<position x="2070" y="4268" />
 		<name_offset1 x="0" y="-9" />
 		<name_offset2 x="0" y="-4" />
 		<city_detail index="74" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="Arab" has_name_image="True" lang1="아라비아어" bar_flags="5" />
 	</info>
 	<info name="제다" url_index="110" info_type="City" angle="0">
-		<position x="1784" y="3942" />
+		<position x="1780" y="3943" />
 		<name_offset1 x="8" y="0" />
 		<name_offset2 x="6" y="0" />
 		<city_detail index="101" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="Arab" has_name_image="True" lang1="아라비아어" bar_flags="0" />
 	</info>
 	<info name="도파르" url_index="108" info_type="City" angle="0">
-		<position x="2444" y="4123" />
+		<position x="2444" y="4124" />
 		<name_offset1 x="-12" y="0" />
 		<name_offset2 x="-12" y="0" />
 		<city_detail index="111" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="Arab" has_name_image="True" lang1="아라비아어" bar_flags="0" />
 	</info>
 	<info name="수에즈" url_index="64" info_type="City" angle="0">
-		<position x="1583" y="3668" />
+		<position x="1584" y="3676" />
 		<name_offset1 x="10" y="0" />
 		<name_offset2 x="10" y="0" />
 		<city_detail index="76" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="Arab" has_name_image="True" lang1="아라비아어" bar_flags="0" />
 	</info>
 	<info name="세이라" url_index="109" info_type="City" angle="0">
-		<position x="1924" y="4311" />
+		<position x="1928" y="4311" />
 		<name_offset1 x="-8" y="-2" />
 		<name_offset2 x="-6" y="0" />
 		<city_detail index="110" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="Arab" has_name_image="True" lang1="아라비아어" bar_flags="0" />
 	</info>
 	<info name="소코트라" url_index="107" info_type="City" angle="0">
-		<position x="2471" y="4284" />
+		<position x="2472" y="4280" />
 		<name_offset1 x="7" y="0" />
 		<name_offset2 x="-16" y="-7" />
 		<city_detail index="100" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="Arab" has_name_image="True" lang1="아라비아어" bar_flags="0" />
 	</info>
 	<info name="무스카트" url_index="65" info_type="City" angle="0">
-		<position x="2687" y="3853" />
+		<position x="2692" y="3852" />
 		<name_offset1 x="0" y="6" />
 		<name_offset2 x="0" y="6" />
 		<city_detail index="77" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="Arab" has_name_image="True" lang1="아라비아어" bar_flags="0" />
 	</info>
 	<info name="마사와" url_index="63" info_type="City" angle="0">
-		<position x="1794" y="4171" />
+		<position x="1800" y="4169" />
 		<name_offset1 x="-5" y="-6" />
 		<name_offset2 x="-5" y="-6" />
 		<city_detail index="75" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="Arab" has_name_image="True" lang1="아라비아어" bar_flags="0" />
 	</info>
 	<info name="바스라" url_index="67" info_type="City" angle="0">
-		<position x="2195" y="3723" />
+		<position x="2195" y="3728" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 		<city_detail index="79" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="Persia" has_name_image="True" lang1="페르시아어" lang2="아라비아어" bar_flags="0" />
 	</info>
 	<info name="호르무즈" url_index="66" info_type="City" angle="0">
-		<position x="2526" y="3716" />
+		<position x="2530" y="3724" />
 		<name_offset1 x="0" y="-8" />
 		<name_offset2 x="0" y="-6" />
 		<city_detail index="78" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="Persia" has_name_image="True" lang1="페르시아어" bar_flags="0" />
 	</info>
 	<info name="캘리컷" url_index="70" info_type="City" angle="0">
-		<position x="3453" y="4314" />
+		<position x="3447" y="4317" />
 		<name_offset1 x="2" y="-3" />
 		<name_offset2 x="2" y="-3" />
 		<city_detail index="82" city_type="City" alliance_type="Alliance" cultural_sphere="India" has_name_image="True" lang1="인도어" bar_flags="7" />
 	</info>
 	<info name="캘커타" url_index="75" info_type="City" angle="0">
-		<position x="3976" y="3935" />
+		<position x="3976" y="3936" />
 		<name_offset1 x="4" y="-12" />
 		<name_offset2 x="4" y="-12" />
 		<city_detail index="87" city_type="City" alliance_type="Alliance" cultural_sphere="India" has_name_image="True" lang1="인도어" bar_flags="0" />
 	</info>
 	<info name="고어" url_index="69" info_type="City" angle="0">
-		<position x="3323" y="4102" />
+		<position x="3316" y="4109" />
 		<name_offset1 x="6" y="0" />
 		<name_offset2 x="4" y="0" />
 		<city_detail index="81" city_type="City" alliance_type="Alliance" cultural_sphere="India" has_name_image="True" lang1="인도어" bar_flags="0" />
 	</info>
 	<info name="코친" url_index="71" info_type="City" angle="0">
-		<position x="3470" y="4383" />
+		<position x="3468" y="4382" />
 		<name_offset1 x="0" y="-2" />
 		<name_offset2 x="0" y="-2" />
 		<city_detail index="83" city_type="City" alliance_type="Alliance" cultural_sphere="India" has_name_image="True" lang1="인도어" bar_flags="0" />
 	</info>
 	<info name="실론" url_index="73" info_type="City" angle="0">
-		<position x="3658" y="4472" />
+		<position x="3656" y="4471" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 		<city_detail index="84" city_type="City" alliance_type="Alliance" cultural_sphere="India" has_name_image="True" lang1="인도어" bar_flags="0" />
 	</info>
 	<info name="디우" url_index="68" info_type="City" angle="0">
-		<position x="3210" y="3948" />
+		<position x="3210" y="3956" />
 		<name_offset1 x="12" y="-16" />
 		<name_offset2 x="12" y="-16" />
 		<city_detail index="80" city_type="City" alliance_type="Alliance" cultural_sphere="India" has_name_image="True" lang1="인도어" bar_flags="0" />
 	</info>
 	<info name="퐁디셰리" url_index="72" info_type="City" angle="0">
-		<position x="3648" y="4294" />
+		<position x="3656" y="4292" />
 		<name_offset1 x="9" y="-2" />
 		<name_offset2 x="9" y="-2" />
 		<city_detail index="85" city_type="City" alliance_type="Alliance" cultural_sphere="India" has_name_image="True" lang1="인도어" bar_flags="0" />
 	</info>
 	<info name="마술리파탐" url_index="74" info_type="City" angle="0">
-		<position x="3678" y="4160" />
+		<position x="3680" y="4161" />
 		<name_offset1 x="0" y="-9" />
 		<name_offset2 x="-3" y="-7" />
 		<city_detail index="86" city_type="City" alliance_type="Alliance" cultural_sphere="India" has_name_image="True" lang1="인도어" bar_flags="0" />
 	</info>
 	<info name="아체" url_index="128" info_type="City" angle="0">
-		<position x="4222" y="4567" />
+		<position x="4226" y="4568" />
 		<name_offset1 x="3" y="5" />
 		<name_offset2 x="3" y="5" />
 		<city_detail index="126" city_type="City" alliance_type="Alliance" cultural_sphere="SoutheastAsia" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="0" />
@@ -793,220 +793,220 @@
 		<position x="4818" y="4988" />
 		<name_offset1 x="2" y="-8" />
 		<name_offset2 x="2" y="-8" />
-		<city_detail index="127" city_type="City" alliance_type="Alliance" cultural_sphere="SoutheastAsia" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="1" />
+		<city_detail index="127" city_type="City" alliance_type="Alliance" cultural_sphere="SoutheastAsia" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="5" src="joy" at="2026-12-25" />
 	</info>
 	<info name="수라바야" url_index="132" info_type="City" angle="0">
-		<position x="5210" y="5043" />
+		<position x="5210" y="5040" />
 		<name_offset1 x="0" y="-22" />
 		<name_offset2 x="0" y="-22" />
 		<city_detail index="128" city_type="City" alliance_type="Alliance" cultural_sphere="SoutheastAsia" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="0" />
 	</info>
 	<info name="파타니" url_index="133" info_type="City" angle="0">
-		<position x="4646" y="4519" />
+		<position x="4646" y="4516" />
 		<name_offset1 x="0" y="6" />
 		<name_offset2 x="0" y="6" />
 		<city_detail index="129" city_type="City" alliance_type="Alliance" cultural_sphere="SoutheastAsia" has_name_image="True" lang1="태국 미얀마어" bar_flags="0" />
 	</info>
 	<info name="팔렘방" url_index="130" info_type="City" angle="0">
-		<position x="4632" y="4824" />
+		<position x="4634" y="4824" />
 		<name_offset1 x="-3" y="1" />
 		<name_offset2 x="-3" y="1" />
 		<city_detail index="130" city_type="City" alliance_type="Alliance" cultural_sphere="SoutheastAsia" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="0" />
 	</info>
 	<info name="반자르마신" url_index="137" info_type="City" angle="0">
-		<position x="5241" y="4885" />
+		<position x="5240" y="4890" />
 		<name_offset1 x="-5" y="-12" />
 		<name_offset2 x="-5" y="-12" />
 		<city_detail index="131" city_type="City" alliance_type="Alliance" cultural_sphere="SoutheastAsia" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="0" />
 	</info>
 	<info name="페구" url_index="143" info_type="City" angle="0">
-		<position x="4396" y="4133" />
+		<position x="4402" y="4132" />
 		<name_offset1 x="7" y="-6" />
 		<name_offset2 x="7" y="-6" />
 		<city_detail index="132" city_type="City" alliance_type="Alliance" cultural_sphere="Indochina" has_name_image="True" lang1="태국 미얀마어" bar_flags="0" />
 	</info>
 	<info name="마카사르" url_index="138" info_type="City" angle="0">
-		<position x="5480" y="4916" />
+		<position x="5476" y="4918" />
 		<name_offset1 x="0" y="11" />
 		<name_offset2 x="0" y="11" />
 		<city_detail index="133" city_type="City" alliance_type="Alliance" cultural_sphere="SoutheastAsia" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="0" />
 	</info>
 	<info name="말라카" url_index="129" info_type="City" angle="0">
-		<position x="4684" y="4687" />
+		<position x="4682" y="4692" />
 		<name_offset1 x="6" y="-6" />
 		<name_offset2 x="6" y="-6" />
 		<city_detail index="134" city_type="City" alliance_type="Alliance" cultural_sphere="SoutheastAsia" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="0" />
 	</info>
 	<info name="지아딘" url_index="135" info_type="City" angle="0">
-		<position x="4885" y="4403" />
+		<position x="4894" y="4404" />
 		<name_offset1 x="4" y="-10" />
 		<name_offset2 x="4" y="-10" />
 		<city_detail index="135" city_type="City" alliance_type="Alliance" cultural_sphere="Indochina" has_name_image="True" lang1="크메르어" bar_flags="0" />
 	</info>
 	<info name="룬" url_index="139" info_type="City" angle="0">
-		<position x="5959" y="4940" />
+		<position x="5956" y="4942" />
 		<name_offset1 x="8" y="0" />
 		<name_offset2 x="8" y="0" />
 		<city_detail index="136" city_type="City" alliance_type="Alliance" cultural_sphere="Indochina" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="0" />
 	</info>
 	<info name="마닐라" url_index="141" info_type="City" angle="0">
-		<position x="5579" y="4266" />
+		<position x="5580" y="4266" />
 		<name_offset1 x="-8" y="1" />
 		<name_offset2 x="-8" y="1" />
 		<city_detail index="137" city_type="City" alliance_type="Alliance" cultural_sphere="Indochina" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="0" />
 	</info>
 	<info name="브루나이" url_index="142" info_type="City" angle="0">
-		<position x="5241" y="4550" />
+		<position x="5256" y="4538" />
 		<name_offset1 x="3" y="1" />
 		<name_offset2 x="3" y="1" />
 		<city_detail index="138" city_type="City" alliance_type="Alliance" cultural_sphere="SoutheastAsia" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="0" />
 	</info>
 	<info name="다바오" url_index="140" info_type="City" angle="0">
-		<position x="5764" y="4478" />
+		<position x="5793" y="4494" />
 		<name_offset1 x="0" y="6" />
 		<name_offset2 x="0" y="6" />
 		<city_detail index="139" city_type="City" alliance_type="Alliance" cultural_sphere="Indochina" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="0" />
 	</info>
 	<info name="로프부리" url_index="134" info_type="City" angle="0">
-		<position x="4646" y="4232" />
+		<position x="4649" y="4234" />
 		<name_offset1 x="0" y="-12" />
 		<name_offset2 x="0" y="-12" />
 		<city_detail index="140" city_type="City" alliance_type="Alliance" cultural_sphere="Indochina" has_name_image="True" lang1="태국 미얀마어" bar_flags="0" />
 	</info>
 	<info name="쿠칭" url_index="136" info_type="City" angle="0">
-		<position x="5053" y="4677" />
+		<position x="5062" y="4676" />
 		<name_offset1 x="2" y="5" />
 		<name_offset2 x="2" y="5" />
 		<city_detail index="141" city_type="City" alliance_type="Alliance" cultural_sphere="SoutheastAsia" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="0" />
 	</info>
 	<info name="딜리" url_index="144" info_type="City" angle="0">
-		<position x="5802" y="5087" />
+		<position x="5786" y="5088" />
 		<name_offset1 x="5" y="-8" />
 		<name_offset2 x="5" y="-8" />
 		<city_detail index="142" city_type="City" alliance_type="Alliance" cultural_sphere="Indochina" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="0" />
 	</info>
 	<info name="잠비" url_index="145" info_type="City" angle="0">
-		<position x="4564" y="4755" />
+		<position x="4554" y="4752" />
 		<name_offset1 x="-5" y="-2" />
 		<name_offset2 x="-5" y="-2" />
 		<city_detail index="143" city_type="City" alliance_type="Alliance" cultural_sphere="SoutheastAsia" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="0" />
 	</info>
 	<info name="암보이나" url_index="146" info_type="City" angle="0">
-		<position x="5822" y="4913" />
+		<position x="5820" y="4918" />
 		<name_offset1 x="2" y="3" />
 		<name_offset2 x="2" y="3" />
 		<city_detail index="144" city_type="City" alliance_type="Alliance" cultural_sphere="Indochina" has_name_image="True" lang1="말레이 타갈로그어" lang2="네덜란드어" bar_flags="2" />
 	</info>
 	<info name="테르나테" url_index="147" info_type="City" angle="0">
-		<position x="5788" y="4711" />
+		<position x="5788" y="4706" />
 		<name_offset1 x="2" y="-15" />
 		<name_offset2 x="2" y="-15" />
 		<city_detail index="145" city_type="City" alliance_type="Alliance" cultural_sphere="Indochina" has_name_image="True" lang1="말레이 타갈로그어" lang2="네덜란드어" bar_flags="2" />
 	</info>
 	<info name="홀로" url_index="148" info_type="City" angle="0">
-		<position x="5525" y="4516" />
+		<position x="5526" y="4512" />
 		<name_offset1 x="0" y="-10" />
 		<name_offset2 x="0" y="-6" />
 		<city_detail index="146" city_type="City" alliance_type="Piratical" cultural_sphere="Indochina" has_name_image="True" lang1="말레이 타갈로그어" bar_flags="0" />
 	</info>
 	<info name="카카두" url_index="158" info_type="City" angle="0">
-		<position x="6345" y="5702" />
+		<position x="6340" y="5701" />
 		<name_offset1 x="3" y="8" />
 		<name_offset2 x="3" y="8" />
 		<city_detail index="147" city_type="City" alliance_type="Alliance" cultural_sphere="Oceania" has_name_image="True" lang1="오세아니아어" bar_flags="0" />
 	</info>
 	<info name="호바트" url_index="159" info_type="City" angle="0">
-		<position x="7046" y="6944" />
+		<position x="7047" y="6952" />
 		<name_offset1 x="8" y="0" />
 		<name_offset2 x="8" y="0" />
 		<city_detail index="148" city_type="City" alliance_type="Alliance" cultural_sphere="Oceania" has_name_image="True" lang1="오세아니아어" bar_flags="0" />
 	</info>
 	<info name="왕가누이" url_index="160" info_type="City" angle="0">
-		<position x="8325" y="6578" />
+		<position x="8332" y="6566" />
 		<name_offset1 x="1" y="-6" />
 		<name_offset2 x="1" y="-6" />
 		<city_detail index="149" city_type="City" alliance_type="Alliance" cultural_sphere="Oceania" has_name_image="True" lang1="오세아니아어" bar_flags="0" />
 	</info>
 	<info name="쿠가리" url_index="165" info_type="City" angle="0">
-		<position x="7292" y="6253" />
+		<position x="7296" y="6252" />
 		<name_offset1 x="-6" y="0" />
 		<name_offset2 x="-4" y="0" />
 		<city_detail index="151" city_type="City" alliance_type="Alliance" cultural_sphere="Oceania" has_name_image="True" lang1="오세아니아어" bar_flags="0" />
 	</info>
 	<info name="핀자라" url_index="166" info_type="City" angle="0">
-		<position x="5576" y="6475" />
+		<position x="5572" y="6476" />
 		<name_offset1 x="6" y="1" />
 		<name_offset2 x="6" y="1" />
 		<city_detail index="152" city_type="City" alliance_type="Alliance" cultural_sphere="Oceania" has_name_image="True" lang1="오세아니아어" bar_flags="0" />
 	</info>
 	<info name="우수아이아" url_index="163" info_type="City" angle="0">
-		<position x="13269" y="6858" />
+		<position x="13269" y="6856" />
 		<name_offset1 x="18" y="-6" />
 		<name_offset2 x="18" y="-6" />
 		<city_detail index="150" city_type="City" alliance_type="Unknown" cultural_sphere="Unknown" has_name_image="True" lang1="보급항" bar_flags="0" />
 	</info>
 	<info name="아카풀코" url_index="162" info_type="City" angle="0">
-		<position x="11843" y="4256" />
+		<position x="11841" y="4260" />
 		<name_offset1 x="0" y="-8" />
 		<name_offset2 x="0" y="-8" />
 		<city_detail index="153" city_type="City" alliance_type="Alliance" cultural_sphere="WestLatinAmerica" has_name_image="True" lang1="스페인어" lang2="케추아어" bar_flags="0" />
 	</info>
 	<info name="과테말라" url_index="161" info_type="City" angle="0">
-		<position x="12178" y="4246" />
+		<position x="12177" y="4252" />
 		<name_offset1 x="-1" y="-7" />
 		<name_offset2 x="-1" y="-7" />
 		<city_detail index="154" city_type="City" alliance_type="Alliance" cultural_sphere="WestLatinAmerica" has_name_image="True" lang1="마야어" bar_flags="0" />
 	</info>
 	<info name="파나마" url_index="154" info_type="City" angle="0">
-		<position x="12718" y="4246" />
+		<position x="12717" y="4252" />
 		<name_offset1 x="-4" y="-5" />
 		<name_offset2 x="-4" y="-5" />
 		<city_detail index="155" city_type="City" alliance_type="Alliance" cultural_sphere="WestLatinAmerica" has_name_image="True" lang1="스페인어" lang2="마야어" bar_flags="0" />
 	</info>
 	<info name="툼베스" url_index="153" info_type="City" angle="0">
-		<position x="12609" y="4800" />
+		<position x="12604" y="4799" />
 		<name_offset1 x="10" y="0" />
 		<name_offset2 x="8" y="0" />
 		<city_detail index="156" city_type="City" alliance_type="Alliance" cultural_sphere="WestLatinAmerica" has_name_image="True" lang1="케추아어" bar_flags="0" />
 	</info>
 	<info name="람바예케" url_index="152" info_type="City" angle="0">
-		<position x="12698" y="5043" />
+		<position x="12696" y="5043" />
 		<name_offset1 x="10" y="3" />
 		<name_offset2 x="8" y="1" />
 		<city_detail index="157" city_type="City" alliance_type="Alliance" cultural_sphere="WestLatinAmerica" has_name_image="True" lang1="케추아어" bar_flags="0" />
 	</info>
 	<info name="리마" url_index="151" info_type="City" angle="0">
-		<position x="12845" y="5258" />
+		<position x="12844" y="5258" />
 		<name_offset1 x="2" y="-8" />
 		<name_offset2 x="2" y="-8" />
 		<city_detail index="158" city_type="City" alliance_type="Alliance" cultural_sphere="WestLatinAmerica" has_name_image="True" lang1="케추아어" lang2="스페인어" bar_flags="3" />
 	</info>
 	<info name="코피아포" url_index="150" info_type="City" angle="0">
-		<position x="13156" y="5795" />
+		<position x="13152" y="5794" />
 		<name_offset1 x="6" y="0" />
 		<name_offset2 x="6" y="0" />
 		<city_detail index="159" city_type="City" alliance_type="Alliance" cultural_sphere="WestLatinAmerica" has_name_image="True" lang1="케추아어" bar_flags="0" />
 	</info>
 	<info name="발파라이소" url_index="149" info_type="City" angle="0">
-		<position x="13026" y="6055" />
+		<position x="13024" y="6054" />
 		<name_offset1 x="9" y="0" />
 		<name_offset2 x="9" y="0" />
 		<city_detail index="160" city_type="City" alliance_type="Alliance" cultural_sphere="WestLatinAmerica" has_name_image="True" lang1="케추아어" bar_flags="0" />
 	</info>
 	<info name="괌" url_index="157" info_type="City" angle="0">
-		<position x="6588" y="4208" />
+		<position x="6586" y="4212" />
 		<name_offset1 x="0" y="6" />
 		<name_offset2 x="0" y="6" />
 		<city_detail index="161" city_type="City" alliance_type="Alliance" cultural_sphere="Oceania" has_name_image="True" lang1="오세아니아어" bar_flags="0" />
 	</info>
 	<info name="사마라이" url_index="156" info_type="City" angle="0">
-		<position x="6865" y="5152" />
+		<position x="6866" y="5156" />
 		<name_offset1 x="0" y="6" />
 		<name_offset2 x="0" y="6" />
 		<city_detail index="162" city_type="City" alliance_type="Alliance" cultural_sphere="Oceania" has_name_image="True" lang1="오세아니아어" bar_flags="0" />
 	</info>
 	<info name="히바오아" url_index="167" info_type="City" angle="0">
-		<position x="10134" y="4998" />
+		<position x="10134" y="5000" />
 		<name_offset1 x="2" y="7" />
 		<name_offset2 x="2" y="7" />
 		<city_detail index="163" city_type="City" alliance_type="Alliance" cultural_sphere="WestLatinAmerica" has_name_image="True" lang1="오세아니아어" bar_flags="0" />
@@ -1018,16 +1018,16 @@
 		<city_detail index="164" city_type="City" alliance_type="Unknown" cultural_sphere="Japan" has_name_image="True" lang1="일본어" bar_flags="0" />
 	</info>
 	<info name="에도" url_index="171" info_type="City" angle="0">
-		<position x="6557" y="3326" />
+		<position x="6558" y="3332" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 		<city_detail index="165" city_type="City" alliance_type="Unknown" cultural_sphere="Japan" has_name_image="True" lang1="일본어" bar_flags="0" />
 	</info>
 	<info name="사카이" url_index="172" info_type="City" angle="0">
-		<position x="6335" y="3395" />
+		<position x="6334" y="3397" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<city_detail index="166" city_type="City" alliance_type="Unknown" cultural_sphere="Japan" has_name_image="True" lang1="일본어" bar_flags="2" />
+		<city_detail index="166" city_type="City" alliance_type="Unknown" cultural_sphere="Japan" has_name_image="True" lang1="일본어" bar_flags="3" src="joy" at="2026-12-25" />
 	</info>
 	<info name="포항" url_index="176" info_type="City" angle="0">
 		<position x="5918" y="3282" />
@@ -1036,43 +1036,43 @@
 		<city_detail index="167" city_type="City" alliance_type="Unknown" cultural_sphere="Korea" has_name_image="True" lang1="조선어" bar_flags="0" />
 	</info>
 	<info name="부산" url_index="175" info_type="City" angle="0">
-		<position x="5908" y="3336" />
+		<position x="5909" y="3338" />
 		<name_offset1 x="-6" y="-4" />
 		<name_offset2 x="-4" y="-4" />
 		<city_detail index="168" city_type="City" alliance_type="Unknown" cultural_sphere="Korea" has_name_image="True" lang1="조선어" bar_flags="0" />
 	</info>
 	<info name="한양" url_index="174" info_type="City" angle="0">
-		<position x="5781" y="3217" />
+		<position x="5779" y="3219" />
 		<name_offset1 x="2" y="-10" />
 		<name_offset2 x="2" y="-10" />
 		<city_detail index="169" city_type="City" alliance_type="Unknown" cultural_sphere="Korea" has_name_image="True" lang1="조선어" bar_flags="3" />
 	</info>
 	<info name="운대산" url_index="181" info_type="City" angle="0">
-		<position x="5463" y="3350" />
+		<position x="5468" y="3354" />
 		<name_offset1 x="-5" y="-2" />
 		<name_offset2 x="-4" y="-2" />
 		<city_detail index="170" city_type="City" alliance_type="Unknown" cultural_sphere="China" has_name_image="True" lang1="중국어" bar_flags="0" />
 	</info>
 	<info name="항주" url_index="180" info_type="City" angle="0">
-		<position x="5549" y="3542" />
+		<position x="5549" y="3544" />
 		<name_offset1 x="-26" y="-1" />
 		<name_offset2 x="-26" y="-1" />
-		<city_detail index="171" city_type="City" alliance_type="Unknown" cultural_sphere="China" has_name_image="True" lang1="중국어" bar_flags="2" />
+		<city_detail index="171" city_type="City" alliance_type="Unknown" cultural_sphere="China" has_name_image="True" lang1="중국어" bar_flags="3" src="joy" at="2026-12-25" />
 	</info>
 	<info name="중경" url_index="183" info_type="City" angle="0">
-		<position x="4755" y="3525" />
+		<position x="4757" y="3527" />
 		<name_offset1 x="-6" y="-2" />
 		<name_offset2 x="-4" y="-2" />
 		<city_detail index="172" city_type="City" alliance_type="Unknown" cultural_sphere="China" has_name_image="True" lang1="중국어" bar_flags="0" />
 	</info>
 	<info name="천주" url_index="182" info_type="City" angle="0">
-		<position x="5402" y="3798" />
+		<position x="5403" y="3801" />
 		<name_offset1 x="-6" y="-2" />
 		<name_offset2 x="-4" y="-2" />
 		<city_detail index="173" city_type="City" alliance_type="Unknown" cultural_sphere="China" has_name_image="True" lang1="중국어" bar_flags="0" />
 	</info>
 	<info name="마카오" url_index="179" info_type="City" angle="0">
-		<position x="5183" y="3890" />
+		<position x="5186" y="3896" />
 		<name_offset1 x="0" y="-10" />
 		<name_offset2 x="0" y="-6" />
 		<city_detail index="174" city_type="City" alliance_type="Unknown" cultural_sphere="China" has_name_image="True" lang1="중국어" bar_flags="0" />
@@ -1084,128 +1084,128 @@
 		<city_detail index="175" city_type="City" alliance_type="Unknown" cultural_sphere="Taiwan" has_name_image="True" lang1="중국어" bar_flags="0" />
 	</info>
 	<info name="안평" url_index="177" info_type="City" angle="0">
-		<position x="5679" y="3911" />
+		<position x="5683" y="3928" />
 		<name_offset1 x="-25" y="2" />
 		<name_offset2 x="-25" y="2" />
-		<city_detail index="176" city_type="City" alliance_type="Unknown" cultural_sphere="Taiwan" has_name_image="True" lang1="중국어" bar_flags="2" />
+		<city_detail index="176" city_type="City" alliance_type="Unknown" cultural_sphere="Taiwan" has_name_image="True" lang1="중국어" bar_flags="3" src="joy" at="2026-12-25" />
 	</info>
 	<info name="상트 페테르부르크" url_index="-1" info_type="City" angle="0">
-		<position x="1230" y="1965" />
+		<position x="1223" y="1961" />
 		<name_offset1 x="1" y="1" />
 		<name_offset2 x="1" y="1" />
 		<city_detail index="59391" city_type="Capital" alliance_type="Capital" cultural_sphere="Russia" has_name_image="True" default_country="Russia" lang1="노르웨이어" lang2="북극어" bar_flags="7" />
 	</info>
 	<info name="코콜라" url_index="" info_type="City" angle="0">
-		<position x="991" y="1709" />
+		<position x="988" y="1708" />
 		<name_offset1 x="2" y="2" />
 		<name_offset2 x="2" y="2" />
 		<city_detail index="201" city_type="City" alliance_type="Alliance" cultural_sphere="NorthEurope" has_name_image="True" lang1="노르웨이어" lang2="슬라브어" bar_flags="0" />
 	</info>
 	<info name="하와이" url_index="" info_type="City" angle="0">
-		<position x="9097" y="3956" />
+		<position x="9100" y="3958" />
 		<name_offset1 x="-45" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="202" city_type="City" alliance_type="Alliance" cultural_sphere="Oceania" has_name_image="True" lang1="오세아니아어" bar_flags="0" />
 	</info>
 	<info name="나르비크" url_index="" info_type="City" angle="0">
-		<position x="703" y="1319" />
+		<position x="708" y="1318" />
 		<name_offset1 x="8" y="0" />
 		<name_offset2 x="8" y="0" />
 		<city_detail index="203" city_type="City" alliance_type="Unknown" cultural_sphere="Unknown" has_name_image="True" lang1="보급항" bar_flags="0" />
 	</info>
 	<info name="만가제야" url_index="" info_type="City" angle="0">
-		<position x="3305" y="1048" />
+		<position x="3312" y="1046" />
 		<name_offset1 x="-50" y="4" />
 		<name_offset2 x="-50" y="4" />
 		<city_detail index="204" city_type="City" alliance_type="Unknown" cultural_sphere="Unknown" has_name_image="True" lang1="보급항" bar_flags="0" />
 	</info>
 	<info name="틱시" url_index="" info_type="City" angle="0">
-		<position x="5952" y="960" />
+		<position x="5944" y="958" />
 		<name_offset1 x="-40" y="15" />
 		<name_offset2 x="-40" y="15" />
 		<city_detail index="205" city_type="City" alliance_type="Unknown" cultural_sphere="Unknown" has_name_image="True" lang1="보급항" bar_flags="0" />
 	</info>
 	<info name="페트로 파블롭스크" url_index="" info_type="City" angle="0">
-		<position x="7325" y="2431" />
+		<position x="7326" y="2424" />
 		<name_offset1 x="8" y="8" />
 		<name_offset2 x="8" y="8" />
 		<city_detail index="207" city_type="City" alliance_type="Unknown" cultural_sphere="Unknown" has_name_image="True" lang1="보급항" bar_flags="0" />
 	</info>
 	<info name="포트 로얄" url_index="-1" info_type="City" angle="0">
-		<position x="13182" y="4071" />
+		<position x="13182" y="4064" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<city_detail index="208" city_type="City" alliance_type="Piratical" cultural_sphere="Caribbean" has_name_image="True" bar_flags="0" />
+		<city_detail index="208" city_type="City" alliance_type="Piratical" cultural_sphere="Caribbean" has_name_image="True" lang1="영어" bar_flags="0" src="joy" at="2026-12-25" />
 	</info>
 
 	<info name="샌프란시스코" url_index="" info_type="City" angle="0">
-		<position x="10550" y="3085" />
+		<position x="10550" y="3080" />
 		<name_offset1 x="3" y="2" />
 		<name_offset2 x="3" y="2" />
 		<city_detail index="209" city_type="City" alliance_type="Alliance" cultural_sphere="WestNorthAmerica" has_name_image="True" lang1="북미어" bar_flags="3" />
 	</info>
 	<info name="타코마" url_index="" info_type="City" angle="0">
-		<position x="10521" y="2603" />
+		<position x="10522" y="2596" />
 		<name_offset1 x="10" y="-10" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="210" city_type="City" alliance_type="Alliance" cultural_sphere="WestNorthAmerica" has_name_image="True" lang1="북미어" bar_flags="0" />
 	</info>
 	<info name="시트카" info_type="City" angle="0">
-		<position x="10351" y="2258" />
+		<position x="10360" y="2258" />
 		<name_offset1 x="10" y="-10" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="211" city_type="City" alliance_type="Unknown" cultural_sphere="Unknown" has_name_image="True" lang1="보급항" bar_flags="0" />
 	</info>
 	<info name="배로우" info_type="City" angle="0">
-		<position x="9301" y="1059" />
+		<position x="9302" y="1068" />
 		<name_offset1 x="-20" y="10" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="212" city_type="City" alliance_type="Unknown" cultural_sphere="Unknown" has_name_image="True" lang1="보급항" bar_flags="0" />
 	</info>
 	<info name="처칠" info_type="City" angle="0">
-		<position x="12340" y="1966" />
+		<position x="12332" y="1966" />
 		<name_offset1 x="-65" y="-10" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="213" city_type="City" alliance_type="Unknown" cultural_sphere="Unknown" has_name_image="True" lang1="보급항" bar_flags="0" />
 	</info>
 	<info name="맨체스터" info_type="City" angle="0">
-		<position x="16164" y="2271" />
+		<position x="16166" y="2264" />
 		<name_offset1 x="0" y="-8" />
 		<name_offset2 x="0" y="0" />
-		<city_detail index="214" city_type="City" alliance_type="Alliance" cultural_sphere="Unknown" has_name_image="True" lang1="영어" bar_flags="0" />
+		<city_detail index="214" city_type="City" alliance_type="Alliance" cultural_sphere="Britain" has_name_image="True" lang1="영어" bar_flags="0" src="joy" at="2026-12-25" />
 	</info>
 	<info name="포츠머스" info_type="City" angle="0">
-		<position x="16256" y="2488" />
+		<position x="16254" y="2480" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="215" city_type="City" alliance_type="Territory" cultural_sphere="Britain" has_name_image="True" default_country="England" lang1="영어" bar_flags="0" />
 	</info>
 	<info name="로테르담" info_type="City" angle="-30">
-		<position x="52" y="2492" />
+		<position x="54" y="2484" />
 		<name_offset1 x="14" y="7" />
 		<name_offset2 x="14" y="5" />
 		<city_detail index="216" city_type="City" alliance_type="Territory" cultural_sphere="Netherlands" has_name_image="True" default_country="Netherlands" lang1="네덜란드어" bar_flags="0" />
 	</info>
 	<info name="르아브르" info_type="City" angle="0">
-		<position x="16258" y="2576" />
+		<position x="16258" y="2584" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="217" city_type="City" alliance_type="Territory" cultural_sphere="NorthFrance" has_name_image="True" default_country="France" lang1="프랑스어" bar_flags="0" />
 	</info>
 	<info name="빌바오" info_type="City" angle="0">
-		<position x="16050" y="2947" />
+		<position x="16050" y="2952" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="218" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="Spain" lang1="스페인어" bar_flags="0" />
 	</info>
 	<info name="비아나두카스텔루" info_type="City" angle="0">
-		<position x="15775" y="3054" />
+		<position x="15780" y="3054" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="219" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="Portugal" lang1="포르투갈어" bar_flags="0" />
 	</info>
 	<info name="코토르" info_type="City" angle="0">
-		<position x="852" y="3030" />
+		<position x="860" y="3026" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="220" city_type="City" alliance_type="Territory" cultural_sphere="ItalySouthFrance" has_name_image="True" default_country="Venezia" lang1="이탈리아어" bar_flags="0" />
@@ -1363,17 +1363,17 @@
 	<!-- 상륙지(1차필드) -->
 
 	<info name="발트해 남서쪽" url_index="1037" info_type="Shore" angle="0">
-		<position x="752" y="2328" />
+		<position x="746" y="2324" />
 		<name_offset1 x="2" y="6" />
 		<name_offset2 x="2" y="6" />
 	</info>
 	<info name="발트해 남동쪽" url_index="1038" info_type="Shore" angle="0">
-		<position x="957" y="2232" />
+		<position x="956" y="2230" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="보스니아만 서쪽 해안" url_index="1040" info_type="Shore" angle="0">
-		<position x="854" y="1699" />
+		<position x="854" y="1700" />
 		<name_offset1 x="-3" y="-4" />
 		<name_offset2 x="-3" y="-4" />
 	</info>
@@ -1383,217 +1383,217 @@
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="발트해 북쪽" url_index="1039" info_type="Shore" angle="0">
-		<position x="1032" y="1928" />
+		<position x="1030" y="1928" />
 		<name_offset1 x="-2" y="-3" />
 		<name_offset2 x="-2" y="-3" />
 	</info>
 	<info name="브리튼 섬 남쪽 해안" url_index="1016" info_type="Shore" angle="0">
-		<position x="16206" y="2465" />
+		<position x="16202" y="2472" />
 		<name_offset1 x="-2" y="-3" />
 		<name_offset2 x="-2" y="-3" />
 	</info>
 	<info name="브리튼 섬 동쪽 해안" url_index="1036" info_type="Shore" angle="0">
-		<position x="16236" y="2215" />
+		<position x="16240" y="2206" />
 		<name_offset1 x="6" y="-2" />
 		<name_offset2 x="6" y="-2" />
 	</info>
 	<info name="브리튼 섬 북쪽" url_index="1035" info_type="Shore" angle="0">
-		<position x="16093" y="2058" />
+		<position x="16092" y="2058" />
 		<name_offset1 x="5" y="-1" />
 		<name_offset2 x="5" y="-1" />
 	</info>
 	<info name="프랑스 북서쪽 해안" url_index="1034" info_type="Shore" angle="0">
-		<position x="16172" y="2636" />
+		<position x="16170" y="2636" />
 		<name_offset1 x="10" y="4" />
 		<name_offset2 x="10" y="4" />
 	</info>
 	<info name="모로코 서쪽 해안" url_index="1047" info_type="Shore" angle="0">
-		<position x="15802" y="3446" />
+		<position x="15798" y="3444" />
 		<name_offset1 x="4" y="2" />
 		<name_offset2 x="4" y="2" />
 	</info>
 	<info name="아프리카 북서쪽 해안" url_index="1048" info_type="Shore" angle="0">
-		<position x="15686" y="3607" />
+		<position x="15686" y="3612" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="아프리카 북쪽 해안" url_index="1046" info_type="Shore" angle="0">
-		<position x="16100" y="3395" />
+		<position x="16098" y="3392" />
 		<name_offset1 x="5" y="3" />
 		<name_offset2 x="5" y="3" />
 	</info>
 	<info name="비스케이만 남쪽 해안" url_index="1033" info_type="Shore" angle="0">
-		<position x="15949" y="2936" />
+		<position x="15950" y="2936" />
 		<name_offset1 x="0" y="5" />
 		<name_offset2 x="0" y="5" />
 	</info>
 	<info name="남 지중해 아프리카 북쪽 해안" url_index="1045" info_type="Shore" angle="0">
-		<position x="885" y="3528" />
+		<position x="882" y="3528" />
 		<name_offset1 x="0" y="5" />
 		<name_offset2 x="0" y="5" />
 	</info>
 	<info name="이집트 북쪽 해안" url_index="1044" info_type="Shore" angle="0">
-		<position x="1121" y="3525" />
+		<position x="1122" y="3520" />
 		<name_offset1 x="0" y="2" />
 		<name_offset2 x="0" y="2" />
 	</info>
 	<info name="터키 서쪽 해안" url_index="1017" info_type="Shore" angle="0">
-		<position x="1203" y="3176" />
+		<position x="1200" y="3174" />
 		<name_offset1 x="6" y="5" />
 		<name_offset2 x="6" y="5" />
 	</info>
 	<info name="카이로 건너편" url_index="1019" info_type="Shore" angle="0">
-		<position x="1371" y="3600" />
+		<position x="1376" y="3598" />
 		<name_offset1 x="-8" y="6" />
 		<name_offset2 x="-8" y="6" />
 	</info>
 	<info name="나일강 중부" url_index="1020" info_type="Shore" angle="0">
-		<position x="1514" y="3764" />
+		<position x="1512" y="3762" />
 		<name_offset1 x="0" y="-7" />
 		<name_offset2 x="0" y="-7" />
 	</info>
 	<info name="나일강 상류" url_index="1021" info_type="Shore" angle="0">
-		<position x="1401" y="3959" />
+		<position x="1402" y="3960" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 	</info>
 	<info name="흑해 북서쪽 해안" url_index="1042" info_type="Shore" angle="0">
-		<position x="1340" y="2858" />
+		<position x="1348" y="2858" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 	</info>
 	<info name="터키 북쪽 해안" url_index="1018" info_type="Shore" angle="0">
-		<position x="1552" y="3029" />
+		<position x="1550" y="3028" />
 		<name_offset1 x="-20" y="8" />
 		<name_offset2 x="-20" y="8" />
 	</info>
 	<info name="흑해 동쪽 해안" url_index="1043" info_type="Shore" angle="0">
-		<position x="1897" y="3008" />
+		<position x="1896" y="3006" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="멕시코만 남서쪽 해안" url_index="1071" info_type="Shore" angle="0">
-		<position x="12014" y="4003" />
+		<position x="12016" y="3998" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 	</info>
 	<info name="남미 북해안 고지" url_index="1065" info_type="Shore" angle="0">
-		<position x="13535" y="4403" />
+		<position x="13534" y="4396" />
 		<name_offset1 x="1" y="15" />
 		<name_offset2 x="1" y="15" />
 	</info>
 	<info name="아마존강 상류" url_index="1067" info_type="Shore" angle="0">
-		<position x="13470" y="4919" />
+		<position x="13472" y="4926" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 	</info>
 	<info name="남미 북동쪽 해안" url_index="1072" info_type="Shore" angle="0">
-		<position x="14418" y="4930" />
+		<position x="14418" y="4924" />
 		<name_offset1 x="0" y="4" />
 		<name_offset2 x="0" y="4" />
 	</info>
 	<info name="남미 남동쪽 해안" url_index="1073" info_type="Shore" angle="0">
-		<position x="14120" y="5932" />
+		<position x="14124" y="5930" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 	</info>
 	<info name="아프리카 서쪽" url_index="1049" info_type="Shore" angle="0">
-		<position x="15624" y="4307" />
+		<position x="15622" y="4304" />
 		<name_offset1 x="5" y="-4" />
 		<name_offset2 x="5" y="-4" />
 	</info>
 	<info name="대서양중앙 서쪽 해안" url_index="1050" info_type="Shore" angle="0">
-		<position x="15994" y="4584" />
+		<position x="15994" y="4588" />
 		<name_offset1 x="4" y="-12" />
 		<name_offset2 x="4" y="-12" />
 	</info>
 	<info name="아프리카 기니 만 북쪽" url_index="1051" info_type="Shore" angle="0">
-		<position x="376" y="4591" />
+		<position x="372" y="4590" />
 		<name_offset1 x="5" y="-3" />
 		<name_offset2 x="5" y="-3" />
 	</info>
 	<info name="아프리카 남서쪽 해안" url_index="1052" info_type="Shore" angle="0">
-		<position x="540" y="5337" />
+		<position x="536" y="5338" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="아프리카 남남서쪽 해안" url_index="1053" info_type="Shore" angle="0">
-		<position x="731" y="5774" />
+		<position x="728" y="5778" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="아프리카 남쪽 해안" url_index="1054" info_type="Shore" angle="0">
-		<position x="1251" y="6065" />
+		<position x="1250" y="6072" />
 		<name_offset1 x="0" y="-5" />
 		<name_offset2 x="0" y="-5" />
 	</info>
 	<info name="아프리카 남남동쪽 해안" url_index="1055" info_type="Shore" angle="0">
-		<position x="1504" y="5761" />
+		<position x="1508" y="5762" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 	</info>
 	<info name="아프리카 남동쪽 해안" url_index="1022" info_type="Shore" angle="0">
-		<position x="1692" y="5426" />
+		<position x="1694" y="5428" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 	</info>
 	<info name="마다가스카르 서쪽 해안" url_index="1056" info_type="Shore" angle="0">
-		<position x="2013" y="5504" />
+		<position x="2016" y="5502" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="인도양 아프리카 동쪽 해안" url_index="1057" info_type="Shore" angle="0">
-		<position x="2259" y="4451" />
+		<position x="2264" y="4454" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 	</info>
 	<info name="홍해 서쪽 해안" url_index="1058" info_type="Shore" angle="0">
-		<position x="1699" y="3976" />
+		<position x="1700" y="3974" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 	</info>
 	<info name="홍해 동쪽 해안" url_index="1059" info_type="Shore" angle="0">
-		<position x="1883" y="4010" />
+		<position x="1880" y="4010" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="아라비아 해 북서쪽 해안" url_index="1060" info_type="Shore" angle="0">
-		<position x="2348" y="4171" />
+		<position x="2348" y="4174" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 	</info>
 	<info name="페르시아만 북쪽 해안" url_index="1023" info_type="Shore" angle="0">
-		<position x="2396" y="3778" />
+		<position x="2390" y="3780" />
 		<name_offset1 x="0" y="-6" />
 		<name_offset2 x="0" y="-6" />
 	</info>
 	<info name="아라비아 해 북동쪽 해안" url_index="1024" info_type="Shore" angle="0">
-		<position x="2827" y="3784" />
+		<position x="2826" y="3788" />
 		<name_offset1 x="4" y="-14" />
 		<name_offset2 x="4" y="-14" />
 	</info>
 	<info name="인도 서쪽 해안" url_index="1061" info_type="Shore" angle="0">
-		<position x="3309" y="3979" />
+		<position x="3312" y="3978" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="벵갈만 북동쪽 해안" url_index="1062" info_type="Shore" angle="0">
-		<position x="4232" y="3976" />
+		<position x="4226" y="3980" />
 		<name_offset1 x="-8" y="-6" />
 		<name_offset2 x="-8" y="-6" />
 	</info>
 	<info name="수마트라 섬 남서쪽해안" url_index="1077" info_type="Shore" angle="0">
-		<position x="4496" y="4899" />
+		<position x="4494" y="4904" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="자바섬 북해안" url_index="1076" info_type="Shore" angle="0">
-		<position x="5012" y="5008" />
+		<position x="5014" y="5008" />
 		<name_offset1 x="0" y="-14" />
 		<name_offset2 x="0" y="-14" />
 	</info>
 	<info name="셀레베스 섬 동쪽해안" url_index="1078" info_type="Shore" angle="0">
-		<position x="5566" y="4813" />
+		<position x="5572" y="4814" />
 		<name_offset1 x="6" y="0" />
 		<name_offset2 x="6" y="0" />
 	</info>
@@ -1603,99 +1603,99 @@
 		<name_offset2 x="5" y="2" />
 	</info>
 	<info name="라파누이 서해안" url_index="1085" info_type="Shore" angle="0">
-		<position x="11405" y="5682" />
+		<position x="11402" y="5684" />
 		<name_offset1 x="0" y="6" />
 		<name_offset2 x="0" y="6" />
 	</info>
 	<info name="남미 남서해안" url_index="1086" info_type="Shore" angle="0">
-		<position x="12951" y="6615" />
+		<position x="12948" y="6614" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="뉴기니 섬 남해안" url_index="1081" info_type="Shore" angle="0">
-		<position x="6482" y="5073" />
+		<position x="6482" y="5076" />
 		<name_offset1 x="0" y="-13" />
 		<name_offset2 x="0" y="-13" />
 	</info>
 	<info name="남미 북서해안" url_index="1090" info_type="Shore" angle="0">
-		<position x="12681" y="4564" />
+		<position x="12676" y="4562" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 
 	<info name="갈라파고스 섬 남쪽 해안" url_index="1091" info_type="Shore" angle="0">
-		<position x="12096" y="4916" />
+		<position x="12090" y="4916" />
 		<name_offset1 x="0" y="5" />
 		<name_offset2 x="0" y="5" />
 	</info>
 	<info name="폰페이 섬 남쪽 해안" url_index="1087" info_type="Shore" angle="0">
-		<position x="7234" y="4499" />
+		<position x="7234" y="4500" />
 		<name_offset1 x="0" y="4" />
 		<name_offset2 x="0" y="4" />
 	</info>
 	<info name="일본 열도 남동쪽 해안" url_index="1102" info_type="Shore" angle="0">
-		<position x="6424" y="3360" />
+		<position x="6422" y="3364" />
 		<name_offset1 x="2" y="8" />
 		<name_offset2 x="2" y="8" />
 	</info>
 	<info name="일본 열도 서쪽 해안" url_index="1105" info_type="Shore" angle="0">
-		<position x="6267" y="3330" />
+		<position x="6268" y="3326" />
 		<name_offset1 x="0" y="-5" />
 		<name_offset2 x="0" y="-5" />
 	</info>
 	<info name="조선 반도 북쪽 해안" url_index="1101" info_type="Shore" angle="0">
-		<position x="5716" y="3135" />
+		<position x="5714" y="3132" />
 		<name_offset1 x="0" y="-4" />
 		<name_offset2 x="0" y="-4" />
 	</info>
 	<info name="조선 반도 서쪽 해안" url_index="1100" info_type="Shore" angle="0">
-		<position x="5781" y="3289" />
+		<position x="5780" y="3290" />
 		<name_offset1 x="-4" y="3" />
 		<name_offset2 x="-4" y="3" />
 	</info>
 	<info name="황하 하류" info_type="Shore" angle="0">
-		<position x="5227" y="3282" />
+		<position x="5226" y="3284" />
 		<name_offset1 x="0" y="-4" />
 		<name_offset2 x="0" y="-4" />
 	</info>
 	<info name="중국 남동쪽 해안" url_index="1109" info_type="Shore" angle="0">
-		<position x="5528" y="3672" />
+		<position x="5528" y="3674" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 	</info>
 	<info name="대만 남동쪽 해안" url_index="1107" info_type="Shore" angle="0">
-		<position x="5706" y="3880" />
+		<position x="5708" y="3886" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="테라 노바 북쪽 해안" info_type="Shore" angle="0">
-		<position x="13282" y="2177" />
+		<position x="13282" y="2180" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 	</info>
 	<info name="북미 대륙 동쪽 연안" info_type="Shore" angle="0">
-		<position x="13074" y="2796" />
+		<position x="13076" y="2790" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 	</info>
 	<info name="북미 대륙 남동쪽 연안" info_type="Shore" angle="0">
-		<position x="12705" y="3562" />
+		<position x="12708" y="3562" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 	</info>
 	<info name="콜로라도 고원" info_type="Shore" angle="0">
-		<position x="12137" y="3634" />
+		<position x="12138" y="3632" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 	</info>
 	<info name="북미 대륙 서해안" url_index="" info_type="Shore" angle="0">
-		<position x="10633" y="2769" />
+		<position x="10628" y="2770" />
 		<name_offset1 x="5" y="-5" />
 		<name_offset2 x="0" y="0" />
 	</info>
 
 	<info name="유프라테스 강 상류" url_index="유프라테스 강 상류" info_type="Shore" angle="0">
-		<position x="1931" y="3504" />
+		<position x="1936" y="3502" />
 		<name_offset1 x="5" y="3" />
 		<name_offset2 x="5" y="3" />
 	</info>
@@ -1703,87 +1703,87 @@
 	<!-- 2차 필드, 교외 -->
 
 	<info name="오슬로 북쪽" url_index="1028" info_type="OutsideCity" angle="0">
-		<position x="488" y="1836" />
+		<position x="490" y="1892" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="뤼베크 남동쪽" url_index="1027" info_type="OutsideCity" angle="0">
-		<position x="540" y="2413" />
+		<position x="515" y="2382" />
 		<name_offset1 x="0" y="3" />
 		<name_offset2 x="0" y="3" />
 	</info>
 	<info name="더블린 북쪽" url_index="1002" info_type="OutsideCity" angle="0">
-		<position x="15949" y="2280" />
+		<position x="15989" y="2277" />
 		<name_offset1 x="-20" y="0" />
 		<name_offset2 x="-20" y="0" />
 	</info>
 	<info name="칼레 남쪽" url_index="1026" info_type="OutsideCity" angle="0">
-		<position x="16356" y="2653" />
+		<position x="16338" y="2617" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="낭트 남쪽" url_index="1001" info_type="OutsideCity" angle="0">
-		<position x="16178" y="2765" />
+		<position x="16156" y="2756" />
 		<name_offset1 x="5" y="-1" />
 		<name_offset2 x="5" y="-1" />
 	</info>
 	<info name="제노바 북서쪽" url_index="1025" info_type="OutsideCity" angle="0">
-		<position x="242" y="2796" />
+		<position x="277" y="2864" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 	</info>
 	<info name="나폴리 근교" url_index="1003" info_type="OutsideCity" angle="0">
-		<position x="663" y="3073" />
+		<position x="660" y="3075" />
 		<name_offset1 x="-8" y="8" />
 		<name_offset2 x="-8" y="8" />
 	</info>
 	<info name="간디아 서쪽" url_index="1012" info_type="OutsideCity" angle="0">
-		<position x="1275" y="3265" />
+		<position x="1156" y="3369" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="파마구스타 서쪽" url_index="1006" info_type="OutsideCity" angle="0">
-		<position x="1528" y="3268" />
+		<position x="1519" y="3392" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="아테네 북서쪽" url_index="1010" info_type="OutsideCity" angle="0">
-		<position x="1053" y="3196" />
+		<position x="1058" y="3204" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 	</info>
 	<info name="아테네 서쪽" url_index="1011" info_type="OutsideCity" angle="0">
-		<position x="1029" y="3258" />
+		<position x="1030" y="3258" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 	</info>
 	<info name="살로니카 남서쪽" url_index="1009" info_type="OutsideCity" angle="0">
-		<position x="1005" y="2991" />
+		<position x="1022" y="3054" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="베이루트 북쪽" url_index="1007" info_type="OutsideCity" angle="0">
-		<position x="1716" y="3340" />
+		<position x="1653" y="3374" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="야파 남동쪽" url_index="1008" info_type="OutsideCity" angle="0">
-		<position x="1596" y="3555" />
+		<position x="1593" y="3551" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="튀니스 서쪽" url_index="1004" info_type="OutsideCity" angle="0">
-		<position x="287" y="3354" />
+		<position x="363" y="3303" />
 		<name_offset1 x="2" y="0" />
 		<name_offset2 x="2" y="0" />
 	</info>
 	<info name="트리폴리 동쪽" url_index="1005" info_type="OutsideCity" angle="0">
-		<position x="471" y="3545" />
+		<position x="480" y="3487" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="베라크루스 남동쪽" url_index="1068" info_type="OutsideCity" angle="0">
-		<position x="12137" y="4085" />
+		<position x="12135" y="4083" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
@@ -1793,7 +1793,7 @@
 		<name_offset2 x="-4" y="0" />
 	</info>
 	<info name="산토도밍고 서쪽" url_index="1063" info_type="OutsideCity" angle="0">
-		<position x="13429" y="4000" />
+		<position x="13437" y="4005" />
 		<name_offset1 x="2" y="-30" />
 		<name_offset2 x="2" y="-30" />
 	</info>
@@ -1803,92 +1803,92 @@
 		<name_offset2 x="0" y="-8" />
 	</info>
 	<info name="루안다 북쪽" url_index="1029" info_type="OutsideCity" angle="0">
-		<position x="564" y="4916" />
+		<position x="558" y="4963" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="몸바사 서쪽" url_index="1030" info_type="OutsideCity" angle="0">
-		<position x="1712" y="4882" />
+		<position x="1787" y="4856" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 	</info>
 	<info name="마사와 서남쪽" url_index="1013" info_type="OutsideCity" angle="0">
-		<position x="1685" y="4222" />
+		<position x="1749" y="4192" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 	</info>
 	<info name="바스라 북서쪽" url_index="1066" info_type="OutsideCity" angle="0">
-		<position x="2109" y="3692" />
+		<position x="2143" y="3706" />
 		<name_offset1 x="3" y="-3" />
 		<name_offset2 x="3" y="-3" />
 	</info>
 	<info name="캘리컷 북쪽" url_index="1031" info_type="OutsideCity" angle="0">
-		<position x="3429" y="4239" />
+		<position x="3434" y="4262" />
 		<name_offset1 x="0" y="-4" />
 		<name_offset2 x="0" y="-4" />
 	</info>
 	<info name="실론 동쪽" url_index="1032" info_type="OutsideCity" angle="0">
-		<position x="3716" y="4475" />
+		<position x="3712" y="4475" />
 		<name_offset1 x="10" y="0" />
 		<name_offset2 x="10" y="0" />
 	</info>
 	<info name="퐁디셰리 남쪽" url_index="1014" info_type="OutsideCity" angle="0">
-		<position x="3607" y="4338" />
+		<position x="3615" y="4330" />
 		<name_offset1 x="14" y="-1" />
 		<name_offset2 x="14" y="-1" />
 	</info>
 	<info name="캘커타 남서쪽" url_index="1015" info_type="OutsideCity" angle="0">
-		<position x="3873" y="3931" />
+		<position x="3920" y="3933" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 	</info>
 	<info name="메리다 남서쪽" url_index="1070" info_type="OutsideCity" angle="0">
-		<position x="12370" y="3993" />
+		<position x="12377" y="3978" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="페구 북쪽" url_index="1074" info_type="OutsideCity" angle="0">
-		<position x="4413" y="4048" />
+		<position x="4409" y="4076" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="지아딘 북서쪽" url_index="1075" info_type="OutsideCity" angle="0">
-		<position x="4817" y="4277" />
+		<position x="4865" y="4356" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="브루나이 남동쪽" url_index="1080" info_type="OutsideCity" angle="0">
-		<position x="5261" y="4632" />
+		<position x="5259" y="4602" />
 		<name_offset1 x="0" y="3" />
 		<name_offset2 x="0" y="3" />
 	</info>
 	<info name="말라카 북서쪽" url_index="1079" info_type="OutsideCity" angle="0">
-		<position x="4629" y="4643" />
+		<position x="4641" y="4654" />
 		<name_offset1 x="-2" y="-6" />
 		<name_offset2 x="-2" y="-6" />
 	</info>
 	<info name="왕가누이 서쪽" url_index="1084" info_type="OutsideCity" angle="0">
-		<position x="8315" y="6482" />
+		<position x="8388" y="6566" />
 		<name_offset1 x="7" y="-10" />
 		<name_offset2 x="7" y="-10" />
 	</info>
 	<info name="호바트 북쪽" url_index="1083" info_type="OutsideCity" angle="0">
-		<position x="7019" y="6872" />
+		<position x="6993" y="6967" />
 		<name_offset1 x="0" y="-17" />
 		<name_offset2 x="0" y="-17" />
 	</info>
 	<info name="코피아포 북서쪽" url_index="1092" info_type="OutsideCity" angle="0">
-		<position x="13217" y="5723" />
+		<position x="13190" y="5753" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="리마 북쪽" url_index="1088" info_type="OutsideCity" angle="0">
-		<position x="12882" y="5179" />
+		<position x="12868" y="5208" />
 		<name_offset1 x="-3" y="-4" />
 		<name_offset2 x="-3" y="-4" />
 	</info>
 	<info name="리마 북동쪽" url_index="1089" info_type="OutsideCity" angle="0">
-		<position x="12951" y="5214" />
+		<position x="12896" y="5237" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
@@ -1898,215 +1898,215 @@
 		<name_offset2 x="-4" y="-3" />
 	</info>
 	<info name="파나마 북동쪽" url_index="1093" info_type="OutsideCity" angle="0">
-		<position x="12797" y="4249" />
+		<position x="12773" y="4250" />
 		<name_offset1 x="0" y="3" />
 		<name_offset2 x="0" y="3" />
 	</info>
 	<info name="솔즈베리 평원" url_index="10163" info_type="Shore2" angle="0">
-		<position x="16206" y="2396" />
+		<position x="16219" y="2432" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 	</info>
 	<info name="보인 계곡" url_index="10024" info_type="Shore2" angle="0">
-		<position x="15983" y="2331" />
+		<position x="15991" y="2223" />
 		<name_offset1 x="0" y="3" />
 		<name_offset2 x="0" y="3" />
 	</info>
 	<info name="카르낙" url_index="10014" info_type="Shore2" angle="0">
-		<position x="16178" y="2810" />
+		<position x="16081" y="2656" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="캄파니아 지방" url_index="10034" info_type="Shore2" angle="0">
-		<position x="608" y="3042" />
+		<position x="690" y="3124" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 	</info>
 	<info name="마케도니아 지방" url_index="10094" info_type="Shore2" angle="0">
-		<position x="1005" y="2950" />
+		<position x="962" y="3101" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="올림피아 지방" url_index="10114" info_type="Shore2" angle="0">
-		<position x="1022" y="3295" />
+		<position x="970" y="3255" />
 		<name_offset1 x="-2" y="12" />
 		<name_offset2 x="-2" y="12" />
 	</info>
 	<info name="포키스 지방" url_index="10104" info_type="Shore2" angle="0">
-		<position x="991" y="3169" />
+		<position x="1014" y="3197" />
 		<name_offset1 x="0" y="-4" />
 		<name_offset2 x="0" y="-4" />
 	</info>
 	<info name="크레타섬 내륙" url_index="10124" info_type="Shore2" angle="0">
-		<position x="1275" y="3227" />
+		<position x="1120" y="3369" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="파포스" url_index="10064" info_type="Shore2" angle="0">
-		<position x="1528" y="3230" />
+		<position x="1473" y="3403" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="비루사의 언덕" url_index="10044" info_type="Shore2" angle="0">
-		<position x="287" y="3432" />
+		<position x="399" y="3347" />
 		<name_offset1 x="0" y="4" />
 		<name_offset2 x="0" y="4" />
 	</info>
 	<info name="렙티스마그나 유적" url_index="10054" info_type="Shore2" angle="0">
-		<position x="471" y="3624" />
+		<position x="562" y="3458" />
 		<name_offset1 x="5" y="-4" />
 		<name_offset2 x="5" y="-4" />
 	</info>
 	<info name="히살리크 언덕" url_index="10173" info_type="Shore2" angle="0">
-		<position x="1312" y="3155" />
+		<position x="1260" y="3174" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="비블로스" url_index="10074" info_type="Shore2" angle="0">
-		<position x="1788" y="3289" />
+		<position x="1638" y="3327" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="기자지방" url_index="10193" info_type="Shore2" angle="0">
-		<position x="1309" y="3678" />
+		<position x="1384" y="3635" />
 		<name_offset1 x="-6" y="4" />
 		<name_offset2 x="-6" y="4" />
 	</info>
 	<info name="룩소르지방" url_index="10203" info_type="Shore2" angle="0">
-		<position x="1538" y="3829" />
+		<position x="1482" y="3730" />
 		<name_offset1 x="-20" y="0" />
 		<name_offset2 x="-20" y="0" />
 	</info>
 	<info name="아스완 남부" url_index="10213" info_type="Shore2" angle="0">
-		<position x="1367" y="4034" />
+		<position x="1441" y="3929" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 	</info>
 	<info name="아나트리아 고원" url_index="10183" info_type="Shore2" angle="0">
-		<position x="1603" y="3111" />
+		<position x="1548" y="3098" />
 		<name_offset1 x="0" y="6" />
 		<name_offset2 x="0" y="6" />
 	</info>
 	<info name="코나라크 지방" url_index="10154" info_type="Shore2" angle="0">
-		<position x="3819" y="4010" />
+		<position x="3898" y="3998" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 	</info>
 	<info name="유카탄반도 내륙" url_index="10704" info_type="Shore2" angle="0">
-		<position x="12397" y="4051" />
+		<position x="12471" y="3953" />
 		<name_offset1 x="-3" y="4" />
 		<name_offset2 x="-3" y="4" />
 	</info>
 	<info name="마야 저지대" url_index="10694" info_type="Shore2" angle="0">
-		<position x="12062" y="4133" />
+		<position x="12262" y="4080" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 	</info>
 	<info name="테노치티틀란" url_index="127" info_type="Shore2" angle="0">
-		<position x="12137" y="4133" />
+		<position x="11943" y="4029" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="짐바브웨 내륙" url_index="10223" info_type="Shore2" angle="0">
-		<position x="1641" y="5354" />
+		<position x="1501" y="5480" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 	</info>
 	<info name="이디오피아 북부" url_index="10134" info_type="Shore2" angle="0">
-		<position x="1685" y="4301" />
+		<position x="1771" y="4238" />
 		<name_offset1 x="-4" y="0" />
 		<name_offset2 x="-4" y="0" />
 	</info>
 	<info name="쿠헤라흐마트" url_index="10233" info_type="Shore2" angle="0">
-		<position x="2396" y="3706" />
+		<position x="2385" y="3656" />
 		<name_offset1 x="0" y="-4" />
 		<name_offset2 x="0" y="-4" />
 	</info>
 	<info name="신드 지방" url_index="10243" info_type="Shore2" angle="0">
-		<position x="2827" y="3678" />
+		<position x="3012" y="3713" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="우르 지방" url_index="10664" info_type="Shore2" angle="0">
-		<position x="2051" y="3637" />
+		<position x="2108" y="3674" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="탄자울지방" url_index="10144" info_type="Shore2" angle="0">
-		<position x="3572" y="4390" />
+		<position x="3644" y="4363" />
 		<name_offset1 x="16" y="0" />
 		<name_offset2 x="16" y="0" />
 	</info>
 	<info name="자바섬 오지" url_index="10763" info_type="Shore2" angle="0">
-		<position x="5056" y="5036" />
+		<position x="4980" y="5036" />
 		<name_offset1 x="0" y="12" />
 		<name_offset2 x="0" y="12" />
 	</info>
 	<info name="시엠레아브 근교" url_index="10753" info_type="Shore2" angle="0">
-		<position x="4752" y="4219" />
+		<position x="4756" y="4291" />
 		<name_offset1 x="6" y="0" />
 		<name_offset2 x="6" y="0" />
 	</info>
 	<info name="파간지방" url_index="10744" info_type="Shore2" angle="0">
-		<position x="4451" y="3969" />
+		<position x="4302" y="3994" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="라파누이 오지" url_index="10853" info_type="Shore2" angle="0">
-		<position x="11405" y="5610" />
+		<position x="11418" y="5693" />
 		<name_offset1 x="0" y="-5" />
 		<name_offset2 x="0" y="-5" />
 	</info>
 	<info name="쿠스코" url_index="155" info_type="Shore2" angle="0">
-		<position x="12896" y="5118" />
+		<position x="13023" y="5277" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 	</info>
 	<info name="울루루 주변" url_index="10823" info_type="Shore2" angle="0">
-		<position x="5829" y="6120" />
+		<position x="5882" y="6000" />
 		<name_offset1 x="6" y="0" />
 		<name_offset2 x="6" y="0" />
 	</info>
 	<info name="마추픽추" url_index="164" info_type="Shore2" angle="0">
-		<position x="13012" y="5162" />
+		<position x="13066" y="5294" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="카이로 남동쪽" url_index="1096" info_type="OutsideCity" angle="0">
-		<position x="1466" y="3648" />
+		<position x="1460" y="3641" />
 		<name_offset1 x="4" y="6" />
 		<name_offset2 x="4" y="6" />
 	</info>
 	<info name="수에즈 북서쪽" url_index="1095" info_type="OutsideCity" angle="0">
-		<position x="1627" y="3627" />
+		<position x="1621" y="3634" />
 		<name_offset1 x="4" y="-3" />
 		<name_offset2 x="4" y="-3" />
 	</info>
 	
 	<info name="갈라파고스 섬 안쪽" url_index="10913" info_type="Shore2" angle="0">
-		<position x="12096" y="4855" />
+		<position x="12118" y="4888" />
 		<name_offset1 x="0" y="-12" />
 		<name_offset2 x="0" y="-12" />
 	</info>
 	
 	<info name="폰페이 섬 안쪽" url_index="10873" info_type="Shore2" angle="0">
-		<position x="7234" y="4437" />
+		<position x="7251" y="4483" />
 		<name_offset1 x="0" y="-4" />
 		<name_offset2 x="0" y="-4" />
 	</info>
 	<info name="과테말라 북동쪽" url_index="1097" info_type="OutsideCity" angle="0">
-		<position x="12205" y="4201" />
+		<position x="12204" y="4203" />
 		<name_offset1 x="4" y="0" />
 		<name_offset2 x="4" y="0" />
 	</info>
 	<info name="코판 강 북쪽 해안" url_index="1098" info_type="Shore2" angle="0">
-		<position x="12205" y="4164" />
+		<position x="12383" y="4156" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	
 	<info name="오우미" info_type="Shore2" angle="0">
-		<position x="6403" y="3326" />
+		<position x="6352" y="3343" />
 		<name_offset1 x="-2" y="-4" />
 		<name_offset2 x="-2" y="-4" />
 	</info>
@@ -2137,27 +2137,27 @@
 		<name_offset2 x="11" y="0" />
 	</info>
 	<info name="공주 북쪽" info_type="Shore2" angle="0">
-		<position x="5812" y="3254" />
+		<position x="5810" y="3258" />
 		<name_offset1 x="-13" y="0" />
 		<name_offset2 x="-13" y="0" />
 	</info>
 	<info name="중경 남서쪽" url_index="1108" info_type="OutsideCity" angle="0">
-		<position x="4680" y="3569" />
+		<position x="4708" y="3554" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 	</info>
 	<info name="아미산 동쪽" info_type="Shore2" angle="0">
-		<position x="4680" y="3631" />
+		<position x="4693" y="3609" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 	</info>
 	<info name="운대산 서쪽" url_index="1110" info_type="OutsideCity" angle="0">
-		<position x="5371" y="3378" />
+		<position x="5414" y="3367" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 	</info>
 	<info name="황토고원" info_type="Shore2" angle="0">
-		<position x="5227" y="3189" />
+		<position x="5027" y="3264" />
 		<name_offset1 x="0" y="-4" />
 		<name_offset2 x="0" y="-4" />
 	</info>
@@ -2192,17 +2192,17 @@
 		<name_offset2 x="-5" y="0" />
 	</info>
 	<info name="잠베지 강 중류" url_index="-1" info_type="Shore2" angle="0">
-		<position x="1449" y="5682" />
+		<position x="1391" y="5600" />
 		<name_offset1 x="-5" y="0" />
 		<name_offset2 x="-5" y="0" />
 	</info>
 	<info name="코카서스" url_index="-1" info_type="Shore2" angle="0">
-		<position x="1955" y="2916" />
+		<position x="1867" y="2973" />
 		<name_offset1 x="5" y="0" />
 		<name_offset2 x="5" y="0" />
 	</info>
 	<info name="타코마 근교" url_index="타코마 근교" info_type="OutsideCity" angle="0">
-		<position x="10752" y="2574" />
+		<position x="10578" y="2591" />
 		<name_offset1 x="5" y="3" />
 		<name_offset2 x="5" y="3" />
 	</info>
@@ -2426,7 +2426,7 @@
 		<position x="1189" y="6222" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="30" summer_angle_deg="88" winter_angle_deg="50">
+		<sea_detail speedup_rate="40" summer_angle_deg="88" winter_angle_deg="50" src="joy" at="2026-12-26">
 			<name_position x="1258" y="6270" />
 		</sea_detail>
 	</info>
@@ -2947,7 +2947,7 @@
 		<position x="15132" y="1230" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="300" winter_angle_deg="270">
+		<sea_detail speedup_rate="70" summer_angle_deg="300" winter_angle_deg="270" src="joy" at="2026-12-26">
 			<name_position x="15221" y="1285" />
 		</sea_detail>
 	</info>
@@ -2955,7 +2955,7 @@
 		<position x="16055" y="1230" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="15" winter_angle_deg="90">
+		<sea_detail speedup_rate="70" summer_angle_deg="15" winter_angle_deg="90" src="joy" at="2026-12-26">
 			<name_position x="16144" y="1285" />
 		</sea_detail>
 	</info>
@@ -2964,7 +2964,7 @@
 		<position x="444" y="1162" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="90" winter_angle_deg="70">
+		<sea_detail speedup_rate="80" summer_angle_deg="90" winter_angle_deg="70" src="joy" at="2026-12-26">
 			<name_position x="529" y="1217" />
 		</sea_detail>
 	</info>
@@ -2972,7 +2972,7 @@
 		<position x="14989" y="868" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="45" winter_angle_deg="90">
+		<sea_detail speedup_rate="50" summer_angle_deg="45" winter_angle_deg="90" src="joy" at="2026-12-26">
 			<name_position x="15043" y="923" />
 		</sea_detail>
 	</info>
@@ -2980,7 +2980,7 @@
 		<position x="15932" y="868" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="195" winter_angle_deg="290">
+		<sea_detail speedup_rate="80" summer_angle_deg="195" winter_angle_deg="290" src="joy" at="2026-12-26">
 			<name_position x="16035" y="923" />
 		</sea_detail>
 	</info>
@@ -2988,7 +2988,7 @@
 		<position x="649" y="868" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="285" winter_angle_deg="270">
+		<sea_detail speedup_rate="70" summer_angle_deg="285" winter_angle_deg="270" src="joy" at="2026-12-26">
 			<name_position x="717" y="923" />
 		</sea_detail>
 	</info>
@@ -2996,7 +2996,7 @@
 		<position x="1983" y="868" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="285" winter_angle_deg="300">
+		<sea_detail speedup_rate="100" summer_angle_deg="285" winter_angle_deg="300" src="joy" at="2026-12-26">
 			<name_position x="2051" y="923" />
 		</sea_detail>
 	</info>
@@ -3004,7 +3004,7 @@
 		<position x="1709" y="1162" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="110" winter_angle_deg="270">
+		<sea_detail speedup_rate="50" summer_angle_deg="110" winter_angle_deg="270" src="joy" at="2026-12-26">
 			<name_position x="1709" y="1217" />
 		</sea_detail>
 	</info>
@@ -3012,7 +3012,7 @@
 		<position x="2933" y="868" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="315" winter_angle_deg="270">
+		<sea_detail speedup_rate="70" summer_angle_deg="315" winter_angle_deg="270" src="joy" at="2026-12-26">
 			<name_position x="2974" y="923" />
 		</sea_detail>
 	</info>
@@ -3020,7 +3020,7 @@
 		<position x="3966" y="560" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="0" winter_angle_deg="270">
+		<sea_detail speedup_rate="50" summer_angle_deg="0" winter_angle_deg="270" src="joy" at="2026-12-26">
 			<name_position x="4000" y="615" />
 		</sea_detail>
 	</info>
@@ -3028,7 +3028,7 @@
 		<position x="5419" y="714" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="180" winter_angle_deg="220">
+		<sea_detail speedup_rate="30" summer_angle_deg="180" winter_angle_deg="220" src="joy" at="2026-12-26">
 			<name_position x="5470" y="769" />
 		</sea_detail>
 	</info>
@@ -3036,7 +3036,7 @@
 		<position x="5932" y="714" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="?" winter_angle_deg="250">
+		<sea_detail speedup_rate="30" summer_angle_deg="?" winter_angle_deg="250" src="joy" at="2026-12-26">
 			<name_position x="6017" y="769" />
 		</sea_detail>
 	</info>
@@ -3044,7 +3044,7 @@
 		<position x="7453" y="1039" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="285" winter_angle_deg="160">
+		<sea_detail speedup_rate="30" summer_angle_deg="285" winter_angle_deg="160" src="joy" at="2026-12-26">
 			<name_position x="7521" y="1094" />
 		</sea_detail>
 	</info>
@@ -3052,7 +3052,7 @@
 		<position x="8633" y="1039" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="23" summer_angle_deg="?" winter_angle_deg="90">
+		<sea_detail speedup_rate="30" summer_angle_deg="?" winter_angle_deg="90" src="joy" at="2026-12-26">
 			<name_position x="8684" y="1094" />
 		</sea_detail>
 	</info>
@@ -3060,7 +3060,7 @@
 		<position x="8667" y="2085" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="23" summer_angle_deg="195" winter_angle_deg="260">
+		<sea_detail speedup_rate="30" summer_angle_deg="195" winter_angle_deg="260" src="joy" at="2026-12-26">
 			<name_position x="8752" y="2140" />
 		</sea_detail>
 	</info>
@@ -3068,7 +3068,7 @@
 		<position x="7983" y="2085" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="45" winter_angle_deg="130">
+		<sea_detail speedup_rate="30" summer_angle_deg="45" winter_angle_deg="130" src="joy" at="2026-12-26">
 			<name_position x="8068" y="2140" />
 		</sea_detail>
 	</info>
@@ -3076,7 +3076,7 @@
 		<position x="6964" y="2085" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="45" winter_angle_deg="15">
+		<sea_detail speedup_rate="30" summer_angle_deg="45" winter_angle_deg="15" src="joy" at="2026-12-26">
 			<name_position x="7053" y="2140" />
 		</sea_detail>
 	</info>
@@ -3084,7 +3084,7 @@
 		<position x="6574" y="2085" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="75" winter_angle_deg="110">
+		<sea_detail speedup_rate="30" summer_angle_deg="75" winter_angle_deg="110" src="joy" at="2026-12-26">
 			<name_position x="6643" y="2140" />
 		</sea_detail>
 	</info>
@@ -3092,7 +3092,7 @@
 		<position x="13939" y="389" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="45" winter_angle_deg="140">
+		<sea_detail speedup_rate="30" summer_angle_deg="45" winter_angle_deg="140" src="joy" at="2026-12-26">
 			<name_position x="14076" y="444" />
 		</sea_detail>
 	</info>
@@ -3100,7 +3100,7 @@
 		<position x="13864" y="1381" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="45" winter_angle_deg="30">
+		<sea_detail speedup_rate="30" summer_angle_deg="45" winter_angle_deg="30" src="joy" at="2026-12-26">
 			<name_position x="14000" y="1435" />
 		</sea_detail>
 	</info>
@@ -3110,7 +3110,7 @@
 		<position x="8718" y="3333" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="26" summer_angle_deg="225" winter_angle_deg="300">
+		<sea_detail speedup_rate="30" summer_angle_deg="225" winter_angle_deg="300" src="joy" at="2026-12-26">
 			<name_position x="8684" y="3384" />
 		</sea_detail>
 	</info>
@@ -3119,7 +3119,7 @@
 		<position x="12513" y="1750" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="15" winter_angle_deg="240">
+		<sea_detail speedup_rate="30" summer_angle_deg="15" winter_angle_deg="240" src="joy" at="2026-12-26">
 			<name_position x="12564" y="1798" />
 		</sea_detail>
 	</info>
@@ -3127,7 +3127,7 @@
 		<position x="12992" y="1750" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="285" winter_angle_deg="160">
+		<sea_detail speedup_rate="30" summer_angle_deg="285" winter_angle_deg="160" src="joy" at="2026-12-26">
 			<name_position x="13043" y="1798" />
 		</sea_detail>
 	</info>
@@ -3135,7 +3135,7 @@
 		<position x="11159" y="3952" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="195" winter_angle_deg="290">
+		<sea_detail speedup_rate="50" summer_angle_deg="195" winter_angle_deg="290" src="joy" at="2026-12-26">
 			<name_position x="11241" y="4000" />
 		</sea_detail>
 	</info>
@@ -3143,7 +3143,7 @@
 		<position x="10496" y="3589" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="29" summer_angle_deg="45" winter_angle_deg="120">
+		<sea_detail speedup_rate="40" summer_angle_deg="45" winter_angle_deg="120" src="joy" at="2026-12-26">
 			<name_position x="10588" y="3637" />
 		</sea_detail>
 	</info>
@@ -3151,7 +3151,7 @@
 		<position x="10291" y="2721" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="29" summer_angle_deg="45" winter_angle_deg="10">
+		<sea_detail speedup_rate="40" summer_angle_deg="45" winter_angle_deg="10" src="joy" at="2026-12-26">
 			<name_position x="10393" y="2769" />
 		</sea_detail>
 	</info>
@@ -3159,7 +3159,7 @@
 		<position x="9812" y="3282" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="33" summer_angle_deg="75" winter_angle_deg="110">
+		<sea_detail speedup_rate="50" summer_angle_deg="75" winter_angle_deg="110" src="joy" at="2026-12-26">
 			<name_position x="9863" y="3330" />
 		</sea_detail>
 	</info>
@@ -3167,7 +3167,7 @@
 		<position x="9710" y="2085" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="28" summer_angle_deg="270" winter_angle_deg="110">
+		<sea_detail speedup_rate="40" summer_angle_deg="270" winter_angle_deg="110" src="joy" at="2026-12-26">
 			<name_position x="9761" y="2140" />
 		</sea_detail>
 	</info>
@@ -3175,7 +3175,7 @@
 		<position x="9710" y="1039" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="285" winter_angle_deg="320">
+		<sea_detail speedup_rate="30" summer_angle_deg="285" winter_angle_deg="320" src="joy" at="2026-12-26">
 			<name_position x="9761" y="1094" />
 		</sea_detail>
 	</info>
@@ -3183,7 +3183,7 @@
 		<position x="10530" y="1039" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="90" winter_angle_deg="70">
+		<sea_detail speedup_rate="30" summer_angle_deg="90" winter_angle_deg="70" src="joy" at="2026-12-26">
 			<name_position x="10598" y="1094" />
 		</sea_detail>
 	</info>
@@ -3191,7 +3191,7 @@
 		<position x="11699" y="738" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="120" winter_angle_deg="270">
+		<sea_detail speedup_rate="50" summer_angle_deg="120" winter_angle_deg="270" src="joy" at="2026-12-26">
 			<name_position x="11751" y="786" />
 		</sea_detail>
 	</info>
@@ -3199,7 +3199,7 @@
 		<position x="13470" y="738" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="315" winter_angle_deg="340">
+		<sea_detail speedup_rate="50" summer_angle_deg="315" winter_angle_deg="340" src="joy" at="2026-12-26">
 			<name_position x="13556" y="786" />
 		</sea_detail>
 	</info>
@@ -3207,7 +3207,7 @@
 		<position x="12582" y="1230" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="0" winter_angle_deg="340">
+		<sea_detail speedup_rate="50" summer_angle_deg="0" winter_angle_deg="340" src="joy" at="2026-12-26">
 			<name_position x="12650" y="1278" />
 		</sea_detail>
 	</info>
@@ -3215,7 +3215,7 @@
 		<position x="13539" y="1265" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<sea_detail speedup_rate="?" summer_angle_deg="180" winter_angle_deg="240">
+		<sea_detail speedup_rate="30" summer_angle_deg="180" winter_angle_deg="240" src="joy" at="2026-12-26">
 			<name_position x="13590" y="1312" />
 		</sea_detail>
 	</info>
@@ -3260,7 +3260,7 @@
 		<city_detail index="221" city_type="City" alliance_type="Alliance" cultural_sphere="EastNorthAmerica" has_name_image="True" lang1="북미어" bar_flags="0" />
 	</info>
 	<info name="가봉" url_index="-1" info_type="City" angle="0">
-		<position x="365" y="4804" />
+		<position x="366" y="4800" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="222" city_type="City" alliance_type="Alliance" cultural_sphere="WestAfrica" has_name_image="True" lang1="서아프리카어" bar_flags="0" />
@@ -3269,22 +3269,22 @@
 		<position x="1606" y="5603" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<city_detail index="223" city_type="City" alliance_type="Alliance" cultural_sphere="EastAfrica" has_name_image="True" lang1="" bar_flags="0" />
+		<city_detail index="223" city_type="City" alliance_type="Alliance" cultural_sphere="EastAfrica" has_name_image="True" lang1="스와힐리어" bar_flags="0" src="joy" at="2026-12-25" />
 	</info>
 	<info name="망갈" url_index="-1" info_type="City" angle="0">
-		<position x="3412" y="4270" />
+		<position x="3413" y="4272" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="224" city_type="City" alliance_type="Alliance" cultural_sphere="India" has_name_image="True" lang1="인도어" bar_flags="0" />
 	</info>
 	<info name="비샤카파트남" url_index="-1" info_type="City" angle="0">
-		<position x="3801" y="4068" />
+		<position x="3802" y="4064" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="225" city_type="City" alliance_type="Alliance" cultural_sphere="India" has_name_image="True" lang1="인도어" bar_flags="0" />
 	</info>
 	<info name="마나마" url_index="-1" info_type="City" angle="0">
-		<position x="2287" y="3826" />
+		<position x="2284" y="3826" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="226" city_type="CityIslam" alliance_type="Alliance" cultural_sphere="Persia" has_name_image="True" lang1="페르시아어" bar_flags="0" />
@@ -3305,31 +3305,31 @@
 		<position x="10619" y="3012" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<city_detail index="229" city_type="City" alliance_type="Unknown" cultural_sphere="Unknown" has_name_image="True" lang1="" bar_flags="0" />
+		<city_detail index="229" city_type="City" alliance_type="Unknown" cultural_sphere="WestNorthAmerica" has_name_image="True" lang1="북미어" bar_flags="0" src="joy" at="2026-12-25" />
 	</info>
 	<info name="오마하" url_index="-1" info_type="City" angle="0">
 		<position x="12417" y="3055" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
-		<city_detail index="230" city_type="City" alliance_type="Unknown" cultural_sphere="Unknown" has_name_image="True" lang1="" bar_flags="0" />
+		<city_detail index="230" city_type="City" alliance_type="Unknown" cultural_sphere="EastNorthAmerica" has_name_image="True" lang1="북미어" bar_flags="0" src="joy" at="2026-12-25" />
 	</info>
 	<info name="시베리아 지방" url_index="-1" info_type="Shore" angle="0">
-		<position x="3269" y="1446" />
+		<position x="3270" y="1444" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 	</info>
 	<info name="오호츠크 해 서해안" url_index="-1" info_type="Shore" angle="0">
-		<position x="6174" y="2254" />
+		<position x="6178" y="2252" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 	</info>
 	<info name="바이칼 호 주변" url_index="-1" info_type="Shore2" angle="0">
-		<position x="5716" y="2254" />
+		<position x="5980" y="2279" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 	</info>
 	<info name="흑해 북동쪽 해안" url_index="-1" info_type="Shore" angle="0">
-		<position x="1716" y="2803" />
+		<position x="1714" y="2800" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 	</info>
@@ -3344,12 +3344,12 @@
 		<name_offset2 x="0" y="0" />
 	</info>
 	<info name="히말라야 산맥 주변" url_index="-1" info_type="Shore2" angle="0">
-		<position x="4153" y="3757" />
+		<position x="3976" y="3785" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 	</info>
 	<info name="나이아가라 강 유역" url_index="-1" info_type="Shore2" angle="0">
-		<position x="12777" y="2971" />
+		<position x="12923" y="2919" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 	</info>
@@ -3359,12 +3359,12 @@
 		<name_offset2 x="0" y="0" />
 	</info>
 	<info name="바빌론" url_index="-1" info_type="Shore2" angle="0">
-		<position x="1883" y="3456" />
+		<position x="1998" y="3527" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 	</info>
 	<info name="제너두" url_index="-1" info_type="Shore2" angle="0">
-		<position x="5227" y="3097" />
+		<position x="5119" y="3115" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 	</info>
@@ -3374,16 +3374,16 @@
 		<name_offset2 x="0" y="0" />
 	</info>
 	<info name="아발론" url_index="-1" info_type="Shore2" angle="0">
-		<position x="16247" y="2445" />
+		<position x="16169" y="2442" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 	</info>
 	<!-- dhoSQL 에 있는 장소 -->
 	<info name="사그레스" url_index="-1" info_type="City" angle="0">
-		<position x="15786" y="3232" />
+		<position x="15788" y="3230" />
 		<name_offset1 x="4" y="-7" />
 		<name_offset2 x="4" y="-7" />
-		<city_detail index="231" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="Portugal" lang1="포르투갈어" lang2="스페인어" bar_flags="0" />
+		<city_detail index="231" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="Portugal" lang1="포르투갈어" lang2="스페인어" bar_flags="1" src="joy" at="2026-12-25" />
 	</info>
 	<!-- 가상 도시. 자리가 주마다 바뀌어 지도 그림에는 없다. 좌표·내용은 dhoSQL -->
 	<info name="아크로폴리스" url_index="-1" info_type="VirtualCity" angle="0">

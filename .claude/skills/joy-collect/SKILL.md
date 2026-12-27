@@ -33,12 +33,15 @@ description: 대항해시대 조이(ssjoy.org)에서 게임 자료(퀘스트, �
 | 보물지도 | `treasureMap` | `treasuremap` | `place/place.xml`(던전·보상)·`discovery/library_maps.xml`(서고 지도)·`quest/quest_list.xml`(퀘스트) `[서고 지도]`, `quest/quest.xml`·`discovery/treasuremap.xml`·`discovery/discovery.xml` | 위와 같음 |
 | 발견물 | `discovery` | `discovery` | `quest/quest.xml`·`discovery/treasuremap.xml`·`discovery/discovery.xml` | `make_details.py` |
 | 필드·던전 | `field`, `dungeon` | `field`, `dungeon` | `place/place.xml`(던전·보상)·`discovery/library_maps.xml`(서고 지도)·`quest/quest_list.xml`(퀘스트), `world/links.xml`, `fieldmaps/` | `make_place_info.py`, `make_links.py`, `make_field_maps.py` |
-| 트레져 헌트·추구·레거시(이름만) | `quest`, `legacy` | `quest`, `discovery` | `discovery/16~18_*.xml`(`16_treasure_hunt`, `17_pursuit`, `18_legacy`) | `make_place_info.py` |
+| 트레져 헌트·추구 | `quest` | `quest` | `discovery/16~17_*.xml`(`16_treasure_hunt`, `17_pursuit`) | `make_place_info.py` |
+| 레거시·레거시 피스·렐릭 | `legacyTheme`, `legacy`, `legacyClue`, `treasureHuntTheme`, `relic` | 없음 | `discovery/18_legacy.xml`, `20_legacy_piece.xml`, `21_relic.xml` | `make_joy_legacy.py` |
+| 해역의 해상 NPC | `sea` | 없음 | `place/sea.xml` | `make_joy_sea.py` |
+| 참고 표 37 개(직업, 스킬 목록, 호칭, 대포, 정기선 …) | `job`, `skill`, `title` … (`dblayout.JOY_LISTS`) | 없음 | `guide/30~85_*.xml` | `make_joy_lists.py` |
 | 배, 레시피 책 | `ship`, `recipeBook`, `recipe` | `ship`, `recipebook`, `recipe` | `ship/ship.xml`·`item/recipebook.xml` | `make_item_extra.py` |
 | 아이템(교역품·장비·소비품) | `tradeGoods`, `equipment`, `consumable` | 같은 이름 | `item/items.xml` | `import_dhosql.py` |
 
-dhoSQL 에 없는 분류(조이에서만 얻는다. 변환 스크립트는 아직 없다):
-`sea`(해역), `legacyTheme`·`legacy`·`legacyClue`, `treasureHuntTheme`·`relic`·`relicClue`, `skill`, 선박 부품(`shipMaterial`, `shipBaseMaterial`, `gradePerformance`, `gradeBonus`, `cannon`, `studdingSail`, `figurehead`, `extraArmor`, `specialEquipment`, `sailorEquipment`, `crest`, `shipDecor`, `sailPaint`), 도시 관련(`cityNpc`, `portPermit`, `privateFarm`, `nation`, `culture`, `region`, `liner`), 사람(`aide`, `job`, `title`, `courtRank`, `pet`), 그 밖(`marineNpc`, `ganador`, `certificate`, `furniture`, `ornament`, `tarotCard`, `transmutation`, `itemEffect`, `equippedEffect`, `installationEffect`, `protection`, `itemShop`, `treasureBox`, `debateCombo`, `memorialAlbum`, `research`, `major`, `researchAction`, `event`, `historicalEvent`, `skillRefinementEffect`).
+dhoSQL 에 없는 분류(조이에서만 얻는다. 위 표에 없는 것은 변환 스크립트가 아직 없다):
+`relicClue`, `skill`, 선박 부품(`shipMaterial`, `shipBaseMaterial`, `gradePerformance`, `gradeBonus`, `cannon`, `studdingSail`, `figurehead`, `extraArmor`, `specialEquipment`, `sailorEquipment`, `crest`, `shipDecor`, `sailPaint`), 도시 관련(`cityNpc`, `portPermit`, `privateFarm`, `nation`, `culture`, `region`, `liner`), 사람(`aide`, `job`, `title`, `courtRank`, `pet`), 그 밖(`marineNpc`, `ganador`, `certificate`, `furniture`, `ornament`, `tarotCard`, `transmutation`, `itemEffect`, `equippedEffect`, `installationEffect`, `protection`, `itemShop`, `treasureBox`, `debateCombo`, `memorialAlbum`, `research`, `major`, `researchAction`, `event`, `historicalEvent`, `skillRefinementEffect`).
 
 dhoSQL 의 DB 파일은 https://github.com/dhosql/dhoSQL 의 `sql/input.sql` 을 sqlite3 로 읽어 만든다(저장소에 넣지 않는다). 번호(`id`)는 조이의 쪽 번호와 같다: `/dho/quest/15394` ↔ `quest.id = 15394`.
 
