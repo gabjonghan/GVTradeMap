@@ -1,0 +1,991 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  gameinfo  분류 하나
+    name     분류 이름 (화면에 나오는 이름)
+    check    0 = 체크 상자가 없는 참고 표
+    menu     백과사전에서 이 분류가 놓이는 묶음 (캐릭터, 인물, 선박 … 없으면 발견물 또는 자료)
+  text      분류 설명
+  group     구역 (해역, 장소, 테마, 앨범 …)
+    name     구역 이름
+    reward, npc, place  (메모리얼 앨범) 완성 보상 아이템, 보상을 주는 사람, 그 사람이 있는 곳
+    kind, note, id      (메모리얼 앨범) 앨범의 분류, 앨범 설명, 조이 쪽 번호
+  point     항목 하나. 본문 = 상세 글
+    name     이름
+    x, y     게임 좌표 (없으면 자리를 모르는 항목: 목록에만 나온다)
+    note     한 줄 설명
+    src      이 줄의 출처 (없으면 파일의 src 와 같다)
+    at       이 줄을 수집한 날 (없으면 파일의 at 과 같다)
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
+<gameinfo name="렐릭 피스" check="0" menu="트레져 헌트·레거시" src="joy" at="2026-12-30">
+  <text>렐릭 피스 목록입니다. 끝냄을 적지 않는 참고 표이고 지도에는 표시되지 않습니다. 내용 칸은 조이 목록의 칸 그대로입니다.
+출처: 대항해시대 조이 https://www.ssjoy.org/dho/relicClue (2026-12 수집)</text>
+  <group name="렐릭 피스">
+    <point name="신대륙의 소문" />
+    <point name="스페인어 역사서의 조각" />
+    <point name="고대 문자가 새겨진 돌" />
+    <point name="동서교역의 증명1" note="퀘스트: 모래 폭풍의 바다로 향하는 선박" />
+    <point name="동서교역의 증명2" note="퀘스트: 모래 폭풍의 바다로 향하는 선박" />
+    <point name="번영했던 도시로 가는 길" note="퀘스트: 예로부터 번영했던 도시" />
+    <point name="고대 도시의 소문1" />
+    <point name="운대산의 옛이야기" />
+    <point name="남겨진 고문서2" />
+    <point name="사서 조각1" />
+    <point name="고대 도시의 소문2" />
+    <point name="사서 조각2" />
+    <point name="시선의 이야기" />
+    <point name="당서1" />
+    <point name="융성했던 도시의 기록1" note="퀘스트: 삼채 전래" />
+    <point name="당서2" />
+    <point name="융성했던 도시의 기록2" note="퀘스트: 동쪽나라로부터 승려가 오다" />
+    <point name="서예 명가의 비문" />
+    <point name="천가한의 소문1" note="퀘스트: 당 시대 황제에 대해" />
+    <point name="천가한의 소문2" />
+    <point name="항주의 옛날 이야기" />
+    <point name="고문서 조각1" />
+    <point name="고문서 조각2" />
+    <point name="남겨진 고문서1" />
+  </group>
+  <group name="고대 도시">
+    <point name="스페인어 역사서의 조각" />
+    <point name="고고학자의 논문" />
+    <point name="일기의 한 구절" />
+    <point name="일기 조각" />
+    <point name="일기의 일부" />
+    <point name="학자의 깊고 자세한 이야기" />
+    <point name="천문학자의 편지" />
+    <point name="「잃어버린 7개의 불가사의」" />
+    <point name="스페인어 역사서의 일부" />
+    <point name="그리스어로 된 고문서" />
+    <point name="학생의 일기" />
+    <point name="오래된 사본 조각" />
+    <point name="카스티야의 역사서" />
+    <point name="황제의 전기 일부" />
+    <point name="「로마 황제전」" />
+    <point name="점토판 조각" />
+    <point name="「테트라 비블로스」" note="퀘스트: 별이 머무는 장소" />
+    <point name="「점성술의 역사」" note="퀘스트: 별이 머무는 장소" />
+    <point name="그리스어로 된 고문서" />
+    <point name="일기 조각" />
+    <point name="파피루스 조각" />
+    <point name="「고대 도시 바빌론」" note="퀘스트: 믿음의 빛" />
+    <point name="대상들의 소문" />
+    <point name="일기의 일부" />
+    <point name="「사막에 만들어진 정원」" note="퀘스트: 메소포타미아 문명의 탐구" />
+    <point name="맹렬한 모래 폭풍의 소문" />
+    <point name="오래된 역사책의 조각" />
+    <point name="「신 바빌로니아 왕국의 역사」" note="퀘스트: 바빌론의 포로" />
+    <point name="아라비아 상인의 일기" />
+    <point name="오래된 지도 조각" />
+    <point name="고대 도시의 지도" note="퀘스트: 사막 한가운데의 정원" />
+    <point name="편지 조각" />
+    <point name="낡은 여행안내서" />
+    <point name="베니스의 소책자" />
+    <point name="스페인어 문서의 조각" />
+    <point name="고사본의 일부" />
+    <point name="낡은 종이 조각" />
+    <point name="고고학자의 자료" />
+    <point name="편지의 일부" />
+    <point name="「세계의 7대 불가사의」" />
+    <point name="학생들의 의논" />
+    <point name="점토판의 지도" note="퀘스트: 고대의 천체 관측 기록" />
+    <point name="점토판의 파편" />
+  </group>
+  <group name="고대 이집트의 태양신">
+    <point name="카이로의 소문" />
+    <point name="알렉산드리아의 소문" />
+    <point name="미술상이 보낸 편지의 일부" />
+    <point name="이집트 미술 입문서의 일부" />
+    <point name="미술상이 보낸 편지" />
+    <point name="고대 이집트 미술에 대하여" />
+    <point name="골동품상이 쓴 수기의 일부" />
+    <point name="골동품상의 수기" />
+    <point name="이집트 미술의 기법" note="퀘스트: 고대 이집트의 부적" />
+    <point name="발굴가 저술작의 일부" note="퀘스트: 운명에 농락된 공주" />
+    <point name="이집트 출토품의 양식" note="퀘스트: 날 수 없는 새" />
+    <point name="고대 이집트의 제사" note="퀘스트: 대도굴단의 근거지를 밝혀내라" />
+    <point name="아마르나 미술에 대하여" note="퀘스트: 영원의 수레국화" />
+    <point name="아텐 신의 목걸이 지도" note="퀘스트: 태양신 아텐" />
+  </group>
+  <group name="고대의 고도기술">
+    <point name="고대의 기계에 관한 기록" />
+    <point name="그리스어로 된 고문서" />
+    <point name="박물관 자료" />
+    <point name="학자와의 잡담" />
+    <point name="언어학자의 문서" />
+    <point name="역사서의 일부" />
+    <point name="고고학자의 논문" />
+    <point name="고대 난파선의 소문" />
+    <point name="「알파벳의 역사」" />
+    <point name="수첩 조각" />
+    <point name="「라틴 문자의 성립」" />
+    <point name="고대의 천문학책 조각" />
+    <point name="언어학자의 수첩" />
+    <point name="「국가론」" />
+    <point name="고대 로마의 역사서 조각" />
+    <point name="「아르키메데스의 기계」" />
+    <point name="로마 화물선의 기록" />
+    <point name="「포세이도니오스의 기계」" />
+    <point name="아카데메이아에 관한 기록" />
+    <point name="젤라의 싸움" />
+    <point name="어떤 연구자의 수기" />
+    <point name="비밀의 암호" />
+    <point name="미궁의 지도" note="퀘스트: 고대 지혜의 정수" />
+    <point name="「그리스 문자의 연구」" />
+    <point name="연구서의 조각" />
+    <point name="「페니키아 문자의 영향」" note="퀘스트: 포에니전쟁이 할퀸 자국" />
+    <point name="연구서의 일부" />
+    <point name="언어학 연구서" note="퀘스트: 고대 이집트어의 연구" />
+    <point name="언어학자의 논문 일부" />
+    <point name="「크레타 문자에 대한 고찰」" />
+    <point name="탐험기록 조각" />
+    <point name="고대 학자의 탐험기록" />
+    <point name="성각문자 인장의 지도" note="퀘스트: 글자 단위의 인장" />
+    <point name="낡은 종이조각" />
+    <point name="고대 문명의 소문" />
+  </group>
+  <group name="그림와">
+    <point name="수상한 서적에 관한 소문" />
+    <point name="마술에 관한 소문" />
+    <point name="마술결사에 관한 소문" />
+    <point name="부적 조각" />
+    <point name="기묘한 향" />
+    <point name="청동기 조각" />
+    <point name="마술사의 친필 원고 조각" />
+    <point name="마술사의 친필 원고" />
+    <point name="진짜 마도서에 관한 소문" />
+    <point name="알스 포울리나" />
+    <point name="현자의 돌이라 불리는 보석" />
+    <point name="솔로몬의 알마델" />
+    <point name="제 5의 서 조각" />
+    <point name="알스 노바" />
+    <point name="인장이 들어간 그림" />
+    <point name="인장이 새겨진 원반" note="퀘스트: 격투의 끝에" />
+    <point name="아나트리아의 광인 일지" note="퀘스트: 작은 열쇠" />
+    <point name="무늬가 있는 종이 조각" />
+    <point name="취한 철학자의 망언" />
+    <point name="낡은 파피루스" />
+    <point name="동방의 문서" />
+    <point name="늙은 연금술사의 추억" />
+    <point name="진리를 나타내는 문장 이야기" />
+    <point name="지식인과의 대화" />
+    <point name="지식인과의 담화 기록" />
+    <point name="각지 학자의 저서" />
+    <point name="헤르메스 사상의 조사 결과" />
+    <point name="연금술사와의 대화" />
+    <point name="현자의 유산 이야기" />
+    <point name="신비를 추구하는 문서" />
+    <point name="타블렛 사본" />
+    <point name="대도서관의 기록" note="퀘스트: 파라셀수스한테서 배운다." />
+    <point name="학자의 자손의 기록" note="퀘스트: 트리스메기스토스" />
+    <point name="로마 소녀의 이야기" />
+    <point name="색바랜 타롯카드" />
+    <point name="이슬람 과학자의 비" />
+    <point name="일식에 관한 기록" />
+    <point name="낡은 천체도" />
+    <point name="점성술 책에 관한 소문" />
+    <point name="점성학 저서 목록" />
+    <point name="유럽 점성학 책의 일부" />
+    <point name="유럽 점성학 책" />
+    <point name="번역된 마술서의 조각" />
+    <point name="라틴어 마술서" note="퀘스트: 이슬람의 역사관" />
+    <point name="스페인어 마술서" />
+    <point name="역사가의 수기 조각" />
+    <point name="역사가의 수기" note="퀘스트: 파라셀수스한테서 배운다." />
+    <point name="문서 기록" note="퀘스트: 현자가 남긴 것" />
+    <point name="데얼지아 게티아" note="퀘스트: 격투의 끝에" />
+    <point name="낡은 목록 조각" note="퀘스트: 파라셀수스한테서 배운다." />
+    <point name="도서관 학자의 행방" note="퀘스트: 파라셀수스한테서 배운다." />
+    <point name="광인의 일지 조각" note="퀘스트: 격투의 끝에" />
+  </group>
+  <group name="기상천외한 소문">
+    <point name="영어 종이 조각" />
+    <point name="파리의 소문" />
+    <point name="독일의 우스갯소리" />
+    <point name="프랑스어 종이 조각" />
+    <point name="독일어 종이 조각" />
+    <point name="로마의 소문" />
+    <point name="유머 책의 조각" />
+    <point name="러시아 여행 이야기 1" />
+    <point name="유머 책의 일부" />
+    <point name="러시아 여행 이야기 2" />
+    <point name="러시아어 편지" />
+    <point name="명사록의 일부" />
+    <point name="러시아 모험 이야기 2" />
+    <point name="북독일 명사록" />
+    <point name="남작의 회고록" />
+    <point name="남작의 모험담 지도" note="퀘스트: 허풍쟁이 남작의 모험담" />
+    <point name="연금술사의 문서" />
+    <point name="파리 안내서" />
+    <point name="필로조프" />
+    <point name="파리의 기록" />
+    <point name="일기 조각" />
+    <point name="궁전 신하가 남긴 서류" />
+    <point name="집사의 기록" />
+    <point name="필로조프의 기록" note="퀘스트: 희소한 의학서" />
+    <point name="프랑스 작가의 일기" />
+    <point name="백작의 행적 기록" />
+    <point name="백작의 비전서 지도" note="퀘스트: 생 제르맹 백작의 비전서" />
+    <point name="귀부인의 일기" />
+    <point name="러시아 모험 이야기 1" />
+    <point name="독일어판 허풍쟁이 남작" note="퀘스트: 웃음의 화가" />
+  </group>
+  <group name="꾸며진 녹색">
+    <point name="고대 교역도시에 관한 소문" />
+    <point name="고대의 항해자 전설" />
+    <point name="사라진 고대 도시의 기록" />
+    <point name="사막을 횡단한 모험가 이야기" />
+    <point name="스키피오 개선비" />
+    <point name="대 카토 연설 이야기" />
+    <point name="카르타고 유적에 관한 소문" />
+    <point name="카르타고사의 조각" />
+    <point name="카르타고사의 한 소절" />
+    <point name="고문서 조각" />
+    <point name="카르타고 건국 신화" />
+    <point name="카르타고 건국자 전설" />
+    <point name="여왕 디도의 죽음 전설" />
+    <point name="아이네이스1" />
+    <point name="아이네이스2" note="퀘스트: 한니발의 전술" />
+    <point name="아이네이스 해설서" note="퀘스트: 군신 대 군신" />
+    <point name="디도의 목걸이 지도" note="퀘스트: 전설의 건국자" />
+  </group>
+  <group name="동서 로마 제국의 흥망">
+    <point name="아테네 주점의 소문" />
+    <point name="나폴리의 전설" />
+    <point name="역사서 조각" />
+    <point name="로마의 전설" />
+    <point name="이스탄불의 옛날 이야기" />
+    <point name="역사서의 일부" />
+    <point name="로마 황제의 혼인정책" />
+    <point name="학생이 쓴 논문의 한 토막" />
+    <point name="비잔틴 제국의 혼인정책론" />
+    <point name="비잔틴 역사서의 일부" />
+    <point name="비잔틴 제국의 흥망(상)" />
+    <point name="비잔틴 역사서의 한 토막" />
+    <point name="비잔틴 제국의 흥망(하)" note="퀘스트: 동로마의 황제" />
+    <point name="「전쟁사」(상)" />
+    <point name="「전쟁사」(하)" />
+    <point name="황비 테오도라(상)" note="퀘스트: 못다 이룬 꿈" />
+    <point name="황비 테오도라(하)" note="퀘스트: 영웅 호걸인 황비" />
+    <point name="「비사」의 지도" note="퀘스트: 비잔틴 제국의 여걸" />
+    <point name="베네치아 주점의 옛날 이야기" />
+    <point name="언어학 책의 일부" />
+    <point name="로마 시민의 전설" />
+    <point name="라구사의 전설" />
+    <point name="로마 수도의 부조" />
+    <point name="언어학 책의 한 토막" />
+    <point name="황제의 어원에 대하여" />
+    <point name="호노리우스 황제의 개선기념비" />
+    <point name="제노바 주점의 옛날 이야기" />
+    <point name="임페라토르란?" />
+    <point name="튀니스의 옛날 이야기" />
+    <point name="로마 황제열전" />
+    <point name="서고드왕국의 역사서" note="퀘스트: 서로마를 멸망시킨 자" />
+    <point name="후기 제정의 실태" />
+    <point name="로마 약탈 기록의 일부" />
+    <point name="로마 제국의 분열" note="퀘스트: 모든 길은 로마로 통한다" />
+    <point name="안코나의 전설" />
+    <point name="스틸리코 장군평전" note="퀘스트: 고대 유적의 행보" />
+    <point name="호노리우스 황제 시대" note="퀘스트: 고대 유적과 투기장" />
+    <point name="마지막 로마인의 죽음" note="퀘스트: 이어붙인 문" />
+    <point name="로마 약탈의 기록" note="퀘스트: 마지막 로마인" />
+  </group>
+  <group name="동양의 비경">
+    <point name="중경의 옛날 이야기" />
+    <point name="애주가 시인 이야기" />
+    <point name="현이 없는 거문고 이야기" />
+    <point name="은둔자의 옛날 이야기" />
+    <point name="이상한 마을 전설" />
+    <point name="괴이담의 일부" />
+    <point name="수신기" />
+    <point name="전원시의 일부" />
+    <point name="도화원기" />
+    <point name="명문집의 일부" />
+    <point name="문선" note="퀘스트: 간웅의 참모습" />
+    <point name="한시의 일부" />
+    <point name="귀거래사" />
+    <point name="동양 역사서의 한 부분" />
+    <point name="평서 1" note="퀘스트: 당 시대 황제에 대해" />
+    <point name="동양 역사서 일부" />
+    <point name="평서 2" note="퀘스트: 당 시대 황제에 대해" />
+    <point name="도원향 전설" />
+    <point name="도원향 지도" note="퀘스트: 도원향은 어디에" />
+    <point name="항주의 옛날 이야기" />
+  </group>
+  <group name="로마와 싸우는 자">
+    <point name="아드리아 해의 난관 이야기" />
+    <point name="해적의 본거지에 관한 소문" />
+    <point name="고대의 로마인 이야기" />
+    <point name="먼 옛날의 해적에 관한 소문" />
+    <point name="고대 여왕의 소문" />
+    <point name="달마치아의 옛날 이야기" />
+    <point name="해적여왕 전설" />
+    <point name="일리리아 왕국사의 한 소절" />
+    <point name="일리리아 왕국사 조각" />
+    <point name="일리리아 왕국사" />
+    <point name="로마사 기록의 조각" />
+    <point name="로마사 기록1" />
+    <point name="로마사 기록2" />
+    <point name="로마의 개선비문" />
+    <point name="일리리아 전쟁사" note="퀘스트: 로마시대의 정치" />
+    <point name="해적여왕의 지도" note="퀘스트: 해적여왕의 발자취" />
+    <point name="고대의 대규모 농원 이야기" />
+    <point name="리베르타스의 옛날 이야기" />
+    <point name="고대 검투사 이야기" />
+    <point name="투기장 유적에 관한 소문" />
+    <point name="빵과 서커스 이야기" />
+    <point name="프롤레타리아" />
+    <point name="스파르타쿠스의 기록 조각" />
+    <point name="스파르타쿠스의 난에 관한 책" />
+    <point name="트라키아 검투사 이야기" />
+    <point name="검투사가 된 왕자 이야기" />
+    <point name="검투사 스파르타쿠스" />
+    <point name="고대 알프스 너머의 이야기" />
+    <point name="스파르타쿠스의 난1" />
+    <point name="고대 대해적에 관한 소문" />
+    <point name="스파르타쿠스의 난2" />
+    <point name="스파르타쿠스의 난3" note="퀘스트: 모든 길은 로마로 통한다" />
+    <point name="스파르타쿠스의 난4" note="퀘스트: 모든 길은 로마로 통한다" />
+    <point name="스파르타쿠스의 무구 지도" note="퀘스트: 반란의 주모자" />
+    <point name="카이사르 이야기" />
+    <point name="알렉산더 대왕 이야기" />
+    <point name="스키피오 이야기" />
+    <point name="한니발 이야기" />
+    <point name="에파미논다스 이야기" />
+    <point name="테미스토클레스 이야기" />
+    <point name="명장 대담 전설" />
+    <point name="에피로스 연대기 조각" />
+    <point name="에피로스 연대기" />
+    <point name="디아도코이 전쟁 이야기" />
+    <point name="달란트 전설" />
+    <point name="마그나 그라에키아 전설" />
+    <point name="에피로스 전쟁사1" />
+    <point name="풀리아 지방의 전설" />
+    <point name="에피로스 전쟁사2" note="퀘스트: 코끼리의 모습" />
+    <point name="에피로스 전쟁사3" note="퀘스트: 후계자 다툼" />
+    <point name="에피로스 전쟁사4" note="퀘스트: 후계자 다툼" />
+    <point name="퓌로스의 군학서 지도" note="퀘스트: 전술의 천재" />
+  </group>
+  <group name="모범이 되는 위정자">
+    <point name="로마 신화 이야기" />
+    <point name="로마 건국 이야기" />
+    <point name="「일리아스」의 조각" />
+    <point name="「아이네이스」의 조각" />
+    <point name="로마 건국사 조각" />
+    <point name="「아이네이스」의 한 소절" />
+    <point name="로마 건국사의 한 소절" />
+    <point name="로마 건국 전설" />
+    <point name="제 2대 로마왕 전설" />
+    <point name="고대 달력 조각" />
+    <point name="누마 왕의 사적1" />
+    <point name="누마 왕의 사적2" />
+    <point name="누마 왕의 사적3" />
+    <point name="누마 왕의 사적4" note="퀘스트: 로마시대의 정치" />
+    <point name="야누스 신전 문의 비문" note="퀘스트: 피냄새나는 건국자" />
+    <point name="누마의 각서 지도" note="퀘스트: 로마의 현자왕" />
+    <point name="로마의 성벽" />
+    <point name="고대 로마의 성벽" />
+    <point name="카이사르 암살 이야기" />
+    <point name="로마 지하 성벽에 관한 소문" />
+    <point name="로마 원로원 이야기" />
+    <point name="왕정 로마의 전설" />
+    <point name="「줄리어스 시저」" />
+    <point name="세르비우스 왕의 성벽 소문" />
+    <point name="세르비우스 왕의 즉위 이야기" />
+    <point name="오만왕의 즉위 이야기" />
+    <point name="어리석은 브루투스 이야기" />
+    <point name="오만왕 일족의 잔인한 이야기" />
+    <point name="로마 왕의 추방 기록" />
+    <point name="초대 집정관의 기록" />
+    <point name="왕정 부흥의 음모" note="퀘스트: 로마의 정치" />
+    <point name="로마사 해설서" note="퀘스트: 피냄새나는 건국자" />
+    <point name="초대 집정관의 무기 지도" note="퀘스트: 냉철한 「어리석은 자」" />
+    <point name="왕정 부흥의 음모에 관한 기록" note="퀘스트: 로마의 정치" />
+  </group>
+  <group name="보물 전설">
+    <point name="구아디아나 강 여행" />
+    <point name="에스파니아의 옛날 이야기" />
+    <point name="에스파니아의 역사" />
+    <point name="안달시아 지방" />
+    <point name="안달시아의 전승" />
+    <point name="반달족" />
+    <point name="서 고드왕국의 역사" />
+    <point name="레콘키스타의 시작" />
+    <point name="속주 루시타니아" />
+    <point name="탈출한 사교들의 전설" />
+    <point name="메리다의 옛날 이야기" />
+    <point name="황금 도시에 관한 전설" />
+    <point name="시볼라의 소문" />
+    <point name="낡은 지도 조각" />
+    <point name="7 도시 섬에 관한 전설" />
+    <point name="대서양 탐험에 관한 옛날 이야기" />
+    <point name="시볼라 탐색에 관한 옛날 이야기" />
+    <point name="신대륙의 황금 도시에 관한 소문" />
+    <point name="신대륙의 시볼라 탐험대에 관한 소문" />
+    <point name="해난사들의 수기 조각" note="퀘스트: 일곱 색의 보물" />
+    <point name="해난사들의 수기" note="퀘스트: 선대 왕의 지배의 증표" />
+    <point name="탐험가의 보고서 조각" note="퀘스트: 홀쭉한 사막" />
+    <point name="퀴비라 탐험대의 보고서 조각" note="퀘스트: 어느 무녀의 이야기" />
+    <point name="퀴비라 탐험대의 보고서" note="퀘스트: 신대륙의 제사용 피리" />
+    <point name="마르코스 수도사의 수기 조각" note="퀘스트: 미개척지의 기묘한 것" />
+    <point name="마르코스 수도사의 수기" note="퀘스트: 무녀가 짠 옷" />
+    <point name="에스테바니코의 수기 조각" note="퀘스트: 합리적인 통치 전략" />
+    <point name="에스테바니코의 수기" note="퀘스트: 전설의 황금향" />
+    <point name="옛날 기사 이야기" />
+    <point name="순례 여행" />
+    <point name="십자군의 전사" />
+    <point name="템플 기사단에 관한 소문" />
+    <point name="템플 기사단의 유래" />
+    <point name="템플 기사단의 옛날 이야기" />
+    <point name="템플 기사단의 정보" />
+    <point name="템플 기사단의 전승" />
+    <point name="템플 기사단의 역사" />
+    <point name="템플 기사단의 최후" />
+    <point name="그 뒤의 템플 기사" />
+    <point name="템플 기사단의 전승" />
+    <point name="템플 기사단의 전설" />
+    <point name="기사단원 자손의 수기 조각" />
+    <point name="기사단 수도사의 수기 조각" note="퀘스트: 템플기사단장의 갑옷" />
+    <point name="기사단 수도사의 수기" note="퀘스트: 템플기사단장의 갑옷" />
+    <point name="기사단의 비밀 보물지도" note="퀘스트: 성지와 기사단과 보물" />
+    <point name="기사단원 자손의 각서" note="퀘스트: 템플기사단장의 갑옷" />
+  </group>
+  <group name="북유럽의 전설">
+    <point name="북유럽신화의 일부" />
+    <point name="스칸디나비아의 옛날 이야기" />
+    <point name="「에다」" />
+    <point name="신화 사본의 조각" />
+    <point name="신화 사본의 일부" />
+    <point name="스노리의 「에다」" />
+    <point name="고대 영어 사본의 조각" />
+    <point name="고대 영어 서사시의 사본" />
+    <point name="「베오울프」의 조각" />
+    <point name="서사시 「베오울프」" note="퀘스트: 북유럽의 노래" />
+    <point name="북유럽 역사서의 조각" note="퀘스트: 바이킹의 나라" />
+    <point name="열 권의 역사" note="퀘스트: 북유럽의 패권" />
+    <point name="낡은 메모 조각" />
+    <point name="그레고리우스의 각서" note="퀘스트: 유희도 사치스럽게" />
+    <point name="베오울프의 투구 지도" note="퀘스트: 베오울프의 투구" />
+    <point name="덴인 전사 이야기" />
+    <point name="바이킹의 소문" />
+  </group>
+  <group name="빛나는 언덕">
+    <point name="왈파의 지도" note="퀘스트: 은산의 기억" />
+    <point name="마르티네스의 지도" note="퀘스트: 미처 못본 황금향" />
+    <point name="그림이 그려진 종이" />
+    <point name="책의 조각" />
+    <point name="보물에 관한 소문" />
+    <point name="밀림에 숨은 것" />
+    <point name="아마조네스의 소문" />
+    <point name="밀림에 숨겨진 도시에 관한 소문" />
+    <point name="호수에 잠긴 보물에 관한 소문" />
+    <point name="황금 인간에 관한 소문" />
+    <point name="고난의 개척지에 관한 소문" />
+    <point name="카리브 해적의 목적" />
+    <point name="탐험가 후텐의 수기 조각" />
+    <point name="탐험가 후텐의 수기" />
+    <point name="보고서 조각" />
+    <point name="총독에게 보내는 보고서 조각" note="퀘스트: 일곱 색의 보물" />
+    <point name="총독에게 보내는 보고서" note="퀘스트: 선대 왕의 지배의 증표" />
+    <point name="탐험가의 보고서 조각" note="퀘스트: 홀쭉한 사막" />
+    <point name="올다스 탐험대의 보고서" note="퀘스트: 어느 무녀의 이야기" />
+    <point name="사라진 탐험가의 메모" note="퀘스트: 미개척지의 기묘한 것" />
+    <point name="마르티네스의 수기 조각" note="퀘스트: 무녀가 짠 옷" />
+    <point name="마르티네스의 수기" note="퀘스트: 합리적인 통치 전략" />
+    <point name="글씨가 적힌 종이" />
+    <point name="갈겨쓴 메모" />
+    <point name="지도가 그려진 석판" />
+    <point name="모험가의 수기 조각" />
+    <point name="리마의 소문집 조각" />
+    <point name="기술서 조각" />
+    <point name="리마의 소문집 한 단락" />
+    <point name="단련 기술서 조각" />
+    <point name="모험가의 수기 한 단락" />
+    <point name="단련 기술서 한 단락" />
+    <point name="리마의 소문 중 일부" />
+    <point name="모험가의 수기 중 일부" />
+    <point name="혼홍법 해설서" />
+    <point name="황금 도시 탐험대에 관한 소문" />
+    <point name="갈색의 큰 강" />
+    <point name="신대륙의 소문" />
+    <point name="황금 도시에 관한 소문" />
+    <point name="호수의 의식에 관한 소문" />
+    <point name="밀림 속 황금에 관한 소문" />
+    <point name="리마의 소문 개요" note="퀘스트: 합리적인 통치 전략" />
+    <point name="리마의 소문집" note="퀘스트: 그것은 황제의 산" />
+    <point name="리마의 소문 뒷이야기" note="퀘스트: 무녀가 짠 옷" />
+  </group>
+  <group name="숨은 영웅">
+    <point name="각지의 민요" />
+    <point name="각지의 서정시" />
+    <point name="각지의 서사시" />
+    <point name="각지의 무훈시" />
+    <point name="음유시인의 시 조각" />
+    <point name="음유시인의 시 조각 모음" />
+    <point name="음유시인의 발라드집" />
+    <point name="무훈시 조각" />
+    <point name="기사도 이야기 조각" />
+    <point name="무훈시 조각 모음" />
+    <point name="기사도 이야기의 조각 모음" />
+    <point name="샤를마뉴 전설" note="퀘스트: 서로마 제국 부활" />
+    <point name="홀러 단스크 연대기" note="퀘스트: 듀랜달" />
+    <point name="오지에르의 무훈시" note="퀘스트: 롤랑의 뿔피리" />
+    <point name="승부사의 부적 지도" note="퀘스트: 영웅담 속 숨은 영웅" />
+  </group>
+  <group name="아라비아 이야기">
+    <point name="이야기의 사본 조각" />
+    <point name="카이로 재담가의 이야기" />
+    <point name="바스라 재담가의 이야기" />
+    <point name="이야기 사본의 일부" />
+    <point name="시리아에 전해지는 이야기" />
+    <point name="알라딘과 요술 램프1" />
+    <point name="마인이 활약하는 이야기" />
+    <point name="바그다드에 전해지는 이야기" />
+    <point name="알라딘과 요술 램프2" />
+    <point name="페르시아 이야기집의 일부" />
+    <point name="알라딘과 요술 램프3" />
+    <point name="페르시아 이야기집의 한 토막" note="퀘스트: 이슬람의 역사관" />
+    <point name="천일야화1" note="퀘스트: 고대로부터의 교훈" />
+    <point name="천일야화2" note="퀘스트: 페르시아 우화의 이야기꾼" />
+    <point name="아라비아 문학 연구서" note="퀘스트: 페르시아의 우화" />
+    <point name="문학가의 연구서 요약" note="퀘스트: 이슬람의 왕제" />
+    <point name="요술 램프의 지도" note="퀘스트: 알라딘의 램프" />
+    <point name="베이루트 재담가의 이야기" />
+    <point name="페르시아 이야기의 조각" />
+    <point name="페르시아 이야기의 일부" />
+    <point name="호르무즈에 전해지는 이야기" />
+    <point name="페르시아 이야기" />
+    <point name="동굴에 숨겨진 보물 이야기" />
+    <point name="도둑과 마법의 주문 이야기" />
+    <point name="알리바바와 40인의 도둑1" />
+    <point name="무스카트에 전해지는 이야기" />
+    <point name="알리바바와 40인의 도둑2" />
+    <point name="항아리에 숨은 도둑 이야기" note="퀘스트: 날개가 달린 물고기" />
+    <point name="알리바바와 40인의 도둑3" note="퀘스트: 전파되는 이솝우화" />
+    <point name="페르시아의 검무" note="퀘스트: 이슬람 문학의 동물" />
+    <point name="알리바바와 40인의 도둑4" note="퀘스트: 이슬람 문화의 공예품" />
+    <point name="페르시아 문학서의 일부" note="퀘스트: 페르시아의 우화" />
+    <point name="알리바바 이야기 연구서" note="퀘스트: 이슬람의 왕제" />
+    <point name="알리바바의 터번 지도" note="퀘스트: 알리바바의 터번" />
+  </group>
+  <group name="아발론">
+    <point name="악보 조각" />
+    <point name="오래된 시의 조각" />
+    <point name="악보의 일부" />
+    <point name="오래된 시의 한 소절" />
+    <point name="음유시인의 악보" />
+    <point name="오래된 시편" />
+    <point name="원탁의 기사를 노래한 시" />
+    <point name="낡은 사본" />
+    <point name="음유시인 이야기" />
+    <point name="웨일스의 옛날 이야기" />
+    <point name="아더 전설" />
+    <point name="잉글랜드의 옛날 이야기" />
+    <point name="사자심왕의 일화" />
+    <point name="아키텐의 옛날 이야기" />
+    <point name="트루바도르의 활약" />
+    <point name="박학다식한 노인의 이야기" />
+    <point name="아더왕 전설의 기록" note="퀘스트: 성서를 새겨 넣은 십자가" />
+    <point name="브리타니아 역사서?" note="퀘스트: 성서를 새겨 넣은 십자가" />
+    <point name="전사 아더의 기록" note="퀘스트: 켈트의 방패" />
+    <point name="로마 장군의 기록" note="퀘스트: 켈트의 방패" />
+    <point name="아발론으로 가는 지도" note="퀘스트: 전설의 섬은 어디에" />
+    <point name="기사 이야기의 조각" />
+    <point name="호수의 유령 전설" />
+    <point name="원탁의 기사 이야기" />
+    <point name="음유시인의 작품집" />
+    <point name="캐밀롯 궁전 이야기" />
+    <point name="원탁에 걸린 마법 이야기" />
+    <point name="원탁의 기사 이야기" />
+    <point name="「호수의 기사」이야기" />
+    <point name="랜슬롯의 궁정애 이야기" />
+    <point name="아더왕의 죽음" />
+    <point name="과거의 아더 전설" />
+    <point name="수레를 탄 기사 이야기" />
+    <point name="트리스탄과 이졸데" />
+    <point name="랜슬롯을 위한 조연" note="퀘스트: 트리스탄과 이졸데" />
+    <point name="문학자의 연구서" note="퀘스트: 트리스탄과 이졸데" />
+    <point name="호수의 기사의 검 지도" note="퀘스트: 호수의 기사" />
+    <point name="외투의 기사 이야기의 일부" />
+    <point name="웨일스의 전설" />
+    <point name="잉글랜드의 전설" />
+    <point name="외투의 기사 전설의 조각" />
+    <point name="웨일스의 기사 이야기" />
+    <point name="외투의 기사 이야기" />
+    <point name="원탁의 기사 가웨인 이야기" />
+    <point name="고서의 조각" />
+    <point name="황제와의 일기토 이야기" />
+    <point name="녹색 기사의 도전" />
+    <point name="가웨인 경의 탐색" />
+    <point name="사냥감을 교환하자는 약속" />
+    <point name="마법의 녹색 띠" />
+    <point name="녹색 기사와의 재회" />
+    <point name="가웨인 경의 훈계" note="퀘스트: 멀린의 지팡이" />
+    <point name="원탁의 기사단의 띠" note="퀘스트: 멀린의 지팡이" />
+    <point name="녹색 기사의 도끼 지도" note="퀘스트: 가웨인의 전투용 도끼" />
+  </group>
+  <group name="아틀란티스의 멸망">
+    <point name="성각문자 비석 조각" />
+    <point name="성각문자 비석 일부" />
+    <point name="크레타 성각문자 비석" />
+    <point name="점토판 조각" />
+    <point name="아테네인과의 전투 기록" />
+    <point name="오래된 파피루스 조각" />
+    <point name="군비증강 기록" />
+    <point name="문자가 새겨진 석판 조각" />
+    <point name="문자가 새겨진 석판의 일부" />
+    <point name="문자가 적힌 천 조각" />
+    <point name="왕궁 화재의 기록" />
+    <point name="문자가 적힌 가죽 조각" />
+    <point name="아테네 군의 상륙" />
+    <point name="크레타섬의 산 이야기" />
+    <point name="이상한 문자가 새겨진 돌" />
+    <point name="이상한 비석의 이야기" />
+    <point name="전설이 쓰여진 책의 일부" />
+    <point name="고대 문자의 석판 조각" />
+    <point name="오래된 파피루스 조각" />
+    <point name="크레타섬에 전해지는 전설" />
+    <point name="문자가 2종류 있는 비석" />
+    <point name="화산의 이야기" />
+    <point name="오래된 파피루스" />
+    <point name="고대 문자가 적힌 종이" />
+    <point name="「아틀란티스」" />
+    <point name="뱃사람의 옛날 이야기" />
+    <point name="고대 문자 파피루스" />
+    <point name="크레타 뱃사람의 옛날 이야기" />
+    <point name="오래된 가죽 조각" />
+    <point name="고대 문자의 석판의 일부" />
+    <point name="고대 아테네인의 기록" />
+    <point name="문자가 새겨진 가죽 조각" />
+    <point name="테세우스의 모험 1" />
+    <point name="고대 문자의 석판" />
+    <point name="오래된 파피루스 조각" />
+    <point name="아틀란티스 왕의 기록" />
+    <point name="오래된 파피루스의 일부" />
+    <point name="문자가 새겨진 가죽의 일부" />
+    <point name="테세우스의 모험 2" note="퀘스트: 크레타 섬의 전설" />
+    <point name="관리의 기록" />
+    <point name="문자가 새겨진 석판 조각" />
+    <point name="오래된 파피루스 다발" />
+    <point name="전쟁의 경위가 새겨진 비석" />
+    <point name="비극의 시작" note="퀘스트: 라비린토스의 전설" />
+    <point name="문자가 새겨진 석판의 일부" />
+    <point name="문자가 새겨진 가죽 조각" />
+    <point name="재해 경위가 새겨진 석판" note="퀘스트: 크리티아스" />
+    <point name="아틀란티스 왕의 죽음" note="퀘스트: 진짜 헤라클레스의 기둥" />
+    <point name="이변의 경위가 새겨진 석판" />
+    <point name="화산 폭발과 거대한 파도 기록" note="퀘스트: 바다속에 잠긴 도시" />
+    <point name="감사의 말이 새겨진 석판" note="퀘스트: 포세이돈의 분노" />
+    <point name="아틀란티스의 지는 해" />
+    <point name="왕끼리의 전공 다툼" note="퀘스트: 아틀란티스" />
+    <point name="잃어버린 숲의 기록" note="퀘스트: 아틀란티스" />
+    <point name="아틀란티스의 내란" note="퀘스트: 크레타 섬의 전설" />
+    <point name="그리스 옛 이야기" />
+    <point name="이상한 문자 이야기" />
+    <point name="문자가 적힌 종이" />
+    <point name="헤라클래스의 기둥" />
+    <point name="오래된 비석의 일부" />
+    <point name="문자가 새겨진 돌" />
+    <point name="고문서 조각" />
+    <point name="남겨진 보물" note="퀘스트: 멸망한 나라의 이야기" />
+    <point name="고대 문자가 새겨진 돌" />
+    <point name="전설이 적힌 종이" />
+    <point name="전설이 쓰여진 책 조각" />
+  </group>
+  <group name="역사와 신화의 틈">
+    <point name="낡은 항아리 조각" />
+    <point name="낡은 책의 조각" />
+    <point name="고대 그리스의 연극" />
+    <point name="그림이 그려진 항아리의 일부" />
+    <point name="그리스 연극의 대본 1" />
+    <point name="고대 그리스의 항아리" />
+    <point name="그리스 연극의 대본 2" />
+    <point name="이집트 역사 논문의 조각" />
+    <point name="고대 이집트의 신앙" />
+    <point name="그리스신화 책의 일부" />
+    <point name="라틴어 문서 조각" />
+    <point name="역사 총서 1" note="퀘스트: 역사서에 있는 생애" />
+    <point name="라틴어 책의 일부" />
+    <point name="역사 총서 2" note="퀘스트: 역사서에 있는 생애" />
+    <point name="봉납품의 보관장소로 가는 지도" note="퀘스트: 헤라클레스의 봉납품" />
+    <point name="낡은 책의 일부" />
+    <point name="낡은 항아리의 파편" />
+    <point name="낡은 도편" />
+    <point name="낡은 종이조각" />
+    <point name="그리스신화집" note="퀘스트: 헤라클레스의 출생지" />
+  </group>
+  <group name="옛날 이야기">
+    <point name="이슬람의 뱃사람 이야기" />
+    <point name="주정뱅이의 실없는 이야기" />
+    <point name="각지의 설화 기록" />
+    <point name="아이들의 놀이 노래" />
+    <point name="옛날 이야기 분류" />
+    <point name="터키의 지혜로운 자" />
+    <point name="전해들은 호자 이야기" />
+    <point name="호자 이야기 조각" />
+    <point name="호자 이야기 단편1" />
+    <point name="호자 이야기 단편2" />
+    <point name="호자 이야기 단편3" />
+    <point name="호자 이야기 단편집" />
+    <point name="이슬람 학자의 수기 조각" />
+    <point name="이슬람 학자의 수기" />
+    <point name="단편 수집가에 관한 소문" note="퀘스트: 기묘한 시집" />
+    <point name="수집가의 일기 조각" note="퀘스트: 사람을 수호하는 메두사의 눈" />
+    <point name="수집가의 일기" note="퀘스트: 현자는 어디에" />
+    <point name="깨진 석판" />
+    <point name="치장한 남자 이야기" />
+    <point name="비문" />
+    <point name="이상한 노래" />
+    <point name="재해 기록" />
+    <point name="유럽 중부의 민화 조각" />
+    <point name="하멜른의 피리부는 사나이" />
+    <point name="도시 기록 조각" />
+    <point name="도시 연대기" />
+    <point name="교회 기록 조각" />
+    <point name="교회에서 보낸 보고서" />
+    <point name="유럽 중부의 역사서 조각" />
+    <point name="유럽 중부의 역사서" />
+    <point name="기념비 사본" note="퀘스트: 독일을 개척한 기사단" />
+    <point name="독일 기사단 기념비" note="퀘스트: 독일을 개척한 기사단" />
+    <point name="식민청부인의 기록 조각" note="퀘스트: 함부르크의 마이스터징거" />
+    <point name="식민청부인의 기록" note="퀘스트: 돌아오지 않는 전설" />
+  </group>
+  <group name="오래된 지도에 관한 전설">
+    <point name="거상에 대한 소문 3" />
+    <point name="마케도니아 역사서" />
+    <point name="고대 도시의 정비 기록" />
+    <point name="알렉산드리아 역사서" />
+    <point name="알렉산드리아 기록서" />
+    <point name="거상에 대한 소문 1" />
+    <point name="거상에 대한 소문 2" />
+    <point name="등대의 고문서 1" />
+    <point name="등대에 대한 소문 1" />
+    <point name="등대에 대한 소문 2" />
+    <point name="등대에 대한 소문 3" />
+    <point name="등대 건설지의 기록" note="퀘스트: 장대한 제방" />
+    <point name="등대의 고문서 2" />
+    <point name="등대 건설자의 기록" note="퀘스트: 주춧돌에 새겨진 비문" />
+    <point name="등대의 고문서 3" />
+    <point name="등대의 구조 기록" note="퀘스트: 등대의 조각상" />
+    <point name="등대 항해자의 기록" note="퀘스트: 대등대와 항해의 수호 여신" />
+    <point name="등대의 전승록 2" />
+    <point name="등대의 마지막 기록" />
+    <point name="등대의 전설" note="퀘스트: 등대에 관한 전설" />
+    <point name="위대한 대왕의 기록서" />
+    <point name="후계자 다툼의 기록 1" />
+    <point name="후계자 다툼의 기록 2" />
+    <point name="포위전의 기록 1" />
+    <point name="포위전의 기록 2" />
+    <point name="포위전의 기록 3" note="퀘스트: 거대한 공성탑" />
+    <point name="포위전의 기록 4" />
+    <point name="포위전의 기록 5" note="퀘스트: 버려진 무구" />
+    <point name="포위전의 기록 6" />
+    <point name="포위전의 기록 7" note="퀘스트: 섬의 상징" />
+    <point name="거상의 비문 조각" />
+    <point name="거상의 구조 기록" />
+    <point name="거상의 전승록" />
+    <point name="거상의 마지막 기록" note="퀘스트: 태양의 전차" />
+    <point name="거상의 전설" note="퀘스트: 거상에 관한 전설" />
+    <point name="등대의 전승록 1" />
+  </group>
+  <group name="이탈리아의 방패와 검">
+    <point name="고대 전쟁사의 일부" />
+    <point name="한니발 전쟁 2" note="퀘스트: 명장군의 지휘봉" />
+    <point name="포에니 전쟁의 기록 조각" />
+    <point name="이탈리아의 방패 1" note="퀘스트: 군신 대 군신" />
+    <point name="이탈리아의 방패 2" note="퀘스트: 군신 대 군신" />
+    <point name="군학서의 지도" note="퀘스트: 쿵크타토르의 병법서" />
+    <point name="나폴리 주점의 이야기" />
+    <point name="고대 전사에 관한 소문" />
+    <point name="이탈리아의 역사서 일부" />
+    <point name="이탈리아의 속담" />
+    <point name="이탈리아 역사서의 일부" />
+    <point name="이탈리아의 역사" />
+    <point name="고대 전쟁사의 조각" />
+    <point name="한니발 전쟁 1" />
+    <point name="여행 안내서의 일부" />
+    <point name="여행 안내서 조각" />
+    <point name="안코나 주점의 이야기" />
+    <point name="이탈리아의 관용구" />
+    <point name="로마 시민 이야기" />
+    <point name="맹장의 인장 지도" note="퀘스트: 맹장의 인장" />
+    <point name="로마 건국사 2" />
+    <point name="시칠리아 역사서 조각" />
+    <point name="시라쿠스 포위전" />
+    <point name="중세 기술서의 일부" />
+    <point name="아르키메데스의 열광선" />
+    <point name="시칠리아 역사서의 일부" />
+    <point name="아르키메데스 최후" />
+    <point name="포에니 전쟁의 기록 조각" />
+    <point name="이탈리아의 검 1" note="퀘스트: 명장군의 지휘봉" />
+    <point name="역사서의 일부" />
+    <point name="이탈리아의 검 2" note="퀘스트: 군신 대 군신" />
+    <point name="인물평전 중 일부" />
+    <point name="대비열전" note="퀘스트: 군신 대 군신" />
+    <point name="로마 건국사 1" />
+    <point name="고대 역사서의 일부" />
+    <point name="로마 재담가의 이야기" />
+    <point name="로물루스 전설" />
+    <point name="고대 역사서 조각" />
+  </group>
+  <group name="전설의 여해적">
+    <point name="발트 해의 전설" />
+    <point name="여전사 전설" />
+    <point name="코펜하겐의 역사" />
+    <point name="대주교 압살론" />
+    <point name="덴마크 역사서 조각" />
+    <point name="덴마크 역사서의 일부" />
+    <point name="덴마크인의 업적" />
+    <point name="방패잡이 처녀의 전설" />
+    <point name="브라비크 전투" />
+    <point name="여해적 전설" />
+    <point name="해적이 된 왕녀" note="퀘스트: 바이킹의 자료" />
+    <point name="알프 왕자의 원정" note="퀘스트: 바이킹의 나라" />
+    <point name="알비다 이야기" note="퀘스트: 항해자 바이킹" />
+    <point name="알비다의 투구 지도" note="퀘스트: 알비다의 투구" />
+    <point name="비스뷔의 옛날 이야기" />
+    <point name="코펜하겐의 옛날 이야기" />
+    <point name="스톡홀름의 옛날 이야기" />
+  </group>
+  <group name="전설의 의적과 해적">
+    <point name="잉글랜드 민요의 악보" />
+    <point name="아웃로의 무훈시의 한 구절" />
+    <point name="왕유림법 사본 조각" />
+    <point name="왕유림법의 위반 재판기록" />
+    <point name="아웃로의 무훈시" />
+    <point name="연극 대본의 일부" />
+    <point name="로빈 훗 연극 대본" />
+    <point name="오월제의 팸플릿" />
+    <point name="오월제 경비 사본" />
+    <point name="로빈 훗의 무훈1" />
+    <point name="로빈 훗의 무훈2" />
+    <point name="로빈 훗의 무훈3" />
+    <point name="로빈 훗의 무훈4" />
+    <point name="로빈 훗의 죽음" note="퀘스트: 잉글랜드의 강화 활" />
+    <point name="로빈 훗의 모험" note="퀘스트: 잉글랜드의 강화 활" />
+    <point name="의적의 활 지도" note="퀘스트: 의적의 활" />
+    <point name="브르타뉴 공국의 역사" />
+    <point name="여해적의 기록 일부" />
+    <point name="여해적의 기록" />
+    <point name="프랑스 왕의 서간 사본" />
+    <point name="크리슨 남작가의 역사" />
+    <point name="슬루이스 해전" />
+    <point name="브르타뉴 계승 전쟁" />
+    <point name="코그 전술" />
+    <point name="어떤 기사의 최후" />
+    <point name="여자 복수귀" />
+    <point name="복수의 암사자" note="퀘스트: 난폭한 기사의 열전" />
+    <point name="암사자 전설" note="퀘스트: 잉글랜드 왕국을 수호하는 보석" />
+    <point name="여해적의 검 지도" note="퀘스트: 브르타뉴 암사자의 검" />
+    <point name="아웃로의 무훈시 중 일부" />
+    <point name="여해적의 기록 조각" />
+    <point name="브르타뉴의 옛날 이야기 조각" />
+    <point name="잉글랜드 민요" />
+  </group>
+  <group name="프랑스 전란">
+    <point name="논문 조각" />
+    <point name="왕위 계승 전쟁 이야기" />
+    <point name="장궁과 크로스보우 이야기" />
+    <point name="법률서 조각" />
+    <point name="법률서의 일부" />
+    <point name="브르타뉴 계승 전쟁 이야기" />
+    <point name="프랑스 사략" />
+    <point name="부르고뉴 공국의 옛날 이야기" />
+    <point name="브르타뉴 지방의 옛날 이야기" />
+    <point name="사학과 학생의 논문 중 일부" />
+    <point name="살리카법전" />
+    <point name="브르타뉴 명사록" note="퀘스트: 잔다르크" />
+    <point name="라 퓨셀에 관한 이야기" />
+    <point name="헨리 5세전" note="퀘스트: 잉글랜드의 강화 활" />
+    <point name="파타이 전투" note="퀘스트: 잉글랜드의 강화 활" />
+    <point name="프랑스군의 역사" note="퀘스트: 난폭한 기사의 열전" />
+    <point name="프랑스 재통일로 가는 길" note="퀘스트: 백년전쟁의 기사" />
+    <point name="원사의 전투용 망치 지도" note="퀘스트: 잔의 계승자" />
+    <point name="북프랑스의 순례에 관한 소문" />
+    <point name="칼레 주점의 소문" />
+    <point name="베테랑 석공 이야기" />
+    <point name="일기장 조각" />
+    <point name="이야기꾼의 일기장 중 일부" />
+    <point name="이야기꾼의 꿈" />
+    <point name="칼레 시민의 옛날 이야기" />
+    <point name="라 퓨셀 전설" />
+    <point name="해피 엔딩을 바라며" />
+    <point name="건축가의 노하우" note="퀘스트: 바다 건너편 도시의 기억" />
+    <point name="이야기꾼의 여행 일기" note="퀘스트: 잔다르크" />
+    <point name="파리 시민의 옛날 이야기" />
+    <point name="또 한 명의 잔" />
+    <point name="보베 포위전" />
+    <point name="보베 함락?" />
+    <point name="소녀가 일으킨 기적" note="퀘스트: 난폭한 기사의 열전" />
+    <point name="보베는 함락되지 않고" note="퀘스트: 백년전쟁의 기사" />
+    <point name="잔의 도끼 지도" note="퀘스트: 또 한명의 잔" />
+  </group>
+  <group name="프랑스의 새벽">
+    <point name="제노바의 전설" />
+    <point name="피사의 옛날 이야기" />
+    <point name="북이탈리아의 전설" />
+    <point name="베네치아의 옛날 이야기" />
+    <point name="이탈리아 지방의 옛날 이야기" />
+    <point name="이탈리아 역사서 조각" />
+    <point name="로마의 전설" />
+    <point name="이탈리아의 역사서 일부" />
+    <point name="고대 지명에 대해" />
+    <point name="토스카나 지방의 옛날 이야기" />
+    <point name="이탈리아 역사서" />
+    <point name="고사본의 조각" />
+    <point name="로마의 재앙" note="퀘스트: 고대 유럽의 민족" />
+    <point name="고사본의 일부" />
+    <point name="「갈리아 전기」제 1권" />
+    <point name="고사본의 한 단락" />
+    <point name="「갈리아 전기」제 2권" />
+    <point name="오베르뉴 지방의 옛날 이야기" note="퀘스트: 알렉산드리아 전쟁" />
+    <point name="제르조비 전투" note="퀘스트: 알렉산드리아 전쟁" />
+    <point name="부르고뉴 지방의 옛날 이야기" note="퀘스트: 알렉산드리아 전쟁" />
+    <point name="알레시아 전투" note="퀘스트: 켈트의 방패" />
+    <point name="「갈리아 전기」제 3권" note="퀘스트: 켈트의 방패" />
+    <point name="젊은 갈리아인의 투구 지도" note="퀘스트: 갈리아 영웅의 투구" />
+    <point name="낭트의 전설" />
+    <point name="보르도의 옛날 이야기" />
+    <point name="가계도의 조각" />
+    <point name="루아르 강 뱃사공의 이야기" />
+    <point name="마상창 시합의 전설" />
+    <point name="푸아투 지방의 옛날 이야기" />
+    <point name="가문 가계도의 일부" />
+    <point name="기사의 성립에 대해" />
+    <point name="프랑크 왕국사의 일부" />
+    <point name="가문의 가계도" />
+    <point name="메로빙거 왕조의 궁정" />
+    <point name="프랑크 왕국사의 한 단락" note="퀘스트: 기사중의 기사" />
+    <point name="피레네 산맥의 옛날 이야기" note="퀘스트: 롤랑의 노래" />
+    <point name="궁재 카를의 출격" note="퀘스트: 성기사의 검" />
+    <point name="프랑크 왕국사" note="퀘스트: 서로마 제국 부활" />
+    <point name="우마이야 왕조와의 전투" note="퀘스트: 서로마 제국 부활" />
+    <point name="프랑크 왕국의 역사" note="퀘스트: 듀랜달" />
+    <point name="카를 마르텔전" note="퀘스트: 듀랜달" />
+    <point name="궁재의 전투용 망치 지도" note="퀘스트: 카를 마르텔의 전투용 망치" />
+  </group>
+  <group name="프레스테 조안">
+    <point name="전설의 나라에 관한 소문" />
+    <point name="성 토마스의 인도 포교 전설" />
+    <point name="십자군 기록의 조각" />
+    <point name="동방 크리스트교도의 소문" />
+    <point name="프레스테 조안에 관한 소문" />
+    <point name="전설의 나라에 관한 소문" />
+    <point name="아프리카 크리스트교의 소문" />
+    <point name="아프리카 사절에 관한 소문" />
+    <point name="이디오피아의 사절 이야기" />
+    <point name="사제의 기록 조각" />
+    <point name="십자군 사제의 기록" />
+    <point name="수도사의 기록 조각" />
+    <point name="동방으로 떠난 수도사의 기록" />
+    <point name="원조밀사의 일부" />
+    <point name="몽골 제국의 원정비문" note="퀘스트: 유목 민족의 서진" />
+    <point name="호라즘 샤 왕조사" note="퀘스트: 유목 민족의 서진" />
+    <point name="인더스 강 전투1" note="퀘스트: 유목 민족의 서진" />
+    <point name="인더스 강 전투2" note="퀘스트: 유목 민족의 서진" />
+    <point name="옹 칸의 갑옷 지도" note="퀘스트: 옹 칸의 갑옷" />
+    <point name="제 2회 십자군의 기록" />
+  </group>
+</gameinfo>

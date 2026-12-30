@@ -65,6 +65,13 @@ for p in P:
     refs = ["mscorlib"] + [r.split(",")[0] for r in re.findall(r'<Reference Include="([^"]+)"', t)]
     a = BASE + (["-define:TRACE", "-optimize+"] if RELEASE else ["-define:DEBUG;TRACE", "-debug+"]) + ["-unsafe+", "-nowarn:CS1701,CS1702,CS0618,CS0612,CS0219,CS0168,CS0162,CS0169,CS0414,CS0649,CS0108,CS0114,CS1591,CS0105"]
     is_exe = p.endswith("gvtrademap_cs")
+    if is_exe:
+        # MSBuild 가 넣어 주는 대상 프레임워크 표시. 없으면 런타임이 4.0 용 앱으로 보아
+        # 모니터별 화면 배율(app.config 의 DpiAwareness) 같은 4.7 이후의 동작이 꺼진다
+        ver = re.search(r"<TargetFrameworkVersion>v(.*?)</TargetFrameworkVersion>", t).group(1)
+        tf = OBJ + "/_target_framework.cs"
+        open(tf, "w", encoding="utf-8").write('[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v%s", FrameworkDisplayName = ".NET Framework %s")]\n' % (ver, ver))
+        src.append(tf)
     a += ["-target:" + ("winexe" if is_exe else "library"), "-out:%s/%s.%s" % (O, asm, "exe" if is_exe else "dll")]
     if is_exe:
         for opt, tag in (("win32icon", "ApplicationIcon"), ("win32manifest", "ApplicationManifest")):

@@ -66,6 +66,7 @@ namespace gvtrademap_cs {
 		// 이름 텍스쳐는 화면에 나올 크기로 만들므로 보통 1 이다
 		// 지도를 확대, 축소하는 동안에만 만들어 둔 것을 늘여 그린다(늘이면 흐려진다)
 		private float m_name_scale = 1;
+		private const int SMALL_NAME_SIZE = 16;		// 이보다 작은 이름은 두 배로 만들어 줄여 그린다
 
 		// 누를 수 있는 자리. 화면에 그린 아이콘과 이름의 범위(지도 픽셀 × 배율)
 		private struct hit_box {
@@ -206,12 +207,13 @@ namespace gvtrademap_cs {
 			// 연결선은 아이콘 밑에 깔리게 먼저 그린다
 			if (m_lib.setting.draw_place_links) m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_links_proc), 256);
 			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_cityicon_proc), 64);
-			if (m_lib.setting.map_draw_names != MapDrawNames.Hide) {
+			if ((m_lib.setting.map_draw_names != MapDrawNames.Hide) && !IsHideNames) {
 				m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_landname_proc), get_name_margin());
 				m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_cityname_proc), get_name_margin());
 				// 도시 기호는 이름보다 위에 한 번 더 그린다. 자리가 없어 이름이 기호를 덮을 때도 기호가 보인다
 				m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_citytop_proc), 64);
 			}
+			if (m_lib.setting.map_flag_icon) m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_flag_proc), 64);
 			m_lib.device.SetDepthTest(true);
 		}
 
@@ -222,7 +224,7 @@ namespace gvtrademap_cs {
 		public void DrawSeaName() {
 			update();
 
-			bool is_name = is_draw_sea_name(m_lib.loop_image.ImageScale), is_wind = is_draw_wind(m_lib.loop_image.ImageScale);
+			bool is_name = !IsHideNames && is_draw_sea_name(m_lib.loop_image.ImageScale), is_wind = is_draw_wind(m_lib.loop_image.ImageScale);
 			if (!is_name && !is_wind) return;
 
 			m_lib.device.SetDepthTest(false);
@@ -413,7 +415,10 @@ namespace gvtrademap_cs {
 
 			// 아주 큰 글자는 만드는 데 오래 걸리므로 정해진 크기까지만 만들고 늘여 그린다
 			int size = nameTexture.ClampSize(get_name_size(scale));
-			bool is_rebuild = m_lib.nameTexture.Build(m_world, s.map_name_font, s.map_name_bold, Math.Min(size, nameTexture.BUILD_MAX_SIZE));
+			// 작은 글자는 두 배 크기로 만들어 절반으로 줄여 그린다. 100% 배율의 화면에서는 글자가 11 픽셀쯤이라
+			// 그 크기로 바로 만들면 굵은 획이 뭉개지고 계단이 진다(사용자 지적 2026-12-27)
+			int build_size = (size < SMALL_NAME_SIZE) ? size * 2 : Math.Min(size, nameTexture.BUILD_MAX_SIZE);
+			bool is_rebuild = m_lib.nameTexture.Build(m_world, s.map_name_font, s.map_name_bold, build_size);
 			float name_scale = (float)size / m_lib.nameTexture.size;
 
 			// 도시 아이콘의 크기가 바뀌면 아이콘의 사각형부터 다시 만든다
@@ -428,6 +433,13 @@ namespace gvtrademap_cs {
 			}
 
 			if (m_batch_mask != s.map_icon_mask) m_is_create = false;		// 끈 종류는 묶음에서 빠진다
+			// 국기로 그리는 도시는 묶음에서 빠지므로, 동맹국이 바뀌면 다시 만든다
+			int flags = get_flag_signature();
+			if (m_flag_signature != flags) {
+				m_flag_signature = flags;
+				m_is_create = false;
+				m_is_placed = false;
+			}
 			if (!m_is_create) {
 				m_is_create = true;
 				m_batch_mask = s.map_icon_mask;
@@ -471,7 +483,7 @@ namespace gvtrademap_cs {
 			foreach (GvoWorldInfo.Info i in m_world.Cities) {
 				set_icons(icon++, i);
 				if (is_big_city(i)) {
-					m_icons3.Set(index, transform.ToVector2(i.position), new Vector2(0, 0), is_icon_on(i) ? i.SmallIconRect : null, 0);
+					m_icons3.Set(index, transform.ToVector2(i.position), new Vector2(0, 0), (is_icon_on(i) && !has_flag(i)) ? i.SmallIconRect : null, 0);
 				}
 				index++;
 			}
@@ -496,8 +508,8 @@ namespace gvtrademap_cs {
 			}
 		}
 		private void set_icons(int index, GvoWorldInfo.Info i) {
-			m_icons1.Set(index, transform.ToVector2(i.position), new Vector2(0, 0), i.IconRect, 0);
-			m_icons2.Set(index, transform.ToVector2(i.position), new Vector2(0, 0), is_icon_on(i) ? i.SmallIconRect : null, 0);
+			m_icons1.Set(index, transform.ToVector2(i.position), new Vector2(0, 0), has_flag(i) ? null : i.IconRect, 0);
+			m_icons2.Set(index, transform.ToVector2(i.position), new Vector2(0, 0), (is_icon_on(i) && !has_flag(i)) ? i.SmallIconRect : null, 0);
 		}
 		private int m_batch_mask = -1;
 		/*-------------------------------------------------------------------------
@@ -579,8 +591,140 @@ namespace gvtrademap_cs {
 		 게임 자료의 점이 아이콘을 덮지 않게 비켜 놓는 데 쓴다
 		 자리를 정하지 않았으면 false
 		---------------------------------------------------------------------------*/
-		// 기호 아래에 비워 둘 크기(화면 픽셀)를 돌려주는 함수(관심 품목의 시세 칸). 달라지면 Invalidate 를 부른다
-		public Func<GvoWorldInfo.Info, float, SizeF> ReserveBelow;
+		// 도시 이름 곁에 쓸 시세 글의 크기(화면 픽셀)를 돌려주는 함수(watch_prices). 달라지면 Invalidate 를 부른다
+		public Func<GvoWorldInfo.Info, float, SizeF> LabelSize;
+		// 정한 자리. 도시의 화면 위치로부터의 픽셀
+		private Dictionary<GvoWorldInfo.Info, Vector2> m_price_pos = new Dictionary<GvoWorldInfo.Info, Vector2>();
+		public Dictionary<GvoWorldInfo.Info, Vector2> PricePos { get { return m_price_pos; } }
+		public int PlaceSerial { get { return m_place_serial; } }
+		public bool IsHideNames;		// 이름을 잠깐 감춘다(키를 누르는 동안 시세를 보일 때)
+
+		/*-------------------------------------------------------------------------
+		 글 하나를 도시 기호 둘레의 빈 자리에 놓는다. 이름이 있으면 그 아래·위가 먼저다
+		 자리가 없으면 놓지 않는다(이름이 먼저다. 시세 창에서 볼 수 있다)
+		---------------------------------------------------------------------------*/
+		static private bool place_label(placer p, placer picon, RectangleF icon, RectangleF name, SizeF size, float gap, out RectangleF res) {
+			List<PointF> list = new List<PointF>();
+			float w = size.Width, h = size.Height;
+			if (name.Width > 0) {
+				// 이름이 기호의 왼쪽에 있으면 오른쪽 끝을 맞춘다
+				bool is_left = name.Left + name.Width / 2 < icon.Left;
+				float x1 = is_left ? name.Right - w : name.Left, x2 = is_left ? name.Left : name.Right - w;
+				list.Add(new PointF(x1, name.Bottom));
+				list.Add(new PointF(x1, name.Top - h));
+				list.Add(new PointF(x2, name.Bottom));
+				list.Add(new PointF(x2, name.Top - h));
+			}
+			float cx = icon.Left + icon.Width / 2, cy = icon.Top + icon.Height / 2;
+			list.Add(new PointF(icon.Right + gap, cy - h / 2));
+			list.Add(new PointF(icon.Left - gap - w, cy - h / 2));
+			list.Add(new PointF(cx - w / 2, icon.Bottom + gap));
+			list.Add(new PointF(cx - w / 2, icon.Top - gap - h));
+			list.Add(new PointF(icon.Right, icon.Bottom + gap));
+			list.Add(new PointF(icon.Right, icon.Top - gap - h));
+			list.Add(new PointF(icon.Left - w, icon.Bottom + gap));
+			list.Add(new PointF(icon.Left - w, icon.Top - gap - h));
+			foreach (PointF c in list) {
+				RectangleF r = new RectangleF(c.X, c.Y + 1, w, h - 2);
+				if (!p.IsFree(r) || !picon.IsFree(r)) continue;
+				p.Add(r);
+				res = new RectangleF(c.X, c.Y, w, h);
+				return true;
+			}
+			res = RectangleF.Empty;
+			return false;
+		}
+		// 이름을 감춘 동안의 자리. 기호만 피해서 앞의 것부터 놓는다
+		public Dictionary<GvoWorldInfo.Info, Vector2> PlaceLabels(List<KeyValuePair<GvoWorldInfo.Info, SizeF>> sizes) {
+			Dictionary<GvoWorldInfo.Info, Vector2> res = new Dictionary<GvoWorldInfo.Info, Vector2>();
+			float scale = m_placed_scale;
+			placer p = new placer(m_lib.loop_image.ImageSize.X * scale), picon = new placer(m_lib.loop_image.ImageSize.X * scale);
+			Dictionary<GvoWorldInfo.Info, RectangleF> icons = new Dictionary<GvoWorldInfo.Info, RectangleF>();
+			foreach (hit_box h in m_hit_icons) {
+				if (h.info.InfoType == GvoWorldInfo.InfoType.Sea) continue;
+				icons[h.info] = h.box;
+				if (LegendBit(h.info) == 1) picon.Add(h.box);		// 상륙지의 점은 덮어도 된다
+			}
+			foreach (KeyValuePair<GvoWorldInfo.Info, SizeF> i in sizes) {
+				RectangleF icon, r;
+				if (!icons.TryGetValue(i.Key, out icon)) continue;
+				if (place_label(p, picon, icon, RectangleF.Empty, i.Value, 1, out r)) res[i.Key] = to_offset(r, i.Key, scale);
+			}
+			return res;
+		}
+		static private Vector2 to_offset(RectangleF r, GvoWorldInfo.Info i, float scale) {
+			return new Vector2(r.X - (float)Math.Floor(i.position.X * scale), r.Y - (float)Math.Floor(i.position.Y * scale));
+		}
+
+		/*-------------------------------------------------------------------------
+		 동맹국 국기를 도시 기호로 쓰기(설정 map_flag_icon. 사용자 결정 2026-12-30: 기본은 종전 기호)
+		 크기로 등급을 나타낸다: 본거지(노란 테두리) > 조합 도시 > 그 밖. 이슬람권은 아래에 파란 줄을 긋는다
+		 국기 그림이 없는 나라(무소속, 제노바, 러시아, 스웨덴, 해적)는 종전 기호 그대로다
+		---------------------------------------------------------------------------*/
+		private Dictionary<GvoWorldInfo.Country, gv_texture> m_flags;
+		private int m_flag_signature = 0;
+		private gv_texture get_flag(GvoWorldInfo.Country c) {
+			if (m_flags == null) {
+				m_flags = new Dictionary<GvoWorldInfo.Country, gv_texture>();
+				foreach (GvoWorldInfo.Country n in Enum.GetValues(typeof(GvoWorldInfo.Country))) {
+					string file = System.IO.Path.Combine(def.FLAGS_PATH, n.ToString() + ".png");
+					if (!System.IO.File.Exists(file)) continue;
+					try {
+						using (Bitmap b = new Bitmap(file)) {
+							// 그림의 가장자리 한 픽셀은 게임의 검은 테두리다
+							int w = b.Width - 2, h = b.Height - 2;
+							UInt32[] px = new UInt32[w * h];
+							for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) px[y * w + x] = (UInt32)b.GetPixel(x + 1, y + 1).ToArgb();
+							m_flags[n] = m_lib.device.CreateTexture(px, w, h);
+						}
+					} catch {
+					}
+				}
+			}
+			gv_texture t;
+			return m_flags.TryGetValue(c, out t) ? t : null;
+		}
+		private bool has_flag(GvoWorldInfo.Info i) {
+			return m_lib.setting.map_flag_icon && (i.InfoType == GvoWorldInfo.InfoType.City) && (get_flag(i.MyCountry) != null);
+		}
+		private int get_flag_signature() {
+			if (!m_lib.setting.map_flag_icon) return 0;
+			int res = 17;
+			foreach (GvoWorldInfo.Info i in m_world.Cities) res = unchecked(res * 31 + (int)i.MyCountry + 1);
+			return res;
+		}
+		// 국기의 범위(테두리 포함). 기준 위치로부터의 화면 픽셀
+		private RectangleF get_flag_box(GvoWorldInfo.Info i) {
+			float s = GetDpiScaleRatio() * get_size_zoom(m_lib.loop_image.ImageScale) * m_lib.setting.map_city_icon_size / 80f;
+			s *= Math.Min(1, 0.55f + 0.45f * m_lib.loop_image.ImageScale);		// 줄인 지도에서는 서로 덮지 않게 작게
+			float w = (float)Math.Round((is_capital(i) ? 22 : is_big_city(i) ? 17 : 13) * s), h = (float)Math.Round(w * 0.68f);
+			return new RectangleF(-(float)Math.Floor(w / 2), -(float)Math.Floor(h / 2), w, h);
+		}
+		private RectangleF get_icon_box(GvoWorldInfo.Info i, int kind, float scale) {
+			d3d_sprite_rects.rect icon = get_draw_icon(i, kind, scale);
+			if ((icon != null) && has_flag(i)) return get_flag_box(i);
+			return get_box(icon, get_icon_scale(), new Vector2(0, 0));
+		}
+		private void draw_flag_proc(Vector2 offset, LoopXImage image) {
+			float line = (float)Math.Max(1, Math.Round(GetDpiScaleRatio()));
+			Vector2 screen = m_lib.device.client_size;
+			// 작은 것부터. 겹친 곳에서 본거지의 국기가 위에 온다
+			for (int rank = 0; rank < 3; rank++)
+			foreach (GvoWorldInfo.Info i in m_world.Cities) {
+				if ((is_capital(i) ? 2 : is_big_city(i) ? 1 : 0) != rank) continue;
+				if (!has_flag(i) || (get_draw_icon(i, 0, image.ImageScale) == null)) continue;
+				Vector2 p = image.GlobalPos2LocalPos(transform.ToVector2(i.position), offset);
+				if ((p.X < -40) || (p.Y < -40) || (p.X > screen.X + 40) || (p.Y > screen.Y + 40)) continue;
+				RectangleF b = get_flag_box(i);
+				float x = (float)Math.Floor(p.X) + b.X, y = (float)Math.Floor(p.Y) + b.Y;
+				bool islam = (i.CityType == GvoWorldInfo.CityType.CityIslam) || (i.CityType == GvoWorldInfo.CityType.CapitalIslam);
+				// 옅은 그림자, 테두리, 국기
+				m_lib.device.DrawFillRect(new Vector3(x - 1, y - 1, 0.3f), new Vector2(b.Width + 2, b.Height + 2), Color.FromArgb(110, 0, 0, 0).ToArgb());
+				m_lib.device.DrawFillRect(new Vector3(x, y, 0.3f), new Vector2(b.Width, b.Height), is_capital(i) ? Color.FromArgb(255, 255, 205, 30).ToArgb() : -1);
+				m_lib.device.DrawTexture(get_flag(i.MyCountry), new Vector3(x + line, y + line, 0.3f), new Vector2(b.Width - line * 2, b.Height - line * 2));
+				if (islam) m_lib.device.DrawFillRect(new Vector3(x, y + b.Height, 0.3f), new Vector2(b.Width, line * 2), Color.FromArgb(255, 36, 104, 230).ToArgb());
+			}
+		}
 		public void Invalidate() { m_is_placed = false; }
 
 		public bool GetIconBoxes(List<RectangleF> boxes, out int serial) {
@@ -660,24 +804,17 @@ namespace gvtrademap_cs {
 			m_city_icon_placer = pcity;
 			m_hit_icons.Clear();
 			m_hit_names.Clear();
+			m_price_pos.Clear();
 
 			hittest_list[] lists = new hittest_list[] { m_world.Cities, m_world.Shores, m_world.NoSeas };
 			for (int kind = 0; kind < lists.Length; kind++) {
 				foreach (GvoWorldInfo.Info i in lists[kind]) {
 					d3d_sprite_rects.rect icon = get_draw_icon(i, kind, scale);
 					if (icon == null) continue;
-					RectangleF icon_box = move(get_box(icon, icon_scale, no_offset), transform.ToVector2(i.position), scale);
+					RectangleF icon_box = move(get_icon_box(i, kind, scale), transform.ToVector2(i.position), scale);
 					picon.Add(icon_box);
 					m_hit_icons.Add(new hit_box(icon_box, i));
 					if (kind == 0) pcity.Add(icon_box);
-					// 기호 아래에 시세 칸이 붙는 도시는 그 자리를 비워 둔다(이름이 칸을 덮지 않게)
-					if ((kind == 0) && (ReserveBelow != null)) {
-						SizeF reserve = ReserveBelow(i, scale);
-						if (reserve.Width > 0) {
-							float cx = icon_box.X + icon_box.Width / 2;
-							picon.Add(new RectangleF(cx - reserve.Width / 2 - 1, icon_box.Bottom, reserve.Width + 2, reserve.Height + 4 * dpi));
-						}
-					}
 				}
 			}
 			if (is_draw_wind(scale)) {
@@ -698,10 +835,20 @@ namespace gvtrademap_cs {
 					if (rank != pass) continue;
 
 					d3d_sprite_rects.rect name = (draw_city && is_name_on(i) && (!only_big || is_big_city(i))) ? i.NameRect : null;
-					RectangleF icon = get_box(get_draw_icon(i, 0, scale), icon_scale, no_offset);
+					RectangleF icon = get_icon_box(i, 0, scale);
 					Point hint = is_big_icon ? i.StringOffset1 : i.StringOffset2;
 					m_place_info = i;
+					int names_before = m_hit_names.Count;
 					place(p, m_city_names, index, transform.ToVector2(i.position), name, icon, transform.ToVector2(hint), scale, dpi, pass == 0, true, false, pass <= 1);
+
+					// 시세는 이름을 놓자마자 그 곁에 놓는다
+					if ((LabelSize == null) || (get_draw_icon(i, 0, scale) == null)) continue;
+					SizeF size = LabelSize(i, scale);
+					if (size.Width <= 0) continue;
+					// 기울인 이름은 범위가 여럿이라 기준으로 쓰지 않는다
+					RectangleF name_box = (m_hit_names.Count == names_before + 1) ? m_hit_names[names_before].box : RectangleF.Empty;
+					RectangleF found;
+					if (place_label(p, picon, move(icon, transform.ToVector2(i.position), scale), name_box, size, 1, out found)) m_price_pos[i] = to_offset(found, i, scale);
 				}
 			}
 

@@ -210,6 +210,9 @@ namespace gvtrademap_cs {
 				m_form.UpdateSpotList();
 			}
 
+			// 지도나 검색에서 장소를 고르면 도시 화면으로 돌아온다
+			m_lib.setting.left_view = VIEW_CITY;
+
 			// 내용이 같은 경우에는 아무것도 하지 않는다
 			if (m_info == _info) return;
 
@@ -413,6 +416,8 @@ namespace gvtrademap_cs {
 			return (info != null) && (info.InfoType == GvoWorldInfo.InfoType.City);
 		}
 
+		private float m_list_scale = 0;		// 목록을 만든 화면 배율
+		private System.Drawing.Font m_list_font = null;		// 목록을 만든 글꼴(배율이 바뀌면 WinForms 가 새 글꼴로 바꾼다)
 		private void update_rects() {
 			Point offset = transform.ToPoint(base.client_pos);
 
@@ -422,6 +427,13 @@ namespace gvtrademap_cs {
 			}
 
 			m_scale = Useful.GetDpiRatio();
+			if ((m_list_scale != m_scale) || !Object.ReferenceEquals(m_list_font, m_list_view.Font)) {
+				// 창이 배율이 다른 모니터로 옮겨졌다. 목록의 칸 너비와 글꼴이 옛 배율의 것이라 다시 만든다
+				bool is_first = (m_list_scale <= 0);
+				m_list_scale = m_scale;
+				m_list_font = m_list_view.Font;
+				if (!is_first) update_item_list();
+			}
 			m_text_height = base.device.MeasureText(font_type.ui, "가", Color.Black).Height;
 			m_row_h = m_text_height + scaled(5);
 			m_tab_h = m_text_height + scaled(8);
@@ -560,6 +572,7 @@ namespace gvtrademap_cs {
 				update_item_list();
 				m_is_1st_draw = false;
 			}
+			if (View != VIEW_CITY) return;		// board_window 가 덮는다. 글자는 늘 맨 앞에 그려지므로 여기서 그리지 않는다
 
 			// 아이템목록
 			// 탭의 현재 상태를 그린다
@@ -1164,6 +1177,31 @@ namespace gvtrademap_cs {
 			ajust_tab_index(groups[i]);
 		}
 
+		/*-------------------------------------------------------------------------
+		 왼쪽 창에 볼 것(아래 단추 줄의 도시 / 항해 / 세계. 사용자 결정 2026-12-30)
+		 도시가 아닌 화면은 board_window 가 이 창의 안쪽 전체(BoardRect)에 그린다
+		---------------------------------------------------------------------------*/
+		public const int VIEW_CITY = 0, VIEW_SAIL = 1, VIEW_WORLD = 2;
+		public int View { get { return m_lib.setting.left_view; } }
+		// 최소화해 두었으면 편다
+		public void SetView(int view) {
+			if (base.window_mode == d3d_windows.window.mode.small) base.ToggleWindowMode();
+			m_lib.setting.left_view = view;
+			base.device.SetMustDrawFlag();
+		}
+		public Rectangle BoardRect {
+			get {
+				if ((View == VIEW_CITY) || (base.window_mode == d3d_windows.window.mode.small)) return Rectangle.Empty;
+				return new Rectangle((int)base.client_pos.X, (int)base.client_pos.Y, (int)base.client_size.X, (int)base.client_size.Y);
+			}
+		}
+		// 화면을 바꾸지 않고 장소만 고른다(세계 화면의 줄을 눌렀을 때. 목록을 이어서 볼 수 있게)
+		public void SetInfoKeepView(GvoWorldInfo.Info _info) {
+			int view = View;
+			set_info(_info, true);
+			m_lib.setting.left_view = view;
+		}
+
 		// "발견물" 쪽을 연다(지도에서 게임 자료의 점을 눌렀을 때)
 		public void ShowFound() {
 			ajust_tab_index(TAB_FOUND);
@@ -1389,7 +1427,8 @@ namespace gvtrademap_cs {
 		 tab 을 전환한다
 		---------------------------------------------------------------------------*/
 		public void ChangeTab(bool is_next) {
-			select_page(current_page() + (is_next ? 1 : -1));
+			if (View != VIEW_CITY) SetView(VIEW_CITY);
+			else select_page(current_page() + (is_next ? 1 : -1));
 			m_lib.device.SetMustDrawFlag();
 		}
 
@@ -1550,7 +1589,10 @@ namespace gvtrademap_cs {
 		 메모 윈도우 상태 갱신
 		---------------------------------------------------------------------------*/
 		private void update_memo_window() {
-			if (m_tab_index == TAB_MEMO) {
+			if (View != VIEW_CITY) {
+				EnableMemoWindow(false);
+				EnableItemWindow(false);
+			} else if (m_tab_index == TAB_MEMO) {
 				EnableMemoWindow(true);
 				EnableItemWindow(false);
 			} else {
@@ -1629,6 +1671,10 @@ namespace gvtrademap_cs {
 		// 퀘스트의 줄을 보이는 칩(받는 퀘스트, 경유 퀘스트). 끝냄·계열 필터가 같다
 		private bool is_quest_tab {
 			get { return (m_tab_index == TAB_QUEST) || (m_tab_index == TAB_VIA); }
+		}
+		// 고른 줄로 항해 계획을 만들 수 있으면 그 종류, 아니면 ""
+		public string VoyageKind {
+			get { return is_quest_tab ? voyage_plan.KIND_QUEST : (m_tab_index == TAB_LIBRARY) ? voyage_plan.KIND_MAP : ""; }
 		}
 		private string done_kind {
 			get { return (m_tab_index == TAB_LIBRARY) ? DONE_KIND_LIBRARY : DONE_KIND_QUEST; }
@@ -2130,7 +2176,7 @@ namespace gvtrademap_cs {
 		 포커스 판정용
 		---------------------------------------------------------------------------*/
 		public bool HitTest_ItemList(Point pos) {
-			if (base.window_mode == mode.small) return false;   // 최소화중
+			if ((base.window_mode == mode.small) || (View != VIEW_CITY)) return false;   // 최소화중
 			if (m_hittest_list.HitTest_Index(pos) == (int)item_index.item_list) {
 				return true;
 			}

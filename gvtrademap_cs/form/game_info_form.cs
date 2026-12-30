@@ -70,6 +70,7 @@ namespace gvtrademap_cs
 			public string				text	= "";		// 내용, 좌표
 			public string				discovery	= "";	// 얻는 발견물
 			public string				via	= "";			// 퀘스트의 중간 목적지("알렉산드리아 → 바스라")
+			public string				title	= "";		// 퀘스트를 끝내면 받는 호칭
 			public bool					is_checkable;
 			public game_info.category	c;					// 발견물이면 분류와 점
 			public game_info.point		p;
@@ -127,6 +128,13 @@ namespace gvtrademap_cs
 		// 장소를 골라 달라는 요청(메인 창이 처리한다)
 		public delegate void SelectPlaceHandler(string place_name);
 		public SelectPlaceHandler	OnSelectPlace;
+		// 항해 계획에 넣어 달라는 요청. 퀘스트·서고 지도면 kind 에 voyage_plan.KIND_*
+		public delegate void VoyageQuestHandler(string name, string kind, int id, string places, string dest, bool is_replace);
+		public VoyageQuestHandler	OnVoyageQuest;
+		public delegate void VoyagePlaceHandler(voyage_place_form.role role, string place, Point gpos);
+		public VoyagePlaceHandler	OnVoyagePlace;
+		private Button		m_title_link;			// 상세 칸 위: 호칭 → 그 호칭을 주는 퀘스트, 퀘스트 → 그 호칭으로 사는 물품(사용자 요청 2026-12-30)
+		private Button		m_voyage;				// 상세 칸 위: 고른 퀘스트의 항로 안내
 
 		/*-------------------------------------------------------------------------
 
@@ -141,7 +149,7 @@ namespace gvtrademap_cs
 			ShowInTaskbar	= false;
 			StartPosition	= FormStartPosition.CenterParent;
 			AutoScaleMode	= AutoScaleMode.None;
-			float	dpi		= Useful.GetDpiRatio();
+			float	dpi		= Useful.GetSystemDpiRatio();
 			ClientSize		= new Size((int)(1180 * dpi), (int)(600 * dpi));
 			MinimumSize		= new Size((int)(520 * dpi), (int)(320 * dpi));
 
@@ -289,6 +297,31 @@ namespace gvtrademap_cs
 			m_places_label.Visible	= false;
 			m_split.Panel2.Controls.Add(m_places);
 			m_split.Panel2.Controls.Add(m_places_label);
+			m_voyage				= new Button();
+			m_voyage.Dock			= DockStyle.Top;
+			m_voyage.Height			= (int)(30 * dpi);
+			m_voyage.Text			= "이 퀘스트로 항해 계획 만들기";
+			m_voyage.Visible		= false;
+			m_voyage.Click			+= delegate{
+				row	r	= selected_row;
+				if(r == null)	return;
+				ContextMenuStrip	menu	= new ContextMenuStrip();
+				add_voyage_menu(menu, r);
+				menu.Show(m_voyage, new Point(0, m_voyage.Height));
+			};
+			m_split.Panel2.Controls.Add(m_voyage);
+			m_title_link			= new Button();
+			m_title_link.Dock		= DockStyle.Top;
+			m_title_link.Height		= (int)(30 * dpi);
+			m_title_link.Visible	= false;
+			m_title_link.Click		+= delegate{
+				row		r	= selected_row;
+				string	t	= (r != null)? get_era_title(r): "";
+				if(t == "")	return;
+				if(r.done_kind == DONE_KIND_QUEST)	ShowEraGoods(t);
+				else								ShowTitleQuests(t);
+			};
+			m_split.Panel2.Controls.Add(m_title_link);
 			m_split.Panel2.Padding	= new Padding((int)(6 * dpi), 0, 0, 0);
 			m_split.Panel2Collapsed	= true;
 
@@ -307,6 +340,12 @@ namespace gvtrademap_cs
 		/*-------------------------------------------------------------------------
 		 닫아도 표시 상태를 유지하도록 숨기기만 한다
 		---------------------------------------------------------------------------*/
+		protected override void OnShown(EventArgs e)
+		{
+			base.OnShown(e);
+			if(!m_tree.Visible)	m_tree.Visible = true;
+			if(m_tree.SelectedNode != null)	m_tree.SelectedNode.EnsureVisible();
+		}
 		protected override void OnFormClosing(FormClosingEventArgs e)
 		{
 			if(e.CloseReason == CloseReason.UserClosing){
@@ -375,7 +414,9 @@ namespace gvtrademap_cs
 			TreeNode	found	= null;
 			if(current != null)	found	= find_node(m_tree.Nodes, current);
 			m_tree.SelectedNode	= found ?? points;
-			if(m_tree.SelectedNode != null)	m_tree.SelectedNode.EnsureVisible();
+			// 창이 뜨기 전에는 부르지 않는다. EnsureVisible 이 나무의 창 핸들을 미리 만드는데, 그렇게 만든 컨트롤은
+			// 배율이 다른 모니터에 뜨는 창으로 옮겨질 때 감춰진다(나무 칸이 통째로 사라졌다)
+			if((m_tree.SelectedNode != null) && this.IsHandleCreated && this.Visible)	m_tree.SelectedNode.EnsureVisible();
 			update_node_texts();
 			update_contents();
 		}
@@ -731,6 +772,7 @@ namespace gvtrademap_cs
 					r.page_id		= d.PageId;
 					r.discovery		= get_discovery(r);
 					r.via			= d.Via;
+					r.title			= d.Title;
 					map.Add(key, r);
 					rows.Add(r);
 				}
@@ -777,6 +819,7 @@ namespace gvtrademap_cs
 		---------------------------------------------------------------------------*/
 		private void update_contents()
 		{
+			m_last_node	= (m_tree != null)? m_tree.SelectedNode: null;
 			node_tag	t	= selected;
 			if(t == null)	return;
 
@@ -850,7 +893,7 @@ namespace gvtrademap_cs
 			m_text.Visible		= text != "";
 			// 목록이 없는 마디는 설명문이 전체를 쓴다
 			m_text.Dock			= is_list? DockStyle.Top: DockStyle.Fill;
-			m_text.Height		= (int)((is_category? 90: 48) * Useful.GetDpiRatio());
+			m_text.Height		= (int)((is_category? 90: 48) * Useful.GetLayoutDpiRatio(this));
 
 			update_points();
 		}
@@ -884,6 +927,7 @@ namespace gvtrademap_cs
 					&& (r.name.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0)
 					&& (r.place.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0)
 					&& (r.kind.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0)
+					&& (r.title.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0)		// 받는 호칭으로도 찾는다
 					&& (r.via.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0)		// 중간 목적지로도 찾는다(도시 이름을 적으면 거쳐 가는 퀘스트가 나온다)
 					&& (r.text.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0))	continue;
 				shown.Add(r);
@@ -1019,11 +1063,16 @@ namespace gvtrademap_cs
 		private void update_detail()
 		{
 			row	r	= selected_row;
+			m_voyage.Visible	= is_voyage_quest(r);
+			string	title	= (r != null)? get_era_title(r): "";
+			m_title_link.Visible	= title != "";
+			if(title != "")	m_title_link.Text	= (r.done_kind == DONE_KIND_QUEST)? "이 호칭으로 사는 물품 보기 (" + title + ")": "이 호칭을 주는 퀘스트 보기 (" + CountTitleQuests(title).ToString() + ")";
 			if(r == null){
 				m_detail.Text	= "";
 				update_places(null);
 				return;
 			}
+			m_voyage.Text	= ((r.done_kind == DONE_KIND_LIBRARY)? "이 지도로": "이 퀘스트로") + " 항해 계획 만들기 ▾";
 			if(m_split.Panel2Collapsed){
 				m_split.Panel2Collapsed	= false;
 				// 처음 열 때 목록과 반씩
@@ -1055,6 +1104,7 @@ namespace gvtrademap_cs
 			if(!is_album && (r.kind != ""))	sb.AppendLine("분류: " + r.kind);
 			if(!is_album && (r.place != ""))	sb.AppendLine(((r.done_kind != null)? "받는 곳·얻는 곳: ": "장소: ") + r.place);
 			if(r.via != "")		sb.AppendLine("중간 목적지: " + r.via);
+			if(r.title != "")	sb.AppendLine("보상 호칭: " + r.title);
 			if((r.p != null) && r.has_pos)	sb.AppendLine("좌표: " + r.text);
 			else if(is_album)	{}
 			else if((r.p != null) && (r.p.note != ""))	sb.AppendLine(r.p.note.Replace(" / ", "\n"));
@@ -1162,9 +1212,14 @@ namespace gvtrademap_cs
 			m_lib.setting.req_centering_gpos.Request();
 		}
 
+		private TreeNode	m_last_node	= null;		// 마지막으로 내용을 보인 마디
 		private void tree_AfterSelect(object sender, TreeViewEventArgs e)
 		{
 			if(m_is_updating)	return;
+			// 같은 마디가 다시 골라진 것이면 아무것도 하지 않는다. 창이 배율이 다른 모니터로 옮겨지면 나무가 다시 만들어지며
+			// 고르던 마디를 한 번 더 알리는데, 그때 찾는 말과 고른 줄이 지워졌다(사용자 지적 2026-12-27)
+			if(Object.ReferenceEquals(e.Node, m_last_node))	return;
+			m_last_node	= e.Node;
 			// 다른 마디로 옮기면 찾는 말을 비운다(사용자 요청 2026-12-26: 남아 있으면 옮긴 곳의 목록이 걸러져 불편하다)
 			if(m_find.Text != ""){
 				m_is_updating	= true;
@@ -1305,6 +1360,8 @@ namespace gvtrademap_cs
 			if(r == null)	return;
 
 			m_menu.Items.Clear();
+			add_voyage_menu(m_menu, r);
+			if(m_menu.Items.Count > 0)	m_menu.Items.Add(new ToolStripSeparator());
 			if(r.page_id > 0){
 				int	id	= r.page_id;
 				m_menu.Items.Add("대항해시대 조이에서 열기", null, delegate{	open_url(gvo_def.URL_ITEM + id.ToString());	});
@@ -1326,6 +1383,25 @@ namespace gvtrademap_cs
 			string	name	= r.name;
 			m_menu.Items.Add("이름 복사", null, delegate{	try{	Clipboard.SetText(name);	}catch{}	});
 			if(m_menu.Items.Count > 0)	m_menu.Show(m_points, e.Location);
+		}
+		// 항해 계획(사용자 요청 2026-12-30): 퀘스트·서고 지도는 들를 곳을 모두, 자리가 있는 것은 그 자리 하나를 넣는다
+		static private bool is_voyage_quest(row r)
+		{
+			return (r != null) && ((r.done_kind == DONE_KIND_QUEST) || (r.done_kind == DONE_KIND_LIBRARY));
+		}
+		private void add_voyage_menu(ContextMenuStrip menu, row r)
+		{
+			if(is_voyage_quest(r)){
+				if(OnVoyageQuest == null)	return;
+				string	kind	= (r.done_kind == DONE_KIND_LIBRARY)? voyage_plan.KIND_MAP: voyage_plan.KIND_QUEST;
+				menu.Items.Add("새 항해 계획으로 (지금 계획은 지움)", null, delegate{	OnVoyageQuest(r.name, kind, r.page_id, r.place, r.text, true);	});
+				menu.Items.Add("지금 항해 계획 뒤에 잇기", null, delegate{	OnVoyageQuest(r.name, kind, r.page_id, r.place, r.text, false);	});
+				return;
+			}
+			if(!r.has_pos || r.is_dict || (OnVoyagePlace == null))	return;
+			menu.Items.Add("출발지로 설정", null, delegate{	OnVoyagePlace(voyage_place_form.role.start, r.place_name, r.gpos);	});
+			menu.Items.Add("중계지로 추가", null, delegate{	OnVoyagePlace(voyage_place_form.role.via, r.place_name, r.gpos);	});
+			menu.Items.Add("목적지로 설정", null, delegate{	OnVoyagePlace(voyage_place_form.role.goal, r.place_name, r.gpos);	});
 		}
 		static private void open_url(string url)
 		{
@@ -1462,14 +1538,63 @@ namespace gvtrademap_cs
 				return;
 			}
 		}
-		// 화면 검증용: 퀘스트 전체를 띄우고 분류를 고른다
-		public void ShowQuests(string kind)
+		/*-------------------------------------------------------------------------
+		 시대 호칭 "때를 아는 자(…)" ↔ 퀘스트 ↔ 그 호칭으로 사는 물품(참고 표 "호칭별 시대 물품")
+		---------------------------------------------------------------------------*/
+		private const string	ERA_TITLE	= "때를 아는 자";
+		private const string	ERA_GOODS	= "호칭별 시대 물품";
+		// 그 줄과 이어진 시대 호칭. 없으면 ""
+		private string get_era_title(row r)
+		{
+			if(r.done_kind == DONE_KIND_QUEST){
+				// 호칭이 둘인 퀘스트가 있다("때를 아는 자(16세기-3), 키푸 카마욕")
+				foreach(string s in r.title.Split(',')){	if(s.Trim().StartsWith(ERA_TITLE))	return s.Trim();	}
+				return "";
+			}
+			if(r.c == null)	return "";
+			if((r.c.name == "호칭") && r.name.StartsWith(ERA_TITLE))	return r.name;
+			// 구역 이름은 "15세기-1 호칭"
+			if((r.c.name == ERA_GOODS) && r.place.EndsWith(" 호칭"))	return find_era_title(r.place.Substring(0, r.place.Length - 3));
+			return "";
+		}
+		// "15세기-1" 의 호칭 이름(괄호 앞에 빈칸이 있는 것도 있어 이름을 만들지 않고 찾는다)
+		private string find_era_title(string era)
+		{
+			foreach(game_info.category c in m_info.categories){
+				if(c.name != "호칭")	continue;
+				foreach(game_info.point p in c.points){	if(p.name.StartsWith(ERA_TITLE) && p.name.EndsWith("(" + era + ")"))	return p.name;	}
+			}
+			return "";
+		}
+		public int CountTitleQuests(string title)
+		{
+			int	n	= 0;
+			foreach(row r in get_rows(new node_tag(node_kind.quests, null, ""))){	if(r.title.Contains(title))	n++;	}
+			return n;
+		}
+		public void ShowTitleQuests(string title)
 		{
 			select_node(new node_tag(node_kind.quests, null, ""));
-			for(int i=1; i<m_kind.Items.Count; i++){
+			m_find.Text	= title;
+		}
+		public void ShowEraQuests(string era)
+		{
+			ShowTitleQuests(find_era_title(era));
+		}
+		public void ShowEraGoods(string title)
+		{
+			ShowCategory(ERA_GOODS);
+			int	i	= title.IndexOf('(');
+			if(i >= 0)	m_find.Text	= title.Substring(i + 1).TrimEnd(')') + " 호칭";
+		}
+		// 화면 검증용: 퀘스트 전체를 띄우고 분류를 고른다
+		public void ShowQuests(string kind, bool with_discovery = true)
+		{
+			select_node(new node_tag(node_kind.quests, null, ""));
+			for(int i=1; (kind != "") && (i<m_kind.Items.Count); i++){
 				if(m_kind.Items[i].ToString().StartsWith(kind + "  ")){	m_kind.SelectedIndex	= i;	break;	}
 			}
-			m_with_discovery.Checked	= true;
+			m_with_discovery.Checked	= with_discovery;
 		}
 		// 화면 검증용: 첫 줄을 고른다(상세 칸이 열린다)
 		public void SelectFirstRow()

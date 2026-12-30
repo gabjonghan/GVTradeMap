@@ -75,6 +75,8 @@ FILE_STAMPS = {
     "world/worldinfos.xml": ("original", "unknown"),
     "world/sea_regions.xml": ("map", "2026-12-21"),
     "world/links.xml": ("dhosql", "2025-10"),
+    "world/nanban.xml": ("inven", "2026-02-05"),
+    "world/recommend.xml": ("inven", "2016-02-05"),     # tools/make_recommend.py. 줄마다 출처가 따로 있다
     "world/joy_pages.xml": ("dhosql", "2025-10"),
     "world/domaininfo.xml": ("manual", "unknown"),
     "place/city.xml": ("dhosql", "2025-10"),
@@ -118,6 +120,7 @@ GAMEINFO_MENUS = {
     "guide/06_sea_survey.xml": "발견물",
     "guide/09_aide.xml": "인물",
     "guide/10_event.xml": "이벤트",
+    "guide/87_era_goods.xml": "캐릭터",
 }
 
 
@@ -134,6 +137,9 @@ JOY_LISTS = [
     ("tarotCard", "37_tarot_card", "타로 카드", "캐릭터"),
     ("pet", "38_pet", "애완동물", "캐릭터"),
     ("skillRefinementEffect", "39_skill_refinement", "스킬 연성 효과", "캐릭터"),
+    ("research", "44_research", "연구", "캐릭터"),
+    ("researchAction", "45_research_action", "연구 행동", "캐릭터"),
+    ("transmutation", "46_transmutation", "변성연금", "캐릭터"),
     ("cityNpc", "40_city_npc", "도시 인물", "인물"),
     ("aide", "41_aide_list", "부관 목록", "인물"),
     ("ganador", "42_ganador", "가나돌", "인물"),
@@ -161,10 +167,12 @@ JOY_LISTS = [
     ("furniture", "80_furniture", "가구", "아파트"),
     ("installationEffect", "81_installation_effect", "설치 효과", "아파트"),
     ("event", "85_event", "이벤트 목록", "이벤트"),
+    ("relicClue", "86_relic_piece", "렐릭 피스", "트레져 헌트·레거시"),
 ]
+FILE_STAMPS["guide/87_era_goods.xml"] = ("joy", "2026-12-30")
 for _c, _f, _n, _m in JOY_LISTS:
     GAMEINFO_MENUS["guide/%s.xml" % _f] = _m
-    FILE_STAMPS["guide/%s.xml" % _f] = ("joy", "2026-12-26")
+    FILE_STAMPS["guide/%s.xml" % _f] = ("joy", "2026-12-30" if _c in ("research", "researchAction", "transmutation", "relicClue") else "2026-12-26")
 
 
 def rel_of(path):
@@ -191,6 +199,7 @@ LEGENDS = {
         "  npc      파는 NPC",
         "  note     입수 방법",
         "  via      퀘스트의 중간 목적지: 공략 글에 나오는 장소를 차례대로 \" > \" 로 이은 것 (tools/make_quest_route.py 가 적는다)",
+        "  title    퀘스트를 끝내면 받는 호칭 (tools/make_quest_title.py 가 적는다. \"때를 아는 자(시대)\" 를 달면 그 시대의 물품을 산다)",
         "  id       조이 쪽 번호"] + _SRC,
     "items": [
         "item      아이템 하나. 본문 = 설명",
@@ -249,6 +258,26 @@ LEGENDS = {
         "sea_detail   해역의 내용",
         "  speedup_rate    최대 속도 증가",
         "  summer_angle_deg, winter_angle_deg  여름·겨울 풍향(도)"],
+    "nanban": [
+        "state     동아시아 도시의 상태. stock = 재고의 변화, stock_types = 재고가 변하는 분류(* 는 모두), good = 쳐주는 분류",
+        "value     교환할 때의 가치를 아는 교역품 (글의 그림에 있던 직물·식료품만)",
+        "near      가까운 곳에서 사 갈 수 있는 무난한 교역품. 줄의 순서가 추천 순서다",
+        "region    남만무역을 하는 지역 (문화권 이름)",
+        "  city     도시와 교환을 할 수 있게 되는 공헌도(trust)",
+        "  bring    그 지역에서 잘 바꿔 준다고 적힌 교역품",
+        "  gain     그 지역에서 바꿔 오는 교역품. city·trust 가 있으면 그 도시에서만, 그 공헌도부터",
+        "    sell    비싸게 사는 문화권(culture)과 매각가(price. 시세 100%. 0 은 값을 모름)",
+        "  src 의 jp = 일본 서버의 글 (주소는 tools/make_recommend.py 의 머리말)"] + _SRC,
+    "recommends": [
+        "culture   파는 곳의 문화권",
+        "  name     문화권 이름",
+        "item      추천 품목 하나. 줄의 순서가 추천 순서다",
+        "  name     교역품 이름 (item/items.xml 의 이름)",
+        "  kind     남만 = 동아시아의 남만품, 특선 = 서안의 특선품(우대는 어림), 육메 = 육두구·메이스·크로브, 명산 = 먼 문화권의 비싼 명산품, 교환 = 남만무역에 들고 갈 것",
+        "  grade    남만품의 등급 (SS > S > A > B > C. 인벤 글의 표기)",
+        "  origin   나는 문화권",
+        "  note     값이나 어림한 근거",
+        "  src 의 jp = 일본 서버의 글 (주소는 tools/make_recommend.py 의 머리말)"] + _SRC,
     "links": [
         "link      장소 사이의 연결 하나",
         "  type     path = 걸어서 들어가는 곳(실선), road = 도시 사이의 육로(점선)",

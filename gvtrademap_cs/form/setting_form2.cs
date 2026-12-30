@@ -41,6 +41,7 @@ namespace gvtrademap_cs {
 			draw_flags,
 			other,
 			version,
+			price = 9,			// 세계 화면·시세(OLD_PAGES)
 		};
 
 		private GlobalSettings m_setting;
@@ -137,7 +138,7 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		private CheckBox m_read_screen = new CheckBox();
 		private CheckBox m_show_toast = new CheckBox();
-		private CheckBox[] m_toast_kinds = new CheckBox[6];		// 알림의 종류(toast_mask 의 비트 순서)
+		private CheckBox[] m_toast_kinds = new CheckBox[7];		// 알림의 종류(toast_mask 의 비트 순서)
 		private ComboBox m_tax_combo = new ComboBox();
 		private void init_korean() {
 			checkBox9.Visible = false;		// 시작 시 @Web 아이콘 받기
@@ -231,7 +232,7 @@ namespace gvtrademap_cs {
 		 "게임 화면 자동 인식" 쪽(사용자 요청 2026-12-26: 상자를 없애고 한 줄씩 늘어놓는다. "캡처"라는 말은 쓰지 않는다)
 		   인식 주기 / 자동 인식 켜기 + 무엇을 읽을지(동맹국, 시세, 폭락·폭등) / 알림 / 확인용 표시
 		---------------------------------------------------------------------------*/
-		private CheckBox m_read_domain = new CheckBox(), m_read_price = new CheckBox(), m_read_state = new CheckBox(), m_read_build = new CheckBox();
+		private CheckBox m_read_domain = new CheckBox(), m_read_price = new CheckBox(), m_read_state = new CheckBox(), m_read_build = new CheckBox(), m_read_sea = new CheckBox();
 		private void flatten_capture_page(GroupBox read, Label tax) {
 			int row = line_height();
 			int pad = checkBox10.Left;
@@ -256,9 +257,9 @@ namespace gvtrademap_cs {
 			m_read_screen.Parent = groupBox5;
 			m_read_screen.Location = new Point(pad, y);
 			y += row;
-			CheckBox[] kinds = new CheckBox[] { m_read_domain, m_read_price, m_read_state, m_read_build };
-			string[] kind_text = new string[] { "동맹국·내 나라", "교역소 시세 (구입·매각 창)", "폭락·폭등 (교역소 주인의 말)", "조선 (주문하면 조선 카운터 시작, 배를 받으면 끝냄)" };
-			bool[] kind_on = new bool[] { m_setting.read_domain, m_setting.read_price, m_setting.read_state, m_setting.read_build };
+			CheckBox[] kinds = new CheckBox[] { m_read_domain, m_read_price, m_read_state, m_read_sea, m_read_build };
+			string[] kind_text = new string[] { "동맹국·내 나라", "교역소 시세 (구입·매각 창)", "폭락·폭등 (교역소 주인의 말)", "해역 변동 (채팅 창의 글)", "조선 (주문하면 조선 카운터 시작, 배를 받으면 끝냄)" };
+			bool[] kind_on = new bool[] { m_setting.read_domain, m_setting.read_price, m_setting.read_state, m_setting.read_sea, m_setting.read_build };
 			for (int i = 0; i < kinds.Length; i++) {
 				kinds[i].Text = kind_text[i];
 				kinds[i].AutoSize = true;
@@ -276,8 +277,8 @@ namespace gvtrademap_cs {
 			m_show_toast.Parent = groupBox5;
 			m_show_toast.Location = new Point(pad, y);
 			y += row;
-			// 무엇을 알릴지(사용자 요청 2026-12-26). 세 개씩 두 줄
-			string[] toast_text = new string[] { "있는 곳", "동맹국", "시세", "폭락·폭등", "조선", "공유받은 것" };
+			// 무엇을 알릴지(사용자 요청 2026-12-26). 네 개씩 두 줄
+			string[] toast_text = new string[] { "있는 곳", "동맹국", "시세", "폭락·폭등", "조선", "공유받은 것", "해역 변동" };
 			int toast_w = 0;
 			for (int i = 0; i < m_toast_kinds.Length; i++) {
 				m_toast_kinds[i] = new CheckBox();
@@ -287,7 +288,7 @@ namespace gvtrademap_cs {
 				m_toast_kinds[i].Parent = groupBox5;
 				toast_w = Math.Max(toast_w, m_toast_kinds[i].PreferredSize.Width + pad * 2);
 			}
-			for (int i = 0; i < m_toast_kinds.Length; i++) m_toast_kinds[i].Location = new Point(pad * 4 + (i % 3) * toast_w, y + (i / 3) * row);
+			for (int i = 0; i < m_toast_kinds.Length; i++) m_toast_kinds[i].Location = new Point(pad * 4 + (i % 4) * toast_w, y + (i / 4) * row);
 			y += row * 2;
 			EventHandler toast_gray = delegate { foreach (CheckBox c in m_toast_kinds) c.Enabled = m_show_toast.Checked; };
 			m_show_toast.CheckedChanged += toast_gray;
@@ -474,6 +475,7 @@ namespace gvtrademap_cs {
 			// 기본 설정 쪽에 범례(표시 선택지)를 넣는다. "표시 항목" 쪽은 여기로 들어간다
 			init_legend();
 			split_basic_page();
+			init_price_page();
 			// 쪽 이름과 같은 상자 제목은 지운다(사용자 요청 2026-12-26: 왼쪽 목록에 이미 있다)
 			// 그 상자는 테두리도 없앤다(안에 상자가 또 있어 이중으로 보인다). 내용을 테두리 없는 패널로 옮긴다
 			List<Control> outers = new List<Control>();
@@ -586,11 +588,13 @@ namespace gvtrademap_cs {
 			switch (name) {
 				case "기본 설정":
 				case PAGE_MAP:
-					// 두 쪽은 같은 패널 위에 있고 상자만 바꿔 보인다
+				case PAGE_PRICE:
+					// 세 쪽은 같은 패널 위에 있고 상자만 바꿔 보인다
 					panelManager1.SelectedPanel = managedPanel1;
 					groupBox1.Visible = false;
 					if (m_basic_panel != null) m_basic_panel.Visible = name == "기본 설정";
 					groupBox4.Visible = name == PAGE_MAP;
+					if (m_price_panel != null) m_price_panel.Visible = name == PAGE_PRICE;
 					if (m_legend_box != null) m_legend_box.Visible = name == PAGE_MAP;
 					break;
 				case "항로도 설정":
@@ -748,8 +752,69 @@ namespace gvtrademap_cs {
 			}
 			listBox1.Items.Insert(listBox1.Items.IndexOf("기본 설정") + 1, PAGE_MAP);
 		}
+		/*-------------------------------------------------------------------------
+		 세계 화면·시세(사용자 요청 2026-12-30: 세계 화면에 보일 개수와 시세의 기준을 설정 창 한 쪽에서 고친다)
+		---------------------------------------------------------------------------*/
+		private const string PAGE_PRICE = "세계 화면·시세";
+		private Panel m_price_panel;
+		private watch_option_box m_watch_options;
+		private void init_price_page() {
+			int row = line_height(), pad = checkBox10.Left, gap = groupBox1.Top;
+			m_price_panel = new Panel();
+			m_price_panel.Font = groupBox1.Font;
+			m_price_panel.Bounds = groupBox1.Bounds;
+			m_price_panel.Parent = managedPanel1;
+			m_price_panel.Visible = false;
+
+			GroupBox world = new GroupBox();
+			world.Text = "왼쪽 창의 세계 화면에 보일 개수";
+			world.Parent = m_price_panel;
+			world.Width = m_price_panel.Width;
+			NumericUpDown[] nums = new NumericUpDown[] { m_world_top, m_world_state, m_world_buy };
+			string[] texts = new string[] { "곳까지 품목마다 비싼 도시 (비싸게 팔 곳)", "줄까지 폭락·폭등 (넘으면 \"더 보기\")", "줄까지 싸게 살 곳 (넘으면 \"더 보기\")" };
+			int[] max = new int[] { 10, 30, 50 };
+			int[] now = new int[] { m_setting.world_top, m_setting.world_state_rows, m_setting.world_buy_rows };
+			int y = row + row / 4;
+			for (int i = 0; i < nums.Length; i++) {
+				nums[i].Minimum = 1;
+				nums[i].Maximum = max[i];
+				nums[i].Value = now[i];
+				nums[i].Bounds = new Rectangle(pad, y, row * 5 / 2, row);
+				nums[i].Parent = world;
+				Label name = new Label();
+				name.Text = texts[i];
+				name.AutoSize = true;
+				name.Location = new Point(nums[i].Right + 4, y + 3);
+				name.Parent = world;
+				y += row + row / 5;
+			}
+			world.Height = y + pad / 2;
+			y = world.Bottom + gap;
+
+			if (watch_prices.Instance != null) {
+				m_watch_options = new watch_option_box(watch_prices.Instance, m_price_panel.Width, Useful.GetSystemDpiRatio() * 0.82f);
+				m_watch_options.Location = new Point(0, y);
+				m_watch_options.Parent = m_price_panel;
+				y = m_watch_options.Bottom + gap;
+				Button items = new Button();
+				items.Text = "관심 품목 고르기...";
+				items.AutoSize = true;
+				items.Location = new Point(0, y);
+				items.Parent = m_price_panel;
+				items.Click += delegate { watch_items_form.Show(this, watch_prices.Instance.Db, watch_prices.Instance, -1); };
+				y = items.Bottom;
+			}
+			m_price_panel.Height = y;
+			int grow = m_price_panel.Bottom + gap - panelManager1.Height;
+			if (grow > 0) {
+				this.Height += grow;
+				panelManager1.Height += grow;
+				listBox1.Height += grow;
+			}
+			listBox1.Items.Insert(listBox1.Items.IndexOf(PAGE_MAP) + 1, PAGE_PRICE);
+		}
 		// 옛 쪽 번호(0 기본, 1 항로도, 2 캡처, 3 공유, 4 표시 항목, 5 기타, 6 키보드, 7 버전) → 지금 목록의 줄
-		static private readonly int[] OLD_PAGES = new int[] { 0, 4, 2, 3, 1, 4, 5, 6, 1 };		// 8 은 지도 설정(화면 확인용)
+		static private readonly int[] OLD_PAGES = new int[] { 0, 5, 3, 4, 1, 5, 6, 7, 1, 2 };		// 8 은 지도 설정(화면 확인용), 9 는 세계 화면·시세
 
 		/*-------------------------------------------------------------------------
 		 범례(사용자 결정 2026-12-26, 정리안의 대안 F)
@@ -760,7 +825,7 @@ namespace gvtrademap_cs {
 		static public game_info GameInfo;		// 발견물·퀘스트의 분류(메인 창이 넣어 둔다)
 		private GroupBox m_legend_box;
 		private CheckBox m_has_names = new CheckBox();
-		private CheckBox m_icon_city = new CheckBox(), m_icon_shore = new CheckBox(), m_icon_land = new CheckBox(), m_icon_big = new CheckBox(), m_big_badge = new CheckBox();
+		private CheckBox m_icon_city = new CheckBox(), m_icon_shore = new CheckBox(), m_icon_land = new CheckBox(), m_icon_big = new CheckBox(), m_big_badge = new CheckBox(), m_flag_icon = new CheckBox();
 		private CheckBox m_name_city = new CheckBox(), m_name_shore = new CheckBox(), m_name_land = new CheckBox(), m_name_sea = new CheckBox();
 		private CheckBox m_links = new CheckBox(), m_hide_done = new CheckBox();
 		private CheckBox m_all_routes = new CheckBox(), m_all_memo = new CheckBox(), m_all_accident = new CheckBox(), m_all_angle = new CheckBox(), m_show_where = new CheckBox();
@@ -768,7 +833,10 @@ namespace gvtrademap_cs {
 		private int m_legend_map = -1;
 		private bool m_is_legend_updating;
 
-		private CheckBox m_watch_show;
+		private Button m_route_color = new Button();			// 추천 항로의 색(그림으로 미리 보인다)
+		private NumericUpDown m_route_clear = new NumericUpDown();	// 투명도 %
+		private int m_route_rgb;
+		private NumericUpDown m_world_top = new NumericUpDown(), m_world_state = new NumericUpDown(), m_world_buy = new NumericUpDown();	// 세계 화면에 보일 개수
 		private void init_legend() {
 			int row = line_height();
 			int pad = checkBox10.Left;
@@ -877,6 +945,10 @@ namespace gvtrademap_cs {
 			y += row + row / 3;
 			// "큰 기호로" 체크 상자는 두지 않는다: 큰 기호와 작은 기호가 같은 그림이 된 뒤로(2026-12) 켜도 달라지는 것이 없었다(사용자 지적 2026-12-26)
 			line = add_legend_line(place, m_links, "장소 연결선 (교외, 내륙)", pad, y, img);
+			y += row;
+			line = add_legend_line(place, m_flag_icon, "도시 기호를 동맹국 국기로", pad, y, img);
+			m_flag_icon.Checked = m_setting.map_flag_icon;
+			toolTip1.SetToolTip(m_flag_icon, "큰 국기에 노란 테두리는 본거지, 가운데 크기는 조합 도시입니다.\n아래 파란 줄은 이슬람권입니다. 무소속과 플레이어 나라가 아닌 곳은 종전 기호입니다.");
 			// 한꺼번에 켜고 끄는 단추(사용자 요청 2026-12-26)
 			y += row + row / 3;
 			Button all_on = new Button(), all_off = new Button();
@@ -978,25 +1050,58 @@ namespace gvtrademap_cs {
 					etc_y += row;
 				}
 			}
-			// 관심 품목의 시세 칸(watch_prices)도 지도에 그리는 것이라 여기서 켜고 끈다(사용자 요청 2026-12-27)
-			if (watch_prices.Instance != null) {
-				m_watch_show = new CheckBox();
-				m_watch_show.Text = "시세: 관심 품목의 시세 칸 (문화권마다 5개까지)";
-				m_watch_show.AutoSize = true;
-				m_watch_show.Location = new Point(pad, etc_y);
-				m_watch_show.Checked = watch_prices.Instance.IsShow;
-				m_watch_show.Parent = etc;
-				Button watch_edit = new Button();
-				watch_edit.Text = "관심 품목 설정...";
-				watch_edit.AutoSize = true;
-				watch_edit.Location = new Point(pad + m_watch_show.PreferredSize.Width + pad, etc_y - 3);
-				watch_edit.Parent = etc;
-				watch_edit.Click += delegate {
-					watch_items_form.Show(this, watch_prices.Instance.Db, watch_prices.Instance, -1);
-					m_watch_show.Checked = watch_prices.Instance.IsShow;
-				};
-				etc_y += row;
-			}
+			// 추천 항로의 색과 투명도(사용자 요청 2026-12-30). 단추가 바다·땅 위에서의 모습을 보여 준다
+			Label route_label = new Label();
+			route_label.Text = "추천 항로";
+			route_label.AutoSize = true;
+			route_label.Location = new Point(pad, etc_y + 3);
+			route_label.Parent = etc;
+			m_route_color.Location = new Point(pad + route_label.PreferredWidth + pad, etc_y - 2);
+			m_route_color.Size = new Size(row * 4, row);
+			m_route_color.Parent = etc;
+			m_route_color.Paint += delegate(object sender, PaintEventArgs e) {
+				Rectangle rc = Rectangle.Inflate(m_route_color.ClientRectangle, -4, -4);
+				int mid = rc.Top + rc.Height / 2;
+				using (SolidBrush sea = new SolidBrush(Color.FromArgb(38, 107, 166))) e.Graphics.FillRectangle(sea, rc);
+				using (SolidBrush land = new SolidBrush(Color.FromArgb(168, 220, 165))) e.Graphics.FillRectangle(land, rc.Left + rc.Width / 2, rc.Top, rc.Width - rc.Width / 2, rc.Height);
+				int clear = (int)m_route_clear.Value;
+				using (Pen halo = new Pen(Color.FromArgb(0xE0 * (100 - clear) / 100, Color.White), rc.Height / 2f)) e.Graphics.DrawLine(halo, rc.Left, mid, rc.Right, mid);
+				using (Pen pen = new Pen(Color.FromArgb(route_planner.GetColor(m_route_rgb, clear, 1f)), rc.Height / 4f)) e.Graphics.DrawLine(pen, rc.Left, mid, rc.Right, mid);
+			};
+			m_route_color.Click += delegate {
+				using (ColorDialog dlg = new ColorDialog()) {
+					dlg.FullOpen = true;
+					dlg.Color = Color.FromArgb(255, Color.FromArgb(m_route_rgb));
+					if (dlg.ShowDialog(this) != DialogResult.OK) return;
+					m_route_rgb = dlg.Color.ToArgb() & 0xFFFFFF;
+				}
+				m_route_color.Invalidate();
+			};
+			toolTip1.SetToolTip(m_route_color, "누르면 추천 항로의 색을 고릅니다.\n뒤에 이어지는 길과 번호표는 같은 색을 어둡게 씁니다");
+			Label clear_label = new Label();
+			clear_label.Text = "투명도 %";
+			clear_label.AutoSize = true;
+			clear_label.Location = new Point(m_route_color.Right + pad, etc_y + 3);
+			clear_label.Parent = etc;
+			m_route_clear.Maximum = 90;
+			m_route_clear.Increment = 10;
+			m_route_clear.Bounds = new Rectangle(clear_label.Left + clear_label.PreferredWidth + 2, etc_y, row * 2, row);
+			m_route_clear.Parent = etc;
+			m_route_clear.ValueChanged += delegate { m_route_color.Invalidate(); };
+			toolTip1.SetToolTip(m_route_clear, "0 이면 불투명, 클수록 지도가 비칩니다(90까지)");
+			Button route_def = new Button();
+			route_def.Text = "기본값";
+			route_def.AutoSize = true;
+			route_def.Location = new Point(m_route_clear.Right + pad, etc_y - 2);
+			route_def.Parent = etc;
+			route_def.Click += delegate {
+				m_route_rgb = GlobalSettings.DEF_ROUTE_COLOR;
+				m_route_clear.Value = 0;
+				m_route_color.Invalidate();
+			};
+			m_route_rgb = m_setting.route_color;
+			m_route_clear.Value = m_setting.route_clear;
+			etc_y += row;
 			etc.ImageIndex = tabPage4.ImageIndex;		// 탭 이름 앞의 그림은 항로 예상선의 것을 쓴다
 			tabControl1.TabPages.Remove(tabPage4);
 			m_all_routes.Checked = m_setting.draw_sea_routes;
@@ -1173,10 +1278,7 @@ namespace gvtrademap_cs {
 			m_setting.draw_place_links = st.links;
 			m_setting.SetMapView((MapIndex)Math.Max(0, m_legend_map), map_view.Pack(st));
 			m_setting.draw_sea_routes = m_all_routes.Checked;
-			if ((m_watch_show != null) && (watch_prices.Instance != null) && (watch_prices.Instance.IsShow != m_watch_show.Checked)) {
-				watch_prices.Instance.SetShow(m_watch_show.Checked);
-				watch_prices.Instance.Apply();
-			}
+			if (m_watch_options != null) m_watch_options.Store();
 			m_setting.draw_accident = m_all_accident.Checked;
 			m_setting.draw_icons = m_all_memo.Checked;
 			m_setting.draw_myship_angle = m_all_angle.Checked;
@@ -1277,6 +1379,7 @@ namespace gvtrademap_cs {
 			m_setting.read_price = m_read_price.Checked;
 			m_setting.read_state = m_read_state.Checked;
 			m_setting.read_build = m_read_build.Checked;
+			m_setting.read_sea = m_read_sea.Checked;
 			m_setting.show_toast = m_show_toast.Checked;
 			if (m_toast_kinds[0] != null) {
 				int toast_mask = 0;
@@ -1284,6 +1387,12 @@ namespace gvtrademap_cs {
 				m_setting.toast_mask = toast_mask;
 			}
 			m_setting.map_big_badge = m_big_badge.Checked;
+			m_setting.route_color = m_route_rgb;
+			m_setting.world_top = (int)m_world_top.Value;
+			m_setting.world_state_rows = (int)m_world_state.Value;
+			m_setting.world_buy_rows = (int)m_world_buy.Value;
+			m_setting.route_clear = (int)m_route_clear.Value;
+			m_setting.map_flag_icon = m_flag_icon.Checked;
 			m_setting.tax_rate = (m_tax_combo.SelectedIndex <= 0) ? -1 : GvoWorldInfo.TAX_RATES[m_tax_combo.SelectedIndex - 1];
 			if (m_discord_form != null) {
 				m_setting.discord_webhook = m_discord_form.Webhook;

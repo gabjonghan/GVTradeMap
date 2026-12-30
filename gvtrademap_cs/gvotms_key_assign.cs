@@ -115,7 +115,7 @@ namespace gvtrademap_cs
 			add_assign("최대화/통상화", "윈도우", Keys.None,										KEY_FUNCTION.window_maximize);
 			add_assign("최소화", "윈도우", Keys.None,												KEY_FUNCTION.window_minimize);
 			add_assign("윈도우 테두리 표시/비표시", "윈도우", Keys.None,						KEY_FUNCTION.window_change_border_style);
-			add_assign("교역MAP C# 닫기", "윈도우", Keys.None,									KEY_FUNCTION.window_close);
+			add_assign("교역Navi 닫기", "윈도우", Keys.None,									KEY_FUNCTION.window_close);
 		}
 
 		/*-------------------------------------------------------------------------

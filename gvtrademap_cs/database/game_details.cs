@@ -21,6 +21,16 @@ namespace gvtrademap_cs
 
 		static private Dictionary<string, string>	m_index;		// "종류\t이름" → 글
 
+		static private Dictionary<string, string>	m_ids	= new Dictionary<string, string>();	// "종류\t번호" → 글
+
+		// 조이 쪽 번호로 찾는다(이름이 같은 것이 여럿일 때). 없으면 null
+		static public string GetById(string kind, int id)
+		{
+			load();
+			string	text;
+			return m_ids.TryGetValue(kind + "\t" + id.ToString(), out text)? text: null;
+		}
+
 		static private void load()
 		{
 			if(m_index != null)	return;
@@ -38,8 +48,10 @@ namespace gvtrademap_cs
 								kind	= r.GetAttribute("kind") ?? "";
 							}else if(r.Name == "entry"){
 								string	key		= kind + "\t" + (r.GetAttribute("name") ?? "");
+								string	id		= r.GetAttribute("id") ?? "";
 								string	text	= r.ReadElementContentAsString();
 								if(!m_index.ContainsKey(key))	m_index.Add(key, text.Replace("\r", "").Trim());
+								if((id != "") && (id != "0"))	m_ids[kind + "\t" + id]	= text.Replace("\r", "").Trim();
 							}
 						}
 					}

@@ -49,14 +49,14 @@ namespace gvtrademap_cs {
 		private myship_info m_myship_info;
 
 		private enum button_index {
-			find,			// 검색
-			sea_routes,		// 항로도 목록
-			my_ship,		// 현재 위치를 중심으로 표시
-			display,		// 표시 항목 메뉴
-			setting,		// 설정
+			find,			// 검색(백과사전)
+			city,			// 왼쪽 창에 도시
+			sail,			// 왼쪽 창에 항해
+			world,			// 왼쪽 창에 세계
+			menu,			// 표시 항목과 설정
 			max
 		};
-		static private readonly string[] m_button_names = new string[] { "검색", "항로", "내 배", "표시 ▾", "설정" };
+		static private readonly string[] m_button_names = new string[] { "검색", "도시", "항해", "세계", "메뉴 ▾" };
 
 		private hittest[] m_buttons;				// 단추의 사각형
 		private hittest m_status;					// 항로 기록 상태
@@ -100,10 +100,6 @@ namespace gvtrademap_cs {
 		private d3d_sprite_rects.rect get_icon(button_index index) {
 			switch (index) {
 				case button_index.find: return m_find_icon;
-				case button_index.sea_routes: return m_lib.icons.GetIcon(icons.icon_index.setting_11_1);
-				case button_index.my_ship:
-					return m_lib.icons.GetIcon(m_lib.setting.center_myship ? icons.icon_index.setting_6 : icons.icon_index.setting_gray_6);
-				case button_index.display: return m_lib.icons.GetIcon(icons.icon_index.setting_3);
 			}
 			return null;
 		}
@@ -176,7 +172,7 @@ namespace gvtrademap_cs {
 				Vector2 size = new Vector2(rect.Width, rect.Height);
 
 				// 켜져 있는 단추는 색을 바꾼다
-				bool is_on = ((button_index)i == button_index.my_ship) && m_lib.setting.center_myship;
+				bool is_on = i - (int)button_index.city == m_lib.setting.left_view;
 				base.device.DrawFillRect(pos, size, (is_on ? Color.FromArgb(255, 150, 205, 255) : Color.FromArgb(255, 236, 236, 236)).ToArgb());
 				base.device.DrawLineRect(pos, size, (is_on ? Color.FromArgb(255, 0, 80, 200) : Color.FromArgb(255, 110, 110, 110)).ToArgb());
 				if (m_buttons[i].HitTest(mouse)) base.DrawCurrentButtonBack(pos, size);
@@ -302,9 +298,9 @@ namespace gvtrademap_cs {
 		private KeyFunction get_extc_function(button_index index) {
 			switch (index) {
 				case button_index.find: return KeyFunction.setting_window_button_12;
-				case button_index.sea_routes: return KeyFunction.setting_window_button_11;
-				case button_index.my_ship: return KeyFunction.setting_window_button_07;
-				case button_index.setting: return KeyFunction.setting_window_button_13;
+				case button_index.city: return KeyFunction.view_city;
+				case button_index.sail: return KeyFunction.view_sail;
+				case button_index.world: return KeyFunction.view_world;
 			}
 
 			// 정의되지 않은 기능을 반환한다
@@ -318,7 +314,7 @@ namespace gvtrademap_cs {
 			button_index index = get_button(pos);
 
 			if ((button & MouseButtons.Left) != 0) {
-				if (index == button_index.display) {
+				if (index == button_index.menu) {
 					// 단추 위쪽으로 메뉴를 연다
 					Rectangle rect = m_buttons[(int)index].CalcRect();
 					m_form.ShowDisplayMenu(new Point(rect.X, rect.Y));
@@ -330,7 +326,7 @@ namespace gvtrademap_cs {
 					m_status_tick = Environment.TickCount - STATUS_INTERVAL;
 				}
 			} else if ((button & MouseButtons.Right) != 0) {
-				if (index == button_index.sea_routes) {
+				if (index == button_index.sail) {
 					// 항로도 설정
 					string info = m_lib.device.deviec_info_string;
 					using (setting_form2 dlg = new setting_form2(m_lib.setting, m_lib.KeyAssignManager.List, info, setting_form2.tab_index.sea_routes)) {
@@ -352,14 +348,14 @@ namespace gvtrademap_cs {
 			switch (index) {
 				case button_index.find:
 					return "전체 검색 창 열기" + get_assign_shortcut_text(get_extc_function(index));
-				case button_index.sea_routes:
-					return "항로도 목록 열기" + get_assign_shortcut_text(get_extc_function(index)) + "\n우클릭으로 항로도 설정";
-				case button_index.my_ship:
-					return "내 배를 따라 지도를 움직임" + get_assign_shortcut_text(get_extc_function(index)) + "\n다시 누르면 해제";
-				case button_index.display:
-					return "지도에 표시할 항목 선택\n항로선, 날짜 말풍선, 재해, 메모 아이콘, 각도선 등";
-				case button_index.setting:
-					return "설정 대화상자 열기" + get_assign_shortcut_text(get_extc_function(index));
+				case button_index.city:
+					return "왼쪽 창에 고른 도시 보기" + get_assign_shortcut_text(get_extc_function(index)) + "\n아이템, 선박, 인물, 발견물, 퀘스트, 메모";
+				case button_index.sail:
+					return "왼쪽 창에 내 항해 보기" + get_assign_shortcut_text(get_extc_function(index)) + "\n내 배, 추천 항로, 이자·조선·타이머, 지난 항해\n우클릭으로 항로도 설정";
+				case button_index.world:
+					return "왼쪽 창에 세계 보기" + get_assign_shortcut_text(get_extc_function(index)) + "\n폭락·폭등, 비싸게 팔 곳, 싸게 살 곳, 해역 변동, 국가 순위";
+				case button_index.menu:
+					return "지도에 표시할 항목과 설정\n항로선, 날짜 말풍선, 재해, 메모 아이콘 등";
 			}
 
 			if (m_status.HitTest(pos)) {

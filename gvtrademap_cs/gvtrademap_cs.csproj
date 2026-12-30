@@ -132,6 +132,7 @@
     <Compile Include="gvo\gvo_build_ship_counter.cs" />
     <Compile Include="gvo\gvo_capture.cs" />
     <Compile Include="gvo\gvo_screen_reader.cs" />
+    <Compile Include="gvo\gvo_sea_reader.cs" />
     <Compile Include="gvo\gvo_text_match.cs" />
     <Compile Include="gvo\gvo_chat.cs" />
     <Compile Include="form\gvtrademap_cs_form.cs">
@@ -162,6 +163,7 @@
     <Compile Include="Settings.cs" />
     <Compile Include="window\setting_window.cs" />
     <Compile Include="window\zoom_window.cs" />
+    <Compile Include="window\board_window.cs" />
     <Compile Include="database\share_routes.cs" />
     <Compile Include="form\share_routes_form.cs">
       <SubType>Form</SubType>
@@ -255,9 +257,20 @@
     <Compile Include="database\nation_rank.cs" />
     <Compile Include="database\market_state.cs" />
     <Compile Include="database\user_timers.cs" />
+    <Compile Include="database\game_events.cs" />
+    <Compile Include="form\event_edit_form.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="price_bubbles.cs" />
+    <Compile Include="route_option.cs" />
     <Compile Include="route_planner.cs" />
+    <Compile Include="voyage_plan.cs" />
+    <Compile Include="form\voyage_place_form.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="watch_prices.cs" />
+    <Compile Include="database\trade_recommend.cs" />
+    <Compile Include="database\nanban_trade.cs" />
     <Compile Include="form\watch_items_form.cs">
       <SubType>Form</SubType>
     </Compile>

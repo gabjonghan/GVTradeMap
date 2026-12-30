@@ -31,14 +31,14 @@ namespace gvtrademap_cs
 		{
 			m_db			= db;
 			Text			= "타이머";
-			Font			= SystemFonts.MessageBoxFont;
+			Font			= Control.DefaultFont;
 			FormBorderStyle	= FormBorderStyle.FixedDialog;
 			MaximizeBox		= false;
 			MinimizeBox		= false;
 			ShowInTaskbar	= false;
 			StartPosition	= FormStartPosition.CenterParent;
 
-			float	dpi	= Useful.GetDpiRatio();
+			float	dpi	= Useful.GetSystemDpiRatio();
 			int		pad	= (int)(10 * dpi);
 			int		bw	= (int)(96 * dpi);
 			int		bh	= (int)(28 * dpi);
@@ -59,6 +59,7 @@ namespace gvtrademap_cs
 			m_view.SelectedIndexChanged	+= delegate{	update_buttons();	};
 			m_view.DoubleClick			+= delegate{	edit_selected();	};
 			Controls.Add(m_view);
+			Useful.SetDoubleBuffered(m_view);		// 깜박이지 않게, 배율이 다른 모니터로 가면 칸 너비를 맞추게
 
 			int	x	= pad * 2 + vw;
 			m_add		= add_button("추가...", x, pad, bw, bh);
@@ -194,14 +195,14 @@ namespace gvtrademap_cs
 		{
 			m_db			= db;
 			Text			= (t == null)? "타이머 추가": "타이머 고치기";
-			Font			= SystemFonts.MessageBoxFont;
+			Font			= Control.DefaultFont;
 			FormBorderStyle	= FormBorderStyle.FixedDialog;
 			MaximizeBox		= false;
 			MinimizeBox		= false;
 			ShowInTaskbar	= false;
 			StartPosition	= FormStartPosition.CenterParent;
 
-			float	dpi		= Useful.GetDpiRatio();
+			float	dpi		= Useful.GetSystemDpiRatio();
 			int		pad		= (int)(10 * dpi);
 			int		row		= (int)(32 * dpi);
 			int		lw		= (int)(100 * dpi);

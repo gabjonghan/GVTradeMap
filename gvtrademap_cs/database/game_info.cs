@@ -910,6 +910,16 @@ namespace gvtrademap_cs
 		private bool		m_is_sea_regions_loaded;
 
 		public string GetSeaRegionName(Point gpos){	return find_sea_region(gpos);	}
+		// 해역 범위의 그림(칸마다 해역 번호)과 번호의 이름. 추천 항로가 쓴다
+		public bool GetSeaRegionMap(out byte[] map, out int w, out int h, out string[] names)
+		{
+			load_sea_regions();
+			map		= m_sea_regions;
+			w		= m_sea_regions_w;
+			h		= m_sea_regions_h;
+			names	= m_sea_region_names;
+			return map != null;
+		}
 		private string find_sea_region(Point gpos)
 		{
 			load_sea_regions();

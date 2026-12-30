@@ -5,11 +5,11 @@ using System.Runtime.InteropServices;
 // 어셈블리에 대한 일반 정보는 아래 특성 집합을 통해 제어됩니다.
 // 어셈블리에 연결된 정보를 변경하려면
 // 아래 특성 값을 변경하십시오.
-[assembly: AssemblyTitle("대항해시대Online 교역MAP C#")]
-[assembly: AssemblyDescription("대항해시대Online 교역MAP C#")]
+[assembly: AssemblyTitle("대항해 교역Navi")]
+[assembly: AssemblyDescription("대항해시대 Online 지도·시세·항로 안내 도구")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
-[assembly: AssemblyProduct("대항해시대Online 교역MAP C#")]
+[assembly: AssemblyProduct("대항해 교역Navi")]
 [assembly: AssemblyCopyright("cookie@Zephyros")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]

@@ -8,7 +8,7 @@
 해안선이 또렷하고, 그림에 그어져 있던 해역 경계선·길은 나오지 않는다
 (사용자 결정 2026-12-26: 지금 지도에서 외곽선을 따서 쓴다).
 
-원본은 저장소의 gvtrademap_cs/map/worldmap_r.png 뿐이다. 다른 판의 지도 그림은 쓰지 않는다.
+원본은 tools/map_src/worldmap_base.png 뿐이다(2026-12-31 에 worldmap_r.png 를 떼어 둔 것. 지도 1 의 그림을 바꿔도 외곽선이 달라지지 않게). 다른 판의 지도 그림은 쓰지 않는다.
 
 만드는 법
   1. 픽셀을 바다 / 땅(초록, 황토, 하늘, 흰색의 네 색)으로 나눈다. 해안의 어두운 테두리는 땅이다.
@@ -28,7 +28,7 @@ import sys
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "gvtrademap_cs", "map", "worldmap_r.png")
+SRC = os.path.join(ROOT, "tools", "map_src", "worldmap_base.png")
 DST = os.path.join(ROOT, "gvtrademap_cs", "map", "worldmap_outline.dat")
 LAND = os.path.join(ROOT, "gvtrademap_cs", "map", "worldmap_land.dat")
 
@@ -396,6 +396,9 @@ def main():
             f.write(struct.pack("<BBi", kind, band, len(pts)))
             f.write(struct.pack("<%di" % (len(pts) * 2), *[int(round(v * 64)) for p in pts for v in p]))
     print("씀", DST, os.path.getsize(DST))
+    if "--out" not in sys.argv:
+        import map_svg
+        map_svg.outline()
     if "--check" in sys.argv:
         from PIL import ImageDraw
         path = sys.argv[sys.argv.index("--check") + 1]

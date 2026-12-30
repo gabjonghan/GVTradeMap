@@ -1,0 +1,657 @@
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  culture   파는 곳의 문화권
+    name     문화권 이름
+  item      추천 품목 하나. 줄의 순서가 추천 순서다
+    name     교역품 이름 (item/items.xml 의 이름)
+    kind     남만 = 동아시아의 남만품, 특선 = 서안의 특선품(우대는 어림), 육메 = 육두구·메이스·크로브, 명산 = 먼 문화권의 비싼 명산품, 교환 = 남만무역에 들고 갈 것
+    grade    남만품의 등급 (SS > S > A > B > C. 인벤 글의 표기)
+    origin   나는 문화권
+    note     값이나 어림한 근거
+    src 의 jp = 일본 서버의 글 (주소는 tools/make_recommend.py 의 머리말)
+    src      이 줄의 출처 (없으면 파일의 src 와 같다)
+    at       이 줄을 수집한 날 (없으면 파일의 at 과 같다)
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
+<recommends src="inven" at="2016-02-05">
+  <culture name="북유럽">
+    <item name="고묵" kind="남만" grade="S" origin="화남" note="매각 42,640" src="inven" at="2026-02-05" />
+    <item name="진과스 금" kind="남만" grade="A" origin="대만" note="매각 40,732" src="inven" at="2026-02-05" />
+    <item name="육두구" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="크로브" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="메이스" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="대만 사파이어" kind="남만" grade="B" origin="대만" note="매각 38,723" src="inven" at="2026-02-05" />
+    <item name="소흥주" kind="남만" grade="B" origin="화남" note="매각 38,308" src="inven" at="2026-02-05" />
+    <item name="멧돼지" kind="남만" grade="B" origin="일본" note="매각 38,100" src="inven" at="2026-02-05" />
+    <item name="호피" kind="남만" grade="B" origin="조선" note="매각 37,791" src="inven" at="2026-02-05" />
+    <item name="숭어알 젓갈" kind="남만" grade="B" origin="대만" note="매각 37,671" src="inven" at="2026-02-05" />
+    <item name="해당화" kind="남만" grade="B" origin="대만" note="매각 37,075" src="inven" at="2026-02-05" />
+    <item name="송백자" kind="남만" grade="B" origin="화남" note="매각 36,735" src="inven" at="2026-02-05" />
+    <item name="백자광석" kind="남만" grade="B" origin="일본" note="매각 36,161" src="inven" at="2026-02-05" />
+    <item name="칠기" kind="남만" grade="B" origin="일본" note="매각 35,455" src="inven" at="2026-02-05" />
+    <item name="조선차" kind="남만" grade="B" origin="조선" note="매각 35,122" src="inven" at="2026-02-05" />
+    <item name="호안석" kind="남만" grade="C" origin="조선" note="매각 35,000" src="inven" at="2026-02-05" />
+    <item name="특선 소흥주" kind="특선" origin="서안" note="소흥주의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="엄선 해당화" kind="특선" origin="서안" note="해당화의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="걸작 송백자" kind="특선" origin="서안" note="송백자의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="극상 고묵" kind="특선" origin="서안" note="고묵의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="독일">
+    <item name="육두구" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="크로브" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="메이스" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="북투석" kind="남만" grade="B" origin="대만" note="매각 39,103" src="inven" at="2026-02-05" />
+    <item name="청주" kind="남만" grade="B" origin="일본" note="매각 38,817" src="inven" at="2026-02-05" />
+    <item name="덩굴 갑옷" kind="남만" grade="B" origin="대만" note="매각 38,488" src="inven" at="2026-02-05" />
+    <item name="안동소주" kind="남만" grade="B" origin="조선" note="매각 38,101" src="inven" at="2026-02-05" />
+    <item name="멧돼지" kind="남만" grade="B" origin="일본" note="매각 38,081" src="inven" at="2026-02-05" />
+    <item name="로카오" kind="남만" grade="B" origin="화남" note="매각 37,738" src="inven" at="2026-02-05" />
+    <item name="나전칠기" kind="남만" grade="B" origin="조선" note="매각 37,683" src="inven" at="2026-02-05" />
+    <item name="스타아니스" kind="남만" grade="B" origin="화남" note="매각 37,612" src="inven" at="2026-02-05" />
+    <item name="사다장" kind="남만" grade="B" origin="대만" note="매각 37,429" src="inven" at="2026-02-05" />
+    <item name="애옥" kind="남만" grade="B" origin="대만" note="매각 37,128" src="inven" at="2026-02-05" />
+    <item name="한우" kind="남만" grade="B" origin="조선" note="매각 35,591" src="inven" at="2026-02-05" />
+    <item name="맥반석" kind="남만" grade="B" origin="조선" note="매각 35,508" src="inven" at="2026-02-05" />
+    <item name="일본 서적" kind="남만" grade="B" origin="일본" note="매각 34,907" src="inven" at="2026-02-05" />
+    <item name="특선 한우" kind="특선" origin="서안" note="한우의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="엄선 북투석" kind="특선" origin="서안" note="북투석의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="네덜란드">
+    <item name="면죽연화" kind="남만" grade="SS" origin="화남" note="매각 45,333" src="inven" at="2026-02-05" />
+    <item name="가는 끈" kind="남만" grade="S" origin="일본" note="매각 약 4만" src="inven" at="2016-02-05" />
+    <item name="육두구" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="크로브" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="메이스" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="서진 직물" kind="남만" grade="B" origin="일본" note="매각 39,100" src="inven" at="2026-02-05" />
+    <item name="등 세공" kind="남만" grade="B" origin="대만" note="매각 38,902" src="inven" at="2026-02-05" />
+    <item name="마직물" kind="남만" grade="B" origin="대만" note="매각 38,816" src="inven" at="2026-02-05" />
+    <item name="로카오" kind="남만" grade="B" origin="화남" note="매각 38,088" src="inven" at="2026-02-05" />
+    <item name="모시" kind="남만" grade="B" origin="일본" note="매각 37,959" src="inven" at="2026-02-05" />
+    <item name="쇼로우" kind="남만" grade="B" origin="대만" note="매각 37,895" src="inven" at="2026-02-05" />
+    <item name="양지백옥" kind="남만" grade="B" origin="화남" note="매각 37,815" src="inven" at="2026-02-05" />
+    <item name="동충하초" kind="남만" grade="B" origin="화남" note="매각 37,500" src="inven" at="2026-02-05" />
+    <item name="안동소주" kind="남만" grade="B" origin="조선" note="매각 37,438" src="inven" at="2026-02-05" />
+    <item name="대도" kind="남만" grade="B" origin="조선" note="매각 37,091" src="inven" at="2026-02-05" />
+    <item name="호피" kind="남만" grade="B" origin="조선" note="매각 36,983" src="inven" at="2026-02-05" />
+    <item name="등" kind="남만" grade="B" origin="대만" note="매각 36,939" src="inven" at="2026-02-05" />
+    <item name="오배자" kind="남만" grade="B" origin="일본" note="매각 35,435" src="inven" at="2026-02-05" />
+    <item name="치자나무" kind="남만" grade="B" origin="일본" note="매각 35,096" src="inven" at="2026-02-05" />
+    <item name="한지" kind="남만" grade="B" origin="조선" note="매각 34,216" src="inven" at="2026-02-05" />
+    <item name="엄선 양지백옥" kind="특선" origin="서안" note="양지백옥의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="브리튼 섬">
+    <item name="오수" kind="남만" grade="SS" origin="화남" note="매각 47,222" src="inven" at="2026-02-05" />
+    <item name="초롱" kind="남만" grade="S" origin="일본" note="매각 43,000" src="inven" at="2026-02-05" />
+    <item name="육두구" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="크로브" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="메이스" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="서진 직물" kind="남만" grade="B" origin="일본" note="매각 39,074" src="inven" at="2026-02-05" />
+    <item name="대만 목각" kind="남만" grade="B" origin="대만" note="매각 38,900" src="inven" at="2026-02-05" />
+    <item name="일본도" kind="남만" grade="B" origin="일본" note="매각 38,600" src="inven" at="2026-02-05" />
+    <item name="붓꽃" kind="남만" grade="B" origin="일본" note="매각 38,471" src="inven" at="2026-02-05" />
+    <item name="화지" kind="남만" grade="B" origin="일본" note="매각 38,302" src="inven" at="2026-02-05" />
+    <item name="홍두" kind="남만" grade="B" origin="대만" note="매각 38,022" src="inven" at="2026-02-05" />
+    <item name="명주" kind="남만" grade="B" origin="조선" note="매각 37,826" src="inven" at="2026-02-05" />
+    <item name="산초 된장" kind="남만" grade="B" origin="조선" note="매각 37,755" src="inven" at="2026-02-05" />
+    <item name="대만 미주" kind="남만" grade="B" origin="대만" note="매각 37,700" src="inven" at="2026-02-05" />
+    <item name="중국차" kind="남만" grade="B" origin="화남" note="매각 37,460" src="inven" at="2026-02-05" />
+    <item name="동권총" kind="남만" grade="B" origin="대만" note="매각 37,426" src="inven" at="2026-02-05" />
+    <item name="조선차" kind="남만" grade="B" origin="조선" note="매각 37,302" src="inven" at="2026-02-05" />
+    <item name="소흥주" kind="남만" grade="B" origin="화남" note="매각 37,273" src="inven" at="2026-02-05" />
+    <item name="조선 서적" kind="남만" grade="B" origin="조선" note="매각 37,155" src="inven" at="2026-02-05" />
+    <item name="대나무" kind="남만" grade="B" origin="화남" note="매각 36,759" src="inven" at="2026-02-05" />
+    <item name="특선 소흥주" kind="특선" origin="서안" note="소흥주의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="특선 중국차" kind="특선" origin="서안" note="중국차의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="특선 홍두" kind="특선" origin="서안" note="홍두의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="명품 일본도" kind="특선" origin="서안" note="일본도의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="극상 화지" kind="특선" origin="서안" note="화지의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="프랑스 북부">
+    <item name="육두구" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="크로브" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="메이스" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="인삼" kind="남만" grade="B" origin="조선" note="매각 39,310" src="inven" at="2026-02-05" />
+    <item name="운남 은" kind="남만" grade="B" origin="화남" note="매각 39,219" src="inven" at="2026-02-05" />
+    <item name="청주" kind="남만" grade="B" origin="일본" note="매각 39,167" src="inven" at="2026-02-05" />
+    <item name="조선 은" kind="남만" grade="B" origin="조선" note="매각 38,286" src="inven" at="2026-02-05" />
+    <item name="안동소주" kind="남만" grade="B" origin="조선" note="매각 37,600" src="inven" at="2026-02-05" />
+    <item name="치자나무" kind="남만" grade="B" origin="일본" note="매각 37,545" src="inven" at="2026-02-05" />
+    <item name="한우" kind="남만" grade="B" origin="조선" note="매각 37,333" src="inven" at="2026-02-05" />
+    <item name="금목서" kind="남만" grade="B" origin="화남" note="매각 37,209" src="inven" at="2026-02-05" />
+    <item name="해당화" kind="남만" grade="B" origin="대만" note="매각 37,159" src="inven" at="2026-02-05" />
+    <item name="등 세공" kind="남만" grade="B" origin="대만" note="매각 37,073" src="inven" at="2026-02-05" />
+    <item name="숭어알 젓갈" kind="남만" grade="B" origin="대만" note="매각 36,992" src="inven" at="2026-02-05" />
+    <item name="각 세공" kind="남만" grade="B" origin="대만" note="매각 36,796" src="inven" at="2026-02-05" />
+    <item name="일본화" kind="남만" grade="C" origin="일본" note="매각 29,400" src="inven" at="2026-02-05" />
+    <item name="특선 한우" kind="특선" origin="서안" note="한우의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="특선 조선인삼" kind="특선" origin="서안" note="인삼의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="엄선 해당화" kind="특선" origin="서안" note="해당화의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="이베리아">
+    <item name="호필" kind="남만" grade="SS" origin="화남" note="매각 44,200" src="inven" at="2026-02-05" />
+    <item name="진과스 금" kind="남만" grade="A" origin="대만" note="매각 36,585" src="inven" at="2026-02-05" />
+    <item name="가는 끈" kind="남만" grade="S" origin="일본" note="매각 약 4만" src="inven" at="2016-02-05" />
+    <item name="육두구" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="크로브" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="메이스" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="담배" kind="명산" origin="카리브" note="매각 5,300" src="inven" at="2023-11-20" />
+    <item name="데킬라" kind="명산" origin="카리브" note="매각 4,900" src="inven" at="2023-11-20" />
+    <item name="올스파이스" kind="명산" origin="카리브" note="매각 3,900" src="inven" at="2023-11-20" />
+    <item name="대만 목각" kind="남만" grade="B" origin="대만" note="매각 39,344" src="inven" at="2026-02-05" />
+    <item name="두반장" kind="남만" grade="B" origin="화남" note="매각 39,100" src="inven" at="2026-02-05" />
+    <item name="타네가시마 총" kind="남만" grade="B" origin="일본" note="매각 38,482" src="inven" at="2026-02-05" />
+    <item name="사마 은" kind="남만" grade="B" origin="일본" note="매각 38,357" src="inven" at="2026-02-05" />
+    <item name="일본 서적" kind="남만" grade="B" origin="일본" note="매각 37,981" src="inven" at="2026-02-05" />
+    <item name="스타아니스" kind="남만" grade="B" origin="화남" note="매각 37,973" src="inven" at="2026-02-05" />
+    <item name="사다장" kind="남만" grade="B" origin="대만" note="매각 37,368" src="inven" at="2026-02-05" />
+    <item name="한지" kind="남만" grade="B" origin="조선" note="매각 37,000" src="inven" at="2026-02-05" />
+    <item name="유자" kind="남만" grade="C" origin="일본" note="매각 36,935" src="inven" at="2026-02-05" />
+    <item name="사슴 가죽" kind="남만" grade="B" origin="대만" note="매각 36,905" src="inven" at="2026-02-05" />
+    <item name="청룡도" kind="남만" grade="B" origin="화남" note="매각 36,800" src="inven" at="2026-02-05" />
+    <item name="산초" kind="남만" grade="B" origin="조선" note="매각 36,574" src="inven" at="2026-02-05" />
+    <item name="진달래" kind="남만" grade="B" origin="조선" note="매각 36,574" src="inven" at="2026-02-05" />
+    <item name="자근" kind="남만" grade="B" origin="조선" note="매각 35,922" src="inven" at="2026-02-05" />
+    <item name="엄선 사슴 가죽" kind="특선" origin="서안" note="사슴 가죽의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="엄선 자근" kind="특선" origin="서안" note="자근의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="엄선 사마 은" kind="특선" origin="서안" note="사마 은의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="명품 타네가시마 총" kind="특선" origin="서안" note="타네가시마 총의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="대서양">
+    <item name="마직물" kind="남만" grade="B" origin="대만" note="매각 44,160" src="inven" at="2026-02-05" />
+    <item name="조선 서적" kind="남만" grade="B" origin="조선" note="매각 41,616" src="inven" at="2026-02-05" />
+    <item name="일본 서적" kind="남만" grade="B" origin="일본" note="매각 41,412" src="inven" at="2026-02-05" />
+    <item name="인삼" kind="남만" grade="B" origin="조선" note="매각 40,512" src="inven" at="2026-02-05" />
+    <item name="두반장" kind="남만" grade="B" origin="화남" note="매각 40,188" src="inven" at="2026-02-05" />
+    <item name="초롱" kind="남만" grade="S" origin="일본" note="매각 약 4만" src="inven" at="2016-02-05" />
+    <item name="육두구" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="크로브" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="메이스" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="사다장" kind="남만" grade="B" origin="대만" note="매각 39,984" src="inven" at="2026-02-05" />
+    <item name="소흥주" kind="남만" grade="B" origin="화남" note="매각 38,540" src="inven" at="2026-02-05" />
+    <item name="특선 소흥주" kind="특선" origin="서안" note="소흥주의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="특선 조선인삼" kind="특선" origin="서안" note="인삼의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="이탈리아/남프랑스">
+    <item name="면죽연화" kind="남만" grade="SS" origin="화남" note="매각 45,053" src="inven" at="2026-02-05" />
+    <item name="초롱" kind="남만" grade="S" origin="일본" note="매각 42,738" src="inven" at="2026-02-05" />
+    <item name="육두구" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="크로브" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="메이스" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="송백자" kind="남만" grade="B" origin="화남" note="매각 39,000" src="inven" at="2026-02-05" />
+    <item name="소바" kind="남만" grade="B" origin="일본" note="매각 38,816" src="inven" at="2026-02-05" />
+    <item name="오배자" kind="남만" grade="B" origin="일본" note="매각 38,784" src="inven" at="2026-02-05" />
+    <item name="간장" kind="남만" grade="B" origin="일본" note="매각 38,721" src="inven" at="2026-02-05" />
+    <item name="대만 사파이어" kind="남만" grade="B" origin="대만" note="매각 38,617" src="inven" at="2026-02-05" />
+    <item name="중국 서화" kind="남만" grade="B" origin="화남" note="매각 38,064" src="inven" at="2026-02-05" />
+    <item name="나전칠기" kind="남만" grade="B" origin="조선" note="매각 37,857" src="inven" at="2026-02-05" />
+    <item name="굴조개" kind="남만" grade="B" origin="대만" note="매각 37,857" src="inven" at="2026-02-05" />
+    <item name="사다장" kind="남만" grade="B" origin="대만" note="매각 37,556" src="inven" at="2026-02-05" />
+    <item name="중화면" kind="남만" grade="B" origin="화남" note="매각 37,400" src="inven" at="2026-02-05" />
+    <item name="대도" kind="남만" grade="B" origin="조선" note="매각 37,333" src="inven" at="2026-02-05" />
+    <item name="고려청자" kind="남만" grade="B" origin="조선" note="매각 37,262" src="inven" at="2026-02-05" />
+    <item name="일본화" kind="남만" grade="C" origin="일본" note="매각 36,222" src="inven" at="2026-02-05" />
+    <item name="사마 은" kind="남만" grade="B" origin="일본" note="매각 36,111" src="inven" at="2026-02-05" />
+    <item name="해당화" kind="남만" grade="B" origin="대만" note="매각 34,916" src="inven" at="2026-02-05" />
+    <item name="각 세공" kind="남만" grade="B" origin="대만" src="inven" at="2016-02-05" />
+    <item name="엄선 해당화" kind="특선" origin="서안" note="해당화의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="엄선 사마 은" kind="특선" origin="서안" note="사마 은의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="걸작 송백자" kind="특선" origin="서안" note="송백자의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="걸작 중국 서화" kind="특선" origin="서안" note="중국 서화의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="발칸">
+    <item name="고묵" kind="남만" grade="S" origin="화남" note="매각 42,900" src="inven" at="2026-02-05" />
+    <item name="육두구" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="크로브" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="메이스" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="가지" kind="남만" grade="B" origin="일본" note="매각 38,400" src="inven" at="2026-02-05" />
+    <item name="굴조개" kind="남만" grade="B" origin="대만" note="매각 38,095" src="inven" at="2026-02-05" />
+    <item name="대만 미주" kind="남만" grade="B" origin="대만" note="매각 37,600" src="inven" at="2026-02-05" />
+    <item name="중국 서적" kind="남만" grade="B" origin="화남" note="매각 37,333" src="inven" at="2026-02-05" />
+    <item name="중국비단" kind="남만" grade="B" origin="화남" note="매각 37,209" src="inven" at="2026-02-05" />
+    <item name="한지" kind="남만" grade="B" origin="조선" note="매각 37,200" src="inven" at="2026-02-05" />
+    <item name="대도" kind="남만" grade="B" origin="조선" note="매각 37,048" src="inven" at="2026-02-05" />
+    <item name="고려청자" kind="남만" grade="B" origin="조선" note="매각 37,041" src="inven" at="2026-02-05" />
+    <item name="애옥" kind="남만" grade="B" origin="대만" note="매각 37,000" src="inven" at="2026-02-05" />
+    <item name="산초" kind="남만" grade="B" origin="조선" note="매각 36,727" src="inven" at="2026-02-05" />
+    <item name="등" kind="남만" grade="B" origin="대만" note="매각 36,698" src="inven" at="2026-02-05" />
+    <item name="타네가시마 총" kind="남만" grade="B" origin="일본" note="매각 35,682" src="inven" at="2026-02-05" />
+    <item name="극상 중국비단" kind="특선" origin="서안" note="중국비단의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="극상 고묵" kind="특선" origin="서안" note="고묵의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="명품 타네가시마 총" kind="특선" origin="서안" note="타네가시마 총의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+    <item name="다이아몬드" kind="명산" origin="서아프리카" note="기본가 3,322" src="joy" at="2026-12-26" />
+    <item name="사파이어" kind="명산" origin="인도" note="기본가 3,228" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="터키">
+    <item name="호필" kind="남만" grade="SS" origin="화남" note="매각 44,167" src="inven" at="2026-02-05" />
+    <item name="초롱" kind="남만" grade="S" origin="일본" note="매각 42,286" src="inven" at="2026-02-05" />
+    <item name="육두구" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="크로브" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="메이스" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="타네가시마 총" kind="남만" grade="B" origin="일본" note="매각 38,854" src="inven" at="2026-02-05" />
+    <item name="투척 폭탄" kind="남만" grade="B" origin="조선" note="매각 38,600" src="inven" at="2026-02-05" />
+    <item name="단안총" kind="남만" grade="B" origin="화남" note="매각 38,558" src="inven" at="2026-02-05" />
+    <item name="칠기" kind="남만" grade="B" origin="일본" note="매각 38,519" src="inven" at="2026-02-05" />
+    <item name="마직물" kind="남만" grade="B" origin="대만" note="매각 38,370" src="inven" at="2026-02-05" />
+    <item name="양지백옥" kind="남만" grade="B" origin="화남" note="매각 38,214" src="inven" at="2026-02-05" />
+    <item name="홍두" kind="남만" grade="B" origin="대만" note="매각 37,952" src="inven" at="2026-02-05" />
+    <item name="쇼로우" kind="남만" grade="B" origin="대만" note="매각 37,683" src="inven" at="2026-02-05" />
+    <item name="파초" kind="남만" grade="B" origin="화남" note="매각 37,571" src="inven" at="2026-02-05" />
+    <item name="명주" kind="남만" grade="B" origin="조선" note="매각 37,478" src="inven" at="2026-02-05" />
+    <item name="대도" kind="남만" grade="B" origin="조선" note="매각 37,333" src="inven" at="2026-02-05" />
+    <item name="사슴 가죽" kind="남만" grade="B" origin="대만" note="매각 36,612" src="inven" at="2026-02-05" />
+    <item name="유자" kind="남만" grade="C" origin="일본" note="매각 36,270" src="inven" at="2026-02-05" />
+    <item name="오배자" kind="남만" grade="B" origin="일본" note="매각 35,946" src="inven" at="2026-02-05" />
+    <item name="금목서" kind="남만" grade="B" origin="화남" note="매각 35,854" src="inven" at="2026-02-05" />
+    <item name="호안석" kind="남만" grade="C" origin="조선" note="매각 35,455" src="inven" at="2026-02-05" />
+    <item name="자수정" kind="남만" origin="일본" note="매각 32,568" src="inven" at="2026-02-05" />
+    <item name="특선 홍두" kind="특선" origin="서안" note="홍두의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="엄선 사슴 가죽" kind="특선" origin="서안" note="사슴 가죽의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="엄선 양지백옥" kind="특선" origin="서안" note="양지백옥의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="명품 타네가시마 총" kind="특선" origin="서안" note="타네가시마 총의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+    <item name="다이아몬드" kind="명산" origin="서아프리카" note="기본가 3,322" src="joy" at="2026-12-26" />
+    <item name="사파이어" kind="명산" origin="인도" note="기본가 3,228" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="서아시아">
+    <item name="고묵" kind="남만" grade="S" origin="화남" note="매각 42,900" src="inven" at="2026-02-05" />
+    <item name="호필" kind="남만" grade="SS" origin="화남" note="매각 31,681" src="inven" at="2026-02-05" />
+    <item name="육두구" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="크로브" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="메이스" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="북투석" kind="남만" grade="B" origin="대만" note="매각 38,710" src="inven" at="2026-02-05" />
+    <item name="덩굴 갑옷" kind="남만" grade="B" origin="대만" note="매각 38,000" src="inven" at="2026-02-05" />
+    <item name="적동광" kind="남만" grade="B" origin="화남" note="매각 37,797" src="inven" at="2026-02-05" />
+    <item name="조선 은" kind="남만" grade="B" origin="조선" note="매각 37,700" src="inven" at="2026-02-05" />
+    <item name="동권총" kind="남만" grade="B" origin="대만" note="매각 37,419" src="inven" at="2026-02-05" />
+    <item name="호피" kind="남만" grade="B" origin="조선" note="매각 37,250" src="inven" at="2026-02-05" />
+    <item name="동충하초" kind="남만" grade="B" origin="화남" note="매각 37,143" src="inven" at="2026-02-05" />
+    <item name="등" kind="남만" grade="B" origin="대만" note="매각 36,837" src="inven" at="2026-02-05" />
+    <item name="자근" kind="남만" grade="B" origin="조선" note="매각 36,250" src="inven" at="2026-02-05" />
+    <item name="일본도" kind="남만" grade="B" origin="일본" note="매각 35,570" src="inven" at="2026-02-05" />
+    <item name="호안석" kind="남만" grade="C" origin="조선" note="매각 35,089" src="inven" at="2026-02-05" />
+    <item name="가지" kind="남만" grade="B" origin="일본" note="매각 32,800" src="inven" at="2026-02-05" />
+    <item name="자수정" kind="남만" origin="일본" note="매각 32,308" src="inven" at="2026-02-05" />
+    <item name="엄선 자근" kind="특선" origin="서안" note="자근의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="엄선 북투석" kind="특선" origin="서안" note="북투석의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="극상 고묵" kind="특선" origin="서안" note="고묵의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="명품 일본도" kind="특선" origin="서안" note="일본도의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+    <item name="다이아몬드" kind="명산" origin="서아프리카" note="기본가 3,322" src="joy" at="2026-12-26" />
+    <item name="사파이어" kind="명산" origin="인도" note="기본가 3,228" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="북아프리카">
+    <item name="육두구" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="크로브" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="메이스" kind="육메" origin="동남아시아" src="manual" at="2026-12-30" />
+    <item name="양주 밤" kind="남만" grade="B" origin="조선" note="매각 32,824" src="inven" at="2026-02-05" />
+    <item name="등" kind="남만" grade="B" origin="대만" note="매각 32,500" src="inven" at="2026-02-05" />
+    <item name="등 세공" kind="남만" grade="B" origin="대만" note="매각 28,415" src="inven" at="2026-02-05" />
+    <item name="화지" kind="남만" grade="B" origin="일본" note="매각 28,137" src="inven" at="2026-02-05" />
+    <item name="대나무" kind="남만" grade="B" origin="화남" note="매각 27,679" src="inven" at="2026-02-05" />
+    <item name="당나귀" kind="남만" origin="화남" note="매각 25,300" src="inven" at="2026-02-05" />
+    <item name="특선 양주 밤" kind="특선" origin="서안" note="양주 밤의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="극상 화지" kind="특선" origin="서안" note="화지의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+    <item name="다이아몬드" kind="명산" origin="서아프리카" note="기본가 3,322" src="joy" at="2026-12-26" />
+    <item name="사파이어" kind="명산" origin="인도" note="기본가 3,228" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="서아프리카">
+    <item name="등심초" kind="남만" grade="B" origin="일본" note="매각 21,667" src="inven" at="2026-02-05" />
+    <item name="링쟈오" kind="남만" origin="대만" note="매각 21,417" src="inven" at="2026-02-05" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="동아프리카">
+    <item name="양주 밤" kind="남만" grade="B" origin="조선" note="매각 42,504" src="inven" at="2026-02-05" />
+    <item name="등심초" kind="남만" grade="B" origin="일본" note="매각 42,108" src="inven" at="2026-02-05" />
+    <item name="복분자" kind="남만" origin="조선" note="매각 40,796" src="inven" at="2026-02-05" />
+    <item name="숭어알 젓갈" kind="남만" grade="B" origin="대만" note="매각 35,904" src="inven" at="2026-02-05" />
+    <item name="대도" kind="남만" grade="B" origin="조선" note="매각 35,724" src="inven" at="2026-02-05" />
+    <item name="청룡도" kind="남만" grade="B" origin="화남" note="매각 35,568" src="inven" at="2026-02-05" />
+    <item name="동충하초" kind="남만" grade="B" origin="화남" note="매각 34,440" src="inven" at="2026-02-05" />
+    <item name="맥반석" kind="남만" grade="B" origin="조선" note="매각 34,276" src="inven" at="2026-02-05" />
+    <item name="청주" kind="남만" grade="B" origin="일본" note="매각 34,272" src="inven" at="2026-02-05" />
+    <item name="대만 사파이어" kind="남만" grade="B" origin="대만" note="매각 34,136" src="inven" at="2026-02-05" />
+    <item name="소바" kind="남만" grade="B" origin="일본" note="매각 33,488" src="inven" at="2026-02-05" />
+    <item name="멧돼지" kind="남만" grade="B" origin="일본" note="매각 33,120" src="inven" at="2026-02-05" />
+    <item name="자수정" kind="남만" origin="일본" note="매각 31,620" src="inven" at="2026-02-05" />
+    <item name="특선 양주 밤" kind="특선" origin="서안" note="양주 밤의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+    <item name="다이아몬드" kind="명산" origin="서아프리카" note="기본가 3,322" src="joy" at="2026-12-26" />
+    <item name="다마스크 직물" kind="명산" origin="서아시아" note="기본가 3,245" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="아랍">
+    <item name="백년초" kind="남만" origin="조선" note="매각 38,512" src="inven" at="2026-02-05" />
+    <item name="금침화" kind="남만" origin="대만" note="매각 37,700" src="inven" at="2026-02-05" />
+    <item name="자수정" kind="남만" origin="일본" note="매각 31,620" src="inven" at="2026-02-05" />
+    <item name="산초 된장" kind="남만" grade="B" origin="조선" note="매각 30,732" src="inven" at="2026-02-05" />
+    <item name="동권총" kind="남만" grade="B" origin="대만" note="매각 30,360" src="inven" at="2026-02-05" />
+    <item name="각 세공" kind="남만" grade="B" origin="대만" note="매각 29,964" src="inven" at="2026-02-05" />
+    <item name="중국비단" kind="남만" grade="B" origin="화남" note="매각 29,884" src="inven" at="2026-02-05" />
+    <item name="가지" kind="남만" grade="B" origin="일본" note="매각 29,848" src="inven" at="2026-02-05" />
+    <item name="산초" kind="남만" grade="B" origin="조선" note="매각 29,356" src="inven" at="2026-02-05" />
+    <item name="스타아니스" kind="남만" grade="B" origin="화남" note="매각 29,356" src="inven" at="2026-02-05" />
+    <item name="극상 중국비단" kind="특선" origin="서안" note="중국비단의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+    <item name="다이아몬드" kind="명산" origin="서아프리카" note="기본가 3,322" src="joy" at="2026-12-26" />
+    <item name="다마스크 직물" kind="명산" origin="서아시아" note="기본가 3,245" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="페르시아">
+    <item name="백년초" kind="남만" origin="조선" note="매각 38,512" src="inven" at="2026-02-05" />
+    <item name="복분자" kind="남만" origin="조선" note="매각 38,164" src="inven" at="2026-02-05" />
+    <item name="사마 은" kind="남만" grade="B" origin="일본" note="매각 32,860" src="inven" at="2026-02-05" />
+    <item name="대만 사파이어" kind="남만" grade="B" origin="대만" note="매각 31,124" src="inven" at="2026-02-05" />
+    <item name="호피" kind="남만" grade="B" origin="조선" note="매각 30,856" src="inven" at="2026-02-05" />
+    <item name="중국비단" kind="남만" grade="B" origin="화남" note="매각 29,884" src="inven" at="2026-02-05" />
+    <item name="양지백옥" kind="남만" grade="B" origin="화남" note="매각 29,812" src="inven" at="2026-02-05" />
+    <item name="홍두" kind="남만" grade="B" origin="대만" note="매각 29,356" src="inven" at="2026-02-05" />
+    <item name="붓꽃" kind="남만" grade="B" origin="일본" note="매각 28,424" src="inven" at="2026-02-05" />
+    <item name="특선 홍두" kind="특선" origin="서안" note="홍두의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="극상 중국비단" kind="특선" origin="서안" note="중국비단의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="엄선 사마 은" kind="특선" origin="서안" note="사마 은의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="엄선 양지백옥" kind="특선" origin="서안" note="양지백옥의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="다이아몬드" kind="명산" origin="서아프리카" note="기본가 3,322" src="joy" at="2026-12-26" />
+    <item name="다마스크 직물" kind="명산" origin="서아시아" note="기본가 3,245" src="joy" at="2026-12-26" />
+    <item name="핑크 다이아몬드" kind="명산" origin="오세아니아" note="기본가 2,975" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="인도">
+    <item name="고묵" kind="남만" grade="S" origin="화남" note="매각 34,424" src="inven" at="2026-02-05" />
+    <item name="라한과" kind="남만" grade="B" origin="화남" note="매각 35,048" src="inven" at="2026-02-05" />
+    <item name="중국 서적" kind="남만" grade="B" origin="화남" note="매각 25,296" src="inven" at="2026-02-05" />
+    <item name="자근" kind="남만" origin="조선" src="jp" at="2011-04-18" />
+    <item name="진달래" kind="남만" origin="조선" src="jp" at="2011-04-18" />
+    <item name="모시" kind="남만" origin="일본" src="jp" at="2011-04-18" />
+    <item name="특선 라한과" kind="특선" origin="서안" note="라한과의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="엄선 자근" kind="특선" origin="서안" note="자근의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="극상 고묵" kind="특선" origin="서안" note="고묵의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="다이아몬드" kind="명산" origin="서아프리카" note="기본가 3,322" src="joy" at="2026-12-26" />
+    <item name="다마스크 직물" kind="명산" origin="서아시아" note="기본가 3,245" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="인도차이나">
+    <item name="물소" kind="남만" origin="대만" note="매각 15,400" src="inven" at="2026-02-05" />
+    <item name="참다시마" kind="남만" origin="조선" note="매각 15,224" src="inven" at="2026-02-05" />
+    <item name="당나귀" kind="남만" origin="화남" note="매각 12,540" src="inven" at="2026-02-05" />
+    <item name="간장" kind="남만" origin="일본" src="jp" at="2011-04-18" />
+    <item name="자수정" kind="남만" origin="일본" src="jp" at="2011-04-18" />
+    <item name="멧돼지" kind="남만" origin="일본" src="jp" at="2011-04-18" />
+    <item name="사다장" kind="남만" origin="대만" src="jp" at="2011-04-18" />
+    <item name="호피" kind="남만" origin="조선" src="jp" at="2011-04-18" />
+    <item name="스타아니스" kind="남만" origin="화남" src="jp" at="2011-04-18" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="다이아몬드" kind="명산" origin="서아프리카" note="기본가 3,322" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="동남아시아">
+    <item name="물소" kind="남만" origin="대만" note="매각 15,400" src="inven" at="2026-02-05" />
+    <item name="링쟈오" kind="남만" origin="대만" note="매각 15,360" src="inven" at="2026-02-05" />
+    <item name="참다시마" kind="남만" origin="조선" note="매각 15,224" src="inven" at="2026-02-05" />
+    <item name="당나귀" kind="남만" origin="화남" note="매각 12,540" src="inven" at="2026-02-05" />
+    <item name="소바" kind="남만" origin="일본" src="jp" at="2011-04-18" />
+    <item name="간장" kind="남만" origin="일본" src="jp" at="2011-04-18" />
+    <item name="자수정" kind="남만" origin="일본" src="jp" at="2011-04-18" />
+    <item name="산초" kind="남만" origin="조선" src="jp" at="2011-04-18" />
+    <item name="사슴 가죽" kind="남만" origin="대만" src="jp" at="2011-04-18" />
+    <item name="엄선 사슴 가죽" kind="특선" origin="서안" note="사슴 가죽의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="다이아몬드" kind="명산" origin="서아프리카" note="기본가 3,322" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="오세아니아">
+    <item name="숭어알 젓갈" kind="남만" origin="대만" src="jp" at="2011-04-18" />
+    <item name="양주 밤" kind="남만" origin="조선" src="jp" at="2011-04-18" />
+    <item name="인삼" kind="남만" origin="조선" src="jp" at="2011-04-18" />
+    <item name="호안석" kind="남만" origin="조선" src="jp" at="2011-04-18" />
+    <item name="적동광" kind="남만" origin="화남" src="jp" at="2011-04-18" />
+    <item name="운남 은" kind="남만" origin="화남" src="jp" at="2011-04-18" />
+    <item name="특선 양주 밤" kind="특선" origin="서안" note="양주 밤의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="특선 조선인삼" kind="특선" origin="서안" note="인삼의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="카리브">
+    <item name="달라헤스트" kind="명산" origin="북유럽" note="차익 5,073" src="inven" at="2023-11-20" />
+    <item name="머스켓총" kind="명산" origin="이베리아" note="차익 5,006" src="inven" at="2023-11-20" />
+    <item name="모직 원단" kind="명산" note="차익 2,355" src="inven" at="2023-11-20" />
+    <item name="유리세공" kind="명산" note="차익 1,680" src="inven" at="2023-11-20" />
+    <item name="네덜란드 편사" kind="명산" origin="네덜란드" note="차익 1,569" src="inven" at="2023-11-20" />
+    <item name="등심초" kind="남만" grade="B" origin="일본" note="매각 34,455" src="inven" at="2026-02-05" />
+    <item name="중국 서화" kind="남만" grade="B" origin="화남" note="매각 27,130" src="inven" at="2026-02-05" />
+    <item name="단안총" kind="남만" grade="B" origin="화남" note="매각 26,804" src="inven" at="2026-02-05" />
+    <item name="청룡도" kind="남만" grade="B" origin="화남" note="매각 26,596" src="inven" at="2026-02-05" />
+    <item name="당나귀" kind="남만" origin="화남" note="매각 17,200" src="inven" at="2026-02-05" />
+    <item name="걸작 중국 서화" kind="특선" origin="서안" note="중국 서화의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+    <item name="다이아몬드" kind="명산" origin="서아프리카" note="기본가 3,322" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="중남미 동해안">
+    <item name="라한과" kind="남만" grade="B" origin="화남" note="매각 22,947" src="inven" at="2026-02-05" />
+    <item name="등심초" kind="남만" grade="B" origin="일본" note="매각 22,000" src="inven" at="2026-02-05" />
+    <item name="특선 라한과" kind="특선" origin="서안" note="라한과의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+    <item name="다이아몬드" kind="명산" origin="서아프리카" note="기본가 3,322" src="joy" at="2026-12-26" />
+    <item name="다마스크 직물" kind="명산" origin="서아시아" note="기본가 3,245" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="중남미 서해안">
+    <item name="백년초" kind="남만" origin="조선" note="매각 19,300" src="inven" at="2026-02-05" />
+    <item name="금침화" kind="남만" origin="대만" note="매각 18,947" src="inven" at="2026-02-05" />
+    <item name="호피" kind="남만" origin="조선" src="jp" at="2011-04-18" />
+    <item name="인삼" kind="남만" origin="조선" src="jp" at="2011-04-18" />
+    <item name="백자광석" kind="남만" origin="일본" src="jp" at="2011-04-18" />
+    <item name="동충하초" kind="남만" origin="화남" src="jp" at="2011-04-18" />
+    <item name="한우" kind="남만" origin="조선" src="jp" at="2011-04-18" />
+    <item name="특선 한우" kind="특선" origin="서안" note="한우의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="특선 조선인삼" kind="특선" origin="서안" note="인삼의 우대로 어림" src="manual" at="2026-12-30" />
+    <item name="민족의상" kind="명산" origin="북미 동해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+    <item name="다이아몬드" kind="명산" origin="서아프리카" note="기본가 3,322" src="joy" at="2026-12-26" />
+    <item name="다마스크 직물" kind="명산" origin="서아시아" note="기본가 3,245" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="화남">
+    <item name="서양 서적" kind="교환" src="jp" at="2011-04-18" />
+    <item name="사향" kind="교환" src="jp" at="2011-04-18" />
+    <item name="초석" kind="교환" src="jp" at="2011-04-18" />
+    <item name="와인" kind="교환" src="jp" at="2011-04-18" />
+    <item name="사프란" kind="교환" src="jp" at="2011-04-18" />
+  </culture>
+  <culture name="일본">
+    <item name="와인" kind="교환" src="jp" at="2014-02-21" />
+    <item name="유리알" kind="교환" src="jp" at="2014-02-21" />
+    <item name="유리세공" kind="교환" src="jp" at="2014-02-21" />
+    <item name="초석" kind="교환" src="jp" at="2014-02-21" />
+    <item name="감자" kind="교환" src="jp" at="2014-02-21" />
+    <item name="사프란" kind="교환" src="jp" at="2011-04-18" />
+    <item name="사향" kind="교환" src="jp" at="2011-04-18" />
+    <item name="잉카 로즈" kind="교환" src="jp" at="2011-04-18" />
+    <item name="다마스커스 소드" kind="교환" src="jp" at="2011-04-18" />
+  </culture>
+  <culture name="대만">
+    <item name="유리세공" kind="교환" src="jp" at="2014-02-24" />
+    <item name="초석" kind="교환" src="jp" at="2014-02-24" />
+    <item name="유황" kind="교환" src="jp" at="2014-02-24" />
+    <item name="사프란" kind="교환" src="jp" at="2011-04-18" />
+    <item name="사향" kind="교환" src="jp" at="2011-04-18" />
+    <item name="서양 서적" kind="교환" src="jp" at="2011-04-18" />
+    <item name="동광석" kind="교환" src="jp" at="2011-04-18" />
+    <item name="머스켓총" kind="교환" src="jp" at="2011-04-18" />
+    <item name="다마스커스 소드" kind="교환" src="jp" at="2011-04-18" />
+  </culture>
+  <culture name="조선">
+    <item name="유리세공" kind="교환" src="jp" at="2014-02-25" />
+    <item name="초석" kind="교환" src="jp" at="2014-02-25" />
+    <item name="유리알" kind="교환" src="jp" at="2014-02-25" />
+    <item name="고추" kind="교환" src="jp" at="2014-02-25" />
+    <item name="풋고추" kind="교환" src="jp" at="2014-02-25" />
+    <item name="담배" kind="교환" src="jp" at="2014-02-25" />
+    <item name="사향" kind="교환" src="jp" at="2011-04-18" />
+    <item name="사금" kind="교환" src="jp" at="2011-04-18" />
+  </culture>
+  <culture name="북미 동해안">
+    <item name="백년초" kind="남만" origin="조선" note="매각 26,600" src="inven" at="2026-02-05" />
+    <item name="금침화" kind="남만" origin="대만" note="매각 26,400" src="inven" at="2026-02-05" />
+    <item name="백자광석" kind="남만" grade="B" origin="일본" note="매각 24,578" src="inven" at="2026-02-05" />
+    <item name="동충하초" kind="남만" grade="B" origin="화남" note="매각 24,388" src="inven" at="2026-02-05" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+    <item name="다이아몬드" kind="명산" origin="서아프리카" note="기본가 3,322" src="joy" at="2026-12-26" />
+  </culture>
+  <culture name="북미 서해안">
+    <item name="금침화" kind="남만" origin="대만" note="매각 18,211" src="inven" at="2026-02-05" />
+    <item name="툼바가" kind="명산" origin="중남미 서해안" note="기본가 4,374" src="joy" at="2026-12-26" />
+    <item name="페르시아 융단" kind="명산" origin="페르시아" note="기본가 4,153" src="joy" at="2026-12-26" />
+    <item name="다마스커스 소드" kind="명산" origin="서아시아" note="기본가 4,146" src="joy" at="2026-12-26" />
+    <item name="터키 융단" kind="명산" origin="터키" note="기본가 3,639" src="joy" at="2026-12-26" />
+    <item name="잉카 로즈" kind="명산" origin="중남미 서해안" note="기본가 3,510" src="joy" at="2026-12-26" />
+    <item name="백금" kind="명산" origin="동아프리카" note="기본가 3,500" src="joy" at="2026-12-26" />
+    <item name="루비" kind="명산" origin="인도" note="기본가 3,407" src="joy" at="2026-12-26" />
+    <item name="다이아몬드" kind="명산" origin="서아프리카" note="기본가 3,322" src="joy" at="2026-12-26" />
+  </culture>
+</recommends>

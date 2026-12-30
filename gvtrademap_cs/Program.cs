@@ -71,6 +71,7 @@ namespace gvtrademap_cs
 										frm.update_main_window();
 									}
 								}
+								Useful.FixNewFormsDpi();		// 다른 배율의 모니터에 새로 뜬 창을 그 배율로 맞춘다
 								Application.DoEvents();
 								Thread.Sleep(1);		// 가능한 한 CPU 를 쓰지 않는다
 														// 처리가 제때 끝나지 않아도 반드시 쉰다

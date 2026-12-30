@@ -456,7 +456,7 @@
 			// 
 			this.closeFormToolStripMenuItem.Name = "closeFormToolStripMenuItem";
 			this.closeFormToolStripMenuItem.Size = new System.Drawing.Size(328, 22);
-			this.closeFormToolStripMenuItem.Text = "교역MAP 프로그램 닫기";
+			this.closeFormToolStripMenuItem.Text = "교역Navi 프로그램 닫기";
 			// 
 			// toolStripSeparator7
 			// 

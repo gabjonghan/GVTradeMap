@@ -100,6 +100,8 @@ def main():
                 f.write(struct.pack("<%di" % (len(q) * 2), *[c for p in q for c in p]))
     print("해역", len(out), "고리", sum(len(l) for n, l in out), "점", sum(len(q) for n, l in out for q in l))
     print("씀", DST, os.path.getsize(DST))
+    import map_svg
+    map_svg.sea_mask()
 
 
 if __name__ == "__main__":

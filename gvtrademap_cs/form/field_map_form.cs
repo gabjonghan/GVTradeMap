@@ -26,7 +26,7 @@ namespace gvtrademap_cs
 		{
 			m_maps = maps;
 
-			float dpi = Useful.GetDpiRatio();
+			float dpi = Useful.GetSystemDpiRatio();
 			this.Text = "필드·던전 지도";
 			this.StartPosition = FormStartPosition.Manual;
 			this.ShowInTaskbar = false;

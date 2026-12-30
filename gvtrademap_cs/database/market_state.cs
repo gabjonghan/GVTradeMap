@@ -110,6 +110,13 @@ namespace gvtrademap_cs
 			}
 		}
 
+		// 모든 도시의 상태. 새 것부터
+		public List<entry> GetAll()
+		{
+			List<entry>	list	= m_list.FindAll(delegate(entry e){	return (DateTime.Now - e.time).TotalHours <= KEEP_HOURS;	});
+			list.Sort(delegate(entry a, entry b){	return b.time.CompareTo(a.time);	});
+			return list;
+		}
 		// 그 도시의 상태. 새 것부터
 		public List<entry> Get(string city)
 		{

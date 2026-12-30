@@ -1692,6 +1692,7 @@ namespace gvtrademap_cs {
 					private string m_era = "";              // 파는 시대
 					private int m_page_id;                  // 조이의 페이지 번호(퀘스트, 서고 지도). 없으면 0
 					private string m_via = "";              // 퀘스트의 중간 목적지("알렉산드리아 → 바스라")
+					private string m_title = "";            // 퀘스트를 끝내면 받는 호칭
 					private string m_via_from = "";         // 경유 퀘스트의 사본이면 받는 도시
 					private ItemDatabaseCustom.Data m_item_db;        // 아이템 DB 의 상세
 
@@ -1713,6 +1714,7 @@ namespace gvtrademap_cs {
 					public string Era { get { return m_era; } }
 					public int PageId { get { return m_page_id; } }
 					public string Via { get { return m_via; } }
+					public string Title { get { return m_title; } }
 					public string ViaFrom { get { return m_via_from; } }
 					// 경유 퀘스트의 줄: 받는 곳과 경로를 내용 앞에 적는다
 					internal Data CloneVia(Info to, string from) {
@@ -1738,7 +1740,8 @@ namespace gvtrademap_cs {
 							string str = "";
 							if (m_investment != "") str += "\n필요 투자:" + investment_string();
 							if (m_progress != "") str += "\n필요 발전도:" + m_progress;
-							if (m_era != "") str += "\n파는 시대:" + m_era;
+							if (m_era != "") str += "\n파는 시대:" + m_era + "\n(월드 클락이 그 시대이거나, 그 시대의 호칭 \"때를 아는 자\"를 달면 팝니다)";
+							if (m_title != "") str += "\n보상 호칭:" + m_title;
 							return str;
 						}
 					}
@@ -1758,6 +1761,7 @@ namespace gvtrademap_cs {
 								// 사람은 아이템 DB 에 없다
 								string info = (m_tag == "~") ? m_tag2.Replace(" / ", "\n") : "주점 종업원";
 								if (m_kind != "") info = m_kind + "\n" + info;
+								if (m_title != "") info += "\n보상 호칭: " + m_title;
 								return Name + "\n" + info;
 							}
 							string str;
@@ -1919,6 +1923,7 @@ namespace gvtrademap_cs {
 					private bool m_is_learned_price;
 					public bool IsLearnedPrice { get { return m_is_learned_price; } }
 					public bool HasBasePrice { get { int p; return Int32.TryParse(m_tag2, out p) && (p > 0); } }
+					public int BasePrice { get { int p; return Int32.TryParse(m_tag2, out p) ? p : 0; } }
 					public bool SetLearnedPrice(int base_price) {
 						if ((m_group_index != 0) || (base_price <= 0)) return false;
 						if (HasBasePrice && !m_is_learned_price) return false;
@@ -2120,6 +2125,7 @@ namespace gvtrademap_cs {
 						data.m_era = Useful.XmlGetAttribute(nn, "era", data.m_era);
 						data.m_page_id = Useful.ToInt32(Useful.XmlGetAttribute(nn, "id", "0"), 0);
 						data.m_via = Useful.XmlGetAttribute(nn, "via", data.m_via);
+						data.m_title = Useful.XmlGetAttribute(nn, "title", data.m_title);
 						return data;
 					}
 

@@ -1,7 +1,7 @@
-﻿대항해시대Online 교역MAP C# 한국어판
+﻿대항해 교역Navi (대항해시대 Online 지도·시세·항로 안내 도구)
 
-원작: cookie@Zephyros (gvtrademap_cs)
-한국어판: https://github.com/gabjonghan/GVTradeMap
+원작: 대항해시대Online 교역MAP C#, cookie@Zephyros (gvtrademap_cs)
+소스코드: https://github.com/gabjonghan/GVTradeMap
 
 ■ 실행
 압축을 푼 파일을 모두 같은 폴더에 두고 gvtrademap_cs.exe 를 실행하십시오.

@@ -11,7 +11,7 @@
   tools/city_pos_base.tsv   고치기 전의 앱 좌표(이름, x, y). 없으면 지금의 worldinfos.xml 에서 만든다.
                             다시 돌려도 같은 결과가 나오게 늘 이 값에서 시작한다.
   tools/_raw/joy/city/      조이 도시 상세 쪽의 "좌표"(git 에 넣지 않는다)
-  map/worldmap_r.png        해안선(make_map_outline.py 와 같은 방법으로 땅과 바다를 나눈다)
+  tools/map_src/worldmap_base.png  해안선(make_map_outline.py 와 같은 방법으로 땅과 바다를 나눈다)
 해안선에서 땅 쪽으로 INLAND(지도 1 픽셀)만큼 들여놓는다(땅 쪽에 조금 더 가깝게).
 고치는 것: world/worldinfos.xml 의 info_type 이 City·Shore(상륙지) 인 장소의 <position>.
   조이에 좌표가 없는 곳(상륙지는 필드 상세 쪽을 아직 받지 않았다)은 지금 자리에서 가장 가까운 해안선으로 맞춘다.

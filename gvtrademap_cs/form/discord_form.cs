@@ -62,7 +62,7 @@ namespace gvtrademap_cs
 		public discord_form(GlobalSettings setting, discord_share share, Font font, int width)
 		{
 			m_share	= share;
-			float	dpi	= Useful.GetDpiRatio();
+			float	dpi	= Useful.GetSystemDpiRatio();
 			int		w	= (width > 0)? width: (int)(460 * dpi);
 
 			this.Text				= "디스코드 공유";
@@ -251,13 +251,13 @@ namespace gvtrademap_cs
 		{
 			m_servers		= servers;
 			Text			= "공유한 사람의 서버 고치기";
-			Font			= SystemFonts.MessageBoxFont;
+			Font			= Control.DefaultFont;
 			FormBorderStyle	= FormBorderStyle.FixedDialog;
 			MaximizeBox		= false;
 			MinimizeBox		= false;
 			ShowInTaskbar	= false;
 			StartPosition	= FormStartPosition.CenterParent;
-			float	dpi		= Useful.GetDpiRatio();
+			float	dpi		= Useful.GetSystemDpiRatio();
 			ClientSize		= new Size((int)(560 * dpi), (int)(390 * dpi));
 			int	pad	= (int)(10 * dpi);
 

@@ -1,0 +1,456 @@
+﻿/*-------------------------------------------------------------------------
+
+ 항해 계획: 출발지 → 중계지 → … → 목적지 (사용자 요청 2026-12-30)
+ 지도 우클릭의 "출발지로 설정 / 중계지로 추가 / 목적지로 설정"이나 "장소 넣기" 창으로 만들고,
+ 퀘스트·서고 지도에서는 공략 글의 단계를 읽어 들를 곳과 거기서 할 일을 차례로 넣는다.
+
+ 배가 갈 수 없는 곳(교외, 2차 필드, 내륙 도시)은 육로 연결(world/links.xml)을 거슬러 올라가 배를 대는 곳(port)을 정한다.
+ 게임 화면에서 읽은 도시 이름으로 도착을, 다시 바다에 나온 것으로 끝냄을 저절로 표시한다.
+ 항로를 그리는 것은 route_planner, 화면은 board_window 의 "항해 계획" 묶음이다.
+
+---------------------------------------------------------------------------*/
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace gvtrademap_cs
+{
+	public class voyage_plan
+	{
+		public const string		KIND_QUEST	= "퀘스트", KIND_MAP	= "지도";
+
+		public class stop
+		{
+			public string	name	= "";		// 장소 이름이나 좌표
+			public Point	pos;				// 그 자리(측량 좌표)
+			public string	port	= "";		// 배를 대는 곳. 바로 갈 수 있으면 name 과 같다
+			public Point	port_pos;
+			public bool		is_sea;				// 바다 위(해역, 좌표)
+			public bool		is_done;
+			public bool		is_goal;			// "목적지로 설정"으로 넣은 것(다시 설정하면 바뀐다)
+			public string	quest	= "";		// 어느 퀘스트의 것인지
+			public string	kind	= "";		// KIND_QUEST, KIND_MAP
+			public string	note	= "";		// 거기서 할 일(여러 줄)
+			public bool		is_here;			// 도착해 있다(저장하지 않는다)
+			public bool IsWalk{	get{	return port != name;	}}
+			public string FirstNote{
+				get{
+					int	i	= note.IndexOf('\n');
+					return (i < 0)? note: note.Substring(0, i) + " 외 " + (note.Split('\n').Length - 1).ToString();
+				}
+			}
+		}
+
+		private GvoDatabase		m_db;
+		private List<stop>		m_stops	= new List<stop>();
+		private stop			m_start;		// null 이면 내 배(또는 지금 있는 도시)
+		private int				m_version	= 1;
+		private string			m_fname	= "";
+
+		public List<stop> Stops{	get{	return m_stops;	}}
+		public stop Start{			get{	return m_start;	}}
+		public int Version{			get{	return m_version;	}}		// 바뀔 때마다 는다(항로를 다시 계산할 때)
+		public bool IsEmpty{		get{	return (m_stops.Count == 0) && (m_start == null);	}}
+		public stop Next{			get{	return m_stops.Find(delegate(stop s){	return !s.is_done;	});	}}
+		public stop LastDone{		get{	return m_stops.FindLast(delegate(stop s){	return s.is_done;	});	}}
+		public int PendingCount{	get{	return m_stops.FindAll(delegate(stop s){	return !s.is_done;	}).Count;	}}
+
+		public voyage_plan(GvoDatabase db)
+		{
+			m_db	= db;
+		}
+
+		/*-------------------------------------------------------------------------
+		 들를 곳 만들기
+		---------------------------------------------------------------------------*/
+		static public Point GamePos(GvoWorldInfo.Info i){	return new Point(i.position.X * 4, i.position.Y * 4);	}
+		static public float Distance(Point a, Point b)
+		{
+			float	dx	= Math.Abs(a.X - b.X) % def.GAME_WIDTH, dy	= a.Y - b.Y;
+			if(dx > def.GAME_WIDTH / 2)	dx	= def.GAME_WIDTH - dx;
+			return (float)Math.Sqrt(dx * dx + dy * dy);
+		}
+		static private bool is_port(GvoWorldInfo.Info i)
+		{
+			return (i.InfoType == GvoWorldInfo.InfoType.City) || (i.InfoType == GvoWorldInfo.InfoType.Shore)
+				|| (i.InfoType == GvoWorldInfo.InfoType.GuildCity) || (i.InfoType == GvoWorldInfo.InfoType.VirtualCity);
+		}
+		public stop Make(GvoWorldInfo.Info i)
+		{
+			stop	s	= new stop();
+			s.name		= i.Name;
+			s.pos		= GamePos(i);
+			s.is_sea	= i.InfoType == GvoWorldInfo.InfoType.Sea;
+			set_port(s, i, Point.Empty, false);
+			return s;
+		}
+		static public stop Make(Point pos)
+		{
+			stop	s	= new stop();
+			pos.X		= ((pos.X % def.GAME_WIDTH) + def.GAME_WIDTH) % def.GAME_WIDTH;
+			s.name		= s.port	= pos.X.ToString() + ", " + pos.Y.ToString();
+			s.pos		= s.port_pos	= pos;
+			s.is_sea	= true;
+			return s;
+		}
+		// 배를 대는 곳: 육로를 거슬러 가장 적게 걷는 항구. 여럿이면 near 에 가까운 곳
+		private void set_port(stop s, GvoWorldInfo.Info i, Point near, bool has_near)
+		{
+			s.port		= s.name;
+			s.port_pos	= s.pos;
+			if(is_port(i) || (i.InfoType == GvoWorldInfo.InfoType.Sea))	return;
+			List<GvoWorldInfo.Info>	seen	= new List<GvoWorldInfo.Info>(), front	= new List<GvoWorldInfo.Info>();
+			seen.Add(i);
+			front.Add(i);
+			while(front.Count > 0){
+				List<GvoWorldInfo.Info>	next	= new List<GvoWorldInfo.Info>();
+				GvoWorldInfo.Info		best	= null;
+				foreach(GvoWorldInfo.Link l in m_db.World.Links){
+					GvoWorldInfo.Info	o	= front.Contains(l.from)? l.to: front.Contains(l.to)? l.from: null;
+					if((o == null) || seen.Contains(o))	continue;
+					seen.Add(o);
+					next.Add(o);
+					if(!is_port(o))	continue;
+					Point	from	= has_near? near: s.pos;
+					if((best == null) || (Distance(GamePos(o), from) < Distance(GamePos(best), from)))	best	= o;
+				}
+				if(best != null){
+					s.port		= best.Name;
+					s.port_pos	= GamePos(best);
+					return;
+				}
+				front	= next;
+			}
+		}
+
+		/*-------------------------------------------------------------------------
+		 고치기
+		---------------------------------------------------------------------------*/
+		private void changed()
+		{
+			m_version++;
+			Save();
+		}
+		public void SetStart(stop s)
+		{
+			m_start	= s;
+			changed();
+		}
+		// 다 돌았던 계획에 새로 넣으면 앞의 것은 치운다
+		private void drop_finished()
+		{
+			if(Next == null)	m_stops.Clear();
+		}
+		public void SetGoal(stop s)
+		{
+			drop_finished();
+			m_stops.RemoveAll(delegate(stop o){	return o.is_goal;	});
+			s.is_goal	= true;
+			m_stops.Add(s);
+			changed();
+		}
+		// 중계지: 목적지 앞의, 가장 덜 돌아가는 자리에 넣는다. 들를 순서는 화면에서 바꿀 수 있다
+		public void AddVia(stop s, Point from, bool has_from)
+		{
+			drop_finished();
+			int		first	= m_stops.FindIndex(delegate(stop o){	return !o.is_done;	});
+			int		at		= m_stops.Count;
+			float	best	= float.MaxValue;
+			bool	has_goal	= (m_stops.Count > 0) && m_stops[m_stops.Count - 1].is_goal;
+			for(int i=Math.Max(0, first); i<=m_stops.Count - (has_goal? 1: 0); i++){
+				bool	has_a	= (i > Math.Max(0, first)) || has_from, has_b	= i < m_stops.Count;
+				Point	a	= (i > Math.Max(0, first))? m_stops[i - 1].port_pos: from;
+				float	c	= (has_a? Distance(a, s.port_pos): 0) + (has_b? Distance(s.port_pos, m_stops[i].port_pos): 0)
+							- ((has_a && has_b)? Distance(a, m_stops[i].port_pos): 0);
+				if(c < best){	best	= c;	at	= i;	}
+			}
+			m_stops.Insert(at, s);
+			changed();
+		}
+		public void Remove(stop s)
+		{
+			m_stops.Remove(s);
+			changed();
+		}
+		public void RemoveQuest(string quest)
+		{
+			m_stops.RemoveAll(delegate(stop s){	return s.quest == quest;	});
+			changed();
+		}
+		public void Move(stop s, int step)
+		{
+			int	i	= m_stops.IndexOf(s), j	= i + step;
+			if((i < 0) || (j < 0) || (j >= m_stops.Count))	return;
+			m_stops[i]	= m_stops[j];
+			m_stops[j]	= s;
+			changed();
+		}
+		public void SetDone(stop s, bool is_done)
+		{
+			s.is_done	= is_done;
+			s.is_here	= false;
+			changed();
+		}
+		// 이곳으로 바로 간다(앞의 것은 끝낸 것으로)
+		public void JumpTo(stop s)
+		{
+			int	at	= m_stops.IndexOf(s);
+			for(int i=0; i<m_stops.Count; i++){
+				if(i < at)	m_stops[i].is_done	= true;
+			}
+			s.is_done	= false;
+			changed();
+		}
+		public void Clear()
+		{
+			m_stops.Clear();
+			m_start	= null;
+			changed();
+		}
+		public bool HasQuest(string quest)
+		{
+			return m_stops.Exists(delegate(stop s){	return s.quest == quest;	});
+		}
+		// 들를 곳을 모두 돈 퀘스트
+		public List<KeyValuePair<string, string>> FinishedQuests()
+		{
+			List<KeyValuePair<string, string>>	res	= new List<KeyValuePair<string, string>>();
+			foreach(stop s in m_stops){
+				if(s.quest == "")	continue;
+				string	q	= s.quest;
+				if(m_stops.Exists(delegate(stop o){	return (o.quest == q) && !o.is_done;	}))	continue;
+				if(!res.Exists(delegate(KeyValuePair<string, string> p){	return p.Value == q;	}))	res.Add(new KeyValuePair<string, string>(s.kind, q));
+			}
+			return res;
+		}
+		// 남은 항구를 차례대로. 잇닿은 같은 항구는 한 번만
+		public List<stop> PendingPorts()
+		{
+			List<stop>	res	= new List<stop>();
+			foreach(stop s in m_stops){
+				if(s.is_done || ((res.Count > 0) && (res[res.Count - 1].port == s.port)))	continue;
+				res.Add(s);
+			}
+			return res;
+		}
+
+		/*-------------------------------------------------------------------------
+		 퀘스트·서고 지도에서 만들기
+		 places	받는 도시들("런던, 세비야"). from 에 가까운 곳을 고른다
+		 dest	공략이 없을 때 쓸 글("… → 야파 남동쪽 (에녹서)")
+		 만들지 못하면 null
+		---------------------------------------------------------------------------*/
+		public List<stop> FromQuest(string name, string kind, int id, string places, string dest, Point from, bool has_from)
+		{
+			List<stop>	res		= new List<stop>();
+			GvoWorldInfo.Info	give	= null;
+			foreach(string p in (places ?? "").Split(',')){
+				GvoWorldInfo.Info	i	= m_db.World.FindInfo(p.Trim());
+				if(i == null)	continue;
+				if((give == null) || (has_from && (Distance(GamePos(i), from) < Distance(GamePos(give), from))))	give	= i;
+			}
+			string	take	= (kind == KIND_MAP)? "서고에서 지도 얻기": "퀘스트 받기";
+			if(give != null)	add_step(res, give, Point.Empty, false, take);
+
+			string	found;
+			// 이름이 같은 퀘스트·지도가 있어 번호로 먼저 찾는다
+			string	text	= game_details.GetById(kind, id) ?? game_details.Find(name, new string[]{ kind }, out found) ?? "";
+			Match	g		= Regex.Match(text, @"\[공략\]\n(.*?)(?:\n\[|\z)", RegexOptions.Singleline);
+			int		steps	= 0;
+			foreach(string raw in g.Groups[1].Value.Split('\n')){
+				string	line	= raw.Trim();
+				Match	head	= Regex.Match(line, @"^\d+\.\s*");
+				if(!head.Success)	continue;
+				line	= line.Substring(head.Length);
+				Point	pos;
+				bool	has_pos	= FindPos(line, out pos);
+				string	front	= line.Split(',', '，')[0];
+				List<string>	hit	= FindPlaces(front, 1);
+				if(hit.Count == 0)	hit	= FindPlaces(line, 3);
+				if((hit.Count == 0) && !has_pos){
+					// 장소를 알 수 없는 단계는 앞의 곳에서 할 일로 적는다
+					if(res.Count > 0){	add_note(res[res.Count - 1], line);	steps++;	}
+					continue;
+				}
+				steps++;
+				if(hit.Count == 0){	add_step(res, null, pos, true, line);	continue;	}
+				// "사사리와 칼비 중간에서"처럼 둘이 나오면 첫째 곳까지 안내한다(글은 그대로 보인다)
+				string	note	= line;
+				if((hit.Count == 1) && note.StartsWith(hit[0]))	note	= note.Substring(hit[0].Length).TrimStart(' ', ',', '，');
+				add_step(res, m_db.World.FindInfo(hit[0]), pos, has_pos, note);
+			}
+			if(steps == 0){
+				Match	m	= Regex.Match(text, @"^목적지: (.*)$", RegexOptions.Multiline);
+				string	to	= m.Success? m.Groups[1].Value: ((dest ?? "").IndexOf("→") >= 0)? dest.Substring(dest.IndexOf("→") + 1).Split('/')[0]: "";
+				List<string>	hit	= FindPlaces(to, 1);
+				if(hit.Count > 0){	add_step(res, m_db.World.FindInfo(hit[0]), Point.Empty, false, to.Trim());	steps++;	}
+			}
+			if(steps == 0)	return null;
+			foreach(stop s in res){	s.quest	= name;	s.kind	= kind;	}
+			return res;
+		}
+		private void add_step(List<stop> list, GvoWorldInfo.Info i, Point pos, bool has_pos, string note)
+		{
+			stop	s;
+			if(i == null)	s	= Make(pos);
+			else{
+				s	= Make(i);
+				if(list.Count > 0)	set_port(s, i, list[list.Count - 1].port_pos, true);
+				// 해역은 적힌 좌표로 간다. 도시 이름과 함께 적힌 좌표(도시 앞바다)도 그 좌표로 간다
+				if(has_pos){
+					s.name		= s.port	= i.Name + " " + pos.X.ToString() + ", " + pos.Y.ToString();
+					s.pos		= s.port_pos	= pos;
+					s.is_sea	= true;
+				}
+			}
+			if((list.Count > 0) && (list[list.Count - 1].name == s.name)){
+				add_note(list[list.Count - 1], note);
+				return;
+			}
+			s.note	= note;
+			list.Add(s);
+		}
+		static private void add_note(stop s, string note)
+		{
+			if(note != "")	s.note	+= ((s.note != "")? "\n": "") + note;
+		}
+		// "8260, 1100", "(2057, 4687근처)", "(409 4903)", "5460.3460" 같은 측량 좌표
+		static public bool FindPos(string text, out Point pos)
+		{
+			pos	= Point.Empty;
+			Match	m	= Regex.Match(text, @"(?<![\d,])(\d{2,5})(?:\s*[,，./]\s*|\s+)(?!000)(\d{3,4})(?!\d|\s*(?:명|개|회|척|일|두캇|상자|봉지|통))");
+			if(!m.Success)	return false;
+			int	x	= int.Parse(m.Groups[1].Value), y	= int.Parse(m.Groups[2].Value);
+			if((x >= def.GAME_WIDTH) || (y >= def.GAME_HEIGHT))	return false;
+			pos	= new Point(x, y);
+			return true;
+		}
+		// 글에 나오는 장소를 나온 차례대로. 긴 이름이 먼저 자리를 차지한다(tools/make_quest_route.py 와 같은 규칙)
+		private List<string>	m_names;
+		public List<string> FindPlaces(string text, int min_len)
+		{
+			if(m_names == null){
+				m_names	= new List<string>();
+				foreach(GvoWorldInfo.Info i in m_db.World.World)	m_names.Add(i.Name);
+				m_names.Sort(delegate(string a, string b){	return b.Length.CompareTo(a.Length);	});
+			}
+			SortedDictionary<int, string>	found	= new SortedDictionary<int, string>();
+			char[]	t	= text.ToCharArray();
+			foreach(string n in m_names){
+				if(n.Length < min_len)	continue;
+				string	now	= new string(t);
+				int		i	= now.IndexOf(n, StringComparison.Ordinal);
+				if(i < 0)	continue;
+				found[i]	= n;
+				for(int k=0; k<n.Length; k++)	t[i + k]	= '\0';
+			}
+			return new List<string>(found.Values);
+		}
+		public void AddQuest(List<stop> stops, bool is_replace)
+		{
+			if(is_replace){	m_stops.Clear();	m_start	= null;	}
+			else			drop_finished();
+			m_stops.AddRange(stops);
+			changed();
+		}
+
+		/*-------------------------------------------------------------------------
+		 배와 게임 화면에서 읽은 것으로 도착·끝냄을 표시한다. 알릴 말을 돌려준다(없으면 null)
+		 town	지금 있는 도시(바다면 ""), region 지금 있는 해역(도시면 "")
+		 has_pos	이번에 측량 좌표를 읽었다, can_read 도시 이름을 읽는 설정인가
+		---------------------------------------------------------------------------*/
+		private const float	ARRIVE_SEA	= 40, LEAVE_SEA	= 120, ARRIVE_PORT	= 24, LEAVE_PORT	= 60;
+		public string Update(string town, string region, Point pos, bool has_pos, bool can_read)
+		{
+			stop	s	= Next;
+			if(s == null)	return null;
+			// 정해 둔 출발지에 와 있거나 그곳을 지나면 그때부터는 내 배에서 이어진다
+			if((m_start != null) && (((town != "") && (town == m_start.port)) || (has_pos && (Distance(pos, m_start.port_pos) <= ARRIVE_SEA)))){
+				m_start	= null;
+				changed();
+			}
+			if(!s.is_here){
+				bool	is_name	= (town != "") && ((town == s.name) || (town == s.port));
+				if(s.is_sea)	s.is_here	= is_region(s)? (region == s.name): (has_pos && (Distance(pos, s.pos) <= ARRIVE_SEA));
+				else			s.is_here	= is_name || (!can_read && has_pos && (Distance(pos, s.port_pos) <= ARRIVE_PORT));
+				if(!s.is_here)	return null;
+				return "도착: " + s.name + ((s.note != "")? " - " + s.FirstNote: "");
+			}
+			bool	is_left;
+			if(!s.is_sea)			is_left	= has_pos && (town == "") && (Distance(pos, s.port_pos) > LEAVE_PORT);
+			else if(is_region(s))	is_left	= (town != "") || ((region != "") && (region != s.name));
+			else					is_left	= (town != "") || (has_pos && (Distance(pos, s.pos) > LEAVE_SEA));
+			if(!is_left)	return null;
+			// 같은 항구에서 걸어서 들르는 곳은 함께 끝낸 것으로 본다(잘못됐으면 화면에서 되돌린다)
+			string	port	= s.port;
+			for(int i=m_stops.IndexOf(s); (i < m_stops.Count) && !m_stops[i].is_done && (m_stops[i].port == port); i++){
+				m_stops[i].is_done	= true;
+				m_stops[i].is_here	= false;
+			}
+			changed();
+			stop	n	= Next;
+			return "들름: " + port + ((n != null)? "  →  다음 " + n.name: "  (모두 돌았습니다)");
+		}
+		static private bool is_region(stop s){	return s.is_sea && (s.name.IndexOf(',') < 0);	}
+
+		/*-------------------------------------------------------------------------
+		 읽기 / 쓰기
+		---------------------------------------------------------------------------*/
+		public void Load(string fname)
+		{
+			m_fname	= fname;
+			m_stops.Clear();
+			m_start	= null;
+			try{
+				if(!File.Exists(fname))	return;
+				foreach(string line in File.ReadAllLines(fname, Encoding.UTF8)){
+					string[]	a	= line.Split('\t');
+					if(a.Length < 12)	continue;
+					stop	s	= new stop();
+					s.name		= a[1];
+					s.pos		= new Point(num(a[2]), num(a[3]));
+					s.port		= a[4];
+					s.port_pos	= new Point(num(a[5]), num(a[6]));
+					s.is_sea	= a[7].Contains("s");
+					s.is_done	= a[7].Contains("d");
+					s.is_goal	= a[7].Contains("g");
+					s.kind		= a[8];
+					s.quest		= a[9];
+					s.note		= a[11].Replace("\\n", "\n");
+					if(a[0] == "start")	m_start	= s;
+					else				m_stops.Add(s);
+				}
+			}catch{
+			}
+		}
+		static private int num(string s)
+		{
+			int	v;
+			int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out v);
+			return v;
+		}
+		public void Save()
+		{
+			if(m_fname == "")	return;
+			try{
+				StringBuilder	sb	= new StringBuilder();
+				if(m_start != null)	write(sb, "start", m_start);
+				foreach(stop s in m_stops)	write(sb, "stop", s);
+				Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(m_fname)));
+				File.WriteAllText(m_fname, sb.ToString(), Encoding.UTF8);
+			}catch{
+			}
+		}
+		static private void write(StringBuilder sb, string head, stop s)
+		{
+			sb.Append(head).Append('\t').Append(s.name).Append('\t').Append(s.pos.X).Append('\t').Append(s.pos.Y).Append('\t');
+			sb.Append(s.port).Append('\t').Append(s.port_pos.X).Append('\t').Append(s.port_pos.Y).Append('\t');
+			sb.Append(s.is_sea? "s": "").Append(s.is_done? "d": "").Append(s.is_goal? "g": "").Append("-\t");
+			sb.Append(s.kind).Append('\t').Append(s.quest).Append("\t\t").Append(s.note.Replace("\t", " ").Replace("\n", "\\n")).Append("\r\n");
+		}
+	}
+}

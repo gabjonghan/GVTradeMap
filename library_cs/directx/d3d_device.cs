@@ -74,6 +74,7 @@ namespace directx
 		private gv_font								m_font_small;
 		private gv_font								m_font_ui;
 		private gv_font								m_font_ui_big;
+		private float								m_font_ui_ratio;	// 화면 글꼴을 만든 배율
 		private d3d_line							m_line;
 		private d3d_sprite							m_sprite;
 		private d3d_systemfont						m_systemfont;
@@ -151,8 +152,9 @@ namespace directx
 				m_font			= new gv_font(this, normal);
 				m_font_small	= new gv_font(this, small);
 			}
-			m_font_ui		= new gv_font(this, "맑은 고딕", (int)Math.Round(14 * Useful.GetDpiRatio()), false);
-			m_font_ui_big	= new gv_font(this, "맑은 고딕", (int)Math.Round(14 * Useful.GetDpiRatio()), false);		// 다른 줄과 같은 크기에 굵게만(사용자 지적 2026-12-26: 20 은 너무 크다)
+			m_font_ui_ratio	= Useful.GetDpiRatio();
+			m_font_ui		= new gv_font(this, "맑은 고딕", (int)Math.Round(14 * m_font_ui_ratio), false);
+			m_font_ui_big	= new gv_font(this, "맑은 고딕", (int)Math.Round(14 * m_font_ui_ratio), false);		// 다른 줄과 같은 크기에 굵게만(사용자 지적 2026-12-26: 20 은 너무 크다)
 			m_textured_font	= new d3d_textured_font(m_font);
 			m_line			= new d3d_line(this);
 			m_sprite		= new d3d_sprite(this);
@@ -250,6 +252,15 @@ namespace directx
 			if(!is_created)	return false;
 			update_screen();
 			flush();
+			if(m_font_ui_ratio != Useful.GetDpiRatio()){
+				// 창이 배율이 다른 모니터로 옮겨졌다. 화면 글꼴을 그 배율로 다시 만든다
+				m_font_ui_ratio	= Useful.GetDpiRatio();
+				gv_font	old1 = m_font_ui, old2 = m_font_ui_big;
+				m_font_ui		= new gv_font(this, "맑은 고딕", (int)Math.Round(14 * m_font_ui_ratio), false);
+				m_font_ui_big	= new gv_font(this, "맑은 고딕", (int)Math.Round(14 * m_font_ui_ratio), false);
+				if(old1 != null)	old1.Dispose();
+				if(old2 != null)	old2.Dispose();
+			}
 			m_font.Trim();
 			m_font_small.Trim();
 			m_font_ui.Trim();

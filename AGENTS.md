@@ -5,7 +5,7 @@ AI 코딩 도구(Claude Code, Codex 등)가 이 저장소에서 일할 때 읽�
 
 ## 이 저장소
 
-대항해시대 Online 교역MAP C#(`gvtrademap_cs`)의 한국어판 포크. Windows Forms + SkiaSharp(CPU), .NET Framework 4.8, x86.
+「대항해 교역Navi」. 대항해시대 Online 교역MAP C#(`gvtrademap_cs`)의 한국어판 포크(2026-12-30 에 이름을 바꿨다). Windows Forms + SkiaSharp(CPU), .NET Framework 4.8, x86.
 
 ## 문서
 

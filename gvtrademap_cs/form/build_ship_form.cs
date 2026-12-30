@@ -51,7 +51,7 @@ namespace gvtrademap_cs
 			ShowInTaskbar	= false;
 			StartPosition	= FormStartPosition.CenterParent;
 			AutoScaleMode	= AutoScaleMode.None;
-			float	dpi		= Useful.GetDpiRatio();
+			float	dpi		= Useful.GetSystemDpiRatio();
 			ClientSize		= new Size((int)(280 * dpi), (int)(112 * dpi));
 
 			Label	label1	= new Label();

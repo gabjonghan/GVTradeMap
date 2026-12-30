@@ -1,0 +1,109 @@
+﻿/*-------------------------------------------------------------------------
+
+ 채팅 창에서 읽은 줄에서 해역 변동을 찾는다(사용자 결정 2026-12-30: 해역 변동도 자동 인식을 기준으로)
+   "카리브해가 안전해역이 되었습니다!", "…가 무법해역이 되었습니다!", "…가 위험해역으로 돌아왔습니다!"
+   (문구는 로그 분석의 gvo_map_cs_chat_base 와 같다)
+ 채팅 창을 올려 보면 지난 글이 다시 보인다. 그래서 앞에서 읽은 마지막 줄들의 아래에 새로 나온 글만 받는다.
+ 처음 읽은 화면(앱을 켰을 때)은 보이는 글을 모두 받는다.
+
+---------------------------------------------------------------------------*/
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+namespace gvtrademap_cs
+{
+	public class gvo_sea_reader
+	{
+		public class change
+		{
+			public string	sea;
+			public int		type;		// sea_area_once.sea_type 의 번호(0 위험, 1 안전, 2 무법)
+		}
+		static private readonly Regex	RE	= new Regex(@"^\W*([가-힣 ]{2,14}?)\s*[가이]?\s*(위험|안전|무법)\s*해\s*역\s*(으로\s*돌아|[이가]\s*되)");
+		private const int	TAIL	= 3;		// 마지막 몇 줄로 새 글의 자리를 찾는가(글자 인식이 한 줄을 달리 읽어도 되게)
+		private List<string>	m_tail;
+
+		// lines 는 위에서부터. names 는 해역 이름의 목록. 새로 나온 변동을 나온 순서대로 돌려준다
+		public List<change> Read(List<string> lines, IList<string> names)
+		{
+			List<change>	res	= new List<change>();
+			List<string>	now	= new List<string>();
+			foreach(string l in lines)	if(l.Trim() != "")	now.Add(l.Replace(" ", ""));
+			if(now.Count == 0)	return res;
+			int		first	= 0;
+			if(m_tail != null){
+				// 앞의 마지막 줄이 지금 어디에 있는가. 없으면 올려 보는 중이거나 다른 탭이다
+				first	= -1;
+				for(int k=m_tail.Count-1; (k >= 0) && (first < 0); k--){
+					for(int i=now.Count-1; i>=0; i--){
+						if(!is_same(now[i], m_tail[k]))	continue;
+						first	= i + 1 + (m_tail.Count - 1 - k);		// 그 뒤의 줄은 달리 읽혔을 뿐 이미 본 줄이다
+						break;
+					}
+				}
+				if(first < 0)	return res;
+			}
+			for(int i=first; i<now.Count; i++){
+				change	c	= Parse(now[i], names);
+				if(c != null)	res.Add(c);
+			}
+			// 올려 보는 중(마지막 줄이 화면 밖으로 밀린 때)에는 꼬리를 바꾸지 않아야 하므로 여기까지 온 때만 바꾼다
+			m_tail	= now.GetRange(Math.Max(0, now.Count - TAIL), Math.Min(TAIL, now.Count));
+			return res;
+		}
+		static public change Parse(string line, IList<string> names)
+		{
+			Match	m	= RE.Match(line);
+			if(!m.Success)	return null;
+			string	sea	= find_name(m.Groups[1].Value.Replace(" ", ""), names);
+			if(sea == null)	return null;
+			bool	is_back	= m.Groups[3].Value.StartsWith("으로");
+			int		type	= (m.Groups[2].Value == "안전")? 1: (m.Groups[2].Value == "무법")? 2: 0;
+			if(is_back != (type == 0))	return null;
+			change	c	= new change();
+			c.sea		= sea;
+			c.type		= type;
+			return c;
+		}
+		// 한 글자까지는 달리 읽혀도 받는다. "서해안/동해안"처럼 어느 쪽인지 알 수 없으면 버린다
+		static private string find_name(string text, IList<string> names)
+		{
+			string	best	= null;
+			int		min		= 2;
+			bool	is_tie	= false;
+			foreach(string n in names){
+				string	key	= n.Replace(" ", "");
+				int		d	= distance(text, key);
+				if((d > 0) && (key.Length < 4))	continue;
+				if(d < min){
+					min		= d;
+					best	= n;
+					is_tie	= false;
+				}else if((d == min) && (d < 2)){
+					is_tie	= true;
+				}
+			}
+			return is_tie? null: best;
+		}
+		static private bool is_same(string a, string b)
+		{
+			return (a == b) || (distance(a, b) * 5 <= Math.Max(a.Length, b.Length));
+		}
+		static private int distance(string a, string b)
+		{
+			int[]	p	= new int[b.Length + 1];
+			for(int j=0; j<=b.Length; j++)	p[j]	= j;
+			for(int i=1; i<=a.Length; i++){
+				int	diag	= p[0];
+				p[0]	= i;
+				for(int j=1; j<=b.Length; j++){
+					int	up	= p[j];
+					p[j]	= Math.Min(Math.Min(p[j], p[j - 1]) + 1, diag + ((a[i - 1] == b[j - 1])? 0: 1));
+					diag	= up;
+				}
+			}
+			return p[b.Length];
+		}
+	}
+}

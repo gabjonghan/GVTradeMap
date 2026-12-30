@@ -141,6 +141,9 @@ namespace gvtrademap_cs {
 				set { m_type = value; }
 			}
 			public string type_str { get { return ToString(m_type); } }
+			// 언제 무엇으로 바뀌었는지(왼쪽 창의 세계 > 정세). 모르면 MinValue
+			public DateTime changed = DateTime.MinValue;
+			public string source = "";		// 인식(게임 화면), 직접, 공유, 로그
 
 			/*-------------------------------------------------------------------------
 			 
@@ -220,6 +223,13 @@ namespace gvtrademap_cs {
 			 히트 테스트
 			 지도 좌표로 넘길 것
 			---------------------------------------------------------------------------*/
+			// 이 이름의 해역이 들어 있는가
+			public bool HasSea(string sea) {
+				foreach (data d in m_list) {
+					if (d.name == sea) return true;
+				}
+				return false;
+			}
 			public bool HitTest(Point pos) {
 				foreach (data d in m_list) {
 					if (d.HitTest(pos)) return true;
@@ -562,6 +572,12 @@ namespace gvtrademap_cs {
 						if (split.Length < 2) continue;
 
 						SetType(split[0], sea_area_once.sea_type.normal + Useful.ToInt32(split[1], 0));
+						// 바뀐 때와 출처는 뒤에 더한 칸이라 옛 파일에는 없다
+						sea_area_once once = find(split[0]);
+						if (once == null) continue;
+						long ticks;
+						once.changed = ((split.Length > 2) && long.TryParse(split[2], out ticks) && (ticks > 0) && (ticks < DateTime.MaxValue.Ticks)) ? new DateTime(ticks) : DateTime.MinValue;
+						once.source = (split.Length > 3) ? split[3] : "";
 					}
 				}
 			} catch {
@@ -581,6 +597,7 @@ namespace gvtrademap_cs {
 					foreach (sea_area_once d in m_groups) {
 						str = d.name + ",";
 						str += (int)d.type;
+						str += "," + d.changed.Ticks.ToString() + "," + d.source;
 						sw.WriteLine(str);
 					}
 				}
@@ -721,7 +738,8 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 상태를 설정한다
 		---------------------------------------------------------------------------*/
-		public bool SetType(string name, sea_area.sea_area_once.sea_type type) {
+		// source: 인식, 직접, 공유, 로그
+		public bool SetType(string name, sea_area.sea_area_once.sea_type type, string source = "직접") {
 			sea_area.sea_area_once d = find(name);
 			if (d == null) return false;
 			if (d.name == null) return false;
@@ -732,6 +750,8 @@ namespace gvtrademap_cs {
 			// 이전과 다른 경우 지도 합성을 리퀘스트한다
 			if (d.type != type) {
 				d.type = type;
+				d.changed = DateTime.Now;
+				d.source = source;
 				m_lib.setting.req_update_map.Request();
 			}
 			return true;
@@ -743,6 +763,10 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		public void ResetSeaType() {
 			foreach (sea_area.sea_area_once d in m_groups) {
+				if (d.type != sea_area_once.sea_type.normal) {
+					d.changed = DateTime.Now;
+					d.source = "직접";
+				}
 				d.type = sea_area_once.sea_type.normal;
 			}
 		}
@@ -768,6 +792,12 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 검색
 		---------------------------------------------------------------------------*/
+		public bool IsLawless(string sea) {
+			foreach (sea_area.sea_area_once d in m_groups) {
+				if ((d.type == sea_area_once.sea_type.lawless) && d.HasSea(sea)) return true;
+			}
+			return false;
+		}
 		private sea_area.sea_area_once find(string name) {
 			if (name == null) return null;
 			foreach (sea_area.sea_area_once d in m_groups) {

@@ -1,19 +1,24 @@
 ﻿/*-------------------------------------------------------------------------
 
- 관심 품목의 시세를 도시마다 다섯 칸으로 보인다
- (사용자 결정 2026-12-27: 문화권마다 관심 품목을 5개까지 따로 정해 두고, 그 문화권의 도시는
-  같은 순서의 다섯 칸으로 그 품목의 시세를 보인다. 이름표 상자(칩)는 쓰지 않는다)
- 칸은 도시 기호 바로 아래에 붙는다. 빨강 오름, 파랑 내림, 진회색 추세 모름, 옅은 회색 시세 모름.
- 매각 시세가 있으면 그것을, 없으면 매입 시세를 쓴다. 3시간이 넘은 값은 흐리게 그린다.
- 배율에 따라: 60% 미만 점 다섯 개 → 숫자 칸 → 170% 이상 품목 이름과 숫자가 든 칸.
- 관심 품목은 temp\watch_items.txt 에 "문화권<탭>품목<탭>품목…" 으로 둔다(첫 줄 "#off" 는 표시 끔).
+ 관심 품목의 시세(사용자 결정 2026-12-30)
+ 팔 품목은 문화권마다 5개까지, 살 품목은 20개까지 고른다.
+ 지도: 이름 옆이나 아래에 품목과 시세를 쓴다. 다섯 칸을 늘어놓던 방식은 이름을 가려 없앴다.
+   팔 곳: 품목마다 그 문화권의 매각 시세 상위 sell_rank 등까지, sell_min % 이상만(빨강)
+   살 곳: 매입 시세가 buy_max % 이하인 품목(파랑, "살"). 고른 품목과, buy_auto 면 값진 품목(IsValuable)
+   한 도시에 city_max 개까지 쓰고 넘으면 "+n". 3시간이 넘은 값은 흐리게 쓴다
+ 키(KeyFunction.price_peek, 기본 스페이스)를 누르는 동안은 도시 이름 대신 아는 시세를 모두 보인다.
+ 왼쪽 창의 "세계" 화면은 window/board_window.cs.
+ 기본값(110%, 5등, 80%, 도시마다 2개)은 실제 도시 자리로 시뮬레이션해 정했다(docs/data-design.md).
+ temp\watch_items.txt: "문화권<탭>품목…", "#buy<탭>품목…", "#opt<탭>이름=값…", "#off"(지도 표시 끔).
 
 ---------------------------------------------------------------------------*/
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
+using System.Windows.Forms;
 using directx;
 using Utility;
 
@@ -21,15 +26,60 @@ namespace gvtrademap_cs
 {
 	public class watch_prices
 	{
-		public const int	MAX_ITEMS	= 5;
-		private const float	SCALE_CELL	= 0.6f;		// 이 배율부터 숫자 칸
-		private const float	SCALE_NAME	= 1.7f;		// 이 배율부터 품목 이름도
+		public const int	MAX_ITEMS	= 5;		// 팔 품목(문화권마다)
+		public const int	MAX_BUYS	= 20;		// 살 품목
+		private const float	SCALE_LABEL	= 0.6f;		// 이 배율부터 지도에 쓴다
 
-		private class city
+		// 표시 방법
+		public class options
+		{
+			public int	sell_min	= 110;		// 팔 곳: 이 % 이상
+			public int	sell_rank	= 5;		// 팔 곳: 문화권마다 이 등수까지
+			public int	buy_on		= 1;		// 살 곳을 보이는가
+			public int	buy_auto	= 1;		// 값진 품목을 저절로 넣는가
+			public int	buy_value	= 3400;		// 값진 품목의 기본 가격(금이 3,462)
+			public int	buy_max		= 80;		// 살 곳: 이 % 이하
+			public int	city_max	= 2;		// 지도에서 한 도시에 쓰는 수
+			public int	show_old	= 1;		// 3시간이 넘은 값도 쓰는가
+			public options Clone(){	return (options)MemberwiseClone();	}
+			internal string Pack()
+			{
+				StringBuilder	sb	= new StringBuilder("#opt");
+				foreach(System.Reflection.FieldInfo f in typeof(options).GetFields())	sb.Append('\t').Append(f.Name).Append('=').Append(f.GetValue(this));
+				return sb.ToString();
+			}
+			internal void Unpack(string line)
+			{
+				foreach(string s in line.Split('\t')){
+					int		at	= s.IndexOf('='), v;
+					if((at <= 0) || !int.TryParse(s.Substring(at + 1), out v))	continue;
+					System.Reflection.FieldInfo	f	= typeof(options).GetField(s.Substring(0, at));
+					if(f != null)	f.SetValue(this, v);
+				}
+			}
+		}
+		public options	Opt	= new options();
+
+		// 지도에 쓰는 한 토막
+		private struct part
+		{
+			public string	name;
+			public string	value;
+			public bool		is_sell;
+			public bool		is_old;
+			public int		percent;
+		}
+		private class label
+		{
+			public GvoWorldInfo.Info	info;
+			public List<part>			parts	= new List<part>();
+			public int					more;
+		}
+		// 싸게 살 곳의 줄
+		public class row
 		{
 			public GvoWorldInfo.Info		info;
-			public string[]					items;
-			public market_price.entry[]		e	= new market_price.entry[MAX_ITEMS];
+			public market_price.entry		e;			// 살 곳
 		}
 
 		private gvt_lib			m_lib;
@@ -37,11 +87,15 @@ namespace gvtrademap_cs
 		private string			m_file;
 		private bool			m_is_show	= true;
 		private Dictionary<int, List<string>>	m_items	= new Dictionary<int, List<string>>();
-		private Dictionary<GvoWorldInfo.Info, city>	m_cities	= new Dictionary<GvoWorldInfo.Info, city>();
+		private List<string>	m_buys		= new List<string>();
+		private Dictionary<GvoWorldInfo.Info, label>	m_labels	= new Dictionary<GvoWorldInfo.Info, label>();
+		private Dictionary<GvoWorldInfo.Info, label>	m_peeks		= new Dictionary<GvoWorldInfo.Info, label>();
+		private List<row>		m_buy_rows	= new List<row>();
+		private Dictionary<string, bool>	m_valuable;
 		private DateTime		m_built		= DateTime.MinValue;
 		private string			m_signature	= "";
 
-		// 칸을 그릴 도시가 달라졌을 때(이름 자리를 다시 정하게)
+		// 지도에 쓸 도시나 글이 달라졌을 때(이름 자리를 다시 정하게)
 		public Action			Changed;
 
 		// 설정 창(범례)에서 켜고 끄기 위한 것
@@ -50,7 +104,7 @@ namespace gvtrademap_cs
 
 		public bool IsShow{		get{	return m_is_show;	}}
 		public bool HasItems{	get{	return m_items.Count > 0;	}}
-		public bool IsOn{		get{	return m_is_show && HasItems;	}}
+		public int Serial{		get;	private set;	}
 
 		public watch_prices(gvt_lib lib, GvoDatabase db, string file)
 		{
@@ -82,7 +136,7 @@ namespace gvtrademap_cs
 		public void Apply()
 		{
 			save();
-			m_built	= DateTime.MinValue;
+			m_valuable	= null;
 			rebuild();
 			m_lib.device.SetMustDrawFlag();
 		}
@@ -98,6 +152,25 @@ namespace gvtrademap_cs
 			Apply();
 			return res;
 		}
+		public List<string> GetBuys(){	return new List<string>(m_buys);	}
+		public void SetBuys(List<string> items)
+		{
+			m_buys.Clear();
+			foreach(string n in items)	if((n != "") && !m_buys.Contains(n) && (m_buys.Count < MAX_BUYS))	m_buys.Add(n);
+		}
+		// 살 품목에 넣거나 뺀다. 넣었으면 true, 가득 차서 못 넣었으면 null
+		public bool? ToggleBuy(string item)
+		{
+			bool?	res	= false;
+			if(!m_buys.Remove(item)){
+				if(m_buys.Count >= MAX_BUYS)	return null;
+				m_buys.Add(item);
+				res	= true;
+			}
+			Apply();
+			return res;
+		}
+		public bool ContainsBuy(string item){	return m_buys.Contains(item);	}
 		public bool Contains(int culture, string item)
 		{
 			List<string>	list;
@@ -110,12 +183,13 @@ namespace gvtrademap_cs
 				if(!File.Exists(m_file))	return;
 				foreach(string line in File.ReadAllLines(m_file, Encoding.UTF8)){
 					if(line == "#off"){	m_is_show	= false;	continue;	}
-					string[]	c	= line.Split('\t');
+					if(line.StartsWith("#opt\t")){	Opt.Unpack(line);	continue;	}
+					string[]		c	= line.Split('\t');
+					List<string>	list	= new List<string>(c);
+					list.RemoveAt(0);
 					int			culture;
-					if((c.Length < 2) || !int.TryParse(c[0], out culture))	continue;
-					List<string>	list	= new List<string>();
-					for(int i=1; i<c.Length; i++)	list.Add(c[i]);
-					SetItems(culture, list);
+					if(c[0] == "#buy")	SetBuys(list);
+					else if((c.Length >= 2) && int.TryParse(c[0], out culture))	SetItems(culture, list);
 				}
 			}catch{
 			}
@@ -125,6 +199,8 @@ namespace gvtrademap_cs
 			try{
 				List<string>	lines	= new List<string>();
 				if(!m_is_show)	lines.Add("#off");
+				lines.Add(Opt.Pack());
+				if(m_buys.Count > 0)	lines.Add("#buy\t" + String.Join("\t", m_buys.ToArray()));
 				foreach(KeyValuePair<int, List<string>> kv in m_items){
 					lines.Add(kv.Key.ToString() + "\t" + String.Join("\t", kv.Value.ToArray()));
 				}
@@ -135,41 +211,134 @@ namespace gvtrademap_cs
 		}
 
 		/*-------------------------------------------------------------------------
-		 칸을 그릴 도시를 다시 모은다(시세가 새로 들어오므로 몇 초마다)
-		 관심 품목의 시세를 하나라도 아는 도시만 칸을 그린다
+		 값진 품목: 메모리얼 앨범의 "명산품" 앨범에 드는 교역품과, 기본 가격(파는 도시들의 가운데 값)이 buy_value 이상인 교역품
+		 (게임의 명산품 표시 자료는 없어서 앨범으로 어림한다. 남만무역에 들고 가는 품목은 자료가 없어 넣지 않았다)
+		---------------------------------------------------------------------------*/
+		public Dictionary<string, bool> GetValuable(int value)
+		{
+			Dictionary<string, bool>	res	= new Dictionary<string, bool>(), album	= new Dictionary<string, bool>();
+			foreach(game_info.category c in m_db.GameInfo.categories){
+				if(c.name != "메모리얼 앨범")	continue;
+				foreach(game_info.point p in c.points)	if((p.group ?? "").Contains("명산품"))	album[p.name]	= true;
+			}
+			Dictionary<string, List<int>>	price	= new Dictionary<string, List<int>>();
+			foreach(GvoWorldInfo.Info i in m_db.World.Cities){
+				int	count	= i.GetCount(GvoWorldInfo.Info.GroupIndex._0);
+				for(int n=0; n<count; n++){
+					GvoWorldInfo.Info.Group.Data	d	= i.GetData(GvoWorldInfo.Info.GroupIndex._0, n);
+					if(d == null)	continue;
+					List<int>	list;
+					if(!price.TryGetValue(d.Name, out list))	price[d.Name]	= list	= new List<int>();
+					if(d.BasePrice > 0)	list.Add(d.BasePrice);
+				}
+			}
+			foreach(KeyValuePair<string, List<int>> kv in price){
+				kv.Value.Sort();
+				if(album.ContainsKey(kv.Key) || ((kv.Value.Count > 0) && (kv.Value[kv.Value.Count / 2] >= value)))	res[kv.Key]	= true;
+			}
+			return res;
+		}
+		private bool is_buy_item(string item)
+		{
+			if(Opt.buy_on == 0)	return false;
+			if(m_buys.Contains(item))	return true;
+			if(Opt.buy_auto == 0)	return false;
+			if(m_valuable == null)	m_valuable	= GetValuable(Opt.buy_value);
+			return m_valuable.ContainsKey(item);
+		}
+
+		/*-------------------------------------------------------------------------
+		 보일 것을 다시 모은다(시세가 새로 들어오므로 몇 초마다)
 		---------------------------------------------------------------------------*/
 		private void rebuild()
 		{
 			m_built	= DateTime.Now;
-			m_cities.Clear();
-			StringBuilder	sig	= new StringBuilder();
-			if(IsOn){
-				foreach(GvoWorldInfo.Info info in m_db.World.Cities){
-					List<string>	items;
-					if(!m_items.TryGetValue((int)info.CulturalSphere, out items))	continue;
-					city	c	= null;
-					foreach(market_price.entry e in m_db.MarketPrice.Get(info.Name)){
-						int	index	= items.IndexOf(e.item);
-						if(index < 0)	continue;
-						if(c == null){
-							c		= new city();
-							c.info	= info;
-							c.items	= items.ToArray();
-						}
-						market_price.entry	old	= c.e[index];
-						// 매각이 먼저, 같으면 새 것
-						if((old != null) && ((old.is_sell && !e.is_sell) || ((old.is_sell == e.is_sell) && (old.time >= e.time))))	continue;
-						c.e[index]	= e;
+			m_labels.Clear();
+			m_peeks.Clear();
+			m_buy_rows.Clear();
+			Dictionary<int, List<market_price.entry>[]>	ranks	= new Dictionary<int, List<market_price.entry>[]>();
+			Dictionary<string, GvoWorldInfo.Info>	infos	= new Dictionary<string, GvoWorldInfo.Info>();
+			foreach(GvoWorldInfo.Info info in m_db.World.Cities){
+				infos[info.Name]	= info;
+				int				culture	= (int)info.CulturalSphere;
+				List<string>	items;
+				m_items.TryGetValue(culture, out items);
+				foreach(market_price.entry e in m_db.MarketPrice.Get(info.Name)){
+					if((e.percent <= 0) || (e.IsOld && (Opt.show_old == 0)))	continue;
+					if(!e.is_sell){
+						if(!is_buy_item(e.item))	continue;
+						// 비싼 매입 시세는 쓸모가 없어 키를 눌러도 내지 않는다
+						if(e.percent <= Math.Max(95, Opt.buy_max))	add_part(m_peeks, info, e);
+						if(e.percent > Opt.buy_max)	continue;
+						add_part(m_labels, info, e);
+						row		b	= new row();
+						b.info	= info;
+						b.e		= e;
+						m_buy_rows.Add(b);
+						continue;
 					}
-					if(c == null)	continue;
-					m_cities[info]	= c;
-					sig.Append(info.Name).Append(c.items.Length).Append('|');
+					int		index	= (items != null)? items.IndexOf(e.item): -1;
+					if(index < 0)	continue;
+					add_part(m_peeks, info, e);
+					List<market_price.entry>[]	rank;
+					if(!ranks.TryGetValue(culture, out rank))	ranks[culture]	= rank	= new List<market_price.entry>[MAX_ITEMS];
+					if(rank[index] == null)	rank[index]	= new List<market_price.entry>();
+					if(e.percent >= Opt.sell_min)	rank[index].Add(e);
 				}
 			}
+			foreach(List<market_price.entry>[] rank in ranks.Values){
+				foreach(List<market_price.entry> list in rank){
+					if(list == null)	continue;
+					// 같은 값이면 새 것이 먼저
+					list.Sort(delegate(market_price.entry a, market_price.entry b){	return (a.percent != b.percent)? b.percent.CompareTo(a.percent): b.time.CompareTo(a.time);	});
+					for(int i=0; (i<list.Count) && (i<Opt.sell_rank); i++)	add_part(m_labels, infos[list[i].city], list[i]);
+				}
+			}
+			m_buy_rows.Sort(delegate(row a, row b){	return (a.e.percent != b.e.percent)? a.e.percent.CompareTo(b.e.percent): String.Compare(a.e.item, b.e.item);	});
+			StringBuilder	sig	= new StringBuilder();
+			finish(m_labels, Opt.city_max, sig);
+			finish(m_peeks, 3, sig);
+			if(!m_is_show)	sig.Append("off");
+			Serial++;
 			if(sig.ToString() != m_signature){
 				m_signature	= sig.ToString();
+				m_peek_pos	= null;
 				if(Changed != null)	Changed();
+				m_lib.device.SetMustDrawFlag();
 			}
+		}
+		static private void add_part(Dictionary<GvoWorldInfo.Info, label> list, GvoWorldInfo.Info info, market_price.entry e)
+		{
+			label	l;
+			if(!list.TryGetValue(info, out l)){
+				list[info]	= l	= new label();
+				l.info	= info;
+			}
+			part	p	= new part();
+			p.name		= (e.is_sell? "": "살 ") + ((e.item.Length > 6)? e.item.Substring(0, 5) + "…": e.item);
+			p.value		= e.percent.ToString();
+			p.is_sell	= e.is_sell;
+			p.is_old	= e.IsOld;
+			p.percent	= e.percent;
+			l.parts.Add(p);
+		}
+		// 100% 에서 많이 벗어난 것부터 max 개만 남긴다
+		static private void finish(Dictionary<GvoWorldInfo.Info, label> list, int max, StringBuilder sig)
+		{
+			foreach(label l in list.Values){
+				l.parts.Sort(delegate(part a, part b){
+					int	c	= Math.Abs(b.percent - 100).CompareTo(Math.Abs(a.percent - 100));
+					return (c != 0)? c: String.Compare(a.name, b.name);
+				});
+				if(l.parts.Count > max){
+					l.more	= l.parts.Count - max;
+					l.parts.RemoveRange(max, l.more);
+				}
+				sig.Append(l.info.Name);
+				foreach(part p in l.parts)	sig.Append(p.name).Append(p.value).Append(p.is_old? '-': '+');
+				sig.Append(l.more).Append('|');
+			}
+			sig.Append('/');
 		}
 		private void check_rebuild()
 		{
@@ -177,121 +346,166 @@ namespace gvtrademap_cs
 		}
 
 		/*-------------------------------------------------------------------------
-		 칸의 크기(화면 픽셀)
+		 세계 화면이 쓰는 표
 		---------------------------------------------------------------------------*/
-		private void get_cell(float scale, out int w, out int h, out int gap)
+		public List<row> GetBuyRows(){	check_rebuild();	return m_buy_rows;	}
+		// 세계 화면의 팔 곳: 문화권마다 고른 품목을 그 문화권 도시에서 파는 시세 전부(고르고 줄 세우는 것은 board_window 가 한다)
+		public List<market_price.entry> GetWorldSells()
 		{
-			float	dpi	= Useful.GetDpiRatio();
-			int		th	= m_lib.device.MeasureText(font_type.ui, "0", Color.Black).Height;
-			gap	= 1;
-			if(scale < SCALE_CELL){
-				w	= h	= (int)Math.Round(6 * dpi);
-			}else if(scale < SCALE_NAME){
-				w	= m_lib.device.MeasureText(font_type.ui, "100", Color.Black).Width + (int)Math.Round(3 * dpi);
-				h	= th;
-			}else{
-				w	= m_lib.device.MeasureText(font_type.ui, "가나다", Color.Black).Width + (int)Math.Round(4 * dpi);
-				h	= th * 2 - (int)Math.Round(2 * dpi);
+			List<market_price.entry>	res	= new List<market_price.entry>();
+			foreach(KeyValuePair<int, List<string>> kv in m_items){
+				foreach(string n in kv.Value){
+					foreach(market_price.entry e in m_db.MarketPrice.GetItem(n)){
+						if(!e.is_sell || (e.percent <= 0) || (e.IsOld && (Opt.show_old == 0)))	continue;
+						GvoWorldInfo.Info	info	= m_db.World.FindInfo(e.city);
+						if((info != null) && ((int)info.CulturalSphere == kv.Key))	res.Add(e);
+					}
+				}
 			}
-		}
-		// 기호 아래에 칸이 차지하는 크기. 칸을 그리지 않는 도시는 빈 크기
-		public SizeF GetReserve(GvoWorldInfo.Info info, float scale)
-		{
-			if(!IsOn)	return SizeF.Empty;
-			check_rebuild();
-			city	c;
-			if(!m_cities.TryGetValue(info, out c))	return SizeF.Empty;
-			int	w, h, gap;
-			get_cell(scale, out w, out h, out gap);
-			return new SizeF(c.items.Length * (w + gap) - gap, h);
-		}
-		private Rectangle get_rect(city c, Vector2 p, float scale, out int w, out int h, out int gap)
-		{
-			get_cell(scale, out w, out h, out gap);
-			int	total	= c.items.Length * (w + gap) - gap;
-			int	lift	= (int)Math.Round(7 * Useful.GetDpiRatio());
-			return new Rectangle((int)p.X - total / 2, (int)p.Y + lift, total, h);
+			return res;
 		}
 
-		static private Color cell_color(market_price.entry e)
+		/*-------------------------------------------------------------------------
+		 글의 크기(화면 픽셀). 쓰지 않는 도시는 빈 크기
+		---------------------------------------------------------------------------*/
+		private int text_width(string s){	return m_lib.device.MeasureText(font_type.ui, s, Color.Black).Width;	}
+		private int gap{	get{	return (int)Math.Round(5 * Useful.GetDpiRatio());	}}
+		private SizeF get_size(label l)
 		{
-			if(e == null)	return Color.FromArgb(150, 205, 205, 205);
-			Color	c;
-			switch(e.tr){
-			case market_price.trend.up:		c	= Color.FromArgb(198, 40, 40);	break;
-			case market_price.trend.down:	c	= Color.FromArgb(27, 95, 174);	break;
-			default:						c	= Color.FromArgb(85, 85, 85);	break;
+			int	w	= 2;
+			foreach(part p in l.parts)	w	+= text_width(p.name) + text_width(p.value) + gap + gap / 2;
+			if(l.more > 0)	w	+= text_width("+" + l.more.ToString());
+			else			w	-= gap;
+			return new SizeF(w, m_lib.device.MeasureText(font_type.ui, "가", Color.Black).Height);
+		}
+		public SizeF GetLabelSize(GvoWorldInfo.Info info, float scale)
+		{
+			label	l;
+			if(!m_is_show || (scale < SCALE_LABEL) || !m_labels.TryGetValue(info, out l))	return SizeF.Empty;
+			return get_size(l);
+		}
+
+		/*-------------------------------------------------------------------------
+		 키를 누르는 동안 이름 대신 시세를 보인다
+		---------------------------------------------------------------------------*/
+		[DllImport("user32.dll")]
+		static private extern short GetAsyncKeyState(int key);
+		private Keys	m_peek_key	= Keys.None;
+		private bool	m_is_peek;
+		private int		m_peek_serial	= -1;
+		private Dictionary<GvoWorldInfo.Info, Vector2>	m_peek_pos;
+		public bool IsPeek{	get{	return m_is_peek;	}}
+		// key 가 None 이면 떼지 않은 것으로 친다(화면 확인용)
+		public void StartPeek(Keys key)
+		{
+			m_peek_key	= key;
+			if(m_is_peek)	return;
+			m_is_peek	= true;
+			m_lib.device.SetMustDrawFlag();
+		}
+		// 매 프레임 부른다
+		public void Update()
+		{
+			check_rebuild();
+			if(m_is_peek && (m_peek_key != Keys.None) && ((GetAsyncKeyState((int)m_peek_key) & 0x8000) == 0)){
+				m_is_peek	= false;
+				m_lib.device.SetMustDrawFlag();
 			}
-			return Color.FromArgb(e.IsOld? 120: 240, c);
+			if(m_db.World.DrawNames != null)	m_db.World.DrawNames.IsHideNames	= m_is_peek;
 		}
-		static private string value_of(market_price.entry e)
-		{
-			if(e == null)	return "–";
-			return (e.percent > 0)? e.percent.ToString(): "?";
-		}
+		public bool HasPeek{	get{	return m_peeks.Count > 0;	}}
 
 		/*-------------------------------------------------------------------------
 		 그리기
 		---------------------------------------------------------------------------*/
+		private Dictionary<GvoWorldInfo.Info, label>	m_draw_list;
+		private Dictionary<GvoWorldInfo.Info, Vector2>	m_draw_pos;
+		private bool prepare()
+		{
+			draw_infonames	names	= m_db.World.DrawNames;
+			if(names == null)	return false;
+			if(m_is_peek){
+				if((m_peek_pos == null) || (m_peek_serial != names.PlaceSerial)){
+					m_peek_serial	= names.PlaceSerial;
+					// 많이 벗어난 도시부터 자리를 잡는다
+					List<label>	order	= new List<label>(m_peeks.Values);
+					order.Sort(delegate(label a, label b){	return Math.Abs(b.parts[0].percent - 100).CompareTo(Math.Abs(a.parts[0].percent - 100));	});
+					List<KeyValuePair<GvoWorldInfo.Info, SizeF>>	sizes	= new List<KeyValuePair<GvoWorldInfo.Info, SizeF>>();
+					foreach(label l in order)	sizes.Add(new KeyValuePair<GvoWorldInfo.Info, SizeF>(l.info, get_size(l)));
+					m_peek_pos	= names.PlaceLabels(sizes);
+				}
+				m_draw_list	= m_peeks;
+				m_draw_pos	= m_peek_pos;
+				return true;
+			}
+			if(!m_is_show || (m_lib.loop_image.ImageScale < SCALE_LABEL))	return false;
+			m_draw_list	= m_labels;
+			m_draw_pos	= names.PricePos;
+			return m_draw_pos.Count > 0;
+		}
 		public void Draw()
 		{
-			if(!IsOn)	return;
-			check_rebuild();
-			if(m_cities.Count == 0)	return;
-			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_proc), 64f);
+			if(!prepare())	return;
+			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_proc), 300f / Math.Max(0.1f, m_lib.loop_image.ImageScale));
 		}
 		private void draw_proc(Vector2 offset, LoopXImage image)
 		{
-			float	scale	= image.ImageScale;
-			int		white	= Color.FromArgb(230, 255, 255, 255).ToArgb();
-			foreach(city c in m_cities.Values){
-				Vector2	p	= image.GlobalPos2LocalPos(new Vector2(c.info.position.X, c.info.position.Y), offset);
-				if((p.X < -200) || (p.X > m_lib.device.client_size.X + 200) || (p.Y < -80) || (p.Y > m_lib.device.client_size.Y + 80))	continue;
-				int			w, h, gap;
-				Rectangle	r	= get_rect(c, p, scale, out w, out h, out gap);
-				// 칸 둘레의 흰 테
-				m_lib.device.DrawFillRect(new Vector3(r.X - 1, r.Y - 1, 0.2f), new Vector2(r.Width + 2, r.Height + 2), white);
-				for(int i=0; i<c.items.Length; i++){
-					int					x	= r.X + i * (w + gap);
-					market_price.entry	e	= c.e[i];
-					m_lib.device.DrawFillRect(new Vector3(x, r.Y, 0.2f), new Vector2(w, h), cell_color(e).ToArgb());
-					if(scale < SCALE_CELL)	continue;
-					Color	ink	= (e == null)? Color.FromArgb(255, 110, 110, 110): Color.White;
-					if(scale < SCALE_NAME){
-						m_lib.device.DrawTextC(font_type.ui, value_of(e), x + w / 2, r.Y - 1, ink);
-					}else{
-						string	name	= c.items[i];
-						if(name.Length > 3)	name	= name.Substring(0, 3);
-						m_lib.device.DrawTextC(font_type.ui, name, x + w / 2, r.Y - 1, ink);
-						m_lib.device.DrawTextC(font_type.ui, value_of(e), x + w / 2, r.Y + h / 2 - 1, ink);
-					}
+			Vector2	screen	= m_lib.device.client_size;
+			foreach(KeyValuePair<GvoWorldInfo.Info, Vector2> kv in m_draw_pos){
+				label	l;
+				if(!m_draw_list.TryGetValue(kv.Key, out l))	continue;
+				Vector2	p	= image.GlobalPos2LocalPos(new Vector2(l.info.position.X, l.info.position.Y), offset);
+				int		x	= (int)Math.Floor(p.X + kv.Value.X) + 1, y	= (int)Math.Floor(p.Y + kv.Value.Y);
+				if((x > screen.X) || (x < -400) || (y > screen.Y) || (y < -40))	continue;
+				foreach(part t in l.parts){
+					Color	c	= t.is_sell? Color.FromArgb(190, 20, 20): Color.FromArgb(10, 70, 175);
+					draw_text(t.name, x, y, t.is_old? Color.FromArgb(120, 120, 120): Color.FromArgb(25, 25, 25));
+					x	+= text_width(t.name) + gap / 2;
+					draw_text(t.value, x, y, t.is_old? Color.FromArgb((c.R + 170) / 2, (c.G + 170) / 2, (c.B + 170) / 2): c);
+					x	+= text_width(t.value) + gap;
+				}
+				if(l.more > 0)	draw_text("+" + l.more.ToString(), x, y, Color.FromArgb(90, 90, 90));
+			}
+		}
+		// 지도의 이름처럼 흰 테두리를 두른다
+		private void draw_text(string s, int x, int y, Color c)
+		{
+			for(int dy=-1; dy<=1; dy++){
+				for(int dx=-1; dx<=1; dx++){
+					if((dx != 0) || (dy != 0))	m_lib.device.DrawText(font_type.ui, s, x + dx, y + dy, Color.White);
 				}
 			}
+			m_lib.device.DrawText(font_type.ui, s, x, y, c);
 		}
 
 		/*-------------------------------------------------------------------------
-		 칸 위의 툴팁
+		 글 위의 툴팁. 그 도시의 아는 시세를 모두 적는다
 		---------------------------------------------------------------------------*/
 		public string GetToolTipString(Point pos)
 		{
-			if(!IsOn)	return null;
-			float	scale	= m_lib.loop_image.ImageScale;
-			foreach(city c in m_cities.Values){
-				Vector2	p	= m_lib.loop_image.AjustLocalPos(m_lib.loop_image.GlobalPos2LocalPos(new Vector2(c.info.position.X, c.info.position.Y)));
-				int			w, h, gap;
-				Rectangle	r	= get_rect(c, p, scale, out w, out h, out gap);
-				if(!r.Contains(pos))	continue;
-				StringBuilder	sb	= new StringBuilder();
-				sb.Append(c.info.Name).Append("  관심 품목 (").Append(GvoWorldInfo.GetCulturalSphereString(c.info.CulturalSphere)).Append(")");
-				for(int i=0; i<c.items.Length; i++){
-					market_price.entry	e	= c.e[i];
-					sb.Append("\n").Append(i + 1).Append(". ").Append(c.items[i]).Append("  ");
-					if(e == null)	sb.Append("시세 모름");
-					else			sb.Append(e.KindText).Append(' ').Append(e.PercentText).Append("  ").Append(e.PriceText).Append("  (").Append(e.ElapsedText).Append(e.IsOld? ", 오래됨": "").Append(")");
-				}
-				return sb.ToString();
+			if(!prepare())	return null;
+			foreach(KeyValuePair<GvoWorldInfo.Info, Vector2> kv in m_draw_pos){
+				label	l;
+				if(!m_draw_list.TryGetValue(kv.Key, out l))	continue;
+				Vector2	p	= m_lib.loop_image.AjustLocalPos(m_lib.loop_image.GlobalPos2LocalPos(new Vector2(l.info.position.X, l.info.position.Y)));
+				if(!new RectangleF(new PointF(p.X + kv.Value.X, p.Y + kv.Value.Y), get_size(l)).Contains(pos))	continue;
+				return GetCityTip(l.info);
 			}
 			return null;
+		}
+		public string GetCityTip(GvoWorldInfo.Info info)
+		{
+			List<string>	items	= GetItems((int)info.CulturalSphere);
+			StringBuilder	sb	= new StringBuilder(info.Name + "  (" + GvoWorldInfo.GetCulturalSphereString(info.CulturalSphere) + ", " + info.CountryStr + ")");
+			foreach(market_price.entry e in m_db.MarketPrice.Get(info.Name)){
+				if(e.is_sell? !items.Contains(e.item): !is_buy_item(e.item))	continue;
+				sb.Append("\n").Append(TipLine(e));
+			}
+			return sb.ToString();
+		}
+		static public string TipLine(market_price.entry e)
+		{
+			return (e.is_sell? "팔 때  ": "살 때  ") + e.item + "  " + e.PercentText + "  " + e.PriceText + "  (" + e.ElapsedText + (e.IsOld? ", 오래됨": "") + ")";
 		}
 	}
 }

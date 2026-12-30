@@ -1,7 +1,7 @@
 # 항상 안전한 해역의 마스크 그림(map/worldmap_safe_mask.png)을 만든다
 #   usage: python tools/make_safe_mask.py [--preview <png>]
 #
-# 해역의 범위는 데이터에 없으므로 지도 그림(worldmap_r.png)에 그려진 해역 경계선을 읽어서 구한다:
+# 해역의 범위는 데이터에 없으므로 지도 그림(tools/map_src/worldmap_base.png)에 그려진 해역 경계선을 읽어서 구한다:
 # 바다에서 경계선과 육지를 벽으로 삼고, worldinfos.xml 의 해역 위치에서 번져 나가 닿는 곳이 그 해역이다.
 # 결과는 worldmap_mask.png 와 같은 크기(4792x2396)이고 흰색이 항상 안전한 바다다(sea_area.cs 가 읽는다).
 #
@@ -27,7 +27,7 @@ MAP = os.path.join(ROOT, 'gvtrademap_cs', 'map')
 
 
 def main():
-    src = Image.open(os.path.join(MAP, 'worldmap_r.png')).convert('RGB')
+    src = Image.open(os.path.join(ROOT, 'tools', 'map_src', 'worldmap_base.png')).convert('RGB')
     W, H = src.size
     X0, X1, Y0, Y1 = 3300, W + 800, 150, 1150       # 유럽 둘레. 지도 이음매를 넘는 창
     w, h = X1 - X0, Y1 - Y0

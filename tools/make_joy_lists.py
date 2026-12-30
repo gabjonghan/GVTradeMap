@@ -75,6 +75,28 @@ def read_body(cat, pid):
     return "\n".join(out)
 
 
+def full_name(cat, r, head_word):
+    """목록에서 "…" 로 잘린 이름을 상세 쪽의 제목으로 바꾼다. 상세 쪽이 없으면 그대로"""
+    path = os.path.join(RAW, cat, "pages", r["id"] + ".txt")
+    if not r["name"].endswith("…") or not os.path.exists(path):
+        return r["name"]
+    m = re.search(r" - \[%s\] (.*?)\s*$" % re.escape(head_word), io.open(path, encoding="utf-8-sig").readline())
+    return m.group(1) if m else r["name"]
+
+
+def page_value(cat, pid, label):
+    """상세 쪽의 표에서 label 옆 칸의 값"""
+    path = os.path.join(RAW, cat, "pages", pid + ".txt")
+    if not pid or not os.path.exists(path):
+        return ""
+    m = re.search(r"(?:^|\t)%s\t([^\t\n]*)" % re.escape(label), io.open(path, encoding="utf-8-sig").read(), re.M)
+    return m.group(1).strip() if m else ""
+
+
+GROUP_COLS = {"relicClue": "테마"}                             # "분류" 말고 다른 칸으로 구역을 나누는 목록
+GROUP_PAGES = {"research": "분류", "researchAction": "분류", "transmutation": "정책"}      # 목록에 없어 상세 쪽에서 읽는 구역
+
+
 def make(cat, fname, title, menu):
     head = read_head(cat)
     rows = read_rows(cat)
@@ -113,11 +135,16 @@ def make(cat, fname, title, menu):
             label = labels[k] if ok else ""
             if not v or v == r["name"] or (is_new and label == name_col):
                 continue
-            if label == "분류":
+            if label == GROUP_COLS.get(cat, "분류"):
                 group = v
                 continue
             parts.append("%s: %s" % (label, v) if label else v)
         body = read_body(cat, r["id"])
+        short = r["name"]
+        r["name"] = full_name(cat, r, name_col)
+        parts = [x for x in parts if x != "%s: %s" % (name_col, short)]
+        if cat in GROUP_PAGES:
+            group = page_value(cat, r["id"], GROUP_PAGES[cat]) or "그 밖"
         if body:
             bodies += 1
         if group not in groups:
@@ -128,6 +155,8 @@ def make(cat, fname, title, menu):
         "%s 목록입니다. 끝냄을 적지 않는 참고 표이고 지도에는 표시되지 않습니다. 내용 칸은 조이 목록의 칸 그대로입니다." % title,
         "출처: 대항해시대 조이 https://www.ssjoy.org/dho/%s (2026-12 수집)" % cat,
     ]
+    if cat in GROUP_PAGES and bodies < len(rows):
+        text.insert(1, "%d 건 가운데 %d 건은 상세 글을 아직 모으지 못해 목록의 짧은 내용만 있습니다." % (len(rows), len(rows) - bodies))
     out = [dblayout.HEAD, '<gameinfo name=%s check="0">' % A(title), "  <text>%s</text>" % dblayout.text("\n".join(text))]
     n = 0
     for g in sorted(order) if len(order) > 1 else order:

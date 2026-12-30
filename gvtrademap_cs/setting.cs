@@ -189,7 +189,7 @@ namespace gvtrademap_cs
 		private bool					m_show_where		= true;	// 오른쪽 아래에 서버와 지금 있는 곳(도시·해역)을 쓰는가
 		public bool	show_where{					get{	return m_show_where;	}	set{	m_show_where	= value;	}}
 		// 알림으로 띄울 것(비트: 1 있는 곳, 2 동맹국, 4 시세, 8 폭락·폭등, 16 조선, 32 공유받은 것. 사용자 요청 2026-12-26)
-		private int						m_toast_mask		= 63;
+		private int						m_toast_mask		= 127;
 		public int toast_mask{					get{	return m_toast_mask;	}	set{	m_toast_mask	= value;	}}
 		public bool	show_toast{					get{	return m_show_toast;	}	set{	m_show_toast	= value;	}}
 		// 게임 화면에서 읽어 반영할 것(화면 읽기를 켰을 때)
@@ -197,6 +197,7 @@ namespace gvtrademap_cs
 		public bool	read_domain{				get{	return m_read_domain;	}	set{	m_read_domain	= value;	}}	// 동맹국·내 나라
 		public bool	read_price{					get{	return m_read_price;	}	set{	m_read_price	= value;	}}	// 교역소 시세
 		public bool	read_build{					get{	return m_read_build;	}	set{	m_read_build	= value;	}}	// 조선(주문·진수)
+		public bool	read_sea{					get;	set;	}	= true;		// 해역 변동(채팅 창의 글)
 		public bool	read_state{					get{	return m_read_state;	}	set{	m_read_state	= value;	}}	// 폭락·폭등
 		private bool					m_discord_enable;			// 디스코드 공유
 		private string					m_discord_server_fix	= "";	// 올린 사람의 서버 고치기("ID=서버;ID=제외". 내 PC 에서만 쓴다)
@@ -207,6 +208,19 @@ namespace gvtrademap_cs
 		private bool					m_discord_receive	= true;	// 다른 사람이 올린 것을 받아 반영한다
 		private bool					m_discord_auto		= true;	// 읽는 대로 보낸다(끄면 "지금 보내기"를 누를 때만)
 		private bool					m_show_spot_list;			// 장소 표시 때 장소 목록 창을 띄우는가(기본은 띄우지 않는다)
+		public int	left_view{					get;	set;	}	// 왼쪽 창에 볼 것(item_window.VIEW_*)
+		public int	board_open{					get;	set;	}	// 항해·세계 화면에서 "더 보기"를 누른 묶음(비트)
+		public int	board_fold{					get;	set;	}	// 항해·세계 화면에서 접은 묶음(비트)
+		public int	board_fold_culture{			get;	set;	}	// 세계 화면의 "비싸게 팔 곳"에서 접은 문화권(비트)
+		public int	world_sort{					get;	set;	}	// 세계 화면의 정렬(board_window.sort * 2 + 거꾸로)
+		public int	nanban_region{				get;	set;	}	// 남만무역 탭에서 보는 지역(nanban_trade.Regions 의 번호)
+		public string	world_era{				get;	set;	}	= "";		// 월드 클락: "서버=세기-기@바꾼 때(ticks);…"
+		public int	route_mode{					get;	set;	}	// 추천 항로의 기준(route_option)
+		public bool	route_avoid{				get;	set;	}	// 유해 회피
+		public int	world_tab{					get;	set;	}	// 세계 화면의 탭(board_window.TABS)
+		public int	world_top{				get;	set;	}	= 3;	// 세계 화면: 품목마다 보일 도시 수
+		public int	world_state_rows{				get;	set;	}	= 5;	// 세계 화면: 폭락·폭등을 접어 보일 줄 수
+		public int	world_buy_rows{				get;	set;	}	= 10;	// 세계 화면: 싸게 살 곳을 접어 보일 줄 수
 		private bool					m_center_myship;			// 본인 배 중심으로 그리기
 		private bool					m_draw_myship_angle;		// 예상선그리기
 		private bool					m_draw_web_icons;			// @Web아이콘그리기
@@ -402,8 +416,13 @@ namespace gvtrademap_cs
 		// 풍향 화살표 그리기(해역 이름과 따로 켜고 끈다)
 		private bool					m_map_draw_wind	= true;
 		private bool					m_map_big_badge	= false;
+		private bool					m_map_flag_icon	= false;	// 도시 기호 대신 동맹국 국기
+		public bool	map_flag_icon{				get{	return m_map_flag_icon;	}	set{	m_map_flag_icon	= value;	}}
 		public bool	map_draw_wind{				get{	return m_map_draw_wind;	}	set{	m_map_draw_wind	= value;	}}
 		public bool	map_big_badge{				get{	return m_map_big_badge;	}	set{	m_map_big_badge	= value;	}}
+		public const int	DEF_ROUTE_COLOR	= 0xFF7A1A;
+		public int	route_color{				get;	set;	}	= DEF_ROUTE_COLOR;	// 추천 항로의 색(0xRRGGBB)
+		public int	route_clear{				get;	set;	}		// 추천 항로의 투명도(%, 0 이면 불투명)
 		public bool	map_draw_sea_names{			get{	return m_map_draw_sea_names;			}
 												set{	m_map_draw_sea_names	= value;		}}
 		// 지도 그림별 표시 상태. 없으면 ""
@@ -826,6 +845,9 @@ namespace gvtrademap_cs
 			s.map_draw_sea_names		= map_draw_sea_names;
 			s.map_draw_wind				= map_draw_wind;
 			s.map_big_badge				= map_big_badge;
+			s.route_color				= route_color;
+			s.route_clear				= route_clear;
+			s.map_flag_icon				= map_flag_icon;
 			s.m_map_views				= (string[])m_map_views.Clone();
 			s.show_spot_list			= show_spot_list;
 			s.read_game_screen			= read_game_screen;
@@ -835,7 +857,21 @@ namespace gvtrademap_cs
 			s.read_price				= read_price;
 			s.read_state				= read_state;
 			s.read_build				= read_build;
+			s.read_sea					= read_sea;
 			s.show_where				= show_where;
+			s.left_view					= left_view;
+			s.board_open				= board_open;
+			s.board_fold				= board_fold;
+			s.board_fold_culture		= board_fold_culture;
+			s.world_sort				= world_sort;
+			s.world_tab					= world_tab;
+			s.route_mode				= route_mode;
+			s.world_era					= world_era;
+			s.route_avoid				= route_avoid;
+			s.nanban_region				= nanban_region;
+			s.world_top				= world_top;
+			s.world_state_rows				= world_state_rows;
+			s.world_buy_rows				= world_buy_rows;
 			s.tax_rate					= tax_rate;
 			s.tax_rate_seen				= tax_rate_seen;
 			s.discord_enable			= discord_enable;
@@ -941,6 +977,9 @@ namespace gvtrademap_cs
 				||(this.map_draw_sea_names != s.map_draw_sea_names)
 				||(this.map_draw_wind != s.map_draw_wind)
 				||(this.map_big_badge != s.map_big_badge)
+				||(this.route_color != s.route_color) || (this.route_clear != s.route_clear)
+				||(this.world_top != s.world_top) || (this.world_state_rows != s.world_state_rows) || (this.world_buy_rows != s.world_buy_rows)
+				||(this.map_flag_icon != s.map_flag_icon)
 				||(this.is_mixed_info_names != s.is_mixed_info_names)
 				||(this.map_name_font != s.map_name_font)
 				||(this.map_name_size != s.map_name_size)
@@ -969,6 +1008,9 @@ namespace gvtrademap_cs
 			map_draw_sea_names			= s.map_draw_sea_names;
 			map_draw_wind				= s.map_draw_wind;
 			map_big_badge				= s.map_big_badge;
+			route_color					= s.route_color;
+			route_clear					= s.route_clear;
+			map_flag_icon				= s.map_flag_icon;
 			m_map_views					= (string[])s.m_map_views.Clone();
 			show_spot_list				= s.show_spot_list;
 			read_game_screen			= s.read_game_screen;
@@ -978,7 +1020,21 @@ namespace gvtrademap_cs
 			read_price					= s.read_price;
 			read_state					= s.read_state;
 			read_build					= s.read_build;
+			read_sea					= s.read_sea;
 			show_where					= s.show_where;
+			left_view					= s.left_view;
+			board_open					= s.board_open;
+			board_fold					= s.board_fold;
+			board_fold_culture			= s.board_fold_culture;
+			world_sort					= s.world_sort;
+			world_tab					= s.world_tab;
+			route_mode					= s.route_mode;
+			world_era					= s.world_era;
+			route_avoid					= s.route_avoid;
+			nanban_region				= s.nanban_region;
+			world_top				= s.world_top;
+			world_state_rows				= s.world_state_rows;
+			world_buy_rows				= s.world_buy_rows;
 			tax_rate					= s.tax_rate;
 			tax_rate_seen				= s.tax_rate_seen;
 			discord_enable				= s.discord_enable;
@@ -1132,6 +1188,9 @@ namespace gvtrademap_cs
 			map_draw_sea_names		= p.GetProfile("icon", "map_draw_sea_names",		map_draw_sea_names);
 			map_draw_wind			= p.GetProfile("icon", "map_draw_wind",				map_draw_wind);
 			map_big_badge			= p.GetProfile("icon", "map_big_badge",				map_big_badge);
+			route_color				= p.GetProfile("icon", "route_color",				route_color) & 0xFFFFFF;
+			route_clear				= Math.Max(0, Math.Min(90, p.GetProfile("icon", "route_clear", route_clear)));
+			map_flag_icon			= p.GetProfile("icon", "map_flag_icon",				map_flag_icon);
 			for(int i=0; i<m_map_views.Length; i++){
 				m_map_views[i]		= p.GetProfile("map_view", "map" + i.ToString(), "");
 			}
@@ -1139,11 +1198,28 @@ namespace gvtrademap_cs
 			read_game_screen		= p.GetProfile("icon", "read_game_screen",			read_game_screen);
 			show_toast				= p.GetProfile("icon", "show_toast",				show_toast);
 			toast_mask				= p.GetProfile("icon", "toast_mask",				toast_mask);
+			// 해역 변동의 비트(64)는 뒤에 더했다. 그것을 모르는 옛 값이면 켜 둔다
+			if(!p.GetProfile("icon", "toast_has_sea", false))	toast_mask	|= 64;
 			read_domain				= p.GetProfile("icon", "read_domain",				read_domain);
 			read_price				= p.GetProfile("icon", "read_price",				read_price);
 			read_state				= p.GetProfile("icon", "read_state",				read_state);
 			read_build				= p.GetProfile("icon", "read_build",				read_build);
+			read_sea				= p.GetProfile("icon", "read_sea",				read_sea);
 			show_where				= p.GetProfile("icon", "show_where",				show_where);
+			left_view				= Math.Max(0, Math.Min(2, p.GetProfile("item_window", "view",			left_view)));
+			board_open				= p.GetProfile("item_window", "board_open",		board_open);
+			board_fold				= p.GetProfile("item_window", "board_fold",		1 << 4);		// 국가 순위는 접어 둔다
+			board_fold_culture		= p.GetProfile("item_window", "board_fold_culture",	board_fold_culture);
+			world_sort				= Math.Max(0, Math.Min(11, p.GetProfile("item_window", "world_sort",	world_sort)));
+			world_tab				= Math.Max(0, p.GetProfile("item_window", "world_tab",	world_tab));
+			route_mode				= p.GetProfile("item_window", "route_mode", route_mode);
+			if((route_mode < 0) || (route_mode >= route_option.NAMES.Length))	route_mode	= route_option.TURN;		// 없앤 기준
+			world_era				= p.GetProfile("item_window", "world_era",		world_era);
+			route_avoid				= p.GetProfile("item_window", "route_avoid",		route_avoid);
+			nanban_region			= Math.Max(0, p.GetProfile("item_window", "nanban_region",	nanban_region));
+			world_top				= Math.Max(1, Math.Min(10, p.GetProfile("item_window", "world_top",	world_top)));
+			world_state_rows				= Math.Max(1, Math.Min(30, p.GetProfile("item_window", "world_state_rows",	world_state_rows)));
+			world_buy_rows				= Math.Max(1, Math.Min(50, p.GetProfile("item_window", "world_buy_rows",	world_buy_rows)));
 			tax_rate				= p.GetProfile("icon", "tax_rate",					tax_rate);
 			tax_rate_seen			= p.GetProfile("icon", "tax_rate_seen",				tax_rate_seen);
 			// 공유는 프로그램을 켤 때마다 꺼진 상태로 시작한다(사용자 결정 2026-12-26: 쓸 때 직접 켠다). 주소 등은 남는다
@@ -1284,6 +1360,9 @@ namespace gvtrademap_cs
 			p.SetProfile("icon", "map_draw_sea_names",		map_draw_sea_names);
 			p.SetProfile("icon", "map_draw_wind",			map_draw_wind);
 			p.SetProfile("icon", "map_big_badge",			map_big_badge);
+			p.SetProfile("icon", "route_color",				route_color);
+			p.SetProfile("icon", "route_clear",				route_clear);
+			p.SetProfile("icon", "map_flag_icon",			map_flag_icon);
 			for(int i=0; i<m_map_views.Length; i++){
 				p.SetProfile("map_view", "map" + i.ToString(), m_map_views[i] ?? "");
 			}
@@ -1291,11 +1370,26 @@ namespace gvtrademap_cs
 			p.SetProfile("icon", "read_game_screen",			read_game_screen);
 			p.SetProfile("icon", "show_toast",				show_toast);
 			p.SetProfile("icon", "toast_mask",				toast_mask);
+			p.SetProfile("icon", "toast_has_sea",			true);
 			p.SetProfile("icon", "read_domain",				read_domain);
 			p.SetProfile("icon", "read_price",				read_price);
 			p.SetProfile("icon", "read_state",				read_state);
 			p.SetProfile("icon", "read_build",				read_build);
+			p.SetProfile("icon", "read_sea",				read_sea);
 			p.SetProfile("icon", "show_where",				show_where);
+			p.SetProfile("item_window", "view",				left_view);
+			p.SetProfile("item_window", "board_open",		board_open);
+			p.SetProfile("item_window", "board_fold",		board_fold);
+			p.SetProfile("item_window", "board_fold_culture",	board_fold_culture);
+			p.SetProfile("item_window", "world_sort",		world_sort);
+			p.SetProfile("item_window", "world_tab",		world_tab);
+			p.SetProfile("item_window", "world_era",		world_era);
+			p.SetProfile("item_window", "route_mode",		route_mode);
+			p.SetProfile("item_window", "route_avoid",		route_avoid);
+			p.SetProfile("item_window", "nanban_region",	nanban_region);
+			p.SetProfile("item_window", "world_top",		world_top);
+			p.SetProfile("item_window", "world_state_rows",		world_state_rows);
+			p.SetProfile("item_window", "world_buy_rows",		world_buy_rows);
 			p.SetProfile("icon", "tax_rate",					tax_rate);
 			p.SetProfile("icon", "tax_rate_seen",				tax_rate_seen);
 			p.SetProfile("discord", "enable",					discord_enable);

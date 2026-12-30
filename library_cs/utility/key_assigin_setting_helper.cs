@@ -126,7 +126,7 @@ namespace Utility.KeyAssign
 		private void init()
 		{
 			// 화면 배율에 맞춘 너비. 기능 칸이 남는 자리를 모두 쓴다
-			float	dpi		= Useful.GetDpiRatio();
+			float	dpi		= Useful.GetSystemDpiRatio();
 			int		group_w	= (int)(90 * dpi), key_w	= (int)(130 * dpi);
 			int		name_w	= Math.Max((int)(150 * dpi), m_list_view.ClientSize.Width - group_w - key_w - SystemInformation.VerticalScrollBarWidth - 4);
 			m_list_view.Columns.Add("묶음", group_w);

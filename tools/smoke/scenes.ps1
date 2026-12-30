@@ -78,7 +78,7 @@ if (-not (Test-Path $exe)) { throw "앱이 없습니다: $exe" }
 if ((Test-Path $ini) -and -not (Select-String -Path $ini -Pattern '^\[smoke\]' -Quiet)) {
 	throw "검증용이 아닌 설정이 있어 중단합니다: $ini (build_run.py 로 새 폴더에 빌드해 쓰세요)"
 }
-if (Get-Process gvtrademap_cs_, gvtrademap_cs -ErrorAction SilentlyContinue) { throw "교역MAP 이 실행 중입니다. 종료한 뒤 다시 실행하세요." }
+if (Get-Process gvtrademap_cs_, gvtrademap_cs -ErrorAction SilentlyContinue) { throw "교역Navi 가 실행 중입니다. 종료한 뒤 다시 실행하세요." }
 $GAME_CLASS = "Greate Voyages Online Game MainFrame"
 if ([Smoke.Native]::FindWindowA($GAME_CLASS, [NullString]::Value) -ne [IntPtr]::Zero) { throw "게임이 실행 중입니다. 앱이 게임 화면을 읽으므로 종료한 뒤 다시 실행하세요." }
 $dpi = [Smoke.Native]::GetDpiForSystem()

@@ -46,6 +46,8 @@ namespace directx {
 			private d3d_device m_device;
 
 			private mode m_window_mode;
+			private bool m_is_visible = true;	  // false 면 그리지 않고 마우스도 받지 않는다
+			public bool is_visible { get { return m_is_visible; } set { m_is_visible = value; } }
 			private bool m_is_draw_header;		  // 헤더를 그릴 때 true
 													// 헤더를 그리지 않을 때는 최소화할 수 없다
 
@@ -285,6 +287,7 @@ namespace directx {
 			 그리기
 			---------------------------------------------------------------------------*/
 			public void Draw() {
+				if (!m_is_visible) return;
 				if (m_window_mode == mode.small) {
 					// 최소화
 					int color = m_title_color;
@@ -389,6 +392,7 @@ namespace directx {
 				return HitTest(new Vector2(pos.X, pos.Y));
 			}
 			public hit_check HitTest(Vector2 pos) {
+				if (!m_is_visible) return hit_check.outside;
 				if (m_window_mode == mode.small) {
 					if (pos.X < m_pos.X) return hit_check.outside;
 					//					if(pos.X >= m_pos.X + m_size.X)				return hit_check.outside;

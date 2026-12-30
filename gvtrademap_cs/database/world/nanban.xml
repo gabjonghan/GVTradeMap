@@ -1,0 +1,529 @@
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  state     동아시아 도시의 상태. stock = 재고의 변화, stock_types = 재고가 변하는 분류(* 는 모두), good = 쳐주는 분류
+  value     교환할 때의 가치를 아는 교역품 (글의 그림에 있던 직물·식료품만)
+  near      가까운 곳에서 사 갈 수 있는 무난한 교역품. 줄의 순서가 추천 순서다
+  region    남만무역을 하는 지역 (문화권 이름)
+    city     도시와 교환을 할 수 있게 되는 공헌도(trust)
+    bring    그 지역에서 잘 바꿔 준다고 적힌 교역품
+    gain     그 지역에서 바꿔 오는 교역품. city·trust 가 있으면 그 도시에서만, 그 공헌도부터
+      sell    비싸게 사는 문화권(culture)과 매각가(price. 시세 100%. 0 은 값을 모름)
+    src 의 jp = 일본 서버의 글 (주소는 tools/make_recommend.py 의 머리말)
+    src      이 줄의 출처 (없으면 파일의 src 와 같다)
+    at       이 줄을 수집한 날 (없으면 파일의 at 과 같다)
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
+<nanban src="inven" at="2026-02-05">
+  <state name="가뭄" stock="-30" stock_types="식료품 가축 향신료 향료 기호품 주류" good="염료 향신료 향료" />
+  <state name="냉해" stock="-10" stock_types="식료품 섬유 염료 조미료" good="식료품 조미료 기호품" />
+  <state name="수해" stock="-10" stock_types="식료품 섬유 염료 조미료" good="귀금속 무기류 총포류" />
+  <state name="전염병" stock="-20" stock_types="식료품 가축 의약품 섬유 직물" good="식료품 가축 기호품" />
+  <state name="전쟁" stock="-50" stock_types="*" good="의약품 섬유 무기류" />
+  <state name="축제" stock="-20" stock_types="주류 식료품 기호품 공예품 직물" good="주류 식료품 기호품" />
+  <state name="조선 특수" stock="-10" stock_types="섬유 직물 광석 총포류 공업품 주류" good="섬유 직물 공업품" />
+  <state name="호경기" stock="-10" stock_types="*" good="*" />
+  <state name="불경기" stock="+10" stock_types="*" good="" />
+  <value name="중국 양탄자" value="3928" at="2026-02-05" />
+  <value name="일본 비단" value="3924" at="2026-02-05" />
+  <value name="당 편사" value="3916" at="2026-02-05" />
+  <value name="빈가타" value="3912" at="2026-02-05" />
+  <value name="페르시아 융단" value="2915" at="2026-02-05" />
+  <value name="중국비단" value="2892" at="2026-02-05" />
+  <value name="터키 융단" value="2554" at="2026-02-05" />
+  <value name="다마스크 직물" value="2276" at="2026-02-05" />
+  <value name="고블랭 직물" value="2184" at="2026-02-05" />
+  <value name="타프타" value="2080" at="2026-02-05" />
+  <value name="조젯" value="2027" at="2026-02-05" />
+  <value name="양주 밤" value="3220" at="2021-01-17" />
+  <value name="링쟈오" value="2560" at="2021-01-17" />
+  <value name="감자" value="2436" at="2021-01-17" />
+  <value name="참다시마" value="2076" at="2021-01-17" />
+  <value name="호박" value="1536" at="2021-01-17" />
+  <value name="고구마" value="1444" at="2021-01-17" />
+  <value name="사탕수수" value="1152" at="2021-01-17" />
+  <value name="옥수수" value="1008" at="2021-01-17" />
+  <value name="토마토" value="968" at="2021-01-17" />
+  <near name="사향" />
+  <near name="자단" />
+  <near name="초석" />
+  <near name="사파이어" />
+  <near name="자수실" />
+  <near name="백단" />
+  <near name="비단 원단" />
+  <near name="동광석" />
+  <near name="유황" />
+  <near name="코뿔소뿔" />
+  <near name="고구마" />
+  <near name="석상" />
+  <near name="커피" />
+  <region name="일본">
+    <city name="나가사키" trust="0" />
+    <city name="사카이" trust="5000" />
+    <city name="에도" trust="40000" />
+    <bring name="대리석상" src="inven" at="2026-02-05" />
+    <bring name="사향" src="inven" at="2026-02-05" />
+    <bring name="와인" src="jp" at="2014-02-21" />
+    <bring name="유리알" src="jp" at="2014-02-21" />
+    <bring name="유리세공" src="jp" at="2014-02-21" />
+    <bring name="초석" src="jp" at="2014-02-21" />
+    <bring name="감자" src="jp" at="2014-02-21" />
+    <bring name="사프란" src="jp" at="2011-04-18" />
+    <bring name="잉카 로즈" src="jp" at="2011-04-18" />
+    <bring name="다마스커스 소드" src="jp" at="2011-04-18" />
+    <gain name="청주">
+      <sell culture="프랑스 북부" price="39167" />
+      <sell culture="독일" price="38817" />
+      <sell culture="동아프리카" price="34272" />
+    </gain>
+    <gain name="소바">
+      <sell culture="이탈리아/남프랑스" price="38816" />
+      <sell culture="동아프리카" price="33488" />
+    </gain>
+    <gain name="멧돼지">
+      <sell culture="북유럽" price="38100" />
+      <sell culture="독일" price="38081" />
+      <sell culture="동아프리카" price="33120" />
+    </gain>
+    <gain name="간장">
+      <sell culture="이탈리아/남프랑스" price="38721" />
+    </gain>
+    <gain name="가지">
+      <sell culture="발칸" price="38400" />
+      <sell culture="서아시아" price="32800" />
+      <sell culture="아랍" price="29848" />
+    </gain>
+    <gain name="치자나무">
+      <sell culture="프랑스 북부" price="37545" />
+      <sell culture="네덜란드" price="35096" />
+    </gain>
+    <gain name="붓꽃">
+      <sell culture="브리튼 섬" price="38471" />
+      <sell culture="페르시아" price="28424" />
+    </gain>
+    <gain name="모시">
+      <sell culture="네덜란드" price="37959" />
+    </gain>
+    <gain name="등심초" city="나가사키" trust="34000">
+      <sell culture="동아프리카" price="42108" />
+      <sell culture="카리브" price="34455" />
+      <sell culture="중남미 동해안" price="22000" />
+      <sell culture="서아프리카" price="21667" />
+    </gain>
+    <gain name="오배자">
+      <sell culture="이탈리아/남프랑스" price="38784" />
+      <sell culture="터키" price="35946" />
+      <sell culture="네덜란드" price="35435" />
+    </gain>
+    <gain name="유자">
+      <sell culture="이베리아" price="36935" />
+      <sell culture="터키" price="36270" />
+    </gain>
+    <gain name="서진 직물">
+      <sell culture="네덜란드" price="39100" />
+      <sell culture="브리튼 섬" price="39074" />
+    </gain>
+    <gain name="사마 은">
+      <sell culture="이베리아" price="38357" />
+      <sell culture="이탈리아/남프랑스" price="36111" />
+      <sell culture="페르시아" price="32860" />
+    </gain>
+    <gain name="백자광석">
+      <sell culture="북유럽" price="36161" />
+      <sell culture="북미 동해안" price="24578" />
+    </gain>
+    <gain name="자수정">
+      <sell culture="터키" price="32568" />
+      <sell culture="서아시아" price="32308" />
+      <sell culture="아랍" price="31620" />
+      <sell culture="동아프리카" price="31620" />
+    </gain>
+    <gain name="칠기">
+      <sell culture="터키" price="38519" />
+      <sell culture="북유럽" price="35455" />
+    </gain>
+    <gain name="가는 끈" city="사카이" trust="45000">
+      <sell culture="네덜란드" price="0" />
+      <sell culture="이베리아" price="0" />
+    </gain>
+    <gain name="일본화">
+      <sell culture="이탈리아/남프랑스" price="36222" />
+      <sell culture="프랑스 북부" price="29400" />
+    </gain>
+    <gain name="일본 서적">
+      <sell culture="대서양" price="41412" />
+      <sell culture="이베리아" price="37981" />
+      <sell culture="독일" price="34907" />
+    </gain>
+    <gain name="초롱" city="에도" trust="43000">
+      <sell culture="브리튼 섬" price="43000" />
+      <sell culture="이탈리아/남프랑스" price="42738" />
+      <sell culture="터키" price="42286" />
+    </gain>
+    <gain name="일본도">
+      <sell culture="브리튼 섬" price="38600" />
+      <sell culture="서아시아" price="35570" />
+    </gain>
+    <gain name="타네가시마 총">
+      <sell culture="터키" price="38854" />
+      <sell culture="이베리아" price="38482" />
+      <sell culture="발칸" price="35682" />
+    </gain>
+    <gain name="화지">
+      <sell culture="브리튼 섬" price="38302" />
+      <sell culture="북아프리카" price="28137" />
+    </gain>
+  </region>
+  <region name="대만">
+    <city name="단수이" trust="0" />
+    <city name="안평" trust="20000" />
+    <bring name="자단" src="inven" at="2026-02-05" />
+    <bring name="유리세공" src="jp" at="2014-02-24" />
+    <bring name="초석" src="jp" at="2014-02-24" />
+    <bring name="유황" src="jp" at="2014-02-24" />
+    <bring name="사프란" src="jp" at="2011-04-18" />
+    <bring name="사향" src="jp" at="2011-04-18" />
+    <bring name="서양 서적" src="jp" at="2011-04-18" />
+    <bring name="동광석" src="jp" at="2011-04-18" />
+    <bring name="머스켓총" src="jp" at="2011-04-18" />
+    <bring name="다마스커스 소드" src="jp" at="2011-04-18" />
+    <gain name="숭어알 젓갈">
+      <sell culture="북유럽" price="37671" />
+      <sell culture="프랑스 북부" price="36992" />
+      <sell culture="동아프리카" price="35904" />
+    </gain>
+    <gain name="물소">
+      <sell culture="인도차이나" price="15400" />
+      <sell culture="동남아시아" price="15400" />
+    </gain>
+    <gain name="대만 미주">
+      <sell culture="브리튼 섬" price="37700" />
+      <sell culture="발칸" price="37600" />
+    </gain>
+    <gain name="링쟈오" city="안평" trust="46000">
+      <sell culture="서아프리카" price="21417" />
+      <sell culture="동남아시아" price="15360" />
+    </gain>
+    <gain name="사다장">
+      <sell culture="대서양" price="39984" />
+      <sell culture="이탈리아/남프랑스" price="37556" />
+      <sell culture="독일" price="37429" />
+      <sell culture="이베리아" price="37368" />
+    </gain>
+    <gain name="애옥">
+      <sell culture="독일" price="37128" />
+      <sell culture="발칸" price="37000" />
+    </gain>
+    <gain name="금침화" city="단수이" trust="26000">
+      <sell culture="아랍" price="37700" />
+      <sell culture="북미 동해안" price="26400" />
+      <sell culture="중남미 서해안" price="18947" />
+      <sell culture="북미 서해안" price="18211" />
+    </gain>
+    <gain name="홍두">
+      <sell culture="브리튼 섬" price="38022" />
+      <sell culture="터키" price="37952" />
+      <sell culture="페르시아" price="29356" />
+    </gain>
+    <gain name="굴조개">
+      <sell culture="발칸" price="38095" />
+      <sell culture="이탈리아/남프랑스" price="37857" />
+    </gain>
+    <gain name="사슴 가죽">
+      <sell culture="이베리아" price="36905" />
+      <sell culture="터키" price="36612" />
+    </gain>
+    <gain name="쇼로우">
+      <sell culture="네덜란드" price="37895" />
+      <sell culture="터키" price="37683" />
+    </gain>
+    <gain name="해당화">
+      <sell culture="프랑스 북부" price="37159" />
+      <sell culture="북유럽" price="37075" />
+      <sell culture="이탈리아/남프랑스" price="34916" />
+    </gain>
+    <gain name="마직물">
+      <sell culture="대서양" price="44160" />
+      <sell culture="네덜란드" price="38816" />
+      <sell culture="터키" price="38370" />
+    </gain>
+    <gain name="진과스 금">
+      <sell culture="북유럽" price="40732" />
+      <sell culture="이베리아" price="36585" />
+    </gain>
+    <gain name="북투석">
+      <sell culture="독일" price="39103" />
+      <sell culture="서아시아" price="38710" />
+    </gain>
+    <gain name="대만 사파이어">
+      <sell culture="북유럽" price="38723" />
+      <sell culture="이탈리아/남프랑스" price="38617" />
+      <sell culture="동아프리카" price="34136" />
+      <sell culture="페르시아" price="31124" />
+    </gain>
+    <gain name="각 세공">
+      <sell culture="프랑스 북부" price="36796" />
+      <sell culture="아랍" price="29964" />
+    </gain>
+    <gain name="대만 목각">
+      <sell culture="이베리아" price="39344" />
+      <sell culture="브리튼 섬" price="38900" />
+    </gain>
+    <gain name="등 세공">
+      <sell culture="네덜란드" price="38902" />
+      <sell culture="프랑스 북부" price="37073" />
+      <sell culture="북아프리카" price="28415" />
+    </gain>
+    <gain name="덩굴 갑옷">
+      <sell culture="독일" price="38488" />
+      <sell culture="서아시아" price="38000" />
+    </gain>
+    <gain name="동권총">
+      <sell culture="브리튼 섬" price="37426" />
+      <sell culture="서아시아" price="37419" />
+      <sell culture="아랍" price="30360" />
+    </gain>
+    <gain name="등">
+      <sell culture="네덜란드" price="36939" />
+      <sell culture="서아시아" price="36837" />
+      <sell culture="발칸" price="36698" />
+      <sell culture="북아프리카" price="32500" />
+    </gain>
+  </region>
+  <region name="조선">
+    <city name="포항" trust="0" />
+    <city name="한양" trust="5000" />
+    <city name="부산" trust="40000" />
+    <bring name="고대 미술품" src="inven" at="2026-02-05" />
+    <bring name="자단" src="inven" at="2026-02-05" />
+    <bring name="유리세공" src="jp" at="2014-02-25" />
+    <bring name="초석" src="jp" at="2014-02-25" />
+    <bring name="유리알" src="jp" at="2014-02-25" />
+    <bring name="고추" src="jp" at="2014-02-25" />
+    <bring name="풋고추" src="jp" at="2014-02-25" />
+    <bring name="담배" src="jp" at="2014-02-25" />
+    <bring name="사향" src="jp" at="2011-04-18" />
+    <bring name="사금" src="jp" at="2011-04-18" />
+    <gain name="참다시마">
+      <sell culture="인도차이나" price="15224" />
+      <sell culture="동남아시아" price="15224" />
+    </gain>
+    <gain name="한우">
+      <sell culture="프랑스 북부" price="37333" />
+      <sell culture="독일" price="35591" />
+    </gain>
+    <gain name="안동소주">
+      <sell culture="독일" price="38101" />
+      <sell culture="프랑스 북부" price="37600" />
+      <sell culture="네덜란드" price="37438" />
+    </gain>
+    <gain name="양주 밤" city="한양" trust="33000">
+      <sell culture="동아프리카" price="42504" />
+      <sell culture="북아프리카" price="32824" />
+    </gain>
+    <gain name="산초 된장">
+      <sell culture="브리튼 섬" price="37755" />
+      <sell culture="아랍" price="30732" />
+    </gain>
+    <gain name="조선차">
+      <sell culture="브리튼 섬" price="37302" />
+      <sell culture="북유럽" price="35122" />
+    </gain>
+    <gain name="복분자" city="포항" trust="37000">
+      <sell culture="동아프리카" price="40796" />
+      <sell culture="페르시아" price="38164" />
+    </gain>
+    <gain name="산초">
+      <sell culture="발칸" price="36727" />
+      <sell culture="이베리아" price="36574" />
+      <sell culture="아랍" price="29356" />
+    </gain>
+    <gain name="인삼">
+      <sell culture="대서양" price="40512" />
+      <sell culture="프랑스 북부" price="39310" />
+    </gain>
+    <gain name="백년초" city="부산" trust="43000">
+      <sell culture="아랍" price="38512" />
+      <sell culture="페르시아" price="38512" />
+      <sell culture="북미 동해안" price="26600" />
+      <sell culture="중남미 서해안" price="19300" />
+    </gain>
+    <gain name="호피">
+      <sell culture="북유럽" price="37791" />
+      <sell culture="서아시아" price="37250" />
+      <sell culture="네덜란드" price="36983" />
+      <sell culture="페르시아" price="30856" />
+    </gain>
+    <gain name="자근">
+      <sell culture="서아시아" price="36250" />
+      <sell culture="이베리아" price="35922" />
+    </gain>
+    <gain name="진달래">
+      <sell culture="이베리아" price="36574" />
+    </gain>
+    <gain name="명주">
+      <sell culture="브리튼 섬" price="37826" />
+      <sell culture="터키" price="37478" />
+    </gain>
+    <gain name="조선 은">
+      <sell culture="프랑스 북부" price="38286" />
+      <sell culture="서아시아" price="37700" />
+    </gain>
+    <gain name="맥반석">
+      <sell culture="독일" price="35508" />
+      <sell culture="동아프리카" price="34276" />
+    </gain>
+    <gain name="호안석">
+      <sell culture="터키" price="35455" />
+      <sell culture="서아시아" price="35089" />
+      <sell culture="북유럽" price="35000" />
+    </gain>
+    <gain name="고려청자">
+      <sell culture="이탈리아/남프랑스" price="37262" />
+      <sell culture="발칸" price="37041" />
+    </gain>
+    <gain name="나전칠기">
+      <sell culture="이탈리아/남프랑스" price="37857" />
+      <sell culture="독일" price="37683" />
+    </gain>
+    <gain name="조선 서적">
+      <sell culture="대서양" price="41616" />
+      <sell culture="브리튼 섬" price="37155" />
+    </gain>
+    <gain name="대도">
+      <sell culture="이탈리아/남프랑스" price="37333" />
+      <sell culture="터키" price="37333" />
+      <sell culture="네덜란드" price="37091" />
+      <sell culture="발칸" price="37048" />
+      <sell culture="동아프리카" price="35724" />
+    </gain>
+    <gain name="투척 폭탄">
+      <sell culture="터키" price="38600" />
+    </gain>
+    <gain name="한지">
+      <sell culture="발칸" price="37200" />
+      <sell culture="이베리아" price="37000" />
+      <sell culture="네덜란드" price="34216" />
+    </gain>
+  </region>
+  <region name="화남">
+    <city name="마카오" trust="0" />
+    <city name="천주" trust="10000" />
+    <city name="항주" trust="20000" />
+    <city name="운대산" trust="30000" />
+    <city name="중경" trust="40000" />
+    <bring name="자단" src="inven" at="2026-02-05" />
+    <bring name="유럽 가재" src="inven" at="2026-02-05" />
+    <bring name="서양 서적" src="jp" at="2011-04-18" />
+    <bring name="사향" src="jp" at="2011-04-18" />
+    <bring name="초석" src="jp" at="2011-04-18" />
+    <bring name="와인" src="jp" at="2011-04-18" />
+    <bring name="사프란" src="jp" at="2011-04-18" />
+    <gain name="소흥주">
+      <sell culture="대서양" price="38540" />
+      <sell culture="북유럽" price="38308" />
+      <sell culture="브리튼 섬" price="37273" />
+    </gain>
+    <gain name="중화면">
+      <sell culture="이탈리아/남프랑스" price="37400" />
+    </gain>
+    <gain name="당나귀">
+      <sell culture="북아프리카" price="25300" />
+      <sell culture="카리브" price="17200" />
+      <sell culture="인도차이나" price="12540" />
+      <sell culture="동남아시아" price="12540" />
+    </gain>
+    <gain name="두반장">
+      <sell culture="대서양" price="40188" />
+      <sell culture="이베리아" price="39100" />
+    </gain>
+    <gain name="라한과" city="마카오" trust="31000">
+      <sell culture="인도" price="35048" />
+      <sell culture="중남미 동해안" price="22947" />
+    </gain>
+    <gain name="중국차">
+      <sell culture="브리튼 섬" price="37460" />
+    </gain>
+    <gain name="스타아니스">
+      <sell culture="이베리아" price="37973" />
+      <sell culture="독일" price="37612" />
+      <sell culture="아랍" price="29356" />
+    </gain>
+    <gain name="동충하초">
+      <sell culture="네덜란드" price="37500" />
+      <sell culture="서아시아" price="37143" />
+      <sell culture="동아프리카" price="34440" />
+      <sell culture="북미 동해안" price="24388" />
+    </gain>
+    <gain name="파초">
+      <sell culture="터키" price="37571" />
+    </gain>
+    <gain name="로카오">
+      <sell culture="네덜란드" price="38088" />
+      <sell culture="독일" price="37738" />
+    </gain>
+    <gain name="금목서">
+      <sell culture="프랑스 북부" price="37209" />
+      <sell culture="터키" price="35854" />
+    </gain>
+    <gain name="중국비단">
+      <sell culture="발칸" price="37209" />
+      <sell culture="아랍" price="29884" />
+      <sell culture="페르시아" price="29884" />
+    </gain>
+    <gain name="운남 은">
+      <sell culture="프랑스 북부" price="39219" />
+    </gain>
+    <gain name="적동광">
+      <sell culture="서아시아" price="37797" />
+    </gain>
+    <gain name="양지백옥">
+      <sell culture="터키" price="38214" />
+      <sell culture="네덜란드" price="37815" />
+      <sell culture="페르시아" price="29812" />
+    </gain>
+    <gain name="송백자">
+      <sell culture="이탈리아/남프랑스" price="39000" />
+      <sell culture="북유럽" price="36735" />
+    </gain>
+    <gain name="호필" city="천주" trust="40000">
+      <sell culture="이베리아" price="44200" />
+      <sell culture="터키" price="44167" />
+      <sell culture="서아시아" price="31681" />
+    </gain>
+    <gain name="오수" city="항주" trust="33000">
+      <sell culture="브리튼 섬" price="47222" />
+    </gain>
+    <gain name="중국 서화">
+      <sell culture="이탈리아/남프랑스" price="38064" />
+      <sell culture="카리브" price="27130" />
+    </gain>
+    <gain name="면죽연화" city="중경" trust="44000">
+      <sell culture="네덜란드" price="45333" />
+      <sell culture="이탈리아/남프랑스" price="45053" />
+    </gain>
+    <gain name="중국 서적">
+      <sell culture="발칸" price="37333" />
+      <sell culture="인도" price="25296" />
+    </gain>
+    <gain name="고묵" city="운대산" trust="37000">
+      <sell culture="발칸" price="42900" />
+      <sell culture="서아시아" price="42900" />
+      <sell culture="북유럽" price="42640" />
+      <sell culture="인도" price="34424" />
+    </gain>
+    <gain name="청룡도">
+      <sell culture="이베리아" price="36800" />
+      <sell culture="동아프리카" price="35568" />
+      <sell culture="카리브" price="26596" />
+    </gain>
+    <gain name="단안총">
+      <sell culture="터키" price="38558" />
+      <sell culture="카리브" price="26804" />
+    </gain>
+    <gain name="대나무">
+      <sell culture="브리튼 섬" price="36759" />
+      <sell culture="북아프리카" price="27679" />
+    </gain>
+  </region>
+</nanban>

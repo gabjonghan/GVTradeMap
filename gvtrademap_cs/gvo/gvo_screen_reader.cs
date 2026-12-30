@@ -193,6 +193,18 @@ namespace gvtrademap_cs
 		{
 			return Rectangle.Intersect(new Rectangle(0, full.Height - 140, 620, 112), new Rectangle(0, 0, full.Width, full.Height));
 		}
+		// 해역 변동(gvo_sea_reader). 해역 이름은 메인 창이 넣는다
+		public volatile string[]	SeaNames;
+		private gvo_sea_reader		m_sea_reader	= new gvo_sea_reader();
+		private List<gvo_sea_reader.change>	m_sea_changes	= new List<gvo_sea_reader.change>();
+		public List<gvo_sea_reader.change> TakeSeaChanges()
+		{
+			lock(m_sync){
+				List<gvo_sea_reader.change>	r	= m_sea_changes;
+				m_sea_changes	= new List<gvo_sea_reader.change>();
+				return r;
+			}
+		}
 		private void read_chat(Bitmap full)
 		{
 			Rectangle	area	= chat_area(full);
@@ -206,6 +218,10 @@ namespace gvtrademap_cs
 			List<string>	lines;
 			List<market_talk>	found	= ReadChat(full, m_ocr, out lines);
 			read_build_chat(lines);
+			if(m_lib.setting.read_sea && (SeaNames != null)){
+				List<gvo_sea_reader.change>	seas	= m_sea_reader.Read(lines, SeaNames);
+				lock(m_sync){	m_sea_changes.AddRange(seas);	}
+			}
 			foreach(market_talk t in found){
 				// 같은 말은 채팅 창에 오래 남는다. 10분 안에는 다시 알리지 않는다
 				string		key	= t.category + "/" + t.word;

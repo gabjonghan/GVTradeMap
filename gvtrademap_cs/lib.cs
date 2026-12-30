@@ -70,6 +70,11 @@ namespace gvtrademap_cs {
 		read_screen_toggle,				  // 게임 화면 읽기 ON/OFF
 		place_links_toggle,				  // 장소 연결선 ON/OFF
 		discord_send_now,				  // 디스코드 공유: 지금 보내기
+		price_peek,						  // 누르는 동안 이름 대신 시세
+		view_city,					  // 왼쪽 창: 도시
+		view_sail,					  // 왼쪽 창: 항해
+		view_world,					  // 왼쪽 창: 세계
+		flag_icon_toggle,				  // 도시 기호를 동맹국 국기로 ON/OFF
 
 		unknown_function = 65535,		  // 정의되지 않은 기능
 	};
@@ -171,6 +176,11 @@ namespace gvtrademap_cs {
 			m_key_assign_manager.List.AddAssign("메모 아이콘 ON/OFF", "표시", Keys.None, KeyFunction.setting_window_button_03);
 			m_key_assign_manager.List.AddAssign("진행 방향선 ON/OFF", "표시", Keys.None, KeyFunction.setting_window_button_08);
 			m_key_assign_manager.List.AddAssign("장소 연결선 ON/OFF", "표시", Keys.None, KeyFunction.place_links_toggle);
+			m_key_assign_manager.List.AddAssign("누르는 동안 이름 대신 시세", "표시", Keys.Space, KeyFunction.price_peek);
+			m_key_assign_manager.List.AddAssign("왼쪽 창에 도시 보기", "창", Keys.None, KeyFunction.view_city);
+			m_key_assign_manager.List.AddAssign("왼쪽 창에 항해 보기", "창", Keys.None, KeyFunction.view_sail);
+			m_key_assign_manager.List.AddAssign("왼쪽 창에 세계 보기", "창", Keys.None, KeyFunction.view_world);
+			m_key_assign_manager.List.AddAssign("도시 기호를 동맹국 국기로 ON/OFF", "표시", Keys.None, KeyFunction.flag_icon_toggle);
 			m_key_assign_manager.List.AddAssign("진행 방향선(블루 라인) 초기화", "표시", Keys.B, KeyFunction.blue_line_reset);
 			m_key_assign_manager.List.AddAssign("항로 기록 ON/OFF", "게임 연동", Keys.None, KeyFunction.setting_window_button_00);
 			m_key_assign_manager.List.AddAssign("게임 화면 읽기 ON/OFF", "게임 연동", Keys.None, KeyFunction.read_screen_toggle);

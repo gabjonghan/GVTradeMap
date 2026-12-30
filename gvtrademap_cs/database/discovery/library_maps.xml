@@ -15,6 +15,7 @@
     npc      파는 NPC
     note     입수 방법
     via      퀘스트의 중간 목적지: 공략 글에 나오는 장소를 차례대로 " > " 로 이은 것 (tools/make_quest_route.py 가 적는다)
+    title    퀘스트를 끝내면 받는 호칭 (tools/make_quest_title.py 가 적는다. "때를 아는 자(시대)" 를 달면 그 시대의 물품을 산다)
     id       조이 쪽 번호
     src      이 줄의 출처 (없으면 파일의 src 와 같다)
     at       이 줄을 수집한 날 (없으면 파일의 at 과 같다)

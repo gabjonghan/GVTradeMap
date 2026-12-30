@@ -31,6 +31,8 @@ namespace gvtrademap_cs {
 		private market_price m_market_price = new market_price();	// 교역품 시세
 		private user_timers m_timers = new user_timers();		// 사용자 타이머(타로, 기간제 아이템)
 		public user_timers Timers { get { return m_timers; } }
+		private game_events m_events = new game_events();		// 게임 이벤트의 일정
+		public game_events Events { get { return m_events; } }
 		private market_state m_market_state = new market_state();	// 도시의 폭락·폭등
 		private SeaRoutes m_searoute;		   // 항로도
 		private speed_calculator m_speed;		   // 속도
@@ -57,6 +59,18 @@ namespace gvtrademap_cs {
 		public market_state MarketState { get { return m_market_state; } }
 		public learned_price LearnedPrice { get { return m_learned_price; } }
 		public market_price MarketPrice { get { return m_market_price; } }
+		private nanban_trade m_nanban = new nanban_trade();		// 남만무역
+		public nanban_trade Nanban { get { return m_nanban; } }
+		private trade_recommend m_recommend;		// 처음 쓸 때 읽는다
+		public trade_recommend Recommend {
+			get {
+				if (m_recommend == null) {
+					m_recommend = new trade_recommend();
+					m_recommend.Load(def.RECOMMEND_FULLNAME);
+				}
+				return m_recommend;
+			}
+		}
 		public SeaRoutes SeaRoute { get { return m_searoute; } }
 		public speed_calculator SpeedCalculator { get { return m_speed; } }
 		public ShareRoutes ShareRoutes { get { return m_share_routes; } }
@@ -111,6 +125,8 @@ namespace gvtrademap_cs {
 			m_capture = new gvo_capture(lib);
 			m_market_state.Load(def.MARKET_STATE_FULLFNAME);
 			m_timers.Load(def.TIMERS_FULLFNAME);
+			m_events.Load(def.EVENTS_FULLFNAME);
+			m_nanban.Load(def.NANBAN_FULLNAME, def.NANBAN_FULLFNAME);
 			m_market_price.Load(def.MARKET_PRICE_FULLFNAME);
 			m_learned_price.Load(def.LEARNED_PRICE_FULLFNAME);
 			nation_rank.Instance.Load(def.NATION_RANK_FULLFNAME);
