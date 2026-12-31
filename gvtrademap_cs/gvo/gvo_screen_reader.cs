@@ -293,8 +293,9 @@ namespace gvtrademap_cs
 				Rectangle	last	= m_survey_area;
 				m_survey_area	= (m == null)? Rectangle.Empty: m.area;
 				if((m == null) || (last != m.area))	return;		// 펼치는 도중의 그림을 거르게 두 번 이어 같을 때만
-				string		fname	= field_maps.GetMyFileName(place);
+				string		fname	= field_maps.GetSurveyFileName(place);
 				if(m_survey_place != place){
+					field_maps.MoveSurvey(place, gvo_map_reader.TOWN_MAP);
 					m_survey_place		= place;
 					m_survey_map		= pixel_map.Load(fname);
 					m_survey_is_done	= false;
@@ -416,6 +417,7 @@ namespace gvtrademap_cs
 					m_town_place	= place;
 					m_town_tick		= Environment.TickCount;
 					m_town_is_new	= true;
+					field_maps.MoveSurvey(place, gvo_map_reader.TOWN_MAP);
 					string	fname	= field_maps.GetMyFileName(place);
 					if(System.IO.File.Exists(fname)){
 						using(Bitmap old = new Bitmap(fname))	m_town_is_new	= !m_town_stack.Load(old);
@@ -930,6 +932,9 @@ namespace gvtrademap_cs
 			lock(m_sync)	m_discovery.AddRange(list);
 		}
 		static public bool IsDiscoveryWindow(Bitmap full){	return gvo_text_match.FindDarkText(full, new Rectangle(136, 8, 200, 26), "발견물의 리스트입니다.");	}
+		// 어긋나도 되는 점은 글자의 점의 1/40 까지. 게임 글꼴로 그린 그림과 실제 화면이 점까지 같으므로 좁혀도 읽히고,
+		// 넓으면 자료에 없는 발견물이 한 글자만 다른 이름(말라가와 말라카)으로 적힌다
+		private const int	DISCOVERY_PART	= 40;
 		static public List<game_details.discovery> ReadDiscoveries(Bitmap full)
 		{
 			int			cx		= full.Width / 2, cy = full.Height / 2;
@@ -940,7 +945,7 @@ namespace gvtrademap_cs
 			string		kind	= gvo_text_match.MatchLine(full, new Point(cx - 314, cy - 194), 200, kinds);
 			foreach(game_details.discovery d in all)	if((kind == null) || (d.kind == kind))	names.Add(d.name);
 			for(int i=0; i<DISCOVERY_ROWS; i++){
-				string	n	= gvo_text_match.MatchLine(full, new Point(cx - 318, cy - 134 + i * 20), 256, names);
+				string	n	= gvo_text_match.MatchLine(full, new Point(cx - 318, cy - 134 + i * 20), 256, names, DISCOVERY_PART);
 				if(n == null)	continue;
 				List<game_details.discovery>	same	= all.FindAll(delegate(game_details.discovery d){	return (d.name == n) && ((kind == null) || (d.kind == kind));	});
 				if(same.Count == 1)	r.Add(same[0]);		// 같은 이름이 둘이면 분류를 알 때만

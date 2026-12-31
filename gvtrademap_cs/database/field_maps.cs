@@ -29,6 +29,17 @@ namespace gvtrademap_cs
 		private const string MY_PATH = def.SEAROUTE_PATH + "townmaps\\";
 		public const string MY_SOURCE = "내 게임 화면";
 		static public string GetMyFileName(string place) { return Path.GetFullPath(MY_PATH + place + ".png"); }
+		// 필드의 측량 지도(양피지 모양). 같은 장소의 펼친 지도와 크기도 모으는 방법도 달라 파일을 따로 둔다
+		private const string SURVEY = " (측량)";
+		static public string GetSurveyFileName(string place) { return GetMyFileName(place + SURVEY); }
+		// 전에는 두 지도가 한 이름을 썼다. 펼친 지도의 크기가 아니면 측량 지도이므로 이름을 옮긴다
+		static public void MoveSurvey(string place, System.Drawing.Size town)
+		{
+			string old = GetMyFileName(place), now = GetSurveyFileName(place);
+			if (!File.Exists(old) || File.Exists(now)) return;
+			using (System.Drawing.Image b = System.Drawing.Image.FromFile(old)) { if (b.Size == town) return; }
+			File.Move(old, now);
+		}
 		private readonly List<string> m_my_places = new List<string>();
 		public void ReloadMine()
 		{
@@ -85,14 +96,16 @@ namespace gvtrademap_cs
 			if (place == null) return EMPTY;
 			List<map> list;
 			if (!m_maps.TryGetValue(place, out list)) list = EMPTY;
-			if (!m_my_places.Contains(place)) return list;
-			map m = new map();
-			m.place = place;
-			m.title = place + " 지도";
-			m.file_name = GetMyFileName(place);		// 온전한 경로라 Path.Combine 이 그대로 돌려준다
-			m.source = MY_SOURCE;
-			list = new List<map>(list);
-			list.Insert(0, m);
+			foreach (string name in new string[] { place + SURVEY, place }) {
+				if (!m_my_places.Contains(name)) continue;
+				map m = new map();
+				m.place = place;
+				m.title = place + ((name == place) ? " 지도" : " 측량 지도");
+				m.file_name = GetMyFileName(name);		// 온전한 경로라 Path.Combine 이 그대로 돌려준다
+				m.source = MY_SOURCE;
+				list = new List<map>(list);
+				list.Insert(0, m);
+			}
 			return list;
 		}
 

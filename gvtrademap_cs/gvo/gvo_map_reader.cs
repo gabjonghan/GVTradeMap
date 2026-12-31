@@ -19,9 +19,10 @@ namespace gvtrademap_cs
 		 펼친 도시 지도. 창의 오른쪽 위에서 잰 자리에 뜬다. 없으면 빈 사각형
 		 지도는 반투명이라 색으로 알 수 없고, 네 변의 안쪽에 있는 어두운 띠로 안다
 		---------------------------------------------------------------------------*/
+		static public readonly Size	TOWN_MAP	= new Size(378, 294);
 		static public Rectangle FindTownMap(Bitmap full)
 		{
-			Rectangle	r	= new Rectangle(full.Width - 474, 40, 378, 294);
+			Rectangle	r	= new Rectangle(new Point(full.Width - 474, 40), TOWN_MAP);
 			if((r.X < 8) || (r.Bottom + 8 > full.Height))	return Rectangle.Empty;
 			double	sum	= 0;
 			for(int side=0; side<4; side++){

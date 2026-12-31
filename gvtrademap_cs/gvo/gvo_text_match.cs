@@ -394,7 +394,7 @@ namespace gvtrademap_cs
 		 한 줄에 그 말만 있을 때 가장 똑같은 것. 줄 전체를 견주므로 앞부분만 같은 이름과 헷갈리지 않는다
 		 at 은 글자 칸의 왼쪽 위(±2). 후보가 수천 개여도 글자의 점 수로 먼저 거른다. 없으면 null
 		---------------------------------------------------------------------------*/
-		static public string MatchLine(Bitmap bmp, Point at, int width, List<string> names)
+		static public string MatchLine(Bitmap bmp, Point at, int width, List<string> names, int part = 12)
 		{
 			Rectangle	area	= Rectangle.Intersect(new Rectangle(at.X - 2, at.Y - 2, width, 22), new Rectangle(0, 0, bmp.Width, bmp.Height));
 			if((area.Width < 20) || (area.Height < 20))	return null;
@@ -409,11 +409,18 @@ namespace gvtrademap_cs
 			int		min		= int.MaxValue;
 			foreach(string n in names){
 				glyphs	g	= RenderGame(n);
-				int		limit	= Math.Min(g.count / 12, min - 1);
-				if((Math.Abs(g.count - total) > limit) || (Math.Abs(g.width - (x1 - x0 + 1)) > 2) || (Math.Abs(g.height - (y1 - y0 + 1)) > 2))	continue;
+				int		gw		= g.width, count = g.count;
+				if(gw > area.Width - x0){
+					// 칸보다 긴 이름은 게임에서도 칸의 끝에서 잘린다. 보이는 데까지만 견준다
+					gw		= area.Width - x0;
+					count	= 0;
+					for(int y=0; y<g.height; y++)	for(int x=0; x<gw; x++)	if(g.on[x, y])	count++;
+				}
+				int		limit	= Math.Min(count / part, min - 1);
+				if((Math.Abs(count - total) > limit) || (Math.Abs(gw - (x1 - x0 + 1)) > 2) || (Math.Abs(g.height - (y1 - y0 + 1)) > 2))	continue;
 				for(int oy=y0-1; oy<=y0+1; oy++)	for(int ox=x0-1; ox<=x0+1; ox++){
 					int	bad	= 0, hit = 0;
-					for(int y=0; (y<g.height) && (bad<=limit); y++)	for(int x=0; x<g.width; x++){
+					for(int y=0; (y<g.height) && (bad<=limit); y++)	for(int x=0; x<gw; x++){
 						int		px	= ox + x, py = oy + y;
 						bool	b	= (px >= 0) && (py >= 0) && (px < area.Width) && (py < area.Height) && on[px, py];
 						if(b)	hit++;

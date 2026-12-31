@@ -53,7 +53,8 @@ def main():
         name = names[key(no, name)]
         m = re.search(r'<item id="%s"([^>]* name="%s"[^>]*)></item>' % (no, re.escape(name)), raw)
         if m and text:
-            tail = m.group(1) if ' src="' in m.group(1) else m.group(1) + ' src="inven" at="2024-08-27"'
+            # 이름·분류의 출처가 따로 적힌 줄은 그대로 두고 설명의 출처만 더한다
+            tail = m.group(1) + (' text_src="inven" text_at="2024-08-27"' if ' src="' in m.group(1) else ' src="inven" at="2024-08-27"')
             raw = raw[:m.start()] + '<item id="%s"%s>%s</item>' % (no, tail, dblayout.text(text)) + raw[m.end():]
             filled += 1
         s = shops.get(name, [])
