@@ -1812,24 +1812,17 @@ namespace gvtrademap_cs {
 				items.Add(new ToolStripSeparator());
 				// 지금 켜져 있는 캐릭터만(사용자 요청 2027-01-01). 다른 캐릭터의 것은 메뉴 > 누구의 끝낸 기록에서 고른다
 				List<char_profile> chars = m_form.ActiveChars();
-				if ((chars.Count > 1) || ((chars.Count == 1) && (chars[0].id != m_db.GameInfo.DoneChar))) foreach (char_profile x in chars) {
+				bool is_many = m_db.GameInfo.IsDoneMany;
+				if ((chars.Count > 1) || ((chars.Count == 1) && (is_many || (chars[0].id != m_db.GameInfo.DoneChar)))) foreach (char_profile x in chars) {
 					int id = x.id;
-					add_filter_check(items, "끝낸 기록: " + m_form.CharLabel(x.id) + " " + x.name, m_db.GameInfo.IsDoneChar(id), delegate {
-						// 둘을 함께 고를 수 있다(사용자 요청 2027-01-01). 하나는 늘 남긴다
-						List<int> ids = new List<int>();
-						foreach (char_profile c in chars) if (m_db.GameInfo.IsDoneChar(c.id) != (c.id == id)) ids.Add(c.id);
-						if (ids.Count > 0) m_db.GameInfo.SelectDoneMany(ids, m_db.GameInfo.IsDoneAll);
-					});
+					add_filter_check(items, "끝낸 기록: " + m_form.CharLabel(id) + " " + x.name, !is_many && (m_db.GameInfo.DoneChar == id), delegate { m_db.GameInfo.SelectDone(id); });
 				}
-				if (m_db.GameInfo.IsDoneMany) {
-					foreach (bool is_all in new bool[] { true, false }) {
-						bool all = is_all;
-						add_filter_check(items, all ? "    1P and 2P (둘 다 끝낸 것만 종료)" : "    1P or 2P (하나라도 끝냈으면 종료)", m_db.GameInfo.IsDoneAll == all, delegate {
-							List<int> ids = new List<int>();
-							foreach (char_profile c in m_db.Chars.List) if (m_db.GameInfo.IsDoneChar(c.id)) ids.Add(c.id);
-							m_db.GameInfo.SelectDoneMany(ids, all);
-						});
-					}
+				// 둘을 함께 보는 두 가지도 늘 내어 넷 가운데 하나를 고르게 한다(사용자 요청 2027-01-01: 숨어 있으면 있는지 모른다)
+				if (chars.Count > 1) {
+					List<int> ids = chars.ConvertAll<int>(delegate(char_profile c) { return c.id; });
+					add_filter_check(items, "끝낸 기록: 1P and 2P (둘 다 끝낸 것만)", is_many && m_db.GameInfo.IsDoneAll, delegate { m_db.GameInfo.SelectDoneMany(ids, true); });
+					add_filter_check(items, "끝낸 기록: 1P or 2P (하나라도 끝낸 것)", is_many && !m_db.GameInfo.IsDoneAll, delegate { m_db.GameInfo.SelectDoneMany(ids, false); });
+					items.Add(new ToolStripSeparator());
 				}
 				add_filter_check(items, "끝낸 것 제외", m_filter_hide_done, delegate { m_filter_hide_done = !m_filter_hide_done; });
 			}
