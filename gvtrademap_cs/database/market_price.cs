@@ -28,6 +28,7 @@ namespace gvtrademap_cs
 			public int		price;			// 0 이면 모름
 			public int		percent;		// 0 이면 모름
 			public trend	tr;
+			public string	grade	= "";	// 희귀 교역품은 % 대신 가격의 정도를 말로 보인다("보통가", "염가")
 			public DateTime	time;
 			public string	source	= "";	// "" 내가 읽음, 그 밖에는 공유(올린 사람의 ID)
 			public string	country	= "";	// 가격을 본 사람의 나라(관세가 나라마다 달라서 가격은 같은 나라끼리만 맞는다)
@@ -37,7 +38,7 @@ namespace gvtrademap_cs
 			// "108상", "90하"(게임의 오름·내림 화살표), 추세를 모르면 "108%"
 			public string PercentText{
 				get{
-					string	s	= (percent > 0)? percent.ToString() + "%": "";
+					string	s	= (percent > 0)? percent.ToString() + "%": (grade != "")? grade: (price > 0)? "보통가": "";		// 말을 적기 전의 기록은 모두 보통가다
 					switch(tr){
 					case trend.up:		return s.TrimEnd('%') + "상";
 					case trend.down:	return s.TrimEnd('%') + "하";
@@ -51,7 +52,7 @@ namespace gvtrademap_cs
 			public const int	HISTORY_MAX	= 12;
 			public string ToHistory()
 			{
-				return time.Ticks.ToString() + ":" + price.ToString() + ":" + percent.ToString() + ":" + ((int)tr).ToString() + ":" + source;
+				return time.Ticks.ToString() + ":" + price.ToString() + ":" + percent.ToString() + ":" + ((int)tr).ToString() + ":" + source + ":" + grade;
 			}
 			// 내역의 한 줄을 값으로. 틀린 줄이면 null
 			private entry from_history(string h)
@@ -65,6 +66,7 @@ namespace gvtrademap_cs
 				old.price	= pr;	old.percent	= pc;	old.tr	= (trend)Math.Max(0, Math.Min((int)trend.down, t));
 				old.time	= new DateTime(ticks);
 				old.source	= (p.Length > 4)? p[4]: "";
+				old.grade	= (p.Length > 5)? p[5]: "";
 				old.history	= history;
 				return old;
 			}
@@ -88,7 +90,7 @@ namespace gvtrademap_cs
 						if(old != null)	r	+= old.history_line() + "\n";
 					}
 					entry	now	= new entry();
-					now.price	= price;	now.percent	= percent;	now.tr	= tr;	now.time	= time;	now.source	= source;
+					now.price	= price;	now.percent	= percent;	now.tr	= tr;	now.time	= time;	now.source	= source;	now.grade	= grade;
 					if(history.Count > 0){
 						entry	last	= from_history(history[history.Count - 1]);
 						if((last != null) && (last.time >= time))	return r.TrimEnd('\n');		// 내역에서 꺼낸 값이다(내역에 이미 있다)
@@ -123,15 +125,15 @@ namespace gvtrademap_cs
 		}
 
 		// 공유할 때의 값: "155상 1234 에스파니아"(시세와 추세, 실제 가격, 가격을 본 사람의 나라)
-		static public string ToShareValue(int price, int percent, trend tr, string country)
+		static public string ToShareValue(int price, int percent, trend tr, string country, string grade)
 		{
 			entry	e	= new entry();
-			e.percent	= percent;	e.tr	= tr;
+			e.percent	= percent;	e.tr	= tr;	e.price	= price;	e.grade	= grade;
 			return e.PercentText + " " + price.ToString() + " " + country;
 		}
-		static public bool TryParseShareValue(string value, out int price, out int percent, out trend tr, out string country)
+		static public bool TryParseShareValue(string value, out int price, out int percent, out trend tr, out string country, out string grade)
 		{
-			price	= 0;	percent	= 0;	tr	= trend.unknown;	country	= "";
+			price	= 0;	percent	= 0;	tr	= trend.unknown;	country	= "";	grade	= "";
 			string[]	s	= (value ?? "").Split(new char[]{ ' ' }, 3);
 			if(s.Length < 2)	return false;
 			string	p	= s[0];
@@ -139,8 +141,10 @@ namespace gvtrademap_cs
 			else if(p.EndsWith("하"))	{	tr	= trend.down;	p	= p.Substring(0, p.Length - 1);	}
 			else if(p.EndsWith("-"))	{	tr	= trend.flat;	p	= p.Substring(0, p.Length - 1);	}
 			else if(p.EndsWith("%"))	{	p	= p.Substring(0, p.Length - 1);	}
-			if(!int.TryParse(p, out percent) || (percent <= 0) || (percent > 1000))	return false;
 			if(!int.TryParse(s[1], out price) || (price < 0))	return false;
+			if(System.Text.RegularExpressions.Regex.IsMatch(p, "^[가-힣]{1,4}가$") && (price > 0)){
+				grade	= p;		// "염가 20300 에스파니아"
+			}else if(!int.TryParse(p, out percent) || (percent <= 0) || (percent > 1000))	return false;
 			if(s.Length > 2)	country	= s[2];
 			return true;
 		}
@@ -152,7 +156,7 @@ namespace gvtrademap_cs
 		{
 			Set(city, item, is_sell, price, percent, tr, time, source, "");
 		}
-		public void Set(string city, string item, bool is_sell, int price, int percent, trend tr, DateTime time, string source, string country)
+		public void Set(string city, string item, bool is_sell, int price, int percent, trend tr, DateTime time, string source, string country, string grade = "")
 		{
 			if(String.IsNullOrEmpty(city) || String.IsNullOrEmpty(item))	return;
 			entry	e	= find(city, item, is_sell);
@@ -173,11 +177,11 @@ namespace gvtrademap_cs
 				}
 			}
 			// 값이 바뀌었으면 앞의 값을 내역에 남긴다(사용자 요청 2026-12-25: 시세가 변한 내역)
-			if(((e.price > 0) || (e.percent > 0)) && ((e.price != price) || (e.percent != percent) || (e.tr != tr) || (e.source != (source ?? "")))){
+			if(((e.price > 0) || (e.percent > 0)) && ((e.price != price) || (e.percent != percent) || (e.tr != tr) || (e.grade != grade) || (e.source != (source ?? "")))){
 				e.history.Add(e.ToHistory());
 				if(e.history.Count > entry.HISTORY_MAX)	e.history.RemoveAt(0);
 			}
-			e.price	= price;	e.percent	= percent;	e.tr	= tr;	e.time	= time;	e.source	= source ?? "";	e.country	= country ?? "";
+			e.price	= price;	e.percent	= percent;	e.tr	= tr;	e.time	= time;	e.source	= source ?? "";	e.country	= country ?? "";	e.grade	= grade;
 			m_is_changed	= true;
 		}
 		// 하루 안에 본 시세. 없으면 null
@@ -259,6 +263,7 @@ namespace gvtrademap_cs
 					e.source	= (s.Length > 7)? s[7]: "";
 					e.country	= (s.Length > 8)? s[8]: "";
 					if((s.Length > 9) && (s[9] != ""))	e.history.AddRange(s[9].Split(';'));
+					e.grade	= (s.Length > 10)? s[10]: "";
 					if((DateTime.Now - e.time).TotalHours > KEEP_HOURS)	continue;
 					m_list.Add(e);
 				}
@@ -272,7 +277,7 @@ namespace gvtrademap_cs
 				List<string>	lines	= new List<string>();
 				foreach(entry e in m_list){
 					lines.Add(e.city + "\t" + e.item + "\t" + (e.is_sell? "1": "0") + "\t" + e.price.ToString() + "\t" + e.percent.ToString()
-								+ "\t" + ((int)e.tr).ToString() + "\t" + e.time.Ticks.ToString() + "\t" + e.source + "\t" + e.country + "\t" + String.Join(";", e.history.ToArray()));
+								+ "\t" + ((int)e.tr).ToString() + "\t" + e.time.Ticks.ToString() + "\t" + e.source + "\t" + e.country + "\t" + String.Join(";", e.history.ToArray()) + "\t" + e.grade);
 				}
 				File.WriteAllLines(file, lines.ToArray(), Encoding.UTF8);
 				m_is_changed	= false;

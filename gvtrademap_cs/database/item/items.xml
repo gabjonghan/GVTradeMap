@@ -13091,7 +13091,7 @@
 필기，인쇄용의 소재.</item>
   <item id="2534" status="등록" type="공업품" name="목재">건재 등에 적합한 뒤틀림이
 없는 경질의 목재.</item>
-  <item id="2535" status="등록" type="식료품" name="보리"></item>
+  <item id="2535" status="등록" type="식료품" name="보리" src="inven" at="2024-08-27">메마른 토지에서도 잘 자라는 보리. 술의 원료가 되기도 한다.</item>
   <item id="2536" status="등록" type="공예품" name="산호세공">빛깔 선명한 산호를 갈아서
 조각한 고가의 공예품.</item>
   <item id="2537" status="등록" type="염료" name="풀">지면에 나 있던 풀. 어디에서도
@@ -13242,14 +13242,14 @@
 안에 벌레가 들어가 있는 것이 귀중히 여겨진다.</item>
   <item id="2613" status="등록" type="가축" name="닭"></item>
   <item id="2614" status="등록" type="가축" name="돼지"></item>
-  <item id="2615" status="등록" type="가축" name="사슴"></item>
+  <item id="2615" status="등록" type="가축" name="사슴" src="inven" at="2024-08-27">수렵의 대상이 되는 대표적인 동물. 민첩한 움직임과 아름다운 털 모양이 특징.</item>
   <item id="2616" status="등록" type="가축" name="소"></item>
   <item id="2617" status="등록" type="가축" name="양"></item>
   <item id="2618" status="등록" type="가축" name="염소"></item>
   <item id="2619" status="등록" type="가축" name="오리"></item>
   <item id="2620" status="등록" type="기호품" name="건포도"></item>
   <item id="2621" status="등록" type="기호품" name="담배"></item>
-  <item id="2622" status="등록" type="기호품" name="땅콩"></item>
+  <item id="2622" status="등록" type="기호품" name="땅콩" src="inven" at="2024-08-27">남미대륙 원산의 견과류. 개화 후 열매가 땅 속에서 숙성한다.</item>
   <item id="2623" status="등록" type="기호품" name="말린 딸기"></item>
   <item id="2624" status="등록" type="기호품" name="말린 망고">망고 열매를 말린 것.
 고대 인도에서도 재배되었다.</item>
@@ -13446,9 +13446,9 @@
   <item id="2730" status="등록" type="주류" name="럼주"></item>
   <item id="2731" status="등록" type="주류" name="리큐르"></item>
   <item id="2732" status="등록" type="주류" name="맥주"></item>
-  <item id="2733" status="등록" type="잡화" name="발효주"></item>
+  <item id="2733" status="등록" type="잡화" name="발효주" src="inven" at="2024-08-27">동물의 우유가 원료인 술. 생산지는 극히 제한된다.</item>
   <item id="2734" status="등록" type="주류" name="브랜디"></item>
-  <item id="2735" status="등록" type="주류" name="쉐리"></item>
+  <item id="2735" status="등록" type="주류" name="쉐리" src="inven" at="2024-08-27">이베리아 특산의 알콜도수가 높은 와인.</item>
   <item id="2736" status="등록" type="주류" name="아콰비트"></item>
   <item id="2737" status="등록" type="주류" name="야자술"></item>
   <item id="2738" status="등록" type="주류" name="와인"></item>
@@ -13524,7 +13524,7 @@
   <item id="2777" status="등록" type="조미료" name="땅콩유"></item>
   <item id="2778" status="등록" type="조미료" name="라드"></item>
   <item id="2779" status="등록" type="조미료" name="버터"></item>
-  <item id="2780" status="등록" type="조미료" name="사과식초"></item>
+  <item id="2780" status="등록" type="조미료" name="사과식초" src="inven" at="2024-08-27">사과가 원료인 식초. 독특하게 달콤한 향기와 단맛이 난다.</item>
   <item id="2781" status="등록" type="조미료" name="설탕"></item>
   <item id="2782" status="등록" type="조미료" name="소금"></item>
   <item id="2783" status="등록" type="조미료" name="아몬드유"></item>
@@ -13533,9 +13533,9 @@
   <item id="2786" status="등록" type="조미료" name="와인 비니거"></item>
   <item id="2787" status="등록" type="조미료" name="잼"></item>
   <item id="2788" status="등록" type="조미료" name="해수"></item>
-  <item id="2789" status="등록" type="잡화" name="허브 기름"></item>
+  <item id="2789" status="등록" type="잡화" name="허브 기름" src="inven" at="2024-08-27">향초로 향을 낸 식용유. 다양한 요리에 사용한다.</item>
   <item id="2790" status="등록" type="조미료" name="허브 비니거"></item>
-  <item id="2791" status="등록" type="잡화" name="허브 소금"></item>
+  <item id="2791" status="등록" type="잡화" name="허브 소금" src="inven" at="2024-08-27">건조시킨 향초를 소금에 섞은 것. 다양한 요리에 사용한다.</item>
   <item id="2792" status="등록" type="조미료" name="화이트 비니거"></item>
   <item id="2793" status="등록" type="식료품" name="오리고기"></item>
   <item id="2794" status="등록" type="식료품" name="가다랑어">줄무늬와 은색의 몸을 가진
@@ -13561,7 +13561,7 @@
 발견되는 대형 삼치.</item>
   <item id="2805" status="등록" type="식료품" name="꽁치">푸른색을 띤 길고 가는 몸체가
 특징인 물고기. 맛있기로 유명하다.</item>
-  <item id="2806" status="등록" type="식료품" name="꿀벌 집"></item>
+  <item id="2806" status="등록" type="식료품" name="꿀벌 집" src="inven" at="2024-08-27">꿀벌이 만든 큰 벌집. 꿀과 밀랍을 얻을 수 있다.</item>
   <item id="2807" status="등록" type="식료품" name="나무 열매"></item>
   <item id="2808" status="등록" type="식료품" name="나일파치">나일강에 사는 큰 육식
 물고기. 맛있기로 유명하다.</item>
@@ -13575,7 +13575,7 @@
 재하는 흔한 물고기. 식용가능.</item>
   <item id="2813" status="등록" type="식료품" name="농어">널리 온대에 분포하는 육식
 물고기. 연안의 암초나 하구에 산다.</item>
-  <item id="2814" status="등록" type="식료품" name="누에콩"></item>
+  <item id="2814" status="등록" type="식료품" name="누에콩" src="inven" at="2024-08-27">아주 옛날부터 재배되어 온 대형 콩. 일상식품.</item>
   <item id="2815" status="등록" type="식료품" name="다랑어">긴 가슴 지느러미가 특징인
 회유어. 맛이 훌륭하다고 알려져 있다.</item>
   <item id="2816" status="등록" type="식료품" name="달걀"></item>
@@ -13586,7 +13586,7 @@
   <item id="2819" status="등록" type="식료품" name="돼지고기"></item>
   <item id="2820" status="등록" type="식료품" name="만새기">색다른 모양의 머리부분과
 남색의 몸이 특징인 대형 물고기. 식용으로도 쓴다.</item>
-  <item id="2821" status="등록" type="식료품" name="메귀리"></item>
+  <item id="2821" status="등록" type="식료품" name="메귀리" src="inven" at="2024-08-27">귀리라고도 한다. 섬유질이 많다.</item>
   <item id="2822" status="등록" type="식료품" name="문어">이탈리아에서 특히 식용으로
 많이 이용되는 부드러운 몸을 가진 생물.</item>
   <item id="2823" status="등록" type="식료품" name="물치 다랑어">따뜻한 바다에 널리 분포하고
@@ -13594,7 +13594,7 @@
   <item id="2824" status="등록" type="식료품" name="밀"></item>
   <item id="2825" status="등록" type="식료품" name="바나나피쉬">남방에서는 널리 익숙해진
 물고기로，아름다운 몸체와 맛으로 알려져 있다.</item>
-  <item id="2826" status="등록" type="식료품" name="밭벼"></item>
+  <item id="2826" status="등록" type="식료품" name="밭벼" src="inven" at="2024-08-27">밭에서 재배되는 벼. 논 환경이 될 수 없는 지역에서 재배.</item>
   <item id="2827" status="등록" type="식료품" name="백미돔">따뜻한 지방에서 널리 보이는
 대형 식용 물고기. 맛있기로 유명하다.</item>
   <item id="2828" status="등록" type="식료품" name="백상어">거대한 몸과 흉포한 성격으로
@@ -13602,7 +13602,7 @@
   <item id="2829" status="등록" type="식료품" name="버섯"></item>
   <item id="2830" status="등록" type="식료품" name="베이컨"></item>
   <item id="2831" status="등록" type="식료품" name="벤자리">바위가 많은 곳에 사는 중형 물고기. 맛이 좋다.</item>
-  <item id="2832" status="등록" type="식료품" name="벼"></item>
+  <item id="2832" status="등록" type="식료품" name="벼" src="inven" at="2024-08-27">주로 인도에서 동아시아에 걸쳐서 재배되는 곡물.</item>
   <item id="2833" status="등록" type="식료품" name="복어">동그스름한 체형의 독특한
 물고기. 내장에 독이 있기 때문에 먹을 수는 없다.</item>
   <item id="2834" status="등록" type="조미료" name="부케가르니"></item>
@@ -13615,7 +13615,7 @@
 모습의 얼굴을 가진 물고기. 그 살코기는 굉장히 맛이 좋다.</item>
   <item id="2839" status="등록" type="식료품" name="소시지"></item>
   <item id="2840" status="등록" type="식료품" name="쇠고기"></item>
-  <item id="2841" status="등록" type="식료품" name="순무"></item>
+  <item id="2841" status="등록" type="식료품" name="순무" src="inven" at="2024-08-27">재배하기 쉬운 뿌리 채소. 값이 싸서 가축의 사료에 좋다.</item>
   <item id="2842" status="등록" type="식료품" name="숭어">몸체는 식용. 알집의 소금절이가
 동양에서는 귀중히 여겨짐.</item>
   <item id="2843" status="등록" type="식료품" name="쏨뱅이">뾰족한 지느러미와 색채가 풍부한
@@ -13660,14 +13660,14 @@
 중형이고 식용으로 쓸 수도 있다.</item>
   <item id="2866" status="등록" type="식료품" name="파스타"></item>
   <item id="2867" status="등록" type="잡화" name="파이 반죽"></item>
-  <item id="2868" status="등록" type="식료품" name="붉은 콩"></item>
+  <item id="2868" status="등록" type="식료품" name="붉은 콩" src="inven" at="2024-08-27">광저기콩이나 팥 등의 짙으며 연지 색의 알맹이가 작은 콩.</item>
   <item id="2869" status="등록" type="식료품" name="해초">바닷속의 식물.
 식용도 가능하다. 자원으로써 가치는 거의 없다.</item>
   <item id="2870" status="등록" type="식료품" name="햄"></item>
   <item id="2871" status="등록" type="식료품" name="혀가자미">뛰어난 맛으로 유명한
 물고기. 도버해협의 물고기가 유명.</item>
-  <item id="2872" status="등록" type="식료품" name="호밀"></item>
-  <item id="2873" status="등록" type="잡화" name="호박(식료품)" src="joy" at="2026-12-25"></item>
+  <item id="2872" status="등록" type="식료품" name="호밀" src="inven" at="2024-08-27">비교적 새로운 곡물로 서늘한 지역에서 자란다.</item>
+  <item id="2873" status="등록" type="잡화" name="호박(식료품)" src="joy" at="2026-12-25">중남미가 원산인 야채. 영양이 굉장히 풍부.</item>
   <item id="2874" status="등록" type="식료품" name="홍합">검 보라색의 가늘고 긴 껍질을
 가진 조개. 맛이 좋아서 널리 사랑 받고 있다.</item>
   <item id="2875" status="등록" type="식료품" name="황어">추운 지방에서 보이는，빨간
@@ -13688,7 +13688,7 @@
   <item id="2883" status="등록" type="식료품" name="피라니아">남미 아마존강 등에 서식하는
 육식의 담수어.</item>
   <item id="2884" status="등록" type="식료품" name="갑옷메기">아마존강을 중심으로 한 열대 지역에 서식하는 메기. 비늘 갑옷처럼 단단한 것이 특징. 식용으로도 쓰이며 외형과는 반대로 아주 맛있다.</item>
-  <item id="2885" status="등록" type="가축" name="산토끼"></item>
+  <item id="2885" status="등록" type="가축" name="산토끼" src="inven" at="2024-08-27">산과 들에서 사는 야생토끼. 고기 외에 털도 귀중히 여겨진다.</item>
   <item id="2886" status="등록" type="향료" name="침향">수지화한 흑갈색의 나무.
 양질의 것은 가야라고 불린다.</item>
   <item id="2887" status="등록" type="섬유" name="사이잘마">신대륙 원산의 식물.
@@ -13700,16 +13700,16 @@
   <item id="2891" status="등록" type="식료품" name="다금바리">별칭 블루피쉬.
 따뜻한 바다 연안에 서식하며
 날카로운 이빨로 작은 물고기를 잡아먹는다.</item>
-  <item id="2892" status="등록" type="식료품" name="쟘부"></item>
-  <item id="2893" status="등록" type="식료품" name="카사바"></item>
-  <item id="2894" status="등록" type="식료품" name="토마토"></item>
+  <item id="2892" status="등록" type="식료품" name="쟘부" src="inven" at="2024-08-27">남미 지역이 원산지인 자극성 풀. 식용으로 이용된다.</item>
+  <item id="2893" status="등록" type="식료품" name="카사바" src="inven" at="2024-08-27">남미가 원산지인 낮은 키의 나무. 오래전부터 열대지역에서 재배되어 왔다.</item>
+  <item id="2894" status="등록" type="식료품" name="토마토" src="inven" at="2024-08-27">남미대륙의 고산지대가 원산지. 이름은 [부풀어 오른 과일] 이라는 의미.</item>
   <item id="2895" status="등록" type="식료품" name="이빨다랑어">별칭 줄삼치.
 등에 있는 줄무늬가 특징적인 유람어.</item>
   <item id="2896" status="등록" type="식료품" name="광어">가자미와 비슷하나 눈이 왼쪽에
 있으며 날카로운 이빨을 가지고 있다.</item>
   <item id="2897" status="등록" type="식료품" name="페헤레이">남미에 서식하며 담수지역과
 해양에서 서식하는 것이 있다.</item>
-  <item id="2898" status="등록" type="식료품" name="고구마"></item>
+  <item id="2898" status="등록" type="식료품" name="고구마" src="inven" at="2024-08-27">중남미지역 원산의 단 감자류. 굉장히 강건하여 기르기 쉽다.</item>
   <item id="2899" status="등록" type="식료품" name="기묘한 열매">기묘한 모양의 열매.</item>
   <item id="2900" status="등록" type="염료" name="나무껍질">밀림에서 자라는 나무의 껍질.</item>
   <item id="2901" status="등록" type="공업품" name="거대한 바위">커다란 흰 바위.</item>
@@ -13781,17 +13781,17 @@
 껍질로 노란색 염료를 만들 수 있다.</item>
   <item id="2937" status="등록" type="향료" name="패츌리">인도나 동남아시아 산의
 식물. 향료뿐만 아니라 해독제가 되기도 한다.</item>
-  <item id="2938" status="등록" type="조미료" name="누크맘"></item>
-  <item id="2939" status="등록" type="조미료" name="피시 소스"></item>
+  <item id="2938" status="등록" type="조미료" name="누크맘" src="inven" at="2024-08-27">베트남에서 만들어지는 생선이 원료인 조미료</item>
+  <item id="2939" status="등록" type="조미료" name="피시 소스" src="inven" at="2024-08-27">도미가 원료인 조미료.고급품일 수록 색이 흐리다.</item>
   <item id="2940" status="등록" type="조미료" name="타마린드"></item>
   <item id="2941" status="등록" type="보석" name="별갑">소형의 바다거북이의 등딱지.
 가공하기 쉬워 공예품으로 이용되고 있다.</item>
   <item id="2942" status="등록" type="식료품" name="큰양놀래기">놀래기의 일종
 몸이 크고 머리부분에 혹이 달려 있다.
 나폴레옹 피시라고도 불린다.</item>
-  <item id="2943" status="등록" type="식료품" name="타로토란"></item>
+  <item id="2943" status="등록" type="식료품" name="타로토란" src="inven" at="2024-08-27">동남아시아 원산의 감자류. 열대에서 널리 재배된다.</item>
   <item id="2944" status="등록" type="잡화" name="코코넛비니거"></item>
-  <item id="2945" status="등록" type="식료품" name="콩"></item>
+  <item id="2945" status="등록" type="식료품" name="콩" src="inven" at="2024-08-27">중국 원산의 희고 딱딱한 콩. 동아시아에서는 중요한 작물.</item>
   <item id="2946" status="등록" type="섬유" name="모시풀">삼의 일종. 아마보다 거친 감촉
 이지만 더 튼튼함.</item>
   <item id="2947" status="등록" type="식료품" name="가오리">평평한 몸과 가늘고 긴 꼬리를 가진
@@ -13830,22 +13830,22 @@
 지방분이 많으며 담백하다.</item>
   <item id="2964" status="등록" type="의약품" name="티트리">잎부분에서 얻어지는 정유에 여러가지
 효능을 가지고 있는 나무.</item>
-  <item id="2965" status="등록" type="식료품" name="악어고기"></item>
-  <item id="2966" status="등록" type="식료품" name="캥거루고기"></item>
+  <item id="2965" status="등록" type="식료품" name="악어고기" src="inven" at="2024-08-27">악어 고기. 맛은 닭고기와 비슷하며 담백함.</item>
+  <item id="2966" status="등록" type="식료품" name="캥거루고기" src="inven" at="2024-08-27">캥거루 고기. 살코기부분은 색깔이 붉으며 지방이 적고 담백함.</item>
   <item id="2967" status="등록" type="식료품" name="퉁돔">산호초나 암초에 서식하는 물고기.
 선명한 노란색의 지느러미를 가지고 있다.</item>
-  <item id="2968" status="등록" type="식료품" name="애벌레"></item>
+  <item id="2968" status="등록" type="식료품" name="애벌레" src="inven" at="2024-08-27">곤충의 유충. 일부 애벌레는 식용으로써 적합하다.</item>
   <item id="2969" status="등록" type="식료품" name="붉은개복치">열대에서 온대지역에 걸쳐 서식하는 대형어.
 개복치와는 달리 꼬리지느러미가 달려있다.</item>
   <item id="2970" status="등록" type="가축" name="쥐"></item>
-  <item id="2971" status="등록" type="식료품" name="당근"></item>
-  <item id="2972" status="등록" type="식료품" name="선인장"></item>
-  <item id="2973" status="등록" type="교역품" name="공작"></item>
+  <item id="2971" status="등록" type="식료품" name="당근" src="inven" at="2024-08-27">서아시아가 원산지인 야채. 옛날부터 약이나 식용으로써 재배됨.</item>
+  <item id="2972" status="등록" type="식료품" name="선인장" src="inven" at="2024-08-27">식용이나 약재로써 사용되어질 뿐 아니라 관상용으로도 이용되는 식물.</item>
+  <item id="2973" status="등록" type="교역품" name="공작" src="inven" at="2024-08-27">커다란 아름다운 날개를 가진 새. 멀리 날 수 없으므로 포획이 용이함.</item>
   <item id="2974" status="등록" type="의약품" name="개미">약재나 식용으로써 여러
 지역에서 이용되는 곤충.</item>
   <item id="2975" status="등록" type="의약품" name="지렁이">땅 속에 사는 환형동물.
 음식재료나 약재로써 귀중히 여겨진다.</item>
-  <item id="2976" status="등록" type="가축" name="귀뚜라미"></item>
+  <item id="2976" status="등록" type="가축" name="귀뚜라미" src="inven" at="2024-08-27">동양에서 오락도구로써 귀중히 여겨온 곤충. 약으로도 사용된다.</item>
   <item id="2977" status="등록" type="보석" name="하석">별칭은 연옥. 비취와 혼동되는
 일이 많지만 경도가 다르다.</item>
   <item id="2978" status="등록" type="보석" name="핑크 다이아몬드">핑크색의 다이아몬드.
@@ -13870,10 +13870,10 @@
 안데스의 독특한 직물.</item>
   <item id="2988" status="등록" type="섬유" name="알파카의 털">알파카의 털을 깍은 것.
 안데스의 직물로 사용된다.</item>
-  <item id="2989" status="등록" type="잡화" name="안초비"></item>
+  <item id="2989" status="등록" type="잡화" name="안초비" src="inven" at="2024-08-27">멸치 소금절이. 짜며, 요리의 양념으로도 사용.</item>
   <item id="2990" status="등록" type="잡화" name="알파카 고기"></item>
   <item id="2991" status="등록" type="가축" name="알파카"></item>
-  <item id="2992" status="등록" type="식료품" name="키누아"></item>
+  <item id="2992" status="등록" type="식료품" name="키누아" src="inven" at="2024-08-27">안데스 산물의 곡물. 메마른 토지에서도 자라기 때문에 귀하게 여겨진다.</item>
   <item id="2993" status="등록" type="의약품" name="마카">스페인어로 비늘의 의미.
 비늘 형태의 열매로부터 약을 만든다.</item>
   <item id="2994" status="등록" type="의약품" name="무색 승화약">연금술에 사용하는 기체 상태의 무색
@@ -13884,7 +13884,7 @@
 굉장히 맛있다.</item>
   <item id="2996" status="등록" type="주류" name="안동소주"></item>
   <item id="2997" status="등록" type="식료품" name="참다시마"></item>
-  <item id="2998" status="등록" type="식료품" name="찹쌀"></item>
+  <item id="2998" status="등록" type="식료품" name="찹쌀" src="inven" at="2024-08-27">찰기가 있는 쌀. 떡이나 찐 밥의 재료로 사용한다.</item>
   <item id="2999" status="등록" type="잡화" name="팥소"></item>
   <item id="3000" status="등록" type="식료품" name="방어">가장 큰 것은 1m가 넘는 대형어.
 흰 살에 기름이 올라서 매우 맛있다.</item>
@@ -13926,7 +13926,7 @@
 보라색의 염료가 된다.</item>
   <item id="3019" status="등록" type="공업품" name="옻나무">옻나무의 수액. 특히 일본에서
 다양한 공예품에 사용된다.</item>
-  <item id="3020" status="등록" type="식료품" name="팥"></item>
+  <item id="3020" status="등록" type="식료품" name="팥" src="inven" at="2024-08-27">알맹이가 작은 콩으로 다양한 요리의 재료로 사용한다. 삶으면 단 맛이 증가한다.</item>
   <item id="3021" status="등록" type="조미료" name="굴 소스"></item>
   <item id="3022" status="등록" type="조미료" name="흑식초"></item>
   <item id="3023" status="등록" type="조미료" name="고추장"></item>
@@ -13946,7 +13946,7 @@
 무늬가 평탄하다.</item>
   <item id="3032" status="등록" type="무기류" name="일본갑옷">일본 특유의 형태를 가진 갑옷
 투구의 형태가 다양한 것으로 유명하다.</item>
-  <item id="3033" status="등록" type="식료품" name="토란"></item>
+  <item id="3033" status="등록" type="식료품" name="토란" src="inven" at="2024-08-27">타로 토란의 일종. 주로 조림 요리의 재료로 사용한다.</item>
   <item id="3034" status="등록" type="식료품" name="홍대치">독특한 형태의 긴 입이 있다.
 외모와는 달리 맛있다.</item>
   <item id="3035" status="등록" type="무기류" name="일본활">아름다운 곡선의 장대한 활.
@@ -14196,7 +14196,7 @@
   <item id="1909574" status="등록" type="섬유" name="캐시미어"></item>
   <item id="1909748" status="등록" type="공업품" name="자단"></item>
   <item id="1909755" status="등록" type="공예품" name="황동 세공"></item>
-  <item id="1909893" status="등록" type="식료품" name="토우진비에"></item>
+  <item id="1909893" status="등록" type="식료품" name="토우진비에" src="inven" at="2024-08-27">고대부터 재배되고 있는 벼과의 일종. 열매를 가루로 만들어 식용으로 먹는경우가 많다고 한다.</item>
   <item id="1909927" status="등록" type="공예품" name="아프리카 목각"></item>
   <item id="1909934" status="등록" type="의약품" name="루이보스"></item>
   <item id="351464" status="등록" type="보물상자" name="봄의 노래 A"></item>

@@ -187,9 +187,11 @@ namespace gvtrademap_cs
 		private bool					m_read_game_screen;			// 게임 화면에서 도시·동맹국을 읽는가
 		private bool					m_show_toast		= false;	// 읽거나 받은 것을 지도 아래에 잠깐 알리는가
 		private bool					m_show_where		= true;	// 오른쪽 아래에 서버와 지금 있는 곳(도시·해역)을 쓰는가
+		// 이자일수를 보이는가(사용자 결정 2026-12-31: 기본은 감춘다)
+		public bool	show_interest	= false;
 		public bool	show_where{					get{	return m_show_where;	}	set{	m_show_where	= value;	}}
 		// 알림으로 띄울 것(비트: 1 있는 곳, 2 동맹국, 4 시세, 8 폭락·폭등, 16 조선, 32 공유받은 것. 사용자 요청 2026-12-26)
-		private int						m_toast_mask		= 127;
+		private int						m_toast_mask		= 255;
 		public int toast_mask{					get{	return m_toast_mask;	}	set{	m_toast_mask	= value;	}}
 		public bool	show_toast{					get{	return m_show_toast;	}	set{	m_show_toast	= value;	}}
 		// 게임 화면에서 읽어 반영할 것(화면 읽기를 켰을 때)
@@ -883,6 +885,7 @@ namespace gvtrademap_cs
 			s.fleet_mode				= fleet_mode;
 			s.hud_place					= (PointF[])hud_place.Clone();
 			s.show_where				= show_where;
+			s.show_interest				= show_interest;
 			s.left_view					= left_view;
 			s.board_open				= board_open;
 			s.board_fold				= board_fold;
@@ -1059,6 +1062,7 @@ namespace gvtrademap_cs
 			fleet_mode				= s.fleet_mode;
 			hud_place					= (PointF[])s.hud_place.Clone();
 			show_where					= s.show_where;
+			show_interest				= s.show_interest;
 			left_view					= s.left_view;
 			board_open					= s.board_open;
 			board_fold					= s.board_fold;
@@ -1243,6 +1247,7 @@ namespace gvtrademap_cs
 			toast_mask				= p.GetProfile("icon", "toast_mask",				toast_mask);
 			// 해역 변동의 비트(64)는 뒤에 더했다. 그것을 모르는 옛 값이면 켜 둔다
 			if(!p.GetProfile("icon", "toast_has_sea", false))	toast_mask	|= 64;
+			if(!p.GetProfile("icon", "toast_has_battle", false))	toast_mask	|= 128;		// 전투도 뒤에 더했다
 			read_domain				= p.GetProfile("icon", "read_domain",				read_domain);
 			read_price				= p.GetProfile("icon", "read_price",				read_price);
 			read_state				= p.GetProfile("icon", "read_state",				read_state);
@@ -1261,6 +1266,7 @@ namespace gvtrademap_cs
 				if((v.Length == 2) && Single.TryParse(v[0], System.Globalization.NumberStyles.Float, c, out x) && Single.TryParse(v[1], System.Globalization.NumberStyles.Float, c, out y))	hud_place[i]	= new PointF(x, y);
 			}
 			show_where				= p.GetProfile("icon", "show_where",				show_where);
+			show_interest			= p.GetProfile("icon", "show_interest",			show_interest);
 			left_view				= Math.Max(0, Math.Min(2, p.GetProfile("item_window", "view",			left_view)));
 			board_open				= p.GetProfile("item_window", "board_open",		board_open);
 			board_fold				= p.GetProfile("item_window", "board_fold",		1 << 4);		// 국가 순위는 접어 둔다
@@ -1438,6 +1444,7 @@ namespace gvtrademap_cs
 			p.SetProfile("icon", "show_toast",				show_toast);
 			p.SetProfile("icon", "toast_mask",				toast_mask);
 			p.SetProfile("icon", "toast_has_sea",			true);
+			p.SetProfile("icon", "toast_has_battle",		true);
 			p.SetProfile("icon", "read_domain",				read_domain);
 			p.SetProfile("icon", "read_price",				read_price);
 			p.SetProfile("icon", "read_state",				read_state);
@@ -1452,6 +1459,7 @@ namespace gvtrademap_cs
 				p.SetProfile("icon", "hud_place" + (i + 1).ToString(), hud_place[i].X.ToString("0.0000", c) + "/" + hud_place[i].Y.ToString("0.0000", c));
 			}
 			p.SetProfile("icon", "show_where",				show_where);
+			p.SetProfile("icon", "show_interest",			show_interest);
 			p.SetProfile("item_window", "view",				left_view);
 			p.SetProfile("item_window", "board_open",		board_open);
 			p.SetProfile("item_window", "board_fold",		board_fold);

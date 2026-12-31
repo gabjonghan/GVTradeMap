@@ -139,7 +139,7 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		private CheckBox m_read_screen = new CheckBox();
 		private CheckBox m_show_toast = new CheckBox();
-		private CheckBox[] m_toast_kinds = new CheckBox[7];		// 알림의 종류(toast_mask 의 비트 순서)
+		private CheckBox[] m_toast_kinds = new CheckBox[8];		// 알림의 종류(toast_mask 의 비트 순서)
 		private ComboBox m_tax_combo = new ComboBox();
 		private void init_korean() {
 			checkBox9.Visible = false;		// 시작 시 @Web 아이콘 받기
@@ -286,7 +286,7 @@ namespace gvtrademap_cs {
 			m_show_toast.Location = new Point(pad, y);
 			y += row;
 			// 무엇을 알릴지(사용자 요청 2026-12-26). 네 개씩 두 줄
-			string[] toast_text = new string[] { "있는 곳", "동맹국", "시세", "폭락·폭등", "조선", "공유받은 것", "해역 변동" };
+			string[] toast_text = new string[] { "있는 곳", "동맹국", "시세", "폭락·폭등", "조선", "공유받은 것", "해역 변동", "전투" };
 			int toast_w = 0;
 			for (int i = 0; i < m_toast_kinds.Length; i++) {
 				m_toast_kinds[i] = new CheckBox();
@@ -940,7 +940,7 @@ namespace gvtrademap_cs {
 		private CheckBox m_icon_city = new CheckBox(), m_icon_shore = new CheckBox(), m_icon_land = new CheckBox(), m_icon_big = new CheckBox(), m_big_badge = new CheckBox(), m_flag_icon = new CheckBox();
 		private CheckBox m_name_city = new CheckBox(), m_name_shore = new CheckBox(), m_name_land = new CheckBox(), m_name_sea = new CheckBox();
 		private CheckBox m_links = new CheckBox(), m_hide_done = new CheckBox();
-		private CheckBox m_all_routes = new CheckBox(), m_all_memo = new CheckBox(), m_all_accident = new CheckBox(), m_all_angle = new CheckBox(), m_show_where = new CheckBox();
+		private CheckBox m_all_routes = new CheckBox(), m_all_memo = new CheckBox(), m_all_accident = new CheckBox(), m_all_angle = new CheckBox(), m_show_where = new CheckBox(), m_show_interest = new CheckBox();
 		private Dictionary<string, CheckBox> m_category_checks = new Dictionary<string, CheckBox>();
 		private int m_legend_map = -1;
 		private bool m_is_legend_updating;
@@ -1221,6 +1221,7 @@ namespace gvtrademap_cs {
 			m_all_memo.Checked = m_setting.draw_icons;
 			m_all_angle.Checked = m_setting.draw_myship_angle;
 			m_show_where.Checked = m_setting.show_where;
+			m_show_interest.Checked = m_setting.show_interest;
 
 			// 지금 값
 			map_view.state st = new map_view.state();
@@ -1395,6 +1396,7 @@ namespace gvtrademap_cs {
 			m_setting.draw_icons = m_all_memo.Checked;
 			m_setting.draw_myship_angle = m_all_angle.Checked;
 			m_setting.show_where = m_show_where.Checked;
+			m_setting.show_interest = m_show_interest.Checked;
 			m_legend_categories = st.categories;
 		}
 		// OK 로 닫은 뒤 메인 창이 부른다: 발견물·퀘스트의 분류 표시
@@ -1428,7 +1430,10 @@ namespace gvtrademap_cs {
 			m_show_where.Text = "서버·있는 곳 표시";
 			m_show_where.Parent = checkBox4.Parent;
 			m_show_where.Left = checkBox4.Left;
-			CheckBox[] boxes = new CheckBox[] { checkBox10, checkBox12, checkBox13, checkBox11, checkBox4, m_show_where, checkBox15 };
+			m_show_interest.Text = "이자일수 표시";
+			m_show_interest.Parent = checkBox4.Parent;
+			toolTip1.SetToolTip(m_show_interest, "예금 이자를 받은 뒤 지난 항해 일수를 오른쪽 아래와 항해 화면에 표시합니다");
+			CheckBox[] boxes = new CheckBox[] { checkBox10, checkBox12, checkBox13, checkBox11, checkBox4, m_show_where, m_show_interest, checkBox15 };
 			int row = checkBox13.Top - checkBox11.Top;
 			int top = checkBox10.Top;
 			const int COLS = 3;

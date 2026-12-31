@@ -36,7 +36,7 @@ namespace gvtrademap_cs
 		private const int		CHECK_MS		= 100;		// 가려졌는지 살피는 간격
 		// 1280 폭에서의 크기(픽셀)
 		private const float		FONT_FIRST		= 20, FONT_REST	= 15, FONT_LABEL	= 15, FONT_NAME	= 12;
-		private const float		BAR				= 5, PAD_X	= 10, PAD_Y	= 6, NAME_MAX	= 110;
+		private const float		GLASS_EDGE		= 5, PAD_X	= 8, PAD_Y	= 6, NAME_MAX	= 110;
 		private const float		STEP			= 16;		// 폭은 이 단위로 올린다(숫자가 바뀔 때마다 떨리지 않게)
 
 		private static readonly Color[]	COLORS	= { Color.FromArgb(0xFF, 0xB0, 0x2E), Color.FromArgb(0x5C, 0xC6, 0xE8) };
@@ -108,104 +108,137 @@ namespace gvtrademap_cs
 
 		/*-------------------------------------------------------------------------
 		 변침 각도(사용자 요청 2026-12-31): 게임 화면의 가운데(내 배)를 중심으로 그린다.
-		 위쪽 점선이 지금의 진행 방향, 색 선이 거기서 turn 도(오른쪽이 +) 돌린 방향이다.
+		 게임 화면의 가운데는 늘 바라보는 방향이다. 진행 방향을 위에 두면 시점을 돌렸을 때 모두 그만큼 어긋난다(사용자 지적 2026-12-31)
 		 글은 SetState 의 lines 두 줄까지
 		---------------------------------------------------------------------------*/
 		private readonly bool	m_is_dial;
 		public const int		NO_TURN	= 999;		// 그 방향이 없다
-		private int				m_turn	= NO_TURN, m_set = NO_TURN;
-		private const float		DIAL	= 400;		// 1280 폭에서의 크기
-		static private readonly Color	SET_COLOR	= Color.FromArgb(255, 255, 120, 215);		// 바라보는(돌려놓은) 방향
-		/// <summary>나아가는 방향에서 가야 할 방향까지(turn), 돌려놓은 방향까지(set)의 각도. 오른쪽이 +</summary>
-		private string			m_turn_name	= "";		// 갈 방향 화살표의 이름(변침점 N, 목적지)
-		public void SetTurn(int turn, int set, string name)
+		private int				m_turn	= NO_TURN, m_go = NO_TURN;
+		private const float		DIAL_W	= 620, DIAL_H = 320, DIAL_C = 170, RING_X = 150, RING_Y = 88;		// 1280 폭에서의 크기와, 위에서 게임 화면의 가운데까지
+		/*-------------------------------------------------------------------------
+		 게임 화면의 원근(사용자 지적 2026-12-31: 화살표를 더블클릭해도 그만큼 돌지 않는다. 위에서 내려다본 각도로 그렸었다).
+		 바라보는 방향에서 d 도인 곳은 수평선에서 가운데로부터 FOCAL x tan(d) 떨어져 있다.
+		 FOCAL 은 해안 곶 열 곳의 지도 방위와 화면의 자리를 견줘 쟀다(1280 폭. 570~710, 맞춘 값 595 에서 어긋남 15 픽셀)
+		---------------------------------------------------------------------------*/
+		private const float		FOCAL	= 595, RANGE = 29;
+		private float			m_horizon	= 195;		// 가운데에서 수평선까지(720 높이에서). 시점에 따라 다르다
+		/// <summary>게임 화면에서 찾은 수평선의 높이(720 높이에서 위부터). 0 이면 앞의 값을 둔다</summary>
+		public void SetHorizon(int y)
 		{
-			if((turn == m_turn) && (set == m_set) && (name == m_turn_name))	return;
+			if((y <= 0) || (Math.Abs(360 - y - m_horizon) < 2))	return;
+			m_horizon	= 360 - y;
+			m_dirty		= true;
+		}
+		static private float screen_x(float degree){	return FOCAL * (float)Math.Tan(degree * Math.PI / 180);	}
+		/// <summary>바라보는 방향에서 가야 할 방향까지(turn), 나아가는 방향까지(go)의 각도. 오른쪽이 +</summary>
+		private string			m_turn_name	= "";		// 갈 방향 화살표의 이름(변침점 N, 목적지)
+		public void SetTurn(int turn, int go, string name)
+		{
+			if((turn == m_turn) && (go == m_go) && (name == m_turn_name))	return;
 			m_turn_name	= name;
 			m_turn	= turn;
-			m_set	= set;
+			m_go	= go;
 			m_dirty	= true;
+		}
+		/*-------------------------------------------------------------------------
+		 배를 중심으로 진행 방향(민트)에서 갈 방향(1P·2P 색)까지 휘는 화살표와 돌릴 각도(사용자 결정 2026-12-31. 시안 "휘어진 화살")
+		 바다 위에 놓인 원이 원근으로 보이는 모양(타원)을 따라간다
+		---------------------------------------------------------------------------*/
+		private float seen_angle(float degree)
+		{
+			double	a	= degree * Math.PI / 180;
+			return (float)(Math.Atan2(FOCAL * Math.Sin(a), m_horizon * Math.Cos(a)) * 180 / Math.PI);
+		}
+		static private PointF ring_point(PointF c, float seen, float add, float s)
+		{
+			double	a	= seen * Math.PI / 180, x = Math.Sin(a) / RING_X, y = Math.Cos(a) / RING_Y;
+			return dial_point(c, (float)(1 / Math.Sqrt(x * x + y * y) + add) * s, seen);
 		}
 		private Bitmap draw_dial()
 		{
 			float	s	= Math.Max(MIN_SCALE, m_area.Width / BASE_WIDTH);
 			make_fonts(s);
-			int		size	= (int)(DIAL * s), text_h = (int)(52 * s);
-			Bitmap	bmp	= new Bitmap(size, size, PixelFormat.Format32bppPArgb);		// 원의 가운데가 창의 가운데에 온다
+			Bitmap	bmp	= new Bitmap((int)(DIAL_W * s), (int)(DIAL_H * s), PixelFormat.Format32bppPArgb);
 			using(Graphics g = Graphics.FromImage(bmp))
-			using(StringFormat fmt = new StringFormat(StringFormat.GenericTypographic))
-			using(Pen dark = new Pen(Color.FromArgb(150, 10, 14, 22), 7 * s))
-			using(Pen now = new Pen(Color.FromArgb(230, 255, 255, 255), 2.5f * s))
-			using(SolidBrush back = new SolidBrush(Color.FromArgb(190, 16, 22, 32)))
-			using(SolidBrush white = new SolidBrush(Color.White))
-			using(SolidBrush color = new SolidBrush(m_color)){
+			using(StringFormat fmt = new StringFormat(StringFormat.GenericTypographic)){
 				g.SmoothingMode		= SmoothingMode.AntiAlias;
 				g.TextRenderingHint	= TextRenderingHint.AntiAlias;
 				g.Clear(Color.Transparent);
-				PointF	c	= new PointF(size / 2f, size / 2f);
-				now.DashStyle	= DashStyle.Dash;
-				PointF	n0	= dial_point(c, 50 * s, 0), n1 = dial_point(c, 132 * s, 0);		// 배를 가리지 않게 가운데는 비운다
-				g.DrawLine(dark, n0, n1);
-				g.DrawLine(now, n0, n1);
-				draw_arrow(g, c, m_set, 112, 84, SET_COLOR, "바라보는 쪽", s, fmt, (m_turn == NO_TURN) || (Math.Abs(m_set - m_turn) >= 16));
-				draw_arrow(g, c, m_turn, 132, 100, m_color, (m_turn_name != "")? m_turn_name: "갈 방향", s, fmt, true);
-				// 글은 원의 위에
-				float	top	= c.Y - 150 * s - text_h, y	= top + 2 * s, w = 0;
-				for(int i=0; (i<m_lines.Count) && (i<2); i++)	w	= Math.Max(w, measure(g, m_lines[i], (i == 0)? m_font_first: m_font_rest, fmt));
-				g.FillRectangle(back, c.X - w / 2 - 8 * s, top, w + 16 * s, text_h);
-				for(int i=0; (i<m_lines.Count) && (i<2); i++){
-					Font	f	= (i == 0)? m_font_first: m_font_rest;
-					g.DrawString(m_lines[i], f, (i == 0)? color: white, c.X - measure(g, m_lines[i], f, fmt) / 2, y, fmt);
-					y	+= f.GetHeight(96);
+				PointF	c		= new PointF(bmp.Width / 2f, DIAL_C * s);
+				float	from	= (m_go == NO_TURN)? 0: seen_angle(m_go), to = (m_turn == NO_TURN)? from: seen_angle(m_turn);
+				float	turn	= to - from;
+				while(turn > 180)	turn	-= 360;
+				while(turn < -180)	turn	+= 360;
+				PointF	p0	= ring_point(c, from, 0, s), p1 = ring_point(c, from + turn, 0, s);
+				// 진행 방향: 배에서 고리까지의 짧은 선과 점
+				using(Pen line = new Pen(Color.FromArgb(150, SKY_COLOR), 1.5f * s))	g.DrawLine(line, ring_point(c, from, -34, s), p0);
+				if(Math.Abs(turn) >= 6){
+					// 뒤로 갈수록 가늘고 옅은 띠. 끝은 화살촉
+					const int	N	= 40;
+					float		tip	= Math.Min(11, Math.Abs(turn) * 0.45f) * Math.Sign(turn), body = turn - tip;
+					PointF[]	ribbon	= new PointF[N * 2 + 2];
+					for(int k=0; k<=N; k++){
+						float	a	= from + body * k / N, w = 0.6f + 3.6f * k / N;
+						ribbon[k]				= ring_point(c, a, w, s);
+						ribbon[N * 2 + 1 - k]	= ring_point(c, a, -w, s);
+					}
+					PointF[]	head	= new PointF[]{ ring_point(c, from + body, 10, s), p1, ring_point(c, from + body, -10, s), ring_point(c, from + body + tip * 0.25f, 0, s) };
+					using(Pen dark = new Pen(Color.FromArgb(70, 4, 12, 28), 4 * s)){
+						dark.LineJoin	= LineJoin.Round;
+						g.DrawPolygon(dark, ribbon);
+						g.DrawPolygon(dark, head);
+					}
+					using(LinearGradientBrush b = new LinearGradientBrush(p0, new PointF(p1.X + 0.1f, p1.Y + 0.1f), Color.FromArgb(120, SKY_COLOR), m_color)){
+						b.WrapMode	= WrapMode.TileFlipXY;
+						g.FillPolygon(b, ribbon);
+					}
+					using(SolidBrush b = new SolidBrush(m_color))	g.FillPolygon(b, head);
+				}
+				draw_dot(g, p0, 3.8f, SKY_COLOR, s);
+				if(m_lines.Count > 0){
+					// 글은 화살표가 휘는 쪽의 바깥. 각도가 작으면 진행 방향 쪽에 비켜 써서 항로를 가리지 않는다
+					float	sign	= (turn < 0)? -1: 1, w0 = measure(g, m_lines[0], m_font_first, fmt), w1 = (m_lines.Count > 1)? measure(g, m_lines[1], m_font_name, fmt): 0;
+					float	tw		= Math.Max(w0, w1), x, y;
+					bool	is_wide	= Math.Abs(m_turn - m_go) >= 45;
+					PointF	at		= ring_point(c, is_wide? from + turn / 2: from - sign * 16, 16, s);
+					x	= is_wide? ((at.X >= c.X)? at.X: at.X - tw): (sign > 0)? at.X - tw: at.X;
+					y	= at.Y - m_font_first.GetHeight(96) * (is_wide? 0.9f: 0.5f);
+					x	= Math.Max(3 * s, Math.Min(bmp.Width - tw - 3 * s, x));
+					y	= Math.Max(2 * s, y);
+					bool	is_right	= is_wide? (at.X < c.X): (sign > 0);
+					draw_outlined(g, m_lines[0], m_font_first, is_right? x + tw - w0: x, y, s, fmt, Color.White);
+					if(m_lines.Count > 1)	draw_outlined(g, m_lines[1], m_font_name, is_right? x + tw - w1: x, y + m_font_first.GetHeight(96) * 0.95f, s, fmt, DIM_COLOR);
 				}
 			}
 			return bmp;
 		}
-		// 가운데에서 degree 쪽으로 화살표와, 위쪽에서 거기까지의 호
-		private void draw_arrow(Graphics g, PointF c, int degree, float r1, float ra, Color color, string label, float s, StringFormat fmt, bool is_label)
+		static private void draw_dot(Graphics g, PointF p, float r, Color color, float s)
 		{
-			if(degree == NO_TURN)	return;
-			using(Pen dark = new Pen(Color.FromArgb(150, 10, 14, 22), 7 * s))
-			using(Pen to = new Pen(color, 4 * s))
-			using(Pen thin = new Pen(color, 3 * s))
-			using(AdjustableArrowCap cap = new AdjustableArrowCap(3.5f, 4)){
-				to.CustomEndCap	= cap;
-				PointF	t0	= dial_point(c, 50 * s, degree), t1 = dial_point(c, r1 * s, degree);
-				if(degree != 0){
-					RectangleF	arc	= new RectangleF(c.X - ra * s, c.Y - ra * s, ra * s * 2, ra * s * 2);
-					g.DrawArc(dark, arc, -90, degree);
-					g.DrawArc(thin, arc, -90, degree);
-				}
-				g.DrawLine(dark, t0, t1);
-				g.DrawLine(to, t0, t1);
-				if(!is_label || (Math.Abs(degree) < 12))	return;
-				float	w	= measure(g, label, m_font_label, fmt);
-				PointF	at	= dial_point(c, (r1 + 8) * s, degree);
-				draw_outlined(g, label, m_font_label, (degree > 0)? at.X: at.X - w, at.Y - m_font_label.GetHeight(96) / 2, s, fmt, color);
-			}
+			using(SolidBrush dark = new SolidBrush(Color.FromArgb(80, 4, 12, 28)))	g.FillEllipse(dark, p.X - (r + 1.6f) * s, p.Y - (r + 1.6f) * s, (r + 1.6f) * 2 * s, (r + 1.6f) * 2 * s);
+			using(SolidBrush b = new SolidBrush(color))	g.FillEllipse(b, p.X - r * s, p.Y - r * s, r * 2 * s, r * 2 * s);
 		}
 		/*-------------------------------------------------------------------------
-		 방위각(사용자 요청 2026-12-31): 화면 위쪽 가운데의 하늘에 지금의 진행 방향을 숫자와 눈금으로 보인다.
-		 눈금의 가운데가 지금 방향이고, 갈 방향이 있으면(SkyTo) 그 자리에 색 표시를 둔다
+		 방위각(사용자 요청 2026-12-31): 화면 위쪽 가운데의 하늘에 방위를 숫자와 눈금으로 보인다.
+		 눈금의 가운데(흰 선)는 게임 화면이 바라보는 방향이고, 꺾쇠와 숫자가 진행 방향, 색 세모가 갈 방향이다
 		---------------------------------------------------------------------------*/
 		private bool			m_is_sky;
-		private int				m_heading, m_sky_to	= -1, m_sky_set	= -1, m_goal_to;
+		private int				m_heading, m_sky_to	= -1, m_sky_go	= -1, m_goal_to, m_city_to = -1;
 		private string			m_goal	= "", m_point	= "";
-		private bool			m_is_left;			// 체크포인트의 이름이 표시의 왼쪽에 있다
 		static public game_hud CreateSky(int slot)
 		{
 			game_hud	h	= new game_hud(slot, true);
 			h.m_is_sky	= true;
 			return h;
 		}
-		public void SetHeading(int heading, int to, int set, string goal, string point, int goal_to)
+		public void SetHeading(int view, int to, int go, string goal, string point, int goal_to, int city_to)
 		{
-			if((heading == m_heading) && (to == m_sky_to) && (set == m_sky_set) && (goal == m_goal) && (point == m_point) && (goal_to == m_goal_to))	return;
+			if((view == m_heading) && (to == m_sky_to) && (go == m_sky_go) && (goal == m_goal) && (point == m_point) && (goal_to == m_goal_to) && (city_to == m_city_to))	return;
+			m_city_to	= city_to;
 			m_point		= point;
 			m_goal		= goal;
-			m_sky_set	= set;
+			m_sky_go	= go;
 			m_goal_to	= goal_to;
-			m_heading	= heading;
+			m_heading	= view;
 			m_sky_to	= to;
 			m_dirty		= true;
 		}
@@ -214,81 +247,142 @@ namespace gvtrademap_cs
 			string[]	names	= new string[]{ "북", "북동", "동", "남동", "남", "남서", "서", "북서" };
 			return names[(int)Math.Round((((degree % 360) + 360) % 360) / 45) % 8];
 		}
+		/*-------------------------------------------------------------------------
+		 바다에 있는 동안의 그림(사용자 결정 2026-12-31. 시안 "휜 나침반" + "빛기둥" + "바다 위 항로")
+		 위: 휜 나침반. 가운데의 흰 세모가 바라보는 방향, 민트 점이 진행 방향, 1P·2P 색 점이 갈 방향이고 둘 사이를 띠로 잇는다
+		 수평선: 다음 체크포인트와 목적지의 방향에 빛기둥. 화면 밖이면 가까운 쪽 끝에 화살표
+		 바다: 배 앞에서 체크포인트까지의 항로
+		 좌우의 자리는 게임 화면의 원근과 같다(screen_x): 나침반의 눈금 바로 아래 수평선이 그 방향이다
+		---------------------------------------------------------------------------*/
+		private const float		SKY_W	= 740, SKY_TOP = 18, ARC_R = 900, ARC_Y = 54;		// SKY_TOP: 게임 화면 위에서 그림의 위까지, ARC_Y: 그림의 위에서 나침반 꼭대기까지
+		private const float		EDGE	= 345;		// 가운데에서 이보다 멀면 게임의 단추와 겹친다
+		static private float arc_y(float x){	return ARC_R - (float)Math.Sqrt(ARC_R * ARC_R - x * x);	}
+		static private float to_side(float degree){	return ((degree % 360) + 540) % 360 - 180;	}
+		static private int fade_alpha(float d, int max){	return (int)(max * Math.Max(0, Math.Min(1, (RANGE + 1 - Math.Abs(d)) / 9)));	}
 		private Bitmap draw_sky()
 		{
 			float	s	= Math.Max(MIN_SCALE, m_area.Width / BASE_WIDTH);
 			make_fonts(s);
-			// 항공기의 HUD 처럼(사용자가 고른 모양): 가로선 위에 10도마다 숫자, 아래의 꺾쇠가 지금 값. 바탕은 칠하지 않는다
-			const float	RANGE	= 27;		// 가운데에서 양쪽으로 보이는 각도
-			int		w	= (int)(290 * s), h = (int)(93 * s);		// 맨 위 두 줄은 목적지와 다음 체크포인트
-			float	cx	= w / 2f, px = (w / 2f - 14 * s) / RANGE, base_y = 61 * s;
-			Bitmap	bmp	= new Bitmap(w, h, PixelFormat.Format32bppPArgb);
+			int		w	= (int)(SKY_W * s);
+			float	cx	= w / 2f, ship_y = m_area.Height / 2f - SKY_TOP * s, sea_y = ship_y - m_horizon * s, top = ARC_Y * s;
+			Bitmap	bmp	= new Bitmap(w, Math.Max(1, (int)(ship_y - 30 * s)), PixelFormat.Format32bppPArgb);
 			using(Graphics g = Graphics.FromImage(bmp))
-			using(StringFormat fmt = new StringFormat(StringFormat.GenericTypographic))
-			using(Pen dark = new Pen(Color.FromArgb(170, 0, 20, 10), 4 * s))
-			using(Pen line = new Pen(SKY_COLOR, 1.6f * s))
-			using(SolidBrush color = new SolidBrush(m_color)){
+			using(StringFormat fmt = new StringFormat(StringFormat.GenericTypographic)){
 				g.SmoothingMode		= SmoothingMode.AntiAlias;
 				g.TextRenderingHint	= TextRenderingHint.AntiAlias;
 				g.Clear(Color.Transparent);
-				float	x0	= cx - RANGE * px, x1 = cx + RANGE * px;
-				List<PointF[]>	lines	= new List<PointF[]>();
-				lines.Add(new PointF[]{ new PointF(x0, base_y - 5 * s), new PointF(x0, base_y), new PointF(x1, base_y), new PointF(x1, base_y - 5 * s) });
-				lines.Add(new PointF[]{ new PointF(cx - 5 * s, base_y + 10 * s), new PointF(cx, base_y + 3 * s), new PointF(cx + 5 * s, base_y + 10 * s) });
-				for(int d=(int)Math.Ceiling((m_heading - RANGE) / 5) * 5; d<=m_heading+RANGE; d+=5){
-					float	x	= cx + (d - m_heading) * px;
-					lines.Add(new PointF[]{ new PointF(x, base_y), new PointF(x, base_y - ((d % 10 == 0)? 7: 4) * s) });
+				float	go	= to_side(m_sky_go - m_heading), to = to_side(m_sky_to - m_heading), goal = to_side(m_goal_to - m_heading), city = to_side(m_city_to - m_heading);
+
+				if(m_sky_to >= 0){
+					draw_route(g, cx, ship_y, sea_y, go, to, s);
+					if((m_city_to >= 0) && (m_goal != ""))		// 화면 밖이면 끝의 흰 화살표. 변침점도 같은 쪽 밖이면 그 아래에
+						draw_pillar(g, cx, sea_y, city, 74, Color.White, m_goal, city >= goal, (Math.Abs(city) > RANGE)? (Math.Abs(goal) > RANGE) && ((city > 0) == (goal > 0)): Math.Abs(city - goal) < 13, s, fmt);
+					draw_pillar(g, cx, sea_y, goal, 112, m_color, m_point, goal > city, false, s, fmt);
 				}
-				foreach(PointF[] l in lines)	g.DrawLines(dark, l);
-				foreach(PointF[] l in lines)	g.DrawLines(line, l);
-				for(int d=(int)Math.Ceiling((m_heading - RANGE) / 10) * 10; d<=m_heading+RANGE; d+=10){
-					string	name	= (((d % 360) + 360) % 360).ToString("00");
-					draw_outlined(g, name, m_font_label, cx + (d - m_heading) * px - measure(g, name, m_font_label, fmt) / 2, base_y - 8 * s - m_font_label.GetHeight(96), s, fmt);
+
+				// 휜 나침반
+				Func<float, float, PointF>	arc	= delegate(float d, float up){	float x = screen_x(d); return new PointF(cx + x * s, top + (arc_y(x) - up) * s);	};
+				for(int pass=0; pass<2; pass++){
+					for(float d=-RANGE; d<RANGE; d+=1){
+						using(Pen p = new Pen(Color.FromArgb(fade_alpha(d + 0.5f, (pass == 0)? 70: 215), (pass == 0)? Color.FromArgb(4, 12, 28): Color.White), ((pass == 0)? 4: 1.2f) * s))
+							g.DrawLine(p, arc(d, 0), arc(d + 1, 0));
+					}
 				}
-				string	text	= m_heading.ToString("00") + "° " + GetDirectionName(m_heading);
-				draw_outlined(g, text, m_font_rest, cx - measure(g, text, m_font_rest, fmt) / 2, base_y + 10 * s, s, fmt);
-				// 목적지까지 남은 항로의 거리는 맨 위 가운데에
-				if(m_goal != "")	draw_outlined(g, m_goal, m_font_label, Math.Max(2 * s, cx - measure(g, m_goal, m_font_label, fmt) / 2), 0, s, fmt);
-				if(m_point != ""){
-					// 다음 체크포인트: 그 방향의 눈금 위에 세모와 이름(사용자 요청 2026-12-31). 눈금 밖이면 가까운 쪽 끝에
-					float	gd	= ((m_goal_to - m_heading) % 360 + 540) % 360 - 180, ty = 15 * s, th = m_font_label.GetHeight(96), e = 5 * s;
-					float	mx	= (gd < -RANGE)? 2 * s + e: (gd > RANGE)? w - 2 * s - e: cx + gd * px, tw = measure(g, m_point, m_font_label, fmt);
-					// 이름은 세모의 오른쪽, 자리가 모자라면 왼쪽. 자리가 넉넉해져야 되돌린다(경계에서 좌우로 뒤집히지 않게)
-					float	over	= mx + e + 4 * s + tw - (w - 2 * s);
-					m_is_left	= (Math.Abs(gd) <= RANGE)? (m_is_left? (over > -14 * s): (over > 0)): (gd > 0);
-					PointF[]	mark;
-					if(gd < -RANGE)		mark	= new PointF[]{ new PointF(mx - e, ty + th / 2), new PointF(mx + e, ty + th / 2 - e), new PointF(mx + e, ty + th / 2 + e) };
-					else if(gd > RANGE)	mark	= new PointF[]{ new PointF(mx + e, ty + th / 2), new PointF(mx - e, ty + th / 2 - e), new PointF(mx - e, ty + th / 2 + e) };
-					else				mark	= new PointF[]{ new PointF(mx, ty + th - 1 * s), new PointF(mx - e, ty + 3 * s), new PointF(mx + e, ty + 3 * s) };
-					using(Pen edge = new Pen(Color.FromArgb(170, 0, 20, 10), 3 * s))	g.DrawPolygon(edge, mark);
-					g.FillPolygon(color, mark);
-					draw_outlined(g, m_point, m_font_label, m_is_left? mx - e - 4 * s - tw: mx + e + 4 * s, ty, s, fmt, m_color);
+				for(int d=(int)Math.Ceiling(m_heading - RANGE); d<=m_heading+RANGE; d++){
+					bool	is_ten	= d % 10 == 0;
+					if((d % 2 != 0) && (d % 5 != 0))	continue;
+					float	o	= d - m_heading;
+					using(Pen p = new Pen(Color.FromArgb(fade_alpha(o, is_ten? 235: 150), Color.White), 1.2f * s))	g.DrawLine(p, arc(o, 0), arc(o, is_ten? -9: (d % 5 == 0)? -6: -3));
+					if(!is_ten)	continue;
+					int		v		= ((d % 360) + 360) % 360;
+					string	name	= (v % 90 == 0)? GetDirectionName(v): v.ToString();
+					PointF	at		= arc(o, -11);
+					draw_outlined(g, name, m_font_name, at.X - measure(g, name, m_font_name, fmt) / 2, at.Y, s, fmt, Color.FromArgb(fade_alpha(o, 255), (v % 90 == 0)? Color.White: DIM_COLOR));
 				}
-				draw_mark(g, m_sky_set, SET_COLOR, cx, x0, x1, px, base_y, RANGE, s);
-				draw_mark(g, m_sky_to, m_color, cx, x0, x1, px, base_y, RANGE, s);
+				// 진행 방향에서 갈 방향까지의 띠
+				float	gc	= Math.Max(-RANGE, Math.Min(RANGE, go)), tc = Math.Max(-RANGE, Math.Min(RANGE, to));
+				if((m_sky_to >= 0) && (Math.Abs(tc - gc) >= 1)){
+					const int	N	= 24;
+					for(int k=0; k<N; k++){
+						using(Pen p = new Pen(Color.FromArgb(70 + 185 * k / N, m_color), 3 * s))	g.DrawLine(p, arc(gc + (tc - gc) * k / N, 5), arc(gc + (tc - gc) * (k + 1.1f) / N, 5));
+					}
+				}
+				PointF	v0	= arc(0, 3);
+				using(SolidBrush b = new SolidBrush(Color.White))	g.FillPolygon(b, new PointF[]{ v0, new PointF(v0.X - 4.5f * s, v0.Y - 8 * s), new PointF(v0.X + 4.5f * s, v0.Y - 8 * s) });
+				draw_dot(g, arc(gc, 5), 4, SKY_COLOR, s);
+				if(m_sky_to >= 0)	draw_dot(g, arc(tc, 5), 4.6f, m_color, s);
+				// 숫자는 점의 위에: 진행 방향, 갈 방향. 가까우면 서로 바깥쪽으로
+				string	t0	= m_sky_go.ToString() + "°", t1 = m_sky_to.ToString() + "°";
+				float	w0	= measure(g, t0, m_font_label, fmt), w1 = measure(g, t1, m_font_label, fmt), x0 = arc(gc, 0).X - w0 / 2, x1 = arc(tc, 0).X - w1 / 2;
+				if((m_sky_to >= 0) && (Math.Abs(x1 + w1 / 2 - x0 - w0 / 2) < (w0 + w1) / 2 + 8 * s)){
+					float	mid	= (x0 + w0 / 2 + x1 + w1 / 2) / 2;
+					if(to >= go){	x0	= mid - w0 - 5 * s;	x1	= mid + 5 * s;	}
+					else{			x1	= mid - w1 - 5 * s;	x0	= mid + 5 * s;	}
+				}
+				float	ty	= 12 * s + m_font_label.GetHeight(96);
+				draw_outlined(g, t0, m_font_label, clamp(x0, 3 * s, w - w0 - 3 * s), arc(gc, 0).Y - ty, s, fmt, SKY_COLOR);
+				if(m_sky_to >= 0)	draw_outlined(g, t1, m_font_label, clamp(x1, 3 * s, w - w1 - 3 * s), arc(tc, 0).Y - ty, s, fmt, m_color);
+				// 목적지까지 남은 거리
+				if((m_goal != "") && (m_city_to < 0))	draw_outlined(g, m_goal, m_font_label, cx - measure(g, m_goal, m_font_label, fmt) / 2, 2 * s, s, fmt, Color.White);
 			}
 			return bmp;
 		}
-		// 눈금 아래의 세모. 눈금 밖이면 가까운 쪽 끝에 화살표로
-		private void draw_mark(Graphics g, int to, Color c, float cx, float x0, float x1, float px, float y, float range, float s)
+		static private float clamp(float v, float min, float max){	return Math.Max(min, Math.Min(max, v));	}
+		// 수평선의 그 방향에 선 빛기둥과 이름. 화면 밖이면 끝에 화살표
+		private void draw_pillar(Graphics g, float cx, float sea_y, float d, float h, Color color, string name, bool is_right, bool is_low, float s, StringFormat fmt)
 		{
-			if(to < 0)	return;
-			float	d	= ((to - m_heading) % 360 + 540) % 360 - 180, e = 6 * s;
-			PointF[]	mark;
-			if(d > range)		mark	= new PointF[]{ new PointF(x1 + 2 * s + e * 1.6f, y), new PointF(x1 + 2 * s, y - e), new PointF(x1 + 2 * s, y + e) };
-			else if(d < -range)	mark	= new PointF[]{ new PointF(x0 - 2 * s - e * 1.6f, y), new PointF(x0 - 2 * s, y - e), new PointF(x0 - 2 * s, y + e) };
-			else				mark	= new PointF[]{ new PointF(cx + d * px, y + 1 * s), new PointF(cx + d * px - e, y + 11 * s), new PointF(cx + d * px + e, y + 11 * s) };
-			using(Pen dark = new Pen(Color.FromArgb(170, 0, 20, 10), 3 * s))	g.DrawPolygon(dark, mark);
-			using(SolidBrush b = new SolidBrush(c))	g.FillPolygon(b, mark);
+			float	th	= m_font_label.GetHeight(96), tw = measure(g, name, m_font_label, fmt);
+			if(Math.Abs(d) > RANGE){
+				float		side	= Math.Sign(d), ex = cx + side * EDGE * s, ey = Math.Max(sea_y - 6 * s, (ARC_Y + arc_y(EDGE) + 26) * s) + (is_low? 24 * s: 0);
+				PointF[]	mark	= new PointF[]{ new PointF(ex + side * 12 * s, ey), new PointF(ex, ey - 9 * s), new PointF(ex + side * 3 * s, ey), new PointF(ex, ey + 9 * s) };
+				using(Pen dark = new Pen(Color.FromArgb(80, 4, 12, 28), 4 * s))	g.DrawPolygon(dark, mark);
+				using(SolidBrush b = new SolidBrush(color))	g.FillPolygon(b, mark);
+				draw_outlined(g, name, m_font_label, (side > 0)? ex - tw - 8 * s: ex + 8 * s, ey - th / 2, s, fmt, color);
+				return;
+			}
+			float	x	= cx + screen_x(d) * s, under = (ARC_Y + arc_y(screen_x(d))) * s;		// under: 나침반의 선
+			h	= Math.Max(14, Math.Min(h, (sea_y - under) / s - 26));
+			foreach(float[] p in new float[][]{ new float[]{ 13, 26 }, new float[]{ 7, 55 }, new float[]{ 2.4f, 235 } }){
+				RectangleF	r	= new RectangleF(x - p[0] / 2 * s, sea_y - h * s, p[0] * s, h * s);
+				using(LinearGradientBrush b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Color.FromArgb(0, color), Color.FromArgb((int)p[1], color), 90f))	g.FillRectangle(b, r);
+			}
+			// 수평선의 높이는 시점에 따라 조금 다르다. 바다에 비친 빛으로 이어 어긋나 보이지 않게 한다
+			using(LinearGradientBrush b = new LinearGradientBrush(new RectangleF(x - 4 * s, sea_y - 1, 8 * s, 26 * s + 2), Color.FromArgb(90, color), Color.FromArgb(0, color), 90f))	g.FillRectangle(b, x - 4 * s, sea_y, 8 * s, 26 * s);
+			draw_dot(g, new PointF(x, sea_y), 3.4f, Color.White, s);
+			float	tx	= is_right? x + 10 * s: x - tw - 10 * s;
+			if(tx + tw > cx + EDGE * s)	tx	= x - tw - 10 * s;
+			if(tx < cx - EDGE * s)		tx	= x + 10 * s;
+			// 이름은 기둥 옆. 나침반의 숫자와 겹칠 만큼 수평선이 높으면 수평선 아래에
+			float	ny	= is_low? sea_y - th - 2 * s: sea_y - th * 2 - 6 * s;
+			if(ny < under + 27 * s)	ny	= sea_y + (is_low? 6 * s + th: 5 * s);
+			draw_outlined(g, name, m_font_label, tx, ny, s, fmt, color);
 		}
-		static private readonly Color	SKY_COLOR	= Color.FromArgb(255, 110, 255, 160);
-		// 어느 하늘에서도 읽히게 어두운 테두리를 두른 글자
-		static private void draw_outlined(Graphics g, string text, Font font, float x, float y, float s, StringFormat fmt){	draw_outlined(g, text, font, x, y, s, fmt, SKY_COLOR);	}
+		// 배 앞에서 진행 방향으로 나가 갈 방향의 수평선으로 휘는 항로. 멀수록 가늘다
+		private void draw_route(Graphics g, float cx, float ship_y, float sea_y, float go, float to, float s)
+		{
+			if((Math.Abs(to) > 60) || (Math.Abs(go) > 80))	return;
+			float		depth	= ship_y - sea_y, y0 = ship_y - 34 * s, reach = (ship_y - y0) / depth;
+			PointF		p0	= new PointF(cx + screen_x(go) * s * reach, y0);		// 배 위에는 그리지 않는다
+			PointF		p2	= new PointF(cx + screen_x(to) * s, sea_y);
+			PointF		p1	= new PointF(cx + screen_x(go) * s * 0.55f + (p2.X - cx) * 0.12f, ship_y - depth * 0.6f);
+			const int	N	= 30;
+			PointF[]	road	= new PointF[N * 2 + 2];
+			for(int k=0; k<=N; k++){
+				float	t	= (float)k / N, x = (1 - t) * (1 - t) * p0.X + 2 * t * (1 - t) * p1.X + t * t * p2.X, y = (1 - t) * (1 - t) * p0.Y + 2 * t * (1 - t) * p1.Y + t * t * p2.Y;
+				float	half	= Math.Max(0.6f * s, 15 * s * (y - sea_y) / depth);
+				road[k]					= new PointF(x - half, y);
+				road[N * 2 + 1 - k]		= new PointF(x + half, y);
+			}
+			using(LinearGradientBrush b = new LinearGradientBrush(new PointF(0, y0 + 1), new PointF(0, sea_y - 1), Color.FromArgb(15, m_color), Color.FromArgb(190, m_color)))	g.FillPolygon(b, road);
+		}
+		static private readonly Color	SKY_COLOR	= Color.FromArgb(255, 150, 240, 215), DIM_COLOR = Color.FromArgb(255, 214, 224, 238);
+		// 어느 하늘에서도 읽히게 옅은 그림자를 두른 글자
 		static private void draw_outlined(Graphics g, string text, Font font, float x, float y, float s, StringFormat fmt, Color c)
 		{
-			using(SolidBrush dark = new SolidBrush(Color.FromArgb(150, 0, 20, 10)))
+			using(SolidBrush far = new SolidBrush(Color.FromArgb(c.A * 26 / 255, 4, 12, 28)))
+			using(SolidBrush dark = new SolidBrush(Color.FromArgb(c.A * 80 / 255, 4, 12, 28)))
 			using(SolidBrush color = new SolidBrush(c)){
-				for(int j=-1; j<=1; j++)	for(int i=-1; i<=1; i++)	if((i != 0) || (j != 0))	g.DrawString(text, font, dark, x + i * s, y + j * s, fmt);
+				for(int r=2; r>=1; r--)	for(int j=-1; j<=1; j++)	for(int i=-1; i<=1; i++)	if((i != 0) || (j != 0))	g.DrawString(text, font, (r == 2)? far: dark, x + i * r * s, y + j * r * s, fmt);
 				g.DrawString(text, font, color, x, y, fmt);
 			}
 		}
@@ -403,8 +497,8 @@ namespace gvtrademap_cs
 						m_bounds.Size	= bmp.Size;
 						is_moved	= true;
 					}
-					if(is_moved && m_is_sky)	m_bounds.Location	= new Point(m_area.X + (m_area.Width - m_bounds.Width) / 2, m_area.Y + (int)(63 * m_area.Width / BASE_WIDTH));		// 변침 각도의 글 바로 위
-					else if(is_moved)	m_bounds.Location	= m_is_dial? new Point(m_area.X + (m_area.Width - m_bounds.Width) / 2, m_area.Y + (m_area.Height - m_bounds.Height) / 2): get_location();
+					if(is_moved && m_is_sky)	m_bounds.Location	= new Point(m_area.X + (m_area.Width - m_bounds.Width) / 2, m_area.Y + (int)(SKY_TOP * Math.Max(MIN_SCALE, m_area.Width / BASE_WIDTH)));
+					else if(is_moved)	m_bounds.Location	= m_is_dial? new Point(m_area.X + (m_area.Width - m_bounds.Width) / 2, m_area.Y + m_area.Height / 2 - (int)(DIAL_C * Math.Max(MIN_SCALE, m_area.Width / BASE_WIDTH))): get_location();
 					if(!m_drag && (is_moved || !m_shown || (unchecked(Environment.TickCount - m_check_tick) >= CHECK_MS))){
 						m_check_tick	= Environment.TickCount;
 						m_is_covered	= is_covered();
@@ -586,18 +680,13 @@ namespace gvtrademap_cs
 			using(StringFormat fmt = new StringFormat(StringFormat.GenericTypographic)){
 				fmt.FormatFlags		= StringFormatFlags.NoWrap;
 				fmt.Trimming		= StringTrimming.EllipsisCharacter;
-				float	left_w, left_h, text_w	= 0, text_h	= 0;
+				float	left_w, text_w	= 0, text_h	= 0;
 				float[]	heights	= new float[lines.Count];
 				float	label_h	= m_font_label.GetHeight(96), name_h	= m_font_name.GetHeight(96);
 				using(Bitmap tmp = new Bitmap(1, 1))
 				using(Graphics g = Graphics.FromImage(tmp)){
 					g.TextRenderingHint	= TextRenderingHint.AntiAlias;
-					left_w	= measure(g, label, m_font_label, fmt);
-					left_h	= label_h;
-					if(m_name != ""){
-						left_w	= Math.Max(left_w, Math.Min(NAME_MAX * s, measure(g, m_name, m_font_name, fmt)));
-						left_h	+= name_h;
-					}
+					left_w	= (m_name != "")? Math.Min(NAME_MAX * s, measure(g, m_name, m_font_name, fmt)): 0;
 					for(int i=0; i<lines.Count; i++){
 						Font	f	= (i == 0)? m_font_first: m_font_rest;
 						text_w		= Math.Max(text_w, measure(g, lines[i], f, fmt));
@@ -605,45 +694,69 @@ namespace gvtrademap_cs
 						text_h		+= heights[i];
 					}
 				}
-				float	text_x	= (BAR + PAD_X) * s + left_w + PAD_X * 2 * s;
+				// 유리 막대(사용자 결정 2026-12-31: 네모 상자보다 낫다): 둥근 반투명 막대에 색 동그라미(1P·2P), 이름, 글
+				float	badge	= Math.Max(24 * s, label_h + 8 * s), edge = GLASS_EDGE * s, name_w = (m_name != "")? left_w + PAD_X * s: 0;
+				float	text_x	= edge + PAD_X * s + badge + PAD_X * s + name_w + PAD_X * s;
 				float	step	= STEP * s;
-				int		w		= (int)Math.Ceiling(Math.Ceiling((text_x + text_w + PAD_X * s) / step) * step);
+				int		w		= (int)Math.Ceiling(Math.Ceiling((text_x + text_w + (PAD_X + 6) * s + edge) / step) * step);
 				w	= Math.Min(w, (int)(m_area.Width * MAX_WIDTH));
-				int		h		= (int)Math.Ceiling(Math.Max(left_h, text_h) + PAD_Y * 2 * s);
+				int		h		= (int)Math.Ceiling(Math.Max(badge, text_h) + PAD_Y * 2 * s + edge * 2);
 
 				Bitmap	bmp	= new Bitmap(w, h, PixelFormat.Format32bppPArgb);
 				using(Graphics g = Graphics.FromImage(bmp)){
 					// ClearType 은 투명한 바탕에서 글자 둘레가 물든다
 					g.TextRenderingHint	= TextRenderingHint.AntiAlias;
-					g.Clear(Color.FromArgb(m_moving? 225: 190, 16, 22, 32));
+					g.SmoothingMode		= SmoothingMode.AntiAlias;
+					g.Clear(Color.Transparent);
+					RectangleF	box		= new RectangleF(edge, edge, w - edge * 2, h - edge * 2);
+					float		round	= Math.Min(box.Height / 2, 24 * s);
+					for(int k=(int)GLASS_EDGE; k>=1; k--){		// 옅은 그림자
+						RectangleF	shade	= box;
+						shade.Inflate(k * s, k * s);
+						using(GraphicsPath p = round_rect(shade, round + k * s))
+						using(SolidBrush b = new SolidBrush(Color.FromArgb(14, 4, 12, 28)))	g.FillPath(b, p);
+					}
+					using(GraphicsPath p = round_rect(box, round))
+					using(LinearGradientBrush glass = new LinearGradientBrush(new PointF(0, box.Y - 1), new PointF(0, box.Bottom + 1), Color.FromArgb(m_moving? 215: 150, 46, 66, 100), Color.FromArgb(m_moving? 235: 185, 14, 24, 44)))
+					using(LinearGradientBrush rim = new LinearGradientBrush(new PointF(0, box.Y - 1), new PointF(0, box.Bottom + 1), Color.FromArgb(150, Color.White), Color.FromArgb(35, Color.White))){
+						g.FillPath(glass, p);
+						if(m_moving)	using(Pen pen = new Pen(ControlPaint.Light(m_color, 0.6f), 2 * s))	g.DrawPath(pen, p);
+						else			using(Pen pen = new Pen(rim, 1.2f * s))	g.DrawPath(pen, p);
+					}
 					using(SolidBrush color = new SolidBrush(m_color))
+					using(SolidBrush dark = new SolidBrush(Color.FromArgb(255, 14, 24, 44)))
 					using(SolidBrush first = new SolidBrush(Color.White))
-					using(SolidBrush rest = new SolidBrush(Color.FromArgb(0xDC, 0xE3, 0xEA)))
-					using(SolidBrush name = new SolidBrush(Color.FromArgb(0xB8, 0xC2, 0xCC)))
-					using(Pen split = new Pen(Color.FromArgb(70, 255, 255, 255), Math.Max(1, (int)s))){
-						g.FillRectangle(color, 0, 0, (int)Math.Round(BAR * s), h);
-						float	x	= (BAR + PAD_X) * s, y	= (h - left_h) / 2;
-						g.DrawString(label, m_font_label, color, new RectangleF(x, y, left_w + 1, label_h), fmt);
-						if(m_name != "")	g.DrawString(m_name, m_font_name, name, new RectangleF(x, y + label_h, left_w + 1, name_h), fmt);
-						int		sx	= (int)(x + left_w + PAD_X * s);
-						g.DrawLine(split, sx, PAD_Y * s, sx, h - PAD_Y * s);
-						y	= (h - text_h) / 2;
+					using(SolidBrush rest = new SolidBrush(DIM_COLOR))
+					using(Pen split = new Pen(Color.FromArgb(60, 255, 255, 255), Math.Max(1, (int)s))){
+						float	mid	= h / 2f, bx = edge + PAD_X * s, x = bx + badge + PAD_X * s;
+						g.FillEllipse(color, bx, mid - badge / 2, badge, badge);
+						g.DrawString(label, m_font_label, dark, bx + (badge - measure(g, label, m_font_label, fmt)) / 2 + 0.5f * s, mid - label_h / 2, fmt);
+						if(m_name != ""){
+							g.DrawString(m_name, m_font_name, rest, new RectangleF(x, mid - name_h / 2, left_w + 1, name_h + 1), fmt);
+							float	sx	= x + name_w;
+							g.DrawLine(split, sx, mid - badge * 0.42f, sx, mid + badge * 0.42f);
+						}
+						float	y	= (h - text_h) / 2;
 						for(int i=0; i<lines.Count; i++){
 							g.DrawString(lines[i], (i == 0)? m_font_first: m_font_rest, (i == 0)? first: rest,
-										new RectangleF(text_x, y, Math.Max(1, w - text_x - PAD_X * s / 2), heights[i] + 1), fmt);
+										new RectangleF(text_x, y, Math.Max(1, w - text_x - PAD_X * s / 2 - edge), heights[i] + 1), fmt);
 							y	+= heights[i];
-						}
-					}
-					if(m_moving){
-						int		t	= Math.Max(2, (int)Math.Round(2 * s));
-						using(Pen p = new Pen(ControlPaint.Light(m_color, 0.6f), t)){
-							p.Alignment	= PenAlignment.Inset;
-							g.DrawRectangle(p, 0, 0, w, h);
 						}
 					}
 				}
 				return bmp;
 			}
+		}
+		static private GraphicsPath round_rect(RectangleF r, float round)
+		{
+			GraphicsPath	p	= new GraphicsPath();
+			float			d	= Math.Min(round * 2, Math.Min(r.Width, r.Height));
+			p.AddArc(r.X, r.Y, d, d, 180, 90);
+			p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+			p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+			p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+			p.CloseFigure();
+			return p;
 		}
 		static private float measure(Graphics g, string s, Font f, StringFormat fmt)
 		{

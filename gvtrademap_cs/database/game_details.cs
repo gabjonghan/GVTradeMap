@@ -31,9 +31,53 @@ namespace gvtrademap_cs
 			return m_ids.TryGetValue(kind + "\t" + id.ToString(), out text)? text: null;
 		}
 
+		// 발견물 하나(이름, 분류 "사적", 상세 글)
+		public class discovery
+		{
+			public string	name, kind, text;
+			// 끝냄을 기록하는 이름. 이름이 같은 발견물이 둘이면(라오콘: 전승, 미술품) 분류를 붙인다
+			public string	key;
+		}
+		static private List<discovery>	m_discoveries	= new List<discovery>();
+		static public List<discovery> GetDiscoveries()
+		{
+			load();
+			return m_discoveries;
+		}
+		static private void add_discovery(string name, string text)
+		{
+			int			end	= text.IndexOfAny(new char[]{ '★', '\n' });
+			discovery	d	= new discovery();
+			d.name	= name;
+			d.text	= text;
+			d.kind	= ((end < 0)? text: text.Substring(0, end)).Trim();
+			d.key	= name;
+			m_discoveries.Add(d);
+		}
+		static private void set_discovery_keys()
+		{
+			Dictionary<string, discovery>	first	= new Dictionary<string, discovery>();
+			foreach(discovery d in m_discoveries){
+				discovery	f;
+				if(!first.TryGetValue(d.name, out f)){	first.Add(d.name, d);	continue;	}
+				f.key	= f.name + " (" + f.kind + ")";
+				d.key	= d.name + " (" + d.kind + ")";
+			}
+		}
+		// 화면을 읽는 스레드에서도 부른다
+		static private readonly object	m_load_sync	= new object();
+		static private bool				m_is_loaded;
 		static private void load()
 		{
-			if(m_index != null)	return;
+			lock(m_load_sync){
+				if(m_is_loaded)	return;
+				load_files();
+				set_discovery_keys();
+				m_is_loaded	= true;
+			}
+		}
+		static private void load_files()
+		{
 			m_index	= new Dictionary<string, string>();
 			foreach(string fname in def.DETAILS_FULLNAMES){
 				try{
@@ -51,6 +95,7 @@ namespace gvtrademap_cs
 								string	id		= r.GetAttribute("id") ?? "";
 								string	text	= r.ReadElementContentAsString();
 								if(!m_index.ContainsKey(key))	m_index.Add(key, text.Replace("\r", "").Trim());
+								if(kind == KIND_DISCOVERY)	add_discovery(key.Substring(kind.Length + 1), text.Replace("\r", "").Trim());
 								if((id != "") && (id != "0"))	m_ids[kind + "\t" + id]	= text.Replace("\r", "").Trim();
 							}
 						}

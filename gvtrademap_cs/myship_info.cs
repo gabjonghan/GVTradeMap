@@ -41,8 +41,9 @@ namespace gvtrademap_cs {
 		private const int OUT_OF_SEA_TIME_OUT = 1000 * 5;   // 5초
 															// 도달예상위치
 		private const float STEP_POSITION_SPEED_MIN = 1;		// 아무것도 표시하지 않는 속도
-		private const float STEP_POSITION_SPEED_MIN1 = 2.8f;		// 5 일 간격으로 표시하게 되는 속도
-		private const int STEP_POSITION_DAYS_MAX = 50;	  // 50 일분까지 표시
+		private const int COURSE_DAYS = 10;		// 진행 방향선은 열흘 거리까지
+		private const float COURSE_LENGTH_MIN = 40;	// 느리거나 지도를 줄였을 때의 진행 방향선의 길이(화면 픽셀)
+		private const int VIEW_RINGS = 4;
 															// 진행 방향선의 길이
 		private const float ANGLE_LINE_LENGTH = 3000;
 
@@ -67,6 +68,7 @@ namespace gvtrademap_cs {
 		private DateTimer m_expect_delay_timer; // 예상 위치 소거용 딜레이 타이머
 
 		private Vector2 m_expect_vector;		// 예상위치용각도
+		public bool IsFrozen;		// 전투 중이다. 배가 그 자리에 있으므로 어림해 밀고 나가지 않는다
 		private bool m_is_draw_expect_pos;  // 예상 위치를 그릴 때 true
 
 		private bool m_capture_sucess;	  // 측량 위치를 얻었을 때 true
@@ -82,7 +84,10 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		private System.Text.StringBuilder m_sail_log = new System.Text.StringBuilder();
 		private int m_sail_log_lines;
+		private int m_sail_log_tick;
 		private void write_sail_log(int days) {
+			if (unchecked(Environment.TickCount - m_sail_log_tick) < 240) return;		// 더 자주 읽어도 기록은 종전의 간격으로
+			m_sail_log_tick = Environment.TickCount;
 			m_sail_log.Append(DateTime.UtcNow.Ticks / 10000).Append('\t').Append(m_pos.X).Append('\t').Append(m_pos.Y).Append('\t')
 						.Append(m_angle.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)).Append('\t').Append(days).Append("\r\n");
 			if (++m_sail_log_lines < 10) return;
@@ -117,10 +122,16 @@ namespace gvtrademap_cs {
 				return true;
 			}
 		}
+		public DateTime DaysTime = DateTime.MinValue;		// 항해 일수를 마지막으로 읽은 때(바다에서만 보인다)
 		public bool capture_sucess { get { return m_capture_sucess; } }
 		public int Slot;				// 읽고 있는 배가 1P(0)인가 2P(1)인가. 항로를 그 배의 것으로 잇는다
 		public bool IsHeld;			// 읽고 있는 창의 캐릭터를 아직 모른다. 그동안 이자일수·조선을 세지 않는다
 		public string Who = "";		// 항로에 적을 이름(1P 는 "")
+		// 나아가는 방향과 속력(HUD 와 같은 필터). speed_calculator 의 각도는 20초가 넘는 자취로 재서 꺾으면 한참 늦는다(사용자 요청 2026-12-31)
+		public course_tracker Track;
+		public float Course { get { return (Track != null) ? Track.Angle : m_db.SpeedCalculator.angle; } }
+		private float show_speed { get { return ((Track != null) && (Track.ShowSpeed >= 0)) ? Track.ShowSpeed : course_speed; } }
+		private float course_speed { get { return ((Track != null) && (Track.Speed >= 0)) ? Track.Speed : m_db.SpeedCalculator.speed_map; } }
 		public int CaptureInterval { get { return m_capture_interval; } }
 		// 다른 캐릭터의 배를 읽기 시작한다. pos 는 그 배의 마지막 자리(모르면 -1,-1)
 		public void Forget(Point pos, float angle) {
@@ -211,7 +222,7 @@ namespace gvtrademap_cs {
 		private void update_capture_interval() {
 			switch (m_lib.setting.capture_interval) {
 				case CaptureIntervalIndex.Per250ms:
-					m_capture_interval = 250;
+					m_capture_interval = m_is_in_the_sea ? 100 : 250;		// 항해 중에는 안내가 늦지 않게 더 자주 읽는다(사용자 요청 2026-12-31)
 					break;
 				case CaptureIntervalIndex.Per500ms:
 					m_capture_interval = 500;
@@ -359,6 +370,7 @@ namespace gvtrademap_cs {
 
 			// 날짜 캡처에 성공했으면 이자로부터의 일수를 갱신한다
 			if (data.capture_days_success) {
+				DaysTime = DateTime.Now;
 				// 이자로부터의 일수를 갱신한다
 				if (!IsHeld) m_db.Chars[Slot].Interest.Update(data.days, data.interest);
 				// 조선 일수를 갱신한다
@@ -427,8 +439,15 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 본인 배의 화면 좌표
 		---------------------------------------------------------------------------*/
+		// 정수 좌표의 계단을 편 자리(course_tracker.PosOffset)
+		private Vector2 draw_pos {
+			get {
+				Vector2 p = transform.ToVector2(m_pos);
+				return ((Track != null) && is_in_the_sea) ? p + Track.PosOffset : p;
+			}
+		}
 		private Vector2 get_myship_local_pos(Vector2 offset, LoopXImage image) {
-			return image.GlobalPos2LocalPos(transform.game_pos2_map_pos(transform.ToVector2(m_pos), m_lib.loop_image), offset);
+			return image.GlobalPos2LocalPos(transform.game_pos2_map_pos(draw_pos, m_lib.loop_image), offset);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -444,129 +463,105 @@ namespace gvtrademap_cs {
 		private void draw_myship_proc(Vector2 offset, LoopXImage image) {
 			Vector2 pos = get_myship_local_pos(offset, image);
 
-			m_lib.device.sprites.BeginDrawSprites(m_lib.icons.texture);
 			// 도달예상위치
-			int color = -1;
+			bool is_expect = false;
 			if (m_lib.setting.draw_setting_myship_expect_pos) {
-				if (draw_expect_pos(pos, m_db.SpeedCalculator.speed_map)) {
-					color = Color.FromArgb(160, 255, 255, 255).ToArgb();
+				if (draw_expect_pos(pos, course_speed)) {
+					is_expect = true;
 				}
 			}
 			// 본인 배의 위치
-			m_lib.device.sprites.AddDrawSpritesNC(new Vector3(pos.X, pos.Y, 0.3f + 0.001f), m_lib.icons.GetIcon(icons.icon_index.myship), color);
-			m_lib.device.sprites.EndDrawSprites();
+			if (!is_expect) draw_arrow(pos);
+		}
+
+		// 배는 나아가는 쪽을 가리키는 화살표다(사용자 결정 2026-12-31: 배 그림은 작아서 알아보기 어렵다)
+		public int ArrowColor = unchecked((int)0xFFFF9416);		// 1P·2P 색
+		private float m_arrow_angle;		// 방향을 모르는 동안(항구 등)에는 마지막 방향
+		private void draw_arrow(Vector2 pos) {
+			float angle = (Course >= 0) ? Course : m_angle;
+			if (angle >= 0) m_arrow_angle = angle;
+			DrawArrow(m_lib, pos, m_arrow_angle, ArrowColor);
+		}
+		static private gv_path[] s_arrows = new gv_path[180];		// 2도마다. 그린 것을 모아 두었다가 그리므로 버리지 않는다
+		static public void DrawArrow(gvt_lib lib, Vector2 pos, float angle, int color) {
+			int no = (((int)Math.Round(angle / 2)) % 180 + 180) % 180;
+			if (s_arrows[no] == null) {
+				float[] xy = new float[] { 0, -11, 7.5f, 8.5f, 0, 4.5f, -7.5f, 8.5f };
+				double a = no * 2 * Math.PI / 180;
+				float cos = (float)Math.Cos(a), sin = (float)Math.Sin(a);
+				for (int i = 0; i < xy.Length; i += 2) {
+					float x = xy[i], y = xy[i + 1];
+					xy[i] = x * cos - y * sin;
+					xy[i + 1] = x * sin + y * cos;
+				}
+				s_arrows[no] = new gv_path();
+				s_arrows[no].AddPolygon(xy, 0);
+			}
+			float dpi = Useful.GetDpiRatio();
+			lib.device.SetDepthTest(false);
+			lib.device.DrawPath(s_arrows[no], pos, dpi, unchecked((int)0x70000000), 5.5f * dpi);
+			lib.device.DrawPath(s_arrows[no], pos, dpi, -1, 3.5f * dpi);
+			lib.device.DrawPath(s_arrows[no], pos, dpi, color, 0);
+			lib.device.SetDepthTest(true);
 		}
 
 		/*-------------------------------------------------------------------------
-		 각도선을 그리기
+		 각도선을 그리기(사용자 결정 2026-12-31)
+		 나아가는 방향은 열흘 거리까지만 긋는다. 지도 끝까지 그으면 1도만 바뀌어도 먼 끝이 크게 흔들린다.
+		 바라보는 방향(나침반)은 긴 선 대신 배 앞의 짧은 부채꼴이다
 		---------------------------------------------------------------------------*/
 		private void draw_angle_line_all(Vector2 pos, LoopXImage image) {
-			// 
-			if (!m_lib.setting.draw_myship_angle) return;
+			if (!m_lib.setting.draw_myship_angle || !is_in_the_sea) return;
 
 			DrawSettingMyShipAngle flag = m_lib.setting.draw_setting_myship_angle;
-
-			if (is_in_the_sea && (flag & DrawSettingMyShipAngle.draw_1) != 0) {
-				// 측량으로부터
-				// 정확도가 높을수록 불투명하게 그리게 함
-				// 정확도가 낮으면 거의 보이지 않음
-				int alpha = (int)((95f + 150f * (m_db.SpeedCalculator.angle_precision)));
-				Color color = Color.FromArgb(alpha, 255, 255, 255);
-
-				draw_angle_line(pos, image, m_db.SpeedCalculator.angle, color, 2.0f);
-
-				// 속도로부터 구해진 도달예상위치
-				if (m_lib.setting.draw_setting_myship_angle_with_speed_pos) {
-					draw_step_position2(pos,										image,
-										m_db.SpeedCalculator.angle,										m_db.SpeedCalculator.speed_map,
-										color);
-				}
-			}
-			if ((is_in_the_sea)
-				&& ((flag & DrawSettingMyShipAngle.draw_0) != 0)) {
-				// 나침반으로부터
-				Color color = (is_draw_expect_pos) ? Color.Tomato : Color.Black;
-				draw_angle_line(pos, image, m_angle, color, 1.25f);
-
-				// 속도로부터 구해진 도달예상위치
-				if (m_lib.setting.draw_setting_myship_angle_with_speed_pos) {
-					draw_step_position2(pos,										image,
-										m_angle,										m_db.SpeedCalculator.speed_map, 
-										color);
-				}
-			}
+			bool is_course = Course >= 0;		// 나아가는 방향을 아직 모르면 바라보는 방향으로 긋는다
+			if (((flag & DrawSettingMyShipAngle.draw_0) != 0) && (m_angle >= 0)) DrawView(m_lib, pos, m_angle);
+			if ((flag & (is_course ? DrawSettingMyShipAngle.draw_1 : DrawSettingMyShipAngle.draw_0)) == 0) return;
+			float day = (speed_calculator.MapToKnotSpeed(show_speed) >= STEP_POSITION_SPEED_MIN) ? transform_speed(show_speed, image) : 0;
+			DrawCourse(m_lib, pos, is_course ? Course : m_angle, day, m_lib.setting.draw_setting_myship_angle_with_speed_pos, m_lib.setting.enable_line_antialias);
 		}
-
-		/*-------------------------------------------------------------------------
-		 현재위치로부터 현재속도로 진행하였을때 도달하는 위치그리기
-		 화살표와 같다고 보면 됨
-		---------------------------------------------------------------------------*/
-		private void draw_step_position2(Vector2 pos, LoopXImage image, float angle, float speed, Color baseColor) {
+		// 나아가는 방향. day 는 하루에 가는 거리(화면 픽셀)
+		static public void DrawCourse(gvt_lib lib, Vector2 pos, float angle, float day, bool is_step, bool is_smooth) {
 			if (angle < 0) return;
-			float speed_knot = speed_calculator.MapToKnotSpeed(speed);  // knot 로 변환
-			if (speed_knot < STEP_POSITION_SPEED_MIN) return;	   // 최저속도
-
-			// 표시용 속도를 구한다
-			speed = transform_speed(speed, image);
-
-			m_lib.device.SetDepthTest(false);
-
-			m_lib.device.line.Width = 1;
-			m_lib.device.line.Antialias = m_lib.setting.enable_line_antialias;
-
-			float length = 0;
-			int count = 1;
-			int days = 0;
-			int days2 = 0;
+			float dpi = Useful.GetDpiRatio();
 			Vector2 vec = transform.ToVector2(gvo_capture.AngleToVector(angle));
-			Vector2 vec2 = new Vector2(vec.Y, -vec.X);  // 90 도 회전시킨 벡터
-			Vector2[] points = new Vector2[3];
-
-			Color red = Color.FromArgb(baseColor.A, Math.Min(Color.Red.R + baseColor.R, 255), Math.Min(Color.Red.G + baseColor.G, 255), Math.Min(Color.Red.B + baseColor.B, 255));
-			Color tomato = Color.FromArgb(baseColor.A, Math.Min(Color.Tomato.R + baseColor.R, 255), Math.Min(Color.Tomato.G + baseColor.G, 255), Math.Min(Color.Tomato.B + baseColor.B, 255));
-
-			float max = ANGLE_LINE_LENGTH * image.ImageScale;
-			while (length < max) {
-				Vector2 step = vec * (speed * count);
-				Vector2 step2 = vec * ((speed * count) - 4.5f);
-				Color color = baseColor;
-				float l = 2.5f;
-
-				if (++days >= 5) {
-					// 5 일 단위로 색을 바꾼다
-					if (++days2 >= 2) {
-						// 10 일 단위
-						color = red;
-						days2 = 0;
-						l = 4;
-					} else {
-						color = tomato;
-						l = 3;
-					}
-					days = 0;
-
-					points[0] = pos + step2 + (vec2 * l);
-					points[1] = pos + step;
-					points[2] = pos + step2 + (vec2 * -l);
-					m_lib.device.line.Draw(points, color);
-				} else {
-					// 1일간격
-					// 속도에 따라서는 표시되지 않는다
-					if (speed_knot > STEP_POSITION_SPEED_MIN1) {
-						points[0] = pos + step2 + (vec2 * l);
-						points[1] = pos + step;
-						points[2] = pos + step2 + (vec2 * -l);
-						m_lib.device.line.Draw(points, color);
-					}
-				}
-
-				length += speed;
-				// 일수제한
-				if (++count > STEP_POSITION_DAYS_MAX) break;
+			Vector2 side = new Vector2(vec.Y, -vec.X);
+			Color color = Color.FromArgb(230, 255, 255, 255);
+			lib.device.SetDepthTest(false);
+			lib.device.line.Antialias = is_smooth;
+			lib.device.line.Width = 1.5f * dpi;
+			lib.device.line.Draw(new Vector2[] { pos, pos + vec * Math.Max(COURSE_LENGTH_MIN * dpi, day * COURSE_DAYS) }, color);
+			for (int i = 1; is_step && (day > 0) && (i <= COURSE_DAYS); i++) {
+				bool is_five = i % 5 == 0;
+				if (!is_five && (day < 7 * dpi)) continue;		// 촘촘하면 닷새마다만
+				float l = (is_five ? 4.5f : 2.5f) * dpi;
+				Vector2 p = pos + vec * (day * i);
+				lib.device.line.Draw(new Vector2[] { p - side * l, p + side * l }, color);
 			}
-			//
-
-			m_lib.device.SetDepthTest(true);
+			lib.device.SetDepthTest(true);
+		}
+		// 바라보는 방향. 멀수록 옅은 부채꼴
+		static private gv_path[] s_views = new gv_path[180 * VIEW_RINGS];
+		static public void DrawView(gvt_lib lib, Vector2 pos, float angle) {
+			int no = (((int)Math.Round(angle / 2)) % 180 + 180) % 180;
+			float dpi = Useful.GetDpiRatio();
+			lib.device.SetDepthTest(false);
+			for (int k = 0; k < VIEW_RINGS; k++) {
+				int at = no * VIEW_RINGS + k;
+				if (s_views[at] == null) {
+					const int N = 10;
+					float[] xy = new float[(N + 2) * 2];
+					for (int i = 0; i <= N; i++) {
+						double a = (no * 2 - 25 + 50.0 * i / N) * Math.PI / 180;
+						xy[i * 2 + 2] = (float)(Math.Sin(a) * (22 + k * 10));
+						xy[i * 2 + 3] = (float)(-Math.Cos(a) * (22 + k * 10));
+					}
+					s_views[at] = new gv_path();
+					s_views[at].AddPolygon(xy, 0);
+				}
+				lib.device.DrawPath(s_views[at], pos, dpi, unchecked((int)0x28FFFFFF), 0);
+			}
+			lib.device.SetDepthTest(true);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -614,33 +609,13 @@ namespace gvtrademap_cs {
 		}
 
 		/*-------------------------------------------------------------------------
-		 진행 방향 그리기
-		---------------------------------------------------------------------------*/
-		private void draw_angle_line(Vector2 pos, LoopXImage image, float angle, Color color, float width = 1.0f) {
-			if (angle < 0) return;
-
-			m_lib.device.SetDepthTest(false);
-
-			m_lib.device.line.Width = width;
-			m_lib.device.line.Antialias = m_lib.setting.enable_line_antialias;
-
-			Vector2 vec = transform.ToVector2(gvo_capture.AngleToVector(angle));
-			Vector2[] points = new Vector2[2];
-			points[0] = pos;
-			points[1] = pos + (vec * (ANGLE_LINE_LENGTH * image.ImageScale));
-			m_lib.device.line.Draw(points, color);
-
-			m_lib.device.SetDepthTest(true);
-		}
-
-		/*-------------------------------------------------------------------------
 		 도달예상위치
 		 도달예상위치를 그리기시작하면 true를 반환
 		---------------------------------------------------------------------------*/
 		private const int EXPECT_POS_MAX = 10 * 1000;		// 이보다 오래 좌표를 못 읽으면 마지막 자리에 그린다
 		private bool draw_expect_pos(Vector2 pos, float speed) {
 			// 표시할 필요가 있는지 확인
-			if (!is_draw_expect_pos) return false;
+			if (!is_draw_expect_pos || IsFrozen) return false;
 			// 최저속도
 			if (speed_calculator.MapToKnotSpeed(speed) < STEP_POSITION_SPEED_MIN) return false;
 
@@ -654,10 +629,11 @@ namespace gvtrademap_cs {
 			speed *= 1f / 60;				   // 1초동안의 거리를 변환
 			speed *= 1f / 1000;				 // sectiontime에 합침(1sec=1000)
 			speed *= sectiontime;			   // 경과시간분 거리를 진행
-			pos += m_expect_vector * speed; // 이동벡터를 업데이트
+			// 나침반은 화면이 보는 방향이다. 나아가는 방향을 알면 그쪽으로 민다
+			pos += ((Course >= 0) ? transform.ToVector2(gvo_capture.AngleToVector(Course)) : m_expect_vector) * speed;
 
 			// 예상위치그리기
-			m_lib.device.sprites.AddDrawSpritesNC(new Vector3(pos.X, pos.Y, 0.3f), m_lib.icons.GetIcon(icons.icon_index.myship));
+			draw_arrow(pos);
 			return true;
 		}
 	}

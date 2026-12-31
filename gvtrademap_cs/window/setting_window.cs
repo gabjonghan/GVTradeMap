@@ -28,7 +28,7 @@ namespace gvtrademap_cs {
 	---------------------------------------------------------------------------*/
 	class setting_window : d3d_windows.window {
 		// 화면 배율이 100% 일 때의 창 너비. 아이템 창도 이 너비에 맞춘다
-		public const int BASE_WIDTH = 254;
+		public const int BASE_WIDTH = 274;		// 254 에서 늘렸다(사용자 요청 2026-12-31: 목록의 이름 칸이 좁다)
 
 		// 위치와 크기(크기는 자동으로 조정된다)
 		private const int WINDOW_POS_X = 3;
@@ -247,13 +247,20 @@ namespace gvtrademap_cs {
 			if (m_form.IsTwoShips && ((status == record_status.recording) || (status == record_status.wait) || (status == record_status.no_game))) {
 				foreach (ship_state s in m_form.Ships) {
 					bool is_on = (DateTime.Now - s.captured_time).TotalMilliseconds < RECORDING_TIME;
-					two += (is_on ? "+" : "-") + s.Label + ((s.client == null) ? " 게임 꺼짐" : is_on ? " 기록 중" : " 좌표 없음") + "\n";
+					string rest = is_on ? "" : rest_text(s);
+					two += (is_on ? "+" : (rest != "") ? "=" : "-") + s.Label + ((s.client == null) ? " 게임 꺼짐" : s.IsInBattle ? " 전투 중" : is_on ? " 기록 중" : (rest != "") ? " " + rest : " 좌표 없음") + "\n";
 				}
 			}
 			if ((status == m_record_status) && (two == m_two_status)) return;
 			m_record_status = status;
 			m_two_status = two;
 			base.device.SetMustDrawFlag();
+		}
+		// 바다에 있지 않은 것을 아는 배. 좌표가 없는 것이 당연하므로 고장처럼 보이지 않게 한다(사용자 결정 2026-12-31)
+		private string rest_text(ship_state ship) {
+			if ((ship.client == null) || ship.IsInBattle) return "";
+			ship = m_form.GetPlaceShip(ship);
+			return (ship.sea != "") ? "" : (ship.field != "") ? "육지" : (ship.city != "") ? "정박 중" : "";
 		}
 		private string m_two_status = "";		// 배마다 한 줄. 맨 앞은 기록 중(+)인가
 		private void draw_status() {
@@ -263,7 +270,7 @@ namespace gvtrademap_cs {
 			if (m_two_status != "") {
 				int px = rect.X + scaled(4), size = Math.Max(6, m_text_height / 2);
 				foreach (string line in m_two_status.Split(new char[] { '\n' }, StringSplitOptions.RemoveEmptyEntries)) {
-					Color c = (line[0] == '+') ? Color.FromArgb(255, 90, 220, 90) : Color.FromArgb(255, 255, 190, 60);
+					Color c = (line[0] == '+') ? Color.FromArgb(255, 90, 220, 90) : (line[0] == '=') ? Color.FromArgb(255, 150, 190, 220) : Color.FromArgb(255, 255, 190, 60);
 					base.device.DrawFillRect(new Vector3(px, rect.Y + (rect.Height - size) / 2, base.z), new Vector2(size, size), c.ToArgb());
 					base.device.DrawText(font_type.ui, line.Substring(1), px + size + scaled(4), rect.Y + (rect.Height - m_text_height) / 2 - 1, Color.White);
 					px += size + scaled(4) + base.device.MeasureText(font_type.ui, line.Substring(1), Color.White).Width + scaled(12);
@@ -278,8 +285,9 @@ namespace gvtrademap_cs {
 					color = Color.FromArgb(255, 90, 220, 90);
 					break;
 				case record_status.wait:
-					str = "기록 대기 · 측량 좌표 없음";
-					color = Color.FromArgb(255, 255, 190, 60);
+					str = rest_text(m_form.RecordedShip);
+					color = (str != "") ? Color.FromArgb(255, 150, 190, 220) : Color.FromArgb(255, 255, 190, 60);
+					str = "기록 대기 · " + ((str != "") ? str : m_form.RecordedShip.IsInBattle ? "전투 중" : "측량 좌표 없음");
 					break;
 				case record_status.no_game:
 					str = "기록 대기 · 게임 창 없음";

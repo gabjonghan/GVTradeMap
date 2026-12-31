@@ -2,7 +2,7 @@
 
  채팅 창에서 읽은 줄에서 해역 변동을 찾는다(사용자 결정 2026-12-30: 해역 변동도 자동 인식을 기준으로)
    "카리브해가 안전해역이 되었습니다!", "…가 무법해역이 되었습니다!", "…가 위험해역으로 돌아왔습니다!"
-   (문구는 로그 분석의 gvo_map_cs_chat_base 와 같다)
+   (문구는 로그 분석의 gvo_map_cs_chat_base 와 같다. "인도양이 위험해역으로 돌아왔습니다!"는 실제 게임 화면으로 확인했다 2026-12-31)
  채팅 창을 올려 보면 지난 글이 다시 보인다. 그래서 앞에서 읽은 마지막 줄들의 아래에 새로 나온 글만 받는다.
  처음 읽은 화면(앱을 켰을 때)은 보이는 글을 모두 받는다.
 
@@ -19,10 +19,12 @@ namespace gvtrademap_cs
 		{
 			public string	sea;
 			public int		type;		// sea_area_once.sea_type 의 번호(0 위험, 1 안전, 2 무법)
+			public bool		is_first;	// 처음 읽은 화면에 이미 떠 있던 글(언제 나온 글인지 모른다)
 		}
 		static private readonly Regex	RE	= new Regex(@"^\W*([가-힣 ]{2,14}?)\s*[가이]?\s*(위험|안전|무법)\s*해\s*역\s*(으로\s*돌아|[이가]\s*되)");
 		private const int	TAIL	= 3;		// 마지막 몇 줄로 새 글의 자리를 찾는가(글자 인식이 한 줄을 달리 읽어도 되게)
 		private List<string>	m_tail;
+		public bool		WasFirst{	get;	private set;	}		// 마지막 ReadNew 가 처음 읽은 화면이었다(언제 나온 글인지 모른다)
 		// 글이 한꺼번에 지나가 꼬리를 놓쳤을 때 다시 잡는 데 쓴다
 		private const int	LOST_STEPS	= 3, LOST_TIME = 30 * 1000;
 		private List<string>	m_lost;				// 놓친 뒤에 본 화면의 꼬리
@@ -32,11 +34,19 @@ namespace gvtrademap_cs
 		public List<change> Read(List<string> lines, IList<string> names)
 		{
 			List<change>	res	= new List<change>();
+			bool			is_first	= (m_tail == null);
 			foreach(string l in ReadNew(lines)){
 				change	c	= Parse(l, names);
-				if(c != null)	res.Add(c);
+				if(c == null)	continue;
+				c.is_first	= is_first;
+				res.Add(c);
 			}
 			return res;
+		}
+		// 다시 접속하면 채팅 창이 비워진다. 앞의 글을 찾지 않고 보이는 것부터 읽는다
+		public void Reset()
+		{
+			m_tail	= m_lost	= null;
 		}
 		// 앞에서 읽은 뒤로 새로 나온 줄(빈칸은 뺀다)
 		public List<string> ReadNew(List<string> lines){	return ReadNew(lines, Environment.TickCount);	}
@@ -44,6 +54,7 @@ namespace gvtrademap_cs
 		{
 			List<string>	res	= new List<string>();
 			List<string>	now	= new List<string>();
+			WasFirst	= (m_tail == null);
 			foreach(string l in lines)	if(l.Trim() != "")	now.Add(l.Replace(" ", ""));
 			if(now.Count == 0)	return res;
 			int		first	= 0;

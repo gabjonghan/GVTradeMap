@@ -446,6 +446,13 @@ namespace gvtrademap_cs
 				if(s.is_sea)	s.is_here	= is_region(s)? (region == s.name): (has_pos && (Distance(pos, s.pos) <= ARRIVE_SEA));
 				else			s.is_here	= is_name || (!can_read && has_pos && (Distance(pos, s.port_pos) <= ARRIVE_PORT));
 				if(!s.is_here)	return null;
+				// 마지막 곳이고 적어 둔 할 일이 없으면 도착이 곧 끝이다(사용자 지적 2026-12-31: 할 일도 없는데 계속 보인다)
+				bool	is_last	= true;
+				foreach(stop o in m_stops)	if((o != s) && !o.is_done)	is_last	= false;
+				if(is_last && (s.FirstNote == "") && (s.is_sea || !s.IsWalk || (town == s.name))){
+					SetDone(s, true);
+					return "도착: " + s.name;
+				}
 				return "도착: " + s.name + ((s.note != "")? " - " + s.FirstNote: "");
 			}
 			bool	is_left;

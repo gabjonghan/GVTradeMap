@@ -32,52 +32,170 @@ namespace gvtrademap_cs
 			return (sum >= 3.3)? r: Rectangle.Empty;
 		}
 		/*-------------------------------------------------------------------------
-		 도시 지도에서 내 자리를 나타내는 초록 화살표를 지운다(사용자 요청 2026-12-31).
-		 가려진 것은 알 수 없으므로 둘레의 색으로 메운다. 지웠으면 true
+		 도시 지도에서 내 자리를 나타내는 초록 화살표가 덮은 점들. 없으면 빈 목록
 		---------------------------------------------------------------------------*/
-		static public bool EraseArrow(Bitmap b)
+		static private List<int> find_arrow(byte[] px, int w, int h)
 		{
-			int	x0	= int.MaxValue, y0 = int.MaxValue, x1 = -1, y1 = -1, core = 0;
-			for(int y=0; y<b.Height; y++){
-				for(int x=0; x<b.Width; x++){
-					Color	c	= b.GetPixel(x, y);
-					if(Math.Abs(c.R - 51) + Math.Abs(c.G - 238) + Math.Abs(c.B - 153) > 40)	continue;
+			int			x0	= int.MaxValue, y0 = int.MaxValue, x1 = -1, y1 = -1, core = 0;
+			List<int>	r	= new List<int>();
+			for(int y=0; y<h; y++){
+				for(int x=0; x<w; x++){
+					int	i	= (y * w + x) * 4;
+					if(Math.Abs(px[i + 2] - 51) + Math.Abs(px[i + 1] - 238) + Math.Abs(px[i] - 153) > 40)	continue;
 					core++;
 					x0	= Math.Min(x0, x);	x1	= Math.Max(x1, x);
 					y0	= Math.Min(y0, y);	y1	= Math.Max(y1, y);
 				}
 			}
-			if((core < 10) || (x1 - x0 > 24) || (y1 - y0 > 24))	return false;		// 화살표 하나가 아니다
-			List<Point>	left	= new List<Point>();
-			for(int y=Math.Max(0, y0-4); y<=Math.Min(b.Height-1, y1+4); y++){
-				for(int x=Math.Max(0, x0-4); x<=Math.Min(b.Width-1, x1+4); x++){
-					Color	c	= b.GetPixel(x, y);
-					if(c.G - Math.Max(c.R, c.B) >= 16)	left.Add(new Point(x, y));
+			if((core < 10) || (x1 - x0 > 24) || (y1 - y0 > 24))	return r;		// 화살표 하나가 아니다
+			for(int y=Math.Max(0, y0-4); y<=Math.Min(h-1, y1+4); y++){
+				for(int x=Math.Max(0, x0-4); x<=Math.Min(w-1, x1+4); x++){
+					int	i	= (y * w + x) * 4;
+					if(px[i + 1] - Math.Max(px[i + 2], px[i]) >= 16)	r.Add(y * w + x);
 				}
 			}
-			// 가장자리부터 이미 아는 이웃의 평균으로 메워 들어간다
-			while(left.Count > 0){
-				Dictionary<Point, bool>	unknown	= new Dictionary<Point, bool>();
-				foreach(Point p in left)	unknown[p]	= true;
-				Dictionary<Point, Color>	fill	= new Dictionary<Point, Color>();
-				foreach(Point p in left){
-					int	n	= 0, r = 0, g = 0, bl = 0;
-					for(int j=-1; j<=1; j++){
-						for(int i=-1; i<=1; i++){
-							Point	q	= new Point(p.X + i, p.Y + j);
-							if((q.X < 0) || (q.Y < 0) || (q.X >= b.Width) || (q.Y >= b.Height) || unknown.ContainsKey(q))	continue;
-							Color	c	= b.GetPixel(q.X, q.Y);
+			return r;
+		}
+		/*-------------------------------------------------------------------------
+		 도시 지도를 여러 장면에서 모은다(사용자 요청 2026-12-31: 화살표를 빼고 비치는 배경을 걷어 낸다)
+		   화면 = 지도 x MAP + 뒤의 장면 x (1 - MAP)
+		 MAP 은 지도 뒤로 비친 이름 글자(흰 글자와 초록 테두리)의 색 차이로 쟀다: 세 색 모두 0.691~0.694.
+		 걷거나 시점을 돌리면 뒤의 장면만 바뀌므로, 점마다 가장 어두웠던 값이 뒤가 가장 어두웠을 때의 것이다.
+		 화살표가 있던 점은 다른 장면에서 채운다. 저장한 그림에서 이어서 모을 수 있게 알파에 점의 종류를 적는다
+		---------------------------------------------------------------------------*/
+		public class town_stack
+		{
+			private const double	MAP		= 0.693, DARK = 20;		// DARK: 가장 어두웠을 때의 뒤 장면(어림)
+			private const byte		SEEN	= 255, FILLED = 254, SOLID = 253;
+			private int				m_w, m_h;
+			private byte[]			m_min, m_max;		// 점마다 BGR
+			private bool[]			m_seen;				// 화살표에 덮이지 않은 적이 있다
+			private bool[]			m_solid;			// 저장한 그림에서 비치지 않는 점(기호)이었다
+			private byte[]			m_last;				// 앞에서 쓴 장면
+			private double			m_gain;				// 저장한 뒤로 좋아진 정도(점마다의 평균)
+			public double Gain{		get{	return m_gain;	}}
+			public int Count{		get;	private set;	}
+
+			static private byte[] get_pixels(Bitmap b)
+			{
+				System.Drawing.Imaging.BitmapData	d	= b.LockBits(new Rectangle(0, 0, b.Width, b.Height), System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+				byte[]	px	= new byte[b.Width * b.Height * 4];
+				try{
+					for(int y=0; y<b.Height; y++)	System.Runtime.InteropServices.Marshal.Copy(new IntPtr(d.Scan0.ToInt64() + y * d.Stride), px, y * b.Width * 4, b.Width * 4);
+				}finally{
+					b.UnlockBits(d);
+				}
+				return px;
+			}
+			private void init(int w, int h)
+			{
+				m_w		= w;	m_h	= h;
+				m_min	= new byte[w * h * 4];
+				m_max	= new byte[w * h * 4];
+				m_seen	= new bool[w * h];
+				m_solid	= new bool[w * h];
+			}
+			// 저장해 둔 그림에서 이어서 모은다. 예전 방식(알파가 없는 그림)이면 false
+			public bool Load(Bitmap b)
+			{
+				if(b.PixelFormat != System.Drawing.Imaging.PixelFormat.Format32bppArgb)	return false;
+				byte[]	px	= get_pixels(b);
+				init(b.Width, b.Height);
+				for(int i=0; i<m_seen.Length; i++){
+					byte	kind	= px[i * 4 + 3];
+					m_seen[i]	= kind != FILLED;
+					m_solid[i]	= kind == SOLID;
+					for(int c=0; c<3; c++){
+						double	v	= px[i * 4 + c];
+						m_min[i * 4 + c]	= m_max[i * 4 + c]	= (byte)Math.Min(255, Math.Round(m_solid[i]? v: v * MAP + DARK * (1 - MAP)));
+					}
+				}
+				Count	= 2;
+				return true;
+			}
+			// 장면을 더한다. 앞의 것과 거의 같거나 지도가 가려진 장면이면 false
+			public bool Add(Bitmap b)
+			{
+				if((m_seen != null) && ((b.Width != m_w) || (b.Height != m_h)))	return false;
+				byte[]	px	= get_pixels(b);
+				if(m_last != null){
+					long	diff	= 0;
+					for(int i=0; i<px.Length; i+=28)	diff	+= Math.Abs(px[i + 1] - m_last[i + 1]);
+					if(diff < px.Length / 28)	return false;
+				}
+				if(m_seen == null)	init(b.Width, b.Height);
+				bool[]	hidden	= new bool[m_seen.Length];
+				foreach(int i in find_arrow(px, m_w, m_h))	hidden[i]	= true;
+				// 뒤의 장면이 아무리 달라도 이보다 달라질 수는 없다. 많이 다르면 다른 창이 덮은 것이다
+				int		limit	= (int)(255 * (1 - MAP)) + 10, bad = 0;
+				for(int i=0; i<m_seen.Length; i++){
+					if(!m_seen[i] || hidden[i])	continue;
+					for(int c=0; c<3; c++){
+						int	v	= px[i * 4 + c];
+						if((v < m_max[i * 4 + c] - limit) || (v > m_min[i * 4 + c] + limit)){	bad++;	break;	}
+					}
+				}
+				if(bad > m_seen.Length / 50)	return false;
+				long	gain	= 0;
+				for(int i=0; i<m_seen.Length; i++){
+					if(hidden[i])	continue;
+					for(int c=0; c<3; c++){
+						int		k	= i * 4 + c;
+						byte	v	= px[k];
+						if(!m_seen[i]){	m_min[k]	= m_max[k]	= v;	gain	+= 255;	continue;	}
+						if(v < m_min[k]){	gain	+= m_min[k] - v;	m_min[k]	= v;	}
+						if(v > m_max[k])	m_max[k]	= v;
+					}
+					m_seen[i]	= true;
+				}
+				m_last	= px;
+				m_gain	+= gain / (double)(m_seen.Length * 3);
+				Count++;
+				return true;
+			}
+			// 배경을 걷어 낸 그림
+			public Bitmap Make()
+			{
+				// 뒤의 장면이 바뀌어도 그대로인 점은 비치지 않는 기호다. 장면이 충분히 바뀐 뒤에만 가릴 수 있다
+				long	sum	= 0;
+				for(int k=1; k<m_min.Length; k+=4)	sum	+= m_max[k] - m_min[k];
+				bool	is_moved	= sum > m_seen.Length * 12L;
+				int[]	c4	= new int[m_seen.Length];
+				Dictionary<int, bool>	unknown	= new Dictionary<int, bool>();
+				for(int i=0; i<m_seen.Length; i++){
+					if(!m_seen[i]){	unknown[i]	= true;	continue;	}
+					int		k		= i * 4;
+					bool	is_same	= (m_max[k] - m_min[k] <= 2) && (m_max[k + 1] - m_min[k + 1] <= 2) && (m_max[k + 2] - m_min[k + 2] <= 2);
+					bool	is_solid	= is_same && (is_moved || m_solid[i]);
+					int[]	v	= new int[3];
+					for(int c=0; c<3; c++)	v[c]	= is_solid? m_min[k + c]: (int)Math.Max(0, Math.Min(255, Math.Round((m_min[k + c] - DARK * (1 - MAP)) / MAP)));
+					c4[i]	= Color.FromArgb(is_solid? SOLID: SEEN, v[2], v[1], v[0]).ToArgb();
+				}
+				// 늘 화살표에 덮여 있던 점은 가장자리부터 이미 아는 이웃의 평균으로 메워 들어간다
+				while(unknown.Count > 0){
+					Dictionary<int, int>	fill	= new Dictionary<int, int>();
+					foreach(int i in unknown.Keys){
+						int	n	= 0, r = 0, g = 0, bl = 0, x = i % m_w, y = i / m_w;
+						for(int q=0; q<9; q++){
+							int	qx	= x + q % 3 - 1, qy = y + q / 3 - 1;
+							if((qx < 0) || (qy < 0) || (qx >= m_w) || (qy >= m_h) || unknown.ContainsKey(qy * m_w + qx))	continue;
+							Color	c	= Color.FromArgb(c4[qy * m_w + qx]);
 							if(c.R + c.G + c.B < 200)	continue;		// 다른 기호의 검은 테두리는 번지지 않게
 							n++;	r	+= c.R;	g	+= c.G;	bl	+= c.B;
 						}
+						if(n >= 2)	fill[i]	= Color.FromArgb(FILLED, r / n, g / n, bl / n).ToArgb();
 					}
-					if(n >= 2)	fill[p]	= Color.FromArgb(r / n, g / n, bl / n);
+					if(fill.Count == 0)	break;
+					foreach(KeyValuePair<int, int> kv in fill){	c4[kv.Key]	= kv.Value;	unknown.Remove(kv.Key);	}
 				}
-				if(fill.Count == 0)	break;
-				foreach(KeyValuePair<Point, Color> kv in fill)	b.SetPixel(kv.Key.X, kv.Key.Y, kv.Value);
-				left.RemoveAll(delegate(Point p){	return fill.ContainsKey(p);	});
+				foreach(int i in unknown.Keys)	c4[i]	= Color.FromArgb(FILLED, m_min[i * 4 + 2], m_min[i * 4 + 1], m_min[i * 4]).ToArgb();
+				Bitmap	b	= new Bitmap(m_w, m_h, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+				System.Drawing.Imaging.BitmapData	d	= b.LockBits(new Rectangle(0, 0, m_w, m_h), System.Drawing.Imaging.ImageLockMode.WriteOnly, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+				for(int y=0; y<m_h; y++)	System.Runtime.InteropServices.Marshal.Copy(c4, y * m_w, new IntPtr(d.Scan0.ToInt64() + y * d.Stride), m_w);
+				b.UnlockBits(d);
+				m_gain	= 0;
+				return b;
 			}
-			return true;
 		}
 		static private double edge_rate(Bitmap b, Rectangle r, int side)
 		{

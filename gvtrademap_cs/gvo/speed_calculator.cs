@@ -29,8 +29,8 @@ namespace gvtrademap_cs
 	{
 		private const int		N			= 5;
 		private const double	NOISE		= 1 / 12.0;
-		private const double	TURN_NOISE	= 0.005, SPEED_NOISE = 0.05;		// 회전율과 속력이 1초에 바뀌는 정도(분산)
-		private const double	TO_TURN		= 0.004, TO_STRAIGHT = 0.06;		// 한 번 읽는 사이에 꺾기 시작하는 / 곧게 돌아오는 확률
+		private const double	TURN_NOISE	= 0.02, SPEED_NOISE = 0.05;		// 회전율과 속력이 1초에 바뀌는 정도(분산)
+		private const double	TO_TURN		= 0.01, TO_STRAIGHT = 0.1;		// 0.25초 사이에 꺾기 시작하는 / 곧게 돌아오는 확률
 		private const float		LEN_START	= 4;		// 이만큼 움직여야 시작한다
 		private double[][]		m_x;
 		private double[][,]		m_p;
@@ -76,7 +76,10 @@ namespace gvtrademap_cs
 			if(dt <= 0)	return get_degree();
 			m_tick	= tick;
 			// 두 모델의 상태를 옮겨 갈 확률만큼 섞는다
-			double[,]	move	= { { 1 - TO_TURN, TO_TURN }, { TO_STRAIGHT, 1 - TO_STRAIGHT } };
+			// 자주 읽을수록 한 번의 좌표가 새로 알려 주는 것은 적다(정수로 끊긴 같은 값이 되풀이된다)
+			double		span	= Math.Min(4, dt / 0.25), noise = NOISE / Math.Min(1, span);
+			double		to_turn	= TO_TURN * span, to_straight = TO_STRAIGHT * span;
+			double[,]	move	= { { 1 - to_turn, to_turn }, { to_straight, 1 - to_straight } };
 			double[][]	nx		= new double[2][];
 			double[][,]	np		= new double[2][,];
 			double[]	rate	= new double[2];
@@ -89,8 +92,8 @@ namespace gvtrademap_cs
 				for(int k=0; k<2; k++)	for(int r=0; r<N; r++)	for(int c=0; c<N; c++)
 					np[j][r, c]	+= u[k] * (m_p[k][r, c] + (m_x[k][r] - nx[j][r]) * (m_x[k][c] - nx[j][c]));
 			}
-			rate[0]	*= step(ref nx[0], ref np[0], dt, v.X, v.Y, 1e-7, 0);
-			rate[1]	*= step(ref nx[1], ref np[1], dt, v.X, v.Y, TURN_NOISE, 1);
+			rate[0]	*= step(ref nx[0], ref np[0], dt, v.X, v.Y, noise, 1e-7, 0);
+			rate[1]	*= step(ref nx[1], ref np[1], dt, v.X, v.Y, noise, TURN_NOISE, 1);
 			double	sum	= rate[0] + rate[1];
 			m_x		= nx;
 			m_p		= np;
@@ -110,7 +113,7 @@ namespace gvtrademap_cs
 			return (float)((a < 0)? a + 360: a);
 		}
 		// 한 모델을 dt 초 나아가게 하고 읽은 자리로 고친다. 그 자리가 나올 만한 정도(가능도)를 돌려준다. keep 0 은 꺾지 않는 모델
-		static private double step(ref double[] x, ref double[,] p, double dt, double zx, double zy, double turn_noise, double keep)
+		static private double step(ref double[] x, ref double[,] p, double dt, double zx, double zy, double noise, double turn_noise, double keep)
 		{
 			double		w = x[4] * keep, h = x[3] + w * dt / 2, s = Math.Sin(h), c = Math.Cos(h), v = x[2];
 			double[]	n	= new double[]{ x[0] + v * s * dt, x[1] - v * c * dt, v, x[3] + w * dt, w };
@@ -127,7 +130,7 @@ namespace gvtrademap_cs
 			q[2, 2]	+= SPEED_NOISE * dt;
 			q[3, 3]	+= 1e-7;
 			q[4, 4]	+= turn_noise * dt;
-			double	a = q[0, 0] + NOISE, b = q[0, 1], d = q[1, 1] + NOISE, det = a * d - b * b, ex = zx - n[0], ey = zy - n[1];
+			double	a = q[0, 0] + noise, b = q[0, 1], d = q[1, 1] + noise, det = a * d - b * b, ex = zx - n[0], ey = zy - n[1];
 			for(int i=0; i<N; i++){
 				double	kx = (q[i, 0] * d - q[i, 1] * b) / det, ky = (q[i, 1] * a - q[i, 0] * b) / det;
 				n[i]	+= kx * ex + ky * ey;
@@ -152,7 +155,7 @@ namespace gvtrademap_cs
 		private float			m_angle		= -1;
 		private float			m_line		= -1;					// 자취에 맞춘 선의 방향(곧게 갈 때 가장 안정되지만 꺾으면 늦다)
 		private course_filter	m_filter	= new course_filter();	// 꺾을 때 쓴다
-		private const float		TURN_ON		= 3, TURN_OFF = 1.5f;	// 둘이 이만큼 어긋나면 / 다시 맞으면
+		private const float		TURN_ON		= 2.5f, TURN_OFF = 1.5f;	// 둘이 이만큼 어긋나면 / 다시 맞으면
 		private const int		GAP_TIME	= 4000;					// 이만큼 못 읽었거나 서 있었으면 다시 시작한다
 		private bool			m_is_turn;
 		private int				m_turn_count, m_tick, m_move_tick;
@@ -161,6 +164,9 @@ namespace gvtrademap_cs
 		/// <summary>지금 속력(1초에 가는 측량 좌표). 서 있으면 0, 아직 모르면 -1.
 		/// speed_calculator 의 20초 평균보다 빨리 따라온다. 남은 시간을 셈할 때 쓴다</summary>
 		public float Speed{		get{	return m_is_stop? 0: m_filter.Speed;	}}
+		/// <summary>방향이 얼마나 믿을 만한가(0~1). 곧게 온 거리가 길수록 크다. 꺾는 동안은 작다</summary>
+		public float Precision{	get{	return ((m_angle < 0) || (m_line < 0))? 0: m_is_turn? 0.2f: Math.Max(0.2f, Math.Min(1, m_line_length / LEN_MAX));	}}
+		private float			m_line_length;
 		private bool			m_is_stop;
 		public void Reset()
 		{
@@ -171,7 +177,66 @@ namespace gvtrademap_cs
 			m_is_turn		= false;
 			m_turn_count	= 0;
 		}
-		public void Add(Point pos, int tick)
+		private const float		SNAP_ON		= 5, SNAP_OFF = 8;
+		private bool			m_is_snap;
+		/// <summary>compass 는 나침반이 가리키는 방향(모르면 -1)</summary>
+		public void Add(Point pos, int tick, float compass = -1)
+		{
+			bool	is_jump	= (m_list.Count == 0) || (unchecked(tick - m_tick) > GAP_TIME);
+			int		dt		= is_jump? 0: Math.Max(0, unchecked(tick - m_tick));
+			add_angle(pos, tick, compass);
+			update_pos(pos, dt, is_jump);
+			update_show_speed(dt, is_jump);
+		}
+		/*-------------------------------------------------------------------------
+		 지도에 그릴 자리(사용자 지적 2026-12-31: 지도의 배가 흔들린다). 읽은 좌표는 정수라 비스듬히 가면 계단처럼 튄다.
+		 방향과 속력으로 민 자리를 읽은 자리 쪽으로 조금씩 당긴다. 정수로 자른 어긋남(±0.5)은 천천히, 그보다 크면 빨리 따라간다.
+		 거리·도착 판정과 기록에는 읽은 좌표를 그대로 쓴다
+		---------------------------------------------------------------------------*/
+		private Vector2			m_pos_off;				// 읽은 자리에서 그릴 자리까지
+		private Point			m_pos_raw;
+		private const float		POS_NEAR	= 0.8f, POS_FAR = 2.5f;		// 측량 좌표
+		/// <summary>읽은 좌표에서 그릴 자리까지의 차이(측량 좌표)</summary>
+		public Vector2 PosOffset{	get{	return m_pos_off;	}}
+		private void update_pos(Point pos, int dt, bool is_jump)
+		{
+			Vector2	moved	= transform.SubVector_LoopX(pos, m_pos_raw, def.GAME_WIDTH);
+			float	speed	= Speed;
+			m_pos_raw	= pos;
+			if(is_jump || m_is_stop || (m_angle < 0) || (speed <= 0)){
+				m_pos_off	= new Vector2(0, 0);
+				return;
+			}
+			double	a	= m_angle * Math.PI / 180;
+			float	x	= m_pos_off.X - moved.X + (float)Math.Sin(a) * speed * dt / 1000, y	= m_pos_off.Y - moved.Y - (float)Math.Cos(a) * speed * dt / 1000;
+			float	len	= (float)Math.Sqrt(x * x + y * y);
+			if(len > POS_FAR){			// 크게 어긋났다(잘못 읽었거나 급하게 꺾었다)
+				m_pos_off	= new Vector2(0, 0);
+				return;
+			}
+			float	keep	= 1 - Math.Min(0.6f, ((len <= POS_NEAR)? 0.3f: 1.2f) * dt / 1000);
+			m_pos_off	= new Vector2(x * keep, y * keep);
+		}
+		// 지도의 진행선 눈금에 쓰는 속력. 속력은 읽을 때마다 2%쯤 바뀌는데 눈금은 그 차이가 칸 수만큼 곱해져 선의 끝이 크게 튄다.
+		// 5% 넘게 벗어났을 때만 천천히 따라간다(크게 바뀌면 바로)
+		private float			m_show_speed = -1;
+		private bool			m_is_show_move;
+		public float ShowSpeed{	get{	return (m_show_speed >= 0)? m_show_speed: Speed;	}}
+		private void update_show_speed(int dt, bool is_jump)
+		{
+			float	v	= Speed;
+			if(is_jump || (v <= 0) || (m_show_speed <= 0) || (Math.Abs(v - m_show_speed) > m_show_speed * 0.25f)){
+				m_show_speed	= v;
+				m_is_show_move	= false;
+				return;
+			}
+			float	gap	= Math.Abs(v - m_show_speed) / m_show_speed;
+			if(gap > 0.05f)	m_is_show_move	= true;
+			if(!m_is_show_move)	return;
+			m_show_speed	+= (v - m_show_speed) * Math.Min(1, dt / 6000f);
+			if(gap < 0.01f)	m_is_show_move	= false;
+		}
+		private void add_angle(Point pos, int tick, float compass)
 		{
 			bool	is_moved	= (m_list.Count == 0) || (m_list[m_list.Count - 1].pos != pos);
 			bool	is_gap		= (m_list.Count > 0) && (unchecked(tick - m_tick) > GAP_TIME);
@@ -204,6 +269,13 @@ namespace gvtrademap_cs
 				}
 			}
 			if(((m_line >= 0) && !m_is_turn) || (now < 0))	now	= m_line;
+			// 배가 자리잡으면 나아가는 방향은 나침반과 1도 안에서 같다(실제 기록 2026-12-31). 자취는 좌표가 정수라 1~3도씩 떨리므로
+			// 둘이 가까우면 나침반을 쓴다. 시점을 돌려 둔 동안에는 둘이 벌어지므로 자취를 쓴다
+			m_is_snap	= (now >= 0) && (compass >= 0) && (Math.Abs(sub(now, compass)) <= (m_is_snap? SNAP_OFF: SNAP_ON));
+			if(m_is_snap){
+				m_angle	= compass;
+				return;
+			}
 			if((now >= 0) && ((m_angle < 0) || (Math.Abs(sub(now, m_angle)) >= 1)))	m_angle	= now;		// 1도가 안 되는 변화는 버린다
 		}
 		static private float sub(float a, float b)
@@ -240,6 +312,7 @@ namespace gvtrademap_cs
 				if(len > LEN_MAX)	break;
 			}
 			if(from < 0)	return;
+			m_line_length	= transform.SubVector_LoopX(p, m_list[from].pos, def.GAME_WIDTH).Length();
 			// 양 끝만 이으면 좌표가 정수라 몇 도씩 떨린다. 모든 점에 맞춘 선의 방향을 쓴다
 			// (사용자 지적 2026-12-31: 목적지 표시가 흔들린다. 실제 기록에서 떨림이 1/3 이 되고 늦어지지 않는다)
 			float	mid	= (m_list.Count - 1 - from) / 2f, sx = 0, sy = 0;

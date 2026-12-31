@@ -56,7 +56,7 @@ namespace gvtrademap_cs {
 		static private readonly Color GRID = Color.FromArgb(255, 240, 240, 240), HOT = Color.FromArgb(255, 213, 232, 250);
 		static private readonly Color INK = Color.Black, DIM = Color.FromArgb(120, 120, 120);
 		static private readonly Color NOW = Color.FromArgb(190, 75, 0), LINK = Color.FromArgb(0, 70, 160);
-		private enum group { state, sell, buy, sea, rank_old, ship, route, days, voyage, rank, events, nanban_state, nanban_bring, nanban_gain, clock, rail, atlantis, boom, nanban_stock, wreck, bonus }		// 저장하므로 끝에만 더한다
+		private enum group { state, sell, buy, sea, rank_old, ship, route, days, voyage, rank, events, nanban_state, nanban_bring, nanban_gain, clock, rail, atlantis, boom, nanban_stock, wreck, bonus, quest }		// 저장하므로 끝에만 더한다
 
 		private List<line> m_lines = new List<line>();
 		private List<line> m_rows = new List<line>();		// 지금 만드는 묶음의 줄
@@ -797,10 +797,11 @@ namespace gvtrademap_cs {
 			seas.Sort(delegate(sea_area.sea_area_once x, sea_area.sea_area_once y) { return (x.changed != y.changed) ? y.changed.CompareTo(x.changed) : String.Compare(x.name, y.name); });
 			foreach (sea_area.sea_area_once s in seas) {
 				bool is_known = s.changed != DateTime.MinValue;
-				l = add(s.name, s.type_str, "", is_known ? ago(s.changed) + ((s.source != "") ? " " + s.source : "") : "", delegate { m_form.ExecFunction(KeyFunction.setting_window_button_09); });
+				l = add(s.name, s.type_str + (s.IsOld ? " · 확인 필요" : ""), "", is_known ? ago(s.changed) + ((s.source != "") ? " " + s.source : "") : "", delegate { m_form.ExecFunction(KeyFunction.setting_window_button_09); });
 				l.is_note_dim = true;
+				if (s.IsOld) l.ink = DIM;
 				l.badge = (s.type == sea_area.sea_area_once.sea_type.safty) ? Color.FromArgb(255, 40, 120, 190) : (s.type == sea_area.sea_area_once.sea_type.lawless) ? Color.FromArgb(255, 190, 50, 40) : Color.FromArgb(255, 130, 130, 130);
-				l.tip = s.name + "  " + s.type_str + (is_known ? "\n" + s.changed.ToString("M월 d일 HH:mm") + "에 바뀜" + source_text(s.source) : "\n언제 바뀌었는지 모릅니다") + "\n\n누르면 해역 변동을 직접 고칩니다";
+				l.tip = s.name + "  " + s.type_str + (is_known ? "\n" + s.changed.ToString("M월 d일 HH:mm") + "에 바뀜" + source_text(s.source) : "\n언제 바뀌었는지 모릅니다") + (s.IsOld ? "\n하루 넘게 확인하지 못해 그새 바뀌었을 수 있습니다. 지도에도 흐리게 보입니다" : "") + "\n\n누르면 해역 변동을 직접 고칩니다";
 			}
 			if (m_rows.Count == 0) add_dim("모두 위험해역입니다");
 			end_group(group.sea, "해역 변동", m_lib.setting.read_sea && m_lib.setting.read_game_screen ? "자동 인식" : "직접 적은 것", int.MaxValue, false, link("해역 변동 직접 고치기…", delegate { m_form.ExecFunction(KeyFunction.setting_window_button_09); }));
@@ -1067,7 +1068,8 @@ namespace gvtrademap_cs {
 					ship_state ship = x;
 					Point at;
 					bool is_known = m_form.GetShipPos(ship, out at);
-					l = add(ship.FullLabel, (ship.Where != "") ? ship.Where : is_known ? "" : "아직 읽지 못함", (ship.sea != "") ? at.X.ToString() + "," + at.Y.ToString() : "", (ship.client == null) ? "게임 꺼짐" : is_known ? "지도로" : "", null);
+					string place = (ship.Where != "") ? ship.Where : m_form.GetPlaceShip(ship).Where;
+					l = add(ship.FullLabel, (place != "") ? place : is_known ? "" : "아직 읽지 못함", (ship.sea != "") ? at.X.ToString() + "," + at.Y.ToString() : "", (ship.client == null) ? "게임 꺼짐" : is_known ? "지도로" : "", null);
 					if (is_known) l.click = delegate { m_form.CenterMap(at); };
 					l.tip = ((ship.slot == 0) ? "주 캐릭터" : "부 캐릭터") + "\n게임을 켠 순서대로 1P, 2P 입니다";
 				}
@@ -1088,7 +1090,7 @@ namespace gvtrademap_cs {
 			foreach (ship_state x in m_form.Ships) {
 				if (!m_form.IsTwoShips && (x != m_form.RecordedShip)) continue;
 				string who = m_form.IsTwoShips ? x.Label + " " : "";
-				add(who + "이자일수", m_db.Chars[x.slot].Interest.GetDays().ToString() + "일", "", "", null);
+				if (m_lib.setting.show_interest) add(who + "이자일수", m_db.Chars[x.slot].Interest.GetDays().ToString() + "일", "", "", null);
 				add(who + m_db.Chars[x.slot].Build.GetBarLabel(), m_db.Chars[x.slot].Build.GetBarString(), "", "", null);
 			}
 			MethodInvoker timers = delegate { timer_form.Show(m_form, m_db); };
@@ -1221,6 +1223,31 @@ namespace gvtrademap_cs {
 			if (!plan.IsEmpty) foot.Add(link("계획 지우기", delegate { plan.Clear(); rebuild_now(); }));
 			string note = (next == null) ? "" : plan.PendingCount.ToString() + "곳" + (m_form.IsRouteBusy ? " · 항로 계산 중…" : (total > 0) ? " · 거리 " + total.ToString("#,0") : "");
 			end_group(group.route, "항해 계획", note, 100, false, foot.ToArray());
+			build_quest();
+		}
+		// 게임의 퀘스트 의뢰 창에서 고른 퀘스트: 목적지, 조건, 공략(사용자 요청 2026-12-31)
+		private void build_quest() {
+			// 배가 둘이면 둘 다 보인다(사용자 요청 2026-12-31). 읽기는 게임 창마다 따로 한다
+			foreach (ship_state x in m_form.Ships) if ((x.quest != null) && (m_form.IsTwoShips || (x == m_form.SelectedShip))) add_quest(x);
+			if (m_rows.Count > 0) end_group(group.quest, "게임에서 본 퀘스트", "", 100);
+		}
+		private void add_quest(ship_state ship) {
+			game_quest q = ship.quest;
+			line l = add((m_form.IsTwoShips ? ship.Label + " " : "") + q.name, "", "", m_form.IsQuestDone(ship, q.name) ? "✓ 끝냄" : "", delegate { m_form.ShowLinked(q.name); });
+			l.ink = NOW;
+			l.tip = "누르면 백과사전에서 의뢰 내용과 진행을 봅니다";
+			if (q.via != "") add("목적지", q.via, "", "", null).tip = q.via;
+			foreach (string part in q.price.Split(new string[] { " / " }, StringSplitOptions.RemoveEmptyEntries)) {
+				int at = part.IndexOf(": ", StringComparison.Ordinal);
+				l = (at > 0) ? add(part.Substring(0, at), part.Substring(at + 2), "", "", null) : add(part.StartsWith("★") ? "난이도" : part.StartsWith("→") ? "가는 곳" : (part.IndexOf(" · ", StringComparison.Ordinal) > 0) ? "종류" : "스킬", part.TrimStart('→', ' '), "", "", null);
+				l.tip = part;
+			}
+			foreach (string step in q.Steps()) {
+				l = add("  " + step, "", "", "", null);
+				l.tip = step;
+			}
+			if (!ship.voyage.HasQuest(q.name)) m_rows.Add(link("  항해 계획에 넣기", delegate { m_form.PlanGameQuest(ship); rebuild_now(); }));
+			m_rows.Add(link("  지우기", delegate { ship.quest = null; rebuild_now(); }));
 		}
 		private void show_cargo_menu() {
 			GlobalSettings st = m_lib.setting;

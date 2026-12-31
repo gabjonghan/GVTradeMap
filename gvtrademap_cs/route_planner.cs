@@ -550,7 +550,8 @@ namespace gvtrademap_cs
 		/*-------------------------------------------------------------------------
 		 체크포인트(변침점)를 따라간다(사용자 요청 2026-12-31: 목적지가 아니라 다음 체크포인트를 기준으로 맞춘다)
 		 항로의 체크포인트는 그대로 두고 배에서 다음 체크포인트까지의 토막만 배의 자리로 고친다.
-		 체크포인트에서 들어온 선에 수직인 선을 넘으면 지난 것으로 보고 다음으로 넘어간다. 넘기 전에는 미리 넘어가지 않는다.
+		 체크포인트에서 들어온 선에 수직인 선을 넘으면 지난 것으로 보고 다음으로 넘어간다.
+		 넘기 전이라도 가까이에서 옆으로 비켜 있으면 넘어간다(is_passable. 사용자 지적 2026-12-31: 변침점에 다가갈수록 그 점을 밟으려고 크게 돌게 했다)
 		 마지막 토막이면 목적지를 곧게 본 방향과 거리가 된다.
 		 다시 계산해야 하면 false: 다음 체크포인트까지 땅이 막고 있거나 LOST_MAX 넘게 멀어졌다
 		---------------------------------------------------------------------------*/
@@ -575,8 +576,9 @@ namespace gvtrademap_cs
 				float	x	= near_x(ship.X, pts[1].X);
 				while(pts.Count > 2){
 					float	dx	= pts[1].X - m_leg_from.X, dy	= pts[1].Y - m_leg_from.Y;
-					if((x - pts[1].X) * dx + (ship.Y - pts[1].Y) * dy < 0)	break;		// 아직 수직선을 넘지 않았다
-					m_leg_from	= pts[1];
+					bool	is_past	= (x - pts[1].X) * dx + (ship.Y - pts[1].Y) * dy >= 0;		// 수직선을 넘었다
+					if(!is_past && !is_passable(new PointF(x, ship.Y), m_leg_from, pts[1], pts[2]))	break;
+					m_leg_from	= is_past? pts[1]: new PointF(x, ship.Y);		// 미리 넘기면 여기서부터 새 토막이다
 					m_passed++;
 					m_leg_min	= float.MaxValue;
 					pts.RemoveAt(1);
@@ -602,6 +604,26 @@ namespace gvtrademap_cs
 			while(x - to > def.GAME_WIDTH / 2)	x	-= def.GAME_WIDTH;
 			while(to - x > def.GAME_WIDTH / 2)	x	+= def.GAME_WIDTH;
 			return x;
+		}
+		/*-------------------------------------------------------------------------
+		 다음 체크포인트를 밟지 않고 넘어가도 되는가: 바로 앞이거나, 가까운데 들어온 선보다 PASS_TURN 넘게 꺾어야 닿거나,
+		 배가 그 다음 점에 이미 더 가깝다(목적지 앞에 와서도 뒤에 남은 점을 가리켰다, 사용자 지적 2026-12-31).
+		 그 다음 점까지 땅이 막지 않을 때만이다(곶을 도는 점은 끝까지 겨눈다)
+		---------------------------------------------------------------------------*/
+		private const float	PASS_NEAR = 30, PASS_AT = 6, PASS_TURN = 10;		// 측량 좌표, 측량 좌표, 도
+		static private bool is_passable(PointF ship, PointF leg_from, PointF at, PointF next)
+		{
+			float	dx	= at.X - ship.X, dy	= at.Y - ship.Y;
+			float	len	= (float)Math.Sqrt(dx * dx + dy * dy);
+			if(!m_is_loaded || (m_dland == null))	return false;
+			float	nx	= near_x(ship.X, next.X), ax	= near_x(at.X, next.X);
+			bool	is_closer	= (nx - next.X) * (nx - next.X) + (ship.Y - next.Y) * (ship.Y - next.Y) < (ax - next.X) * (ax - next.X) + (at.Y - next.Y) * (at.Y - next.Y);
+			if(!is_closer && (len > PASS_AT)){
+				if(len > PASS_NEAR)	return false;
+				float	turn	= Math.Abs(((bearing(dx, dy) - bearing(at.X - leg_from.X, at.Y - leg_from.Y)) % 360 + 540) % 360 - 180);
+				if(turn <= PASS_TURN)	return false;
+			}
+			return is_clear(Point.Round(ship), Point.Round(next));
 		}
 		static private bool is_clear(Point from, Point to)
 		{
@@ -868,6 +890,18 @@ namespace gvtrademap_cs
 			if(!is_goal)	turn_to	= bearing(pts[next + 1].X - pts[next].X, pts[next + 1].Y - pts[next].Y);
 			m_next	= next;
 			return true;
+		}
+		// 배에서 목적지를 곧장 본 방향. 없으면 -1
+		public float GetGoalBearing(Point ship)
+		{
+			lock(m_lock){
+				if(!m_is_on || (m_points == null) || (m_points.Count < 2))	return -1;
+				PointF	p	= m_points[m_points.Count - 1];
+				float	x	= p.X - ship.X;
+				while(x > def.GAME_WIDTH / 2)	x	-= def.GAME_WIDTH;
+				while(x < -def.GAME_WIDTH / 2)	x	+= def.GAME_WIDTH;
+				return bearing(x, p.Y - ship.Y);
+			}
 		}
 		// 나침반 각도(북 0, 동 90). 지도는 아래가 남쪽이다
 		static private float bearing(float dx, float dy)

@@ -50,7 +50,7 @@ namespace gvtrademap_cs
 			new part("해역 변동·동맹국", "지금의 해역 상태와 도시의 동맹국", def.SEAAREA_FULLFNAME, def.LOCAL_NEW_DOMAINS_INDEX_FULLFNAME),
 			new part("메모", "도시 메모와 지도의 메모 아이콘", def.MEMO_PATH, def.MEMO_ICONS_FULLFNAME),
 			new part("배운 국기", "게임 화면에서 배운 국기 그림", def.SEAROUTE_PATH + "flags\\"),
-			new part("저장한 도시 지도", "게임 화면에서 저장한 지도 그림", def.SEAROUTE_PATH + "townmaps\\"),
+			new part("저장한 지도와 아이템 그림", "게임 화면에서 저장한 그림", def.SEAROUTE_PATH + "townmaps\\", def.SEAROUTE_PATH + "items\\"),
 			new part("프로그램 설정", "창, 표시, 단축키 (디스코드 주소는 빼고)", def.INI_FNAME, def.GAME_INFO_SETTING_FULLFNAME),
 		};
 		private const string	MARK_FILE		= "navi_backup.txt";		// 이 프로그램이 만든 파일인지

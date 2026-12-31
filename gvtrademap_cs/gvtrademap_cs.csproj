@@ -137,6 +137,7 @@
     <Compile Include="gvo\gvo_clients.cs" />
     <Compile Include="gvo\gvo_nanban_reader.cs" />
     <Compile Include="gvo\gvo_map_reader.cs" />
+    <Compile Include="gvo\gvo_picture.cs" />
     <Compile Include="wreck_map.cs" />
     <Compile Include="database\char_list.cs" />
     <Compile Include="gvo\gvo_login_reader.cs" />

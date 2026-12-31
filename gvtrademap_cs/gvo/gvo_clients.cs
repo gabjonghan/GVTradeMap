@@ -37,6 +37,23 @@ namespace gvtrademap_cs
 	/*-------------------------------------------------------------------------
 	 캐릭터(1P·2P)마다 따로 두는 것
 	---------------------------------------------------------------------------*/
+	// 게임에서 본 퀘스트(이름, 조이 번호, 받는 도시, "★3 / 스킬 / 발견물 / 보수", 목적지)
+	public class game_quest
+	{
+		public string	name = "", place = "", price = "", via = "";
+		public int		id;
+		// 상세 글의 [공략] 줄들
+		public string[] Steps()
+		{
+			string	text	= ((id > 0)? game_details.GetById(game_details.KIND_QUEST, id): null) ?? game_details.Get(game_details.KIND_QUEST, name) ?? "";
+			int		at		= text.IndexOf("[공략]", StringComparison.Ordinal);
+			if(at < 0)	return new string[0];
+			text	= text.Substring(at + 4);
+			int		end		= text.IndexOf("\n[", StringComparison.Ordinal);
+			if(end >= 0)	text	= text.Substring(0, end);
+			return text.Split(new char[]{ '\n' }, StringSplitOptions.RemoveEmptyEntries);
+		}
+	}
 	public class ship_state
 	{
 		public readonly int		slot;
@@ -59,10 +76,19 @@ namespace gvtrademap_cs
 		public int				set_to	= -1;				// 바라보는(나침반으로 돌려놓은) 방향. 모르면 -1
 		public bool				captured;				// 이번에 측량 좌표를 읽었다
 		public DateTime			captured_time;
+		public DateTime			days_time	= DateTime.MinValue, days_from = DateTime.MinValue;	// 항해 일수를 마지막으로 읽은 때, 이어서 읽히기 시작한 때
 		public DateTime			own_time	= DateTime.MinValue;	// 자기 창에서 측량 좌표를 마지막으로 읽은 때(함대의 다른 배에서 빌린 것은 빼고)
+		// 전투(gvo_screen_reader.TakeBattle, IsBattleMap). 배는 바다의 그 자리에 있고 측량 좌표는 읽히지 않는다
+		public DateTime			battle_time	= DateTime.MinValue, battle_end = DateTime.MinValue;
+		public string			battle_name	= "";
+		public bool IsInBattle{	get{	return battle_time != DateTime.MinValue;	}}
+		public string BattleText{	get{	return "전투 중" + ((battle_name != "")? " · " + battle_name: "");	}}
+		// 바다에 있었는데 5초 넘게 좌표를 못 읽었다(전투, 입항하는 중, 큰 창). 옛 자리로 항해를 안내하지 않는다
+		public bool IsLost{		get{	return (sea != "") && ((DateTime.Now - captured_time).TotalSeconds >= 5);	}}
 		public bool				is_merged;				// 함대라 항로를 따로 적지 않는 중
 		public bool IsInTown{	get{	return (client != null) && (client.reader != null) && client.reader.IsTownLine;	}}	// 지금 도시 이름 줄이 보인다
 		public string			city	= "";			// 마지막으로 읽은 도시
+		public string			field	= "";			// 있는 상륙지·교외·2차 필드. 도시나 바다로 나가면 ""
 		public string			sea		= "";			// 있는 해역. 도시에 들어가면 ""
 		public speed_calculator	speed	= new speed_calculator(def.GAME_WIDTH);
 		public gvo_capture_base	capture;				// 항로를 기록하지 않는 쪽의 자리를 읽는다
@@ -76,13 +102,15 @@ namespace gvtrademap_cs
 		public volatile List<voyage_rides.node>	ride_wait, ride_done;	// ride_done 은 뒤에서 계산이 끝나면 넣는다
 		public string			guide	= "";
 		public string			follow;			// 따라가는 상대의 이름. "" 이면 따라가기를 끝냈다, null 이면 모른다
+		public game_quest	quest;			// 게임의 퀘스트 의뢰 창에서 마지막으로 고른 퀘스트
 		public Point			alert_at;		// 곧 변침한다고 알린 변침점
 		public float			turn_base = -1, turn_last = -1;	// 돌리기 전의 방향, 마지막으로 읽은 방향(변침 각도 표시용)
 		public DateTime			turn_time, turn_show;			// 방향이 마지막으로 바뀐 때, 표시를 남겨 둘 때
-		public int				turn_degree, turn_set;	// 나아가는 방향에서 가야 할 방향까지, 돌려놓은 방향까지. 없으면 game_hud.NO_TURN
+		public int				turn_degree;	// 나아가는 방향에서 가야 할 방향까지. 없으면 game_hud.NO_TURN
 		public string			goal_name	= "";	// 목적지의 이름과 남은 거리. 없으면 빈 문자열
 		public string			point_name	= "";	// 다음 체크포인트의 이름(변침점 N, 마지막이면 목적지)과 거리. 없으면 빈 문자열
 		public string			turn_name	= "";	// 갈 방향 화살표에 붙이는 이름
+		public int				city_to	= -1;		// 목적지를 본 방향(다음 체크포인트가 목적지면 -1)
 		public int				goal_to;			// 다음 체크포인트를 본 방향
 		public int				head_to	= -1;		// 추천 항로가 가라는 방향. 없으면 -1
 		public DateTime			sky_time	= DateTime.MinValue;	// 바다에서 방향을 마지막으로 읽은 때
@@ -100,14 +128,14 @@ namespace gvtrademap_cs
 		public bool HasPos{		get{	return (pos.X >= 0) && (pos.Y >= 0);	}}
 		public bool IsKnown{	get{	return (client != null) || HasPos || (city != "");	}}		// 켠 뒤에 한 번이라도 보았다
 		// 측량 좌표가 읽히고 있는가(읽혔다 안 읽혔다 하므로 5초를 본다)
-		public bool IsAtSea{	get{	return (sea != "") && ((DateTime.Now - captured_time).TotalSeconds < 5);	}}
+		public bool IsAtSea{	get{	return (sea != "") && !IsInBattle && ((DateTime.Now - captured_time).TotalSeconds < 5);	}}
 		private readonly GvoDatabase	m_db;
 		public char_profile Profile{	get{	return m_db.Chars[slot];	}}		// 이 자리의 캐릭터
 		public string name{			get{	return Profile.name;	}}
 		public bool server_is(GlobalSettings s){	return Profile.server == s.server;	}
 		public string Label{	get{	return (slot + 1).ToString() + "P";	}}
 		public string FullLabel{	get{	return Label + ((name != "")? " " + name: "");	}}
-		public string Where{	get{	return (sea != "")? sea: city;	}}
+		public string Where{	get{	return (sea != "")? sea: (field != "")? field: city;	}}
 
 		public ship_state(int slot, gvt_lib lib, GvoDatabase db, int route_color)
 		{
@@ -135,7 +163,7 @@ namespace gvtrademap_cs
 			track.Reset();
 			set_to		= -1;
 			captured	= false;
-			city		= "";
+			city		= field	= "";
 			sea			= "";
 			speed		= new speed_calculator(def.GAME_WIDTH);
 		}

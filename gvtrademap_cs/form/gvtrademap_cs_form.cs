@@ -694,6 +694,9 @@ namespace gvtrademap_cs {
 				if ((d.TypeGroup == ItemDatabase.TypeGroup.Trade) && !trade.Contains(d.Name)) trade.Add(d.Name);
 			}
 			gvo_screen_reader.SetItemNames(trade.ToArray());
+			List<string> all = new List<string>();
+			foreach (ItemDatabaseCustom.Data d in m_db.ItemDatabase) all.Add(d.Name);
+			reader.AllItemNames = all.ToArray();
 			if (m_known_chars == null) m_known_chars = gvo_clients.GetKnownNames().ToArray();
 			List<string> chars = new List<string>(m_known_chars);
 			foreach (char_profile p in m_db.Chars.List) if ((p.name != "") && !chars.Contains(p.name)) chars.Add(p.name);
@@ -739,7 +742,7 @@ namespace gvtrademap_cs {
 					ship.read_name = "";
 					ship.is_held = true;
 					ship.retry_time = DateTime.Now.AddSeconds(30);
-					add_toast("캐릭터 명단이 찼는데 옛 기록을 백업하지 못해 " + c.name + " 을(를) 넣지 못함 (메뉴 > 캐릭터에서 지워 주세요)", TOAST_ALWAYS);
+					add_toast(c.name + ": 캐릭터 명단이 차서 넣지 못함 (메뉴 > 캐릭터에서 지우세요)", TOAST_ALWAYS);
 					continue;
 				}
 				ship.is_refused = is_same && (ship.name != c.name);
@@ -750,7 +753,7 @@ namespace gvtrademap_cs {
 				if (added != null) {
 					GvoWorldInfo.Server mail = gvo_clients.FindServer(c.name);
 					if (mail != GvoWorldInfo.Server.Unknown) added.home = added.server = mail;
-					add_toast("캐릭터를 명단에 넣음: " + c.name + " (메뉴 > 캐릭터)", TOAST_ALWAYS);
+					add_toast("새 캐릭터: " + c.name, TOAST_ALWAYS);
 					UpdateGameInfoDone();
 				}
 				if (c.world != GvoWorldInfo.Server.Unknown) ship.Profile.server = c.world;		// 로그인할 때 고른 월드
@@ -893,7 +896,7 @@ namespace gvtrademap_cs {
 					if (is_known) p.server = info.world;
 				}
 				if (added.Count > 0) m_db.SaveChars(); else if (info.rows.Count > 0) m_db.Chars.Save();
-				if (added.Count > 0) { add_toast("캐릭터를 명단에 넣음: " + String.Join(", ", added.ToArray()), TOAST_ALWAYS); UpdateGameInfoDone(); }
+				if (added.Count > 0) { add_toast("새 캐릭터: " + String.Join(", ", added.ToArray()), TOAST_ALWAYS); UpdateGameInfoDone(); }
 			}
 		}
 		// 그 자리의 캐릭터가 바뀌었다
@@ -986,6 +989,11 @@ namespace gvtrademap_cs {
 			ship_state other = m_ships[1 - m_rec.slot];
 			return (other.planner.IsOn && !m_rec.planner.IsOn) ? other : m_rec;
 		}
+		// 있는 곳을 알 배. 함대면 이끄는 배인데, 그쪽 화면이 큰 창에 가려 못 읽었으면 함께 다니는 배의 것을 쓴다
+		public ship_state GetPlaceShip(ship_state ship) {
+			ship_state lead = lead_of(ship);
+			return (m_is_fleet && (lead.Where == "") && (m_ships[1 - lead.slot].Where != "")) ? m_ships[1 - lead.slot] : lead;
+		}
 		// 다른 배를 따라가고 있는 배. 글자 인식이 이름의 한 글자를 달리 읽어도 받는다
 		private ship_state find_follower() {
 			return Array.Find(m_ships, delegate(ship_state x) {
@@ -1027,6 +1035,7 @@ namespace gvtrademap_cs {
 			ship.capture.capture_mode = m_lib.setting.windows_vista_aero ? gvo_base.gvo_capture_base.mode.vista : gvo_base.gvo_capture_base.mode.xp;
 			ship.capture.Window = ship.client.hwnd;
 			ship.capture.CaptureAll();
+			if (ship.capture.capture_days_success) ship.days_time = DateTime.Now;
 			if (ship.capture.capture_days_success && !ship.is_held) {
 				m_db.Chars[ship.slot].Interest.Update(ship.capture.days, false);
 				m_db.Chars[ship.slot].Build.Update(ship.capture.days);
@@ -1072,6 +1081,7 @@ namespace gvtrademap_cs {
 		}
 		private void update_ships() {
 			GlobalSettings s = m_lib.setting;
+			m_myship_info.Track = m_rec.track;
 			foreach (ship_state ship in m_ships) {
 				ship.captured = false;
 				if (ship == m_rec) {
@@ -1106,9 +1116,18 @@ namespace gvtrademap_cs {
 				}
 				if (ship.captured) {
 					ship.captured_time = DateTime.Now;
-					ship.track.Add(ship.pos, Environment.TickCount);
+					ship.track.Add(ship.pos, Environment.TickCount, ship.angle);
 					string sea = m_db.GameInfo.GetSeaRegionName(ship.pos) ?? "";
 					if (sea != "") ship.sea = sea;
+				}
+				// 출항했는데 측량 좌표가 아직 없으면 그 항구의 해역으로 바꾼다(사용자 지적 2026-12-31: 도시 이름으로 남는다).
+				// 항해 일수는 바다에서만 보인다. 잘못 읽은 것에 속지 않게 3초 이어질 때만
+				if ((ship == m_rec) && (m_myship_info.DaysTime > ship.days_time)) ship.days_time = m_myship_info.DaysTime;
+				if ((DateTime.Now - ship.days_time).TotalSeconds > 2.5) ship.days_from = DateTime.MinValue;
+				else if (ship.days_from == DateTime.MinValue) ship.days_from = DateTime.Now;
+				else if ((ship.sea == "") && !ship.IsInTown && ((DateTime.Now - ship.days_from).TotalSeconds >= 3)) {
+					GvoWorldInfo.Info port = m_db.World.FindInfo((ship.field != "") ? ship.field : ship.city);
+					if (port != null) { ship.sea = m_db.GameInfo.GetSeaRegionName(ship.voyage.Make(port).port_pos) ?? ""; ship.field = ""; m_lib.device.SetMustDrawFlag(); }
 				}
 			}
 			// 측량을 끈 쪽(항로를 기록하지 않는 배)도 함께 가는 배의 자리에 있다
@@ -1130,16 +1149,47 @@ namespace gvtrademap_cs {
 				});
 			}
 		}
+		/*-------------------------------------------------------------------------
+		 전투의 시작과 끝(사용자 요청 2026-12-31). 시작은 채팅의 글, 못 보았으면 좌표가 끊긴 채 작은 지도가 전장으로 바뀐 것으로 안다.
+		 끝은 채팅의 글, 못 보았으면 측량 좌표나 도시 이름이 다시 읽힌 것으로 안다. m_cur 가 그 배인 동안 부른다
+		---------------------------------------------------------------------------*/
+		private void update_battle() {
+			ship_state ship = m_cur;
+			string text = m_screen_reader.TakeBattle();
+			DateTime now = DateTime.Now;
+			if (!ship.IsInBattle) {
+				// 끝난 뒤에도 전장의 지도가 잠깐 남는다. 좌표를 다시 읽은 뒤부터 본다
+				bool is_map = m_screen_reader.IsBattleMap && (ship.sea != "") && !ship.IsInTown && (ship.own_time > ship.battle_end) && ((now - ship.own_time).TotalSeconds > 3);
+				if (string.IsNullOrEmpty(text) && !is_map) return;
+				ship.battle_time = now;
+				ship.battle_name = text ?? "";
+				if (ship.guide != "") ship.guide = "";
+				add_toast("전투 시작" + ((ship.battle_name != "") ? ": " + ship.battle_name : ""), TOAST_BATTLE);
+			} else {
+				if (!string.IsNullOrEmpty(text)) ship.battle_name = text;		// 지도로 먼저 알고 글은 뒤에 읽었다
+				double sec = (now - ship.battle_time).TotalSeconds;
+				bool is_back = (sec > 5) && ((now - ship.own_time).TotalSeconds < 1);
+				if ((text != "") && !is_back && !ship.IsInTown) return;
+				ship.battle_time = DateTime.MinValue;
+				ship.battle_end = now;
+				ship.battle_name = "";
+				add_toast("전투 끝 (" + time_text((float)sec) + ")", TOAST_BATTLE);
+			}
+			if (ship == m_rec) m_myship_info.IsFrozen = ship.IsInBattle;
+			m_lib.device.SetMustDrawFlag();
+		}
 		private void read_client() {
-			m_screen_reader.AtSea = m_cur.IsAtSea;
+			update_battle();
+			m_screen_reader.AtSea = m_cur.IsAtSea || m_cur.IsInBattle;
 			// 다른 서버에 있는 캐릭터가 본 시세·폭락·해역은 지금 서버의 자료에 섞지 않는다
 			// 머리 위의 별이 명단의 서버와 맞지 않으면(방금 서버를 옮겼다) 정해질 때까지 받지 않는다
 			GvoWorldInfo.Server seen = m_cur.Profile.server;
 			int cross = m_screen_reader.Cross;
-			bool is_sure = (cross < 0) || ((cross == 1) == m_cur.Profile.IsCross);
+			bool is_wait = m_screen_reader.IsNamePending || m_screen_reader.IsCrossPending;		// 누구인지, 어느 서버인지 아직 확인하는 중
+			bool is_sure = !m_screen_reader.IsCrossPending && ((cross < 0) || ((cross == 1) == m_cur.Profile.IsCross));
 			bool is_here = is_sure && m_cur.server_is(m_lib.setting);
 			// 캐릭터 이름이 바뀌었는데 아직 확정되지 않았으면 도시를 넘기지 않는다(앞 캐릭터의 도착항이 된다)
-			gvo_screen_reader.result r = m_screen_reader.IsNamePending ? null : m_screen_reader.TakeResult();
+			gvo_screen_reader.result r = is_wait ? null : m_screen_reader.TakeResult();
 			if (r != null) {
 				// 내 캐릭터의 나라(관세 계산에 쓴다)
 				if (!m_lib.setting.read_domain) r.has_my_country = r.has_country = false;		// 동맹국·내 나라는 읽지 않는 설정
@@ -1160,9 +1210,25 @@ namespace gvtrademap_cs {
 				}
 				if (r.has_country) report_domain(r.city, r.country, false, seen);
 			}
+			// 상륙지·교외·2차 필드. 도시와 따로 둔다(시세·동맹국은 앞의 도시 것이 아니다)
+			string field = is_wait ? "" : m_screen_reader.FieldName;
+			if (field != "") {
+				if (field != m_cur.field) { add_toast("게임 화면: " + field, TOAST_WHERE); m_lib.device.SetMustDrawFlag(); }
+				m_cur.field = field;
+				m_where_sea = "";
+			} else if ((r != null) && (r.city != "") || m_cur.IsAtSea) m_cur.field = "";
+			List<string> pictures = m_screen_reader.TakeNewPictures();
+			if (pictures.Count > 0) add_toast("그림 저장: " + pictures[0] + ((pictures.Count > 1) ? " 외 " + (pictures.Count - 1).ToString() : ""), TOAST_WHERE);
 			// 교역품 구입 창의 시세
 			List<gvo_screen_reader.trade_row> rows = m_screen_reader.TakeTradeRows();
 			if ((rows != null) && is_here && m_lib.setting.read_price) read_buy_rows(rows);
+			gvo_screen_reader.rare_goods rare = m_screen_reader.TakeRare();
+			if ((rare != null) && is_here && m_lib.setting.read_price) read_rare(rare);
+			gvo_screen_reader.quest_text quest = m_screen_reader.TakeQuest();
+			if (quest != null) read_quest(quest);
+			// 큰 창이 이름을 가려 누구인지 아직 모르면 꺼내지 않고 두었다가 이름이 읽힌 뒤에 적는다
+			List<game_details.discovery> found = (is_wait || (m_cur.read_name == "") || (m_cur.read_name != m_cur.Profile.name)) ? null : m_screen_reader.TakeDiscoveries();
+			if (found != null) mark_discoveries(found);
 			// 채팅 창의 교역소 주인의 말(대폭락 → 폭락 → 남아돎, 대폭등 → 폭등)
 			foreach (gvo_screen_reader.market_talk t in m_screen_reader.TakeTalks()) { if (is_here && m_lib.setting.read_state) read_market_talk(t); }
 			// 남만무역 도시의 상태(무역 상인의 "남만무역정보" 창)
@@ -1209,26 +1275,31 @@ namespace gvtrademap_cs {
 			}
 			foreach (string text in m_screen_reader.TakeFoundLines()) {
 				// 자리: 바다에서는 측량 좌표, 아니면 마지막으로 읽은 도시
-				string where = m_cur.IsAtSea ? m_cur.pos.X.ToString() + "," + m_cur.pos.Y.ToString() : m_game_city;
+				string where = m_cur.IsAtSea ? m_cur.pos.X.ToString() + "," + m_cur.pos.Y.ToString() : m_cur.Where;
 				try {
 					File.AppendAllText(def.FOUND_LOG_FULLFNAME, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\t" + where + "\t" + text + "\r\n", Encoding.UTF8);
 				} catch {
 					// 적지 못해도 계속한다
 				}
 			}
+			if (is_sure && !is_wait && m_screen_reader.TakeInterest()) {
+				m_cur.Profile.Interest.ManualReset();
+				add_toast("이자 들어옴: 일수를 0 부터", TOAST_ALWAYS);
+				m_lib.device.SetMustDrawFlag();
+			}
 			string town_map = m_screen_reader.TakeTownMap();
 			if (town_map != null) {
 				m_db.FieldMaps.ReloadMine();
-				add_toast(town_map + " 지도를 저장했습니다 (도시 창의 \"지도\" 단추)", TOAST_WHERE);
+				add_toast(town_map + " 지도 저장", TOAST_WHERE);
 				m_lib.device.SetMustDrawFlag();
 			}
 			gvo_map_reader.wreck wreck;
 			if (m_screen_reader.TakeWreck(out wreck)) {
 				if (wreck != null) {
 					Point p = m_wreck_map.Add(wreck).Center;
-					add_toast("침몰선 조각지도: " + (m_db.GameInfo.GetSeaRegionName(p) ?? "바다") + " 부근 " + p.X.ToString() + "," + p.Y.ToString() + " (지도의 자홍 네모)", TOAST_WHERE);
+					add_toast("침몰선: " + (m_db.GameInfo.GetSeaRegionName(p) ?? "바다") + " " + p.X.ToString() + "," + p.Y.ToString(), TOAST_WHERE);
 				} else {
-					add_toast("침몰선 조각지도: 어디인지 찾지 못했습니다(조각이 모자랄 수 있습니다)", TOAST_WHERE);
+					add_toast("침몰선 위치를 찾지 못함", TOAST_WHERE);
 				}
 			}
 			if (m_screen_reader.SeaNames == null) {
@@ -1236,10 +1307,19 @@ namespace gvtrademap_cs {
 				foreach (sea_area.sea_area_once s in m_db.SeaArea.groups) seas.Add(s.name);
 				m_screen_reader.SeaNames = seas.ToArray();
 			}
-			foreach (gvo_sea_reader.change c in m_screen_reader.TakeSeaChanges()) {
+			// 어느 서버의 누구인지 정해지기 전에 읽은 글은 버리지 않고 두었다가 정해진 뒤에 받는다
+			if (is_sure && !is_wait) foreach (gvo_sea_reader.change c in m_screen_reader.TakeSeaChanges()) {
 				if (!is_here || !m_lib.setting.read_sea) continue;
 				sea_area.sea_area_once area = m_db.SeaArea.groups.Find(delegate(sea_area.sea_area_once s) { return s.name == c.sea; });
-				if ((area == null) || ((int)area.type == c.type)) continue;
+				if (area == null) continue;
+				if ((int)area.type == c.type) {
+					// 이미 그 상태로 적혀 있어도(앞의 변동을 못 본 때) 지금 바뀐 것은 알리고 시각을 적는다(사용자 지적 2026-12-31).
+					// 켤 때 이미 떠 있던 글은 적힌 시각이 없을 때만, 다른 게임 창이 방금 읽은 같은 글은 받지 않는다
+					bool is_known = area.changed != DateTime.MinValue;
+					if (is_known && (c.is_first || ((DateTime.Now - area.changed).TotalMinutes < 10))) continue;
+					area.changed = DateTime.Now;
+					area.source = "인식";
+				}
 				m_db.SeaArea.SetType(c.sea, (sea_area.sea_area_once.sea_type)c.type, "인식");
 				add_toast("해역 변동: " + c.sea + " → " + area.type_str, TOAST_SEA);
 				m_lib.device.SetMustDrawFlag();
@@ -1257,7 +1337,7 @@ namespace gvtrademap_cs {
 					add_toast("조선 시작: " + name, TOAST_BUILD);
 				} else if (build.IsNowBuild) {
 					build.FinishBuildShip();
-					add_toast("조선 끝: 배를 받았습니다", TOAST_BUILD);
+					add_toast("조선 끝", TOAST_BUILD);
 				}
 				m_lib.device.SetMustDrawFlag();
 			}
@@ -1268,7 +1348,7 @@ namespace gvtrademap_cs {
 				if ((info != null) && (info.MyCountry != t.country)) {
 					if (m_db.World.SetDomain(t.city, t.country)) {
 						m_lib.device.SetMustDrawFlag();
-						add_toast(t.city + " 동맹국: " + GvoWorldInfo.GetCountryString(t.country) + " (해역 정보)", TOAST_DOMAIN);
+						add_toast(t.city + " 동맹국: " + GvoWorldInfo.GetCountryString(t.country), TOAST_DOMAIN);
 					}
 				}
 				report_domain(t.city, t.country);
@@ -1339,9 +1419,9 @@ namespace gvtrademap_cs {
 					if ((kind != "매입") && (kind != "매각")) continue;
 					int price, percent;
 					market_price.trend tr;
-					string country;
-					if (!market_price.TryParseShareValue(e.value, out price, out percent, out tr, out country)) continue;
-					m_db.MarketPrice.Set(e.city, e.key.Substring(0, bar), kind == "매각", price, percent, tr, e.time.ToLocalTime(), (e.who != "") ? e.who : "공유", country);
+					string country, grade;
+					if (!market_price.TryParseShareValue(e.value, out price, out percent, out tr, out country, out grade)) continue;
+					m_db.MarketPrice.Set(e.city, e.key.Substring(0, bar), kind == "매각", price, percent, tr, e.time.ToLocalTime(), (e.who != "") ? e.who : "공유", country, grade);
 					is_changed = true;
 				} else if (e.kind == discord_share.KIND_MARKET) {
 					market_state.state st;
@@ -1432,21 +1512,146 @@ namespace gvtrademap_cs {
 		// 회계로 깎으면 배율이 내려간다. 그 도시에서 본 가장 큰 배율을 깎기 전의 것으로 보고 가격을 되돌려 적는다.
 		private string m_buy_city { get { return m_cur.buy_city; } set { m_cur.buy_city = value; } }
 		private double m_buy_ratio { get { return m_cur.buy_ratio; } set { m_cur.buy_ratio = value; } }
+		// 퀘스트 의뢰 창에서 고른 퀘스트를 자료에서 찾아 항해 화면에 목적지와 공략을 보인다(사용자 요청 2026-12-31)
+		private void read_quest(gvo_screen_reader.quest_text q) {
+			game_quest found = FindGameQuest(q);
+			if ((found != null) && (m_cur.quest != null) && (m_cur.quest.name == found.name) && (m_cur.quest.id == found.id)) return;
+			m_cur.quest = found;
+			m_lib.device.SetMustDrawFlag();
+			if (found == null) { add_toast("퀘스트: " + q.name + " (자료에서 찾지 못함)", TOAST_WHERE); return; }
+			add_toast("퀘스트: " + found.name + ((found.via != "") ? " · " + found.via : ""), TOAST_WHERE);
+		}
+		// 게임의 발견물 목록에서 읽은 것을 그 캐릭터의 끝낸 것으로 적는다(이미 적힌 것은 두므로, 사용자가 퀘스트의 체크를 풀면 풀린 채로 있다)
+		private void mark_discoveries(List<game_details.discovery> found) {
+			int count = 0, quests = 0, done = 0, total = 0;
+			string kind = found[found.Count - 1].kind;
+			game_info info = m_db.GameInfo;
+			info.WithChar(m_cur.Profile.id, delegate {
+				foreach (game_details.discovery d in found) {
+					if (info.IsDoneName(game_details.KIND_DISCOVERY, d.key)) continue;
+					quests += m_db.MarkDiscovery(d);
+					count++;
+				}
+				foreach (game_details.discovery d in game_details.GetDiscoveries()) {
+					if (d.kind != kind) continue;
+					total++;
+					if (info.IsDoneName(game_details.KIND_DISCOVERY, d.key)) done++;
+				}
+			});
+			if (count == 0) return;
+			info.SaveDone();
+			m_lib.device.SetMustDrawFlag();
+			add_toast(String.Format("발견물 +{0} ({1} {2}/{3})", count, kind, done, total) + ((quests > 0) ? String.Format(", 퀘스트 완료 +{0}", quests) : ""), TOAST_WHERE);
+		}
+		private List<game_quest> m_quests;
+		private game_quest FindGameQuest(gvo_screen_reader.quest_text q) {
+			if (m_quests == null) {
+				m_quests = new List<game_quest>();
+				foreach (GvoWorldInfo.Info i in m_db.World.World) {
+					int count = i.GetCount(GvoWorldInfo.Info.GroupIndex._14);
+					for (int k = 0; k < count; k++) {
+						GvoWorldInfo.Info.Group.Data d = i.GetData(GvoWorldInfo.Info.GroupIndex._14, k);
+						m_quests.Add(new game_quest() { name = d.Name, id = d.PageId, place = i.Name, price = d.Price, via = d.Via });
+					}
+				}
+			}
+			// 이름이 같은 것이 먼저. 글자를 잘못 읽었으면 의뢰 내용이 비슷한 것
+			List<game_quest> list = m_quests.FindAll(delegate(game_quest x) { return quest_key(x.name) == quest_key(q.name); });
+			if (list.Count == 0) list = m_quests;
+			// 같은 퀘스트를 주는 도시가 여럿이면 지금 있는 도시의 것
+			List<game_quest> here = list.FindAll(delegate(game_quest x) { return (x.place == m_game_city) || ((x.place.Length >= 2) && q.office.StartsWith(x.place.Replace(" ", ""), StringComparison.Ordinal)); });
+			if (here.Count > 0) list = here;
+			if ((list.Count == 1) && !ReferenceEquals(list, m_quests)) return list[0];
+			List<string> docs = new List<string>();
+			foreach (game_quest x in list) {
+				string t = game_details.GetById(game_details.KIND_QUEST, x.id) ?? "";
+				int at = t.IndexOf("[의뢰 내용]", StringComparison.Ordinal);
+				t = (at < 0) ? "" : t.Substring(at + 7);
+				at = t.IndexOf("\n[", StringComparison.Ordinal);
+				docs.Add((at < 0) ? t : t.Substring(0, at));
+			}
+			int no = (q.body.Length >= 8) ? gvo_screen_reader.MatchDocument(q.body, docs) : -1;
+			if (no >= 0) return list[no];
+			return (quest_key(list[0].name) == quest_key(q.name)) ? list[0] : null;
+		}
+		static private string quest_key(string s) {
+			System.Text.StringBuilder r = new System.Text.StringBuilder();
+			foreach (char c in s) if (Char.IsLetterOrDigit(c)) r.Append(c);
+			return r.ToString();
+		}
+		// 게임에서 본 퀘스트를 항해 계획에 넣는다
+		public void PlanGameQuest(ship_state ship) {
+			game_quest q = ship.quest;
+			if (SelectedShip != ship) SelectShip(ship.slot);		// 그 배의 계획에 넣고 보인다
+			add_voyage_quest(q.name, voyage_plan.KIND_QUEST, q.id, q.place, q.price, false);
+		}
+		// 희귀 교역 물품: 설명으로 이름을 찾아 파는 곳과 함께 알린다
+		private void read_rare(gvo_screen_reader.rare_goods rare) {
+			List<ItemDatabaseCustom.Data> goods = new List<ItemDatabaseCustom.Data>();
+			List<string> docs = new List<string>();
+			// 먼저 알려진 희귀 교역품(guide/88_rare_goods.xml)에서만 찾고, 없으면 모든 교역품에서 찾는다
+			game_info.category list = m_db.GameInfo.categories.Find(delegate(game_info.category c) { return c.name == "희귀 교역품"; });
+			if (list != null) {
+				foreach (game_info.point p in list.points) {
+					ItemDatabaseCustom.Data d = m_db.ItemDatabase.Find(p.name) as ItemDatabaseCustom.Data;
+					if (d == null) continue;
+					goods.Add(d);
+					docs.Add(d.Document);
+				}
+			}
+			int no = gvo_screen_reader.MatchDocument(rare.text, docs);
+			if (no < 0) {
+				goods.Clear();
+				docs.Clear();
+				foreach (ItemDatabaseCustom.Data d in m_db.ItemDatabase) {
+					if (d.TypeGroup != ItemDatabase.TypeGroup.Trade) continue;
+					goods.Add(d);
+					docs.Add(d.Document);
+				}
+				no = gvo_screen_reader.MatchDocument(rare.text, docs);
+			}
+			string head = "희귀 교역품" + ((m_game_city != "") ? "(" + m_game_city + ")" : "") + ": ";
+			if (no < 0) {
+				add_toast(head + "이름을 찾지 못함" + ((rare.type != "") ? " (" + rare.type + ")" : ""), TOAST_PRICE);
+				return;
+			}
+			m_screen_reader.SavePicture(goods[no].Name, rare.picture);
+			string shops = "";
+			int n = 0;
+			foreach (GvoWorldInfo.Info i in m_db.World.World) {
+				int count = i.GetCount(GvoWorldInfo.Info.GroupIndex._0);
+				for (int k = 0; k < count; k++) {
+					if (i.GetData(GvoWorldInfo.Info.GroupIndex._0, k).Name != goods[no].Name) continue;
+					if (n++ < 3) shops += ((shops != "") ? ", " : "") + i.Name;
+					break;
+				}
+			}
+			game_info.point info = (list == null) ? null : list.points.Find(delegate(game_info.point p) { return p.name == goods[no].Name; });
+			if ((n == 0) && (info != null)) add_toast(head + goods[no].Name + " · " + info.note, TOAST_PRICE);
+			else add_toast(head + goods[no].Name + ((n > 0) ? " · " + shops + ((n > 3) ? " 외 " + (n - 3).ToString() + "곳" : "") : ""), TOAST_PRICE);
+		}
 		private void read_buy_rows(List<gvo_screen_reader.trade_row> rows) {
 			if ((rows.Count > 0) && rows[0].is_sell) {
 				read_sell_rows(rows);
 				return;
 			}
+			bool is_buy = (rows.Count > 0) && rows[0].is_buy;
+			rows.RemoveAll(delegate(gvo_screen_reader.trade_row r) { return r.percent <= 0; });		// 말로 된 시세("보통가")로는 100% 가격을 셈할 수 없다
 			GvoWorldInfo.Info info = m_db.World.FindInfo(m_game_city);
 			string head = "구입 창 " + rows.Count.ToString() + "줄 읽음 (" + DateTime.Now.ToString("HH:mm:ss") + "): ";
 			int matched = (info != null) ? match_buy_rows(info, rows, true) : 0;
 			if (matched > 0) {
 				gvo_screen_reader.SetTradeStatus(head + info.Name + " 의 품목 " + matched.ToString() + "개를 기록");
-				add_toast(info.Name + " 구입 시세 " + matched.ToString() + "개를 읽었습니다", TOAST_PRICE);
+				add_toast(info.Name + " 구입 시세 " + matched.ToString() + "개", TOAST_PRICE);
 				return;
 			}
 			// 도시를 모르거나(구입 창이 도시 이름 줄을 가린다) 맞지 않으면, 줄이 가장 많이 맞는 도시를 찾는다.
 			// 세 줄 이상 맞고 그런 도시가 하나뿐일 때만 쓴다
+			// 제목을 "구입"으로 읽은 때만 한다. 가진 물품의 창이면 그것을 파는 먼 도시로 안다(칼리아리에서 암보이나로 바뀌었다, 2026-12-31)
+			if (!is_buy) {
+				gvo_screen_reader.SetTradeStatus(head + "구입 창인지 확인하지 못해 기록하지 않음");
+				return;
+			}
 			GvoWorldInfo.Info best = null;
 			int best_n = 0;
 			bool is_tie = false;
@@ -1465,7 +1670,7 @@ namespace gvtrademap_cs {
 			m_where_sea = "";		// 품목으로 도시를 알아냈다. 바다가 아니다
 			match_buy_rows(best, rows, true);
 			gvo_screen_reader.SetTradeStatus(head + best.Name + " 의 품목 " + best_n.ToString() + "개를 기록");
-			add_toast(best.Name + " 구입 시세 " + best_n.ToString() + "개를 읽었습니다", TOAST_PRICE);
+			add_toast(best.Name + " 구입 시세 " + best_n.ToString() + "개", TOAST_PRICE);
 		}
 		private string[] m_trade_types = null;
 		private void read_market_talk(gvo_screen_reader.market_talk t) {
@@ -1500,7 +1705,7 @@ namespace gvtrademap_cs {
 				text += ((text != "") ? ", " : r.name + " ") + r.city + " " + r.percent.ToString() + "%";
 			}
 			if (text == "") return;
-			add_toast("인근 도시 시세: " + text, TOAST_PRICE);
+			add_toast("인근 도시: " + text, TOAST_PRICE);
 			m_item_window.RefreshList();
 			m_lib.device.SetMustDrawFlag();
 		}
@@ -1525,13 +1730,13 @@ namespace gvtrademap_cs {
 				if ((r.name == "") || (r.city != "")) continue;
 				string item = gvo_screen_reader.MatchName(r.name, m_trade_names);
 				if (item == null) continue;
-				report_price(info.Name, item, true, r.price, r.percent, (market_price.trend)r.trend);
-				text += ((n > 0) ? ", " : "") + item + " " + r.percent.ToString() + "%";
+				report_price(info.Name, item, true, r.price, r.percent, (market_price.trend)r.trend, r.grade);
+				text += ((n > 0) ? ", " : "") + item + " " + ((r.percent > 0) ? r.percent.ToString() + "%" : r.grade);
 				n++;
 			}
 			gvo_screen_reader.SetTradeStatus(head + ((n > 0) ? info.Name + " 의 품목 " + n.ToString() + "개를 기록" : "이름을 읽은 줄이 없음"));
 			if (n > 0) {
-				add_toast(info.Name + " 매각 시세: " + text, TOAST_PRICE);
+				add_toast(info.Name + " 매각: " + text, TOAST_PRICE);
 				m_item_window.RefreshList();
 				m_lib.device.SetMustDrawFlag();
 			}
@@ -1546,7 +1751,7 @@ namespace gvtrademap_cs {
 		private Dictionary<string, DateTime> m_toast_last = new Dictionary<string, DateTime>();
 		private const double TOAST_SECONDS = 5;
 		// kind: 알림의 종류(GlobalSettings.toast_mask 의 비트). 0 은 사용자가 직접 한 일의 응답이라 늘 띄운다
-		private const int TOAST_WHERE = 1, TOAST_DOMAIN = 2, TOAST_PRICE = 4, TOAST_STATE = 8, TOAST_BUILD = 16, TOAST_SHARED = 32, TOAST_SEA = 64;
+		private const int TOAST_WHERE = 1, TOAST_DOMAIN = 2, TOAST_PRICE = 4, TOAST_STATE = 8, TOAST_BUILD = 16, TOAST_SHARED = 32, TOAST_SEA = 64, TOAST_BATTLE = 128;
 		private const int TOAST_ALWAYS = -1;		// 알림을 꺼 두어도 띄운다(사용자가 맞춰 둔 타이머)
 		private string m_toast_tag = "";		// 두 캐릭터를 함께 할 때 누구의 일인지("2P ")
 		private void add_toast(string text, int kind = 0) {
@@ -1626,7 +1831,7 @@ namespace gvtrademap_cs {
 		}
 		// 서버와 지금 있는 곳(도시, 바다에서는 해역). 게임 화면에서 읽은 값이고 오른쪽 아래 정보 창에 나온다
 		private string get_where_text(ship_state ship, out Color color) {
-			ship = lead_of(ship);
+			ship = GetPlaceShip(ship);
 			string where = ship.sea;		// update_ships 가 측량 좌표로 정한다
 			// 측량 좌표는 읽혔다 안 읽혔다 한다. 잠깐 못 읽었다고 글을 지우면 깜빡인다(사용자 지적 2026-12-26).
 			// 새 값(다른 해역, 또는 도시 이름 줄)이 들어올 때까지 마지막 값을 그대로 둔다(사용자 결정 2026-12-26: 빈 값은 기존 값 유지)
@@ -1635,7 +1840,7 @@ namespace gvtrademap_cs {
 				color = Color.FromArgb(255, 130, 200, 255);
 				return where;
 			}
-			where = ship.city;
+			where = (ship.field != "") ? ship.field : ship.city;
 			GvoWorldInfo.Info here = (where != "") ? m_db.World.FindInfo(where) : null;
 			bool is_city = (here == null) || (here.InfoType == GvoWorldInfo.InfoType.City) || (here.InfoType == GvoWorldInfo.InfoType.InlandCity)
 							|| (here.InfoType == GvoWorldInfo.InfoType.GuildCity) || (here.InfoType == GvoWorldInfo.InfoType.VirtualCity);
@@ -1756,12 +1961,12 @@ namespace gvtrademap_cs {
 			return best_count;
 		}
 		// 내가 읽은 시세를 기록하고 공유에 넣는다(화면 읽기가 부른다)
-		private void report_price(string city, string item, bool is_sell, int price, int percent, market_price.trend tr) {
+		private void report_price(string city, string item, bool is_sell, int price, int percent, market_price.trend tr, string grade = "") {
 			string country = GvoWorldInfo.GetCountryString((m_cur.Profile.country != GvoWorldInfo.Country.Unknown) ? m_cur.Profile.country : m_lib.setting.country);
-			m_db.MarketPrice.Set(city, item, is_sell, price, percent, tr, DateTime.Now, "", country);
+			m_db.MarketPrice.Set(city, item, is_sell, price, percent, tr, DateTime.Now, "", country, grade);
 			if (!m_lib.setting.discord_enable || (m_discord == null)) return;
 			m_discord.Report(discord_share.KIND_PRICE, GvoWorldInfo.GetServerString(m_lib.setting.server), city, item + "|" + (is_sell ? "매각" : "매입"),
-								market_price.ToShareValue(price, percent, tr, country));
+								market_price.ToShareValue(price, percent, tr, country, grade));
 		}
 		private void show_discord_form() {
 			GlobalSettings s = m_lib.setting;
@@ -1960,6 +2165,12 @@ namespace gvtrademap_cs {
 						m_lib.setting.centering_gpos = new Point(a.position.X * 4, a.position.Y * 4);
 						m_lib.setting.req_centering_gpos.Request();
 					}
+				} else if (linked.StartsWith("게임퀘스트:")) {
+					// "게임퀘스트:이름" 은 의뢰 창에서 그 퀘스트를 고른 것처럼(화면 확인용)
+					// 쉼표 뒤의 것은 2P 의 것
+					string[] two = linked.Substring(6).Split(',');
+					for (int k = 0; (k < two.Length) && (k < m_ships.Length); k++) with_ship(m_ships[k], delegate { read_quest(new gvo_screen_reader.quest_text() { name = two[k] }); });
+					m_item_window.SetView(item_window.VIEW_SAIL);
 				} else if (linked.StartsWith("남만:")) {
 					// "남만:도시,품목" 은 어디서 사서 갈지 고르는 창(화면 확인용)
 					string[] n = linked.Substring(3).Split(',');
@@ -2118,12 +2329,12 @@ namespace gvtrademap_cs {
 					} finally { m_toast_tag = ""; }
 				});
 			}
-			foreach (ship_state ship in m_ships) if (m_db.Chars[ship.slot].Build.TakeJustDone()) add_toast((IsTwoShips ? ship.Label + " " : "") + "조선 완성: " + m_db.Chars[ship.slot].Build.ShipName + " - 조선소에서 배를 받으세요", TOAST_BUILD);		// 손으로 시작한 조선도 알린다
+			foreach (ship_state ship in m_ships) if (m_db.Chars[ship.slot].Build.TakeJustDone()) add_toast((IsTwoShips ? ship.Label + " " : "") + "조선 완성: " + m_db.Chars[ship.slot].Build.ShipName, TOAST_BUILD);		// 손으로 시작한 조선도 알린다
 			Color other;
 			m_info_windows.ShipPos = GetShipPos;
 			m_info_windows.ServerMenu = show_server_menu;
 			m_info_windows.WhereText = get_where_text(IsTwoShips ? m_ships[0] : m_rec, out m_info_windows.WhereColor);
-			m_info_windows.Ships = IsTwoShips ? m_ships : null;
+			m_info_windows.Ships = IsTwoShips ? m_ships : new ship_state[] { m_rec };
 			m_info_windows.WhereText2 = IsTwoShips ? get_where_text(m_ships[1], out other) : "";
 			m_info_windows.WhereServer = server_text(IsTwoShips ? m_ships[0] : m_rec);
 			m_info_windows.WhereServer2 = IsTwoShips ? server_text(m_ships[1]) : "";
@@ -2189,6 +2400,7 @@ namespace gvtrademap_cs {
 			m_db.Draw();
 
 			// 본인 배의 위치 등 그리기
+			m_myship_info.ArrowColor = (m_rec.slot == 0) ? route_planner.GetColor(m_ships[0].planner.BaseColor, 0, 1) : route_planner.GetColor(ROUTE_COLOR_2P, 0, 1);
 			m_myship_info.Draw();
 
 			// 장소
@@ -3661,7 +3873,7 @@ namespace gvtrademap_cs {
 			// 교역품을 싣고 가는 계획이다. "교역품 없음"인 채로 두면 싣고는 못 가는 운하·마차를 고른다
 			if (m_lib.setting.route_cargo == 0) {
 				m_lib.setting.route_cargo = voyage_rides.CARGOS.Length - 1;
-				add_toast("이동 수단: 실은 교역품을 \"" + voyage_rides.CARGOS[m_lib.setting.route_cargo] + "\"으로 바꿈 (항해 화면의 이동 수단에서 고칩니다)");
+				add_toast("실은 교역품: " + voyage_rides.CARGOS[m_lib.setting.route_cargo]);
 			}
 			if (is_replace) {
 				voyage_plan.stop start = m_voyage.Start;		// 정해 둔 출발지는 그대로 둔다
@@ -3700,13 +3912,18 @@ namespace gvtrademap_cs {
 		public void ShowVoyageQuests() {
 			ShowLinked("");
 			m_game_info_form.ShowQuests("", false);
-			add_toast("퀘스트를 고르고 오른쪽 위의 \"이 퀘스트로 항해 계획 만들기\"를 누르거나 우클릭하세요");
+			add_toast("퀘스트를 골라 오른쪽 위의 단추를 누르세요");
 		}
 		// 퀘스트의 끝냄(백과사전의 체크 상자와 같은 기록)
 		static private string voyage_done_kind(string kind) { return (kind == voyage_plan.KIND_MAP) ? "서고 지도" : "퀘스트"; }
 		public bool IsVoyageQuestDone(string kind, string name) {
 			bool r = false;
 			m_db.GameInfo.WithChar(SelectedShip.Profile.id, delegate { r = is_quest_done(kind, name); });		// 항해 화면에서 고른 캐릭터의 기록
+			return r;
+		}
+		public bool IsQuestDone(ship_state ship, string name) {
+			bool r = false;
+			m_db.GameInfo.WithChar(ship.Profile.id, delegate { r = is_quest_done(voyage_plan.KIND_QUEST, name); });
 			return r;
 		}
 		private bool is_quest_done(string kind, string name) {
@@ -3801,8 +4018,16 @@ namespace gvtrademap_cs {
 		// 계획이나 있는 도시가 바뀌었으면 항로를 다시 계산한다
 		private void update_voyage() {
 			string town = town_name;
-			string msg = m_voyage.Update(town, m_where_sea, m_cur.pos, m_cur.captured, m_lib.setting.read_game_screen);
+			string msg = m_voyage.Update(((town != "") && (m_cur.field != "")) ? m_cur.field : town, m_where_sea, m_cur.pos, m_cur.captured, m_lib.setting.read_game_screen);
 			if (msg != null) add_toast(msg, TOAST_ALWAYS);
+			// 모두 돌았으면 안내를 끝내고 계획을 비운다(사용자 요청 2026-12-31). 끝낸 것으로 표시할 퀘스트가 남았으면 그 줄을 누를 때까지 둔다
+			if ((m_voyage.Stops.Count > 0) && (m_voyage.Next == null)) {
+				bool is_left = false;
+				m_db.GameInfo.WithChar(m_cur.Profile.id, delegate {
+					foreach (KeyValuePair<string, string> q in m_voyage.FinishedQuests()) if (!is_quest_done(q.Key, q.Value)) is_left = true;
+				});
+				if (!is_left) m_voyage.Clear();
+			}
 			if (update_rides()) return;
 			string key = m_voyage.Version.ToString() + "/" + ((m_voyage.Start == null) ? town : "");
 			if (key == m_voyage_key) return;
@@ -3876,6 +4101,10 @@ namespace gvtrademap_cs {
 			}
 			// 도시에 있으면 배 자리로 안내하지 않는다
 			if (town_name != "") return;
+			// 전투 중이거나, 입항하는 동안처럼 좌표가 끊겼거나, 목적지 항구 앞에 서 있으면 안내를 멈춘다(사용자 지적 2026-12-31)
+			if (m_cur.IsInBattle) { m_route_guide = m_cur.BattleText; return; }
+			if (is_at_goal(m_cur)) { m_route_guide = m_route_planner.Destination + ": 항구 앞"; return; }
+			if (m_cur.IsLost) return;
 			if (!m_route_planner.IsOn || !m_cur.HasPos) return;
 			// 다음 변침점: 배의 자리로 지금 있는 토막을 찾는다. 거리는 측량 좌표, 시간은 지금 속도로 어림한다
 			int next;
@@ -3887,7 +4116,7 @@ namespace gvtrademap_cs {
 				// 출발지를 정해 둔 계획은 배가 그 항로에 들어오면 그때부터 내 배에서 출발한다(사용자 지적 2026-12-31: 실제 위치로 다시 계산해야 한다).
 				// 배가 다른 곳에 있으면 미리 세우는 계획이므로 그대로 둔다
 				if (!is_guide || (off > ROUTE_JOIN_MAX) || !m_cur.captured) return;
-				add_toast("배가 " + m_voyage.Start.name + "에서 출발하는 항로에 들어와 이제 내 배의 위치로 안내합니다", TOAST_ALWAYS);
+				add_toast("내 배의 위치로 안내합니다", TOAST_ALWAYS);
 				m_voyage.SetStart(null);
 				return;
 			}
@@ -3904,21 +4133,28 @@ namespace gvtrademap_cs {
 				route_planner.GetBearing(m_cur.alert_at, turn_at, out gap);
 				if (!is_goal && (sec >= 0) && (sec < 12) && (m_cur.alert_at.IsEmpty || (gap > 15))) {
 					m_cur.alert_at = turn_at;
-					add_toast("곧 변침: " + turn_to.ToString("0") + "° 로 (약 " + sec.ToString("0") + "초 뒤)");
+					add_toast("곧 변침: " + turn_to.ToString("0") + "° · " + sec.ToString("0") + "초 뒤");
 				}
 			}
 			// 다음 체크포인트까지 땅이 막고 있거나 거기서 멀어지고 있을 때만 배 자리에서 다시 계산한다.
 			// 그 밖에는 체크포인트를 그대로 두고 배에서 거기까지의 방향만 고친다(사용자 요청 2026-12-31)
 			if (is_ok || !m_cur.captured) return;
-			// 5초마다(사용자 요청 2026-12-31. 30초였다)
+			// 벗어났으면 2초, 땅이 막았으면 5초마다(사용자 요청 2026-12-31. 30초였다)
 			double since = (DateTime.Now - m_route_replan_time).TotalSeconds;
 			bool is_off = is_guide && (off > ROUTE_OFF_MAX);
 			// 먼 항로는 계산이 몇 초 걸린다. 게임이 끊기지 않게 그만큼 드물게 한다(계산에 쓰는 시간이 1/10 을 넘지 않게)
-			if (m_route_planner.IsBusy || (since * 1000 < Math.Max(5000, m_route_planner.LastMs * (is_off ? 4 : 10)))) return;
+			if (m_route_planner.IsBusy || (since * 1000 < Math.Max(is_off ? 2000 : 5000, m_route_planner.LastMs * (is_off ? 4 : 10)))) return;
 			m_route_replan_time = DateTime.Now;
 			if (is_off) m_cur.alert_at = Point.Empty;
 			m_route_planner.Plan(m_cur.pos, "내 배", m_route_planner.Goal, m_route_planner.Destination, false,
 				new route_option(m_db, m_lib.setting.route_mode, m_lib.setting.route_avoid));
+		}
+		// 목적지 바로 앞에서 배가 섰다. 도시 이름이 읽히기 전이라도 다 온 것이다
+		private const float GOAL_NEAR = 24;		// 측량 좌표
+		private bool is_at_goal(ship_state ship) {
+			if (!m_route_planner.IsOn || !ship.HasPos || (ship.sea == "") || (m_voyage.Start != null)) return false;
+			if (!ship.IsLost && (ship.track.Speed != 0)) return false;
+			return transform.SubVector_LoopX(ship.pos, m_route_planner.Goal, def.GAME_WIDTH).Length() <= GOAL_NEAR;
 		}
 		private const float ROUTE_OFF_MAX = route_planner.LOST_MAX;		// 다음 체크포인트에서 이만큼(측량 좌표) 도로 멀어지면 벗어난 것이다
 		private const float ROUTE_JOIN_MAX = 60;	// 출발지를 정해 둔 항로에 이만큼 가까이 오면 항해를 시작한 것으로 본다
@@ -3948,11 +4184,11 @@ namespace gvtrademap_cs {
 		}
 		private const float CHECKPOINT_NEAR = 5;		// 측량 좌표
 		private void update_turn(ship_state ship) {
-			ship.head_to = ship.set_to = -1;
+			ship.head_to = ship.set_to = ship.city_to = -1;
 			ship.goal_name = ship.point_name = "";
 			float course = ship.Course;		// 나침반(화면이 보는 방향)이 아니라 배가 나아가는 방향이 기준이다(사용자 요청 2026-12-31)
 			if (ship.IsAtSea && (course >= 0)) ship.sky_time = DateTime.Now;
-			if (!ship.IsAtSea || (course < 0) || (lead_of(ship) != ship)) { ship.turn_base = ship.turn_last = ship.view_last = -1; ship.turn_text = null; return; }
+			if (!ship.IsAtSea || (course < 0) || (lead_of(ship) != ship) || is_at_goal(ship)) { ship.turn_base = ship.turn_last = ship.view_last = -1; ship.turn_text = null; return; }
 			DateTime now = DateTime.Now;
 			if ((ship.turn_last < 0) || (Math.Abs(turn_of(ship.turn_last, course)) >= 3)) { ship.turn_last = course; ship.turn_time = now; }
 			if ((ship.turn_base < 0) || ((now - ship.turn_time).TotalSeconds > 4)) ship.turn_base = ship.turn_last;		// 방향이 자리잡았다
@@ -3966,7 +4202,6 @@ namespace gvtrademap_cs {
 			float dist, head, turn, off, d;
 			bool is_goal;
 			string[] text = null;
-			string set_text = is_set ? " · 바라봄 " + ship.set_to.ToString() + "°" : "";
 			int to_degree = game_hud.NO_TURN;
 			if (m_route_planner.IsOn && ship.HasPos && (m_voyage.Start == null)) {
 				ship.goal_name = m_route_planner.Destination + " " + m_route_planner.Length.ToString("#,0");
@@ -3979,17 +4214,19 @@ namespace gvtrademap_cs {
 				string name = is_goal ? m_route_planner.Destination : "변침점 " + m_route_planner.NextNo.ToString();
 				ship.point_name = name + " · " + dist.ToString("#,0");
 				if (is_goal) ship.goal_name = "";
+				else ship.city_to = (int)Math.Round(m_route_planner.GetGoalBearing(ship.pos)) % 360;
 				ship.turn_name = (!is_goal && (dist < CHECKPOINT_NEAR)) ? "다음 방향" : name;
 				// 체크포인트에 바짝 붙어 가도록 넘기 전에는 그 점을 가리킨다. 거의 닿으면 방향이 뜻이 없어 다음 방향을 가리킨다
 				float to = (!is_goal && (dist < CHECKPOINT_NEAR)) ? turn : ship.goal_to;
 				d = turn_of(course, to);
 				ship.head_to = (int)Math.Round(to) % 360;
 				to_degree = (int)Math.Round(d);
-				if (is_set || ((Math.Abs(d) >= 5) && (is_near || (dist >= 10))))		// 변침점에 붙으면 방향이 크게 흔들린다
-					text = new string[] { (Math.Abs(d) < 3) ? "이대로" : (d > 0 ? "오른쪽 " : "왼쪽 ") + Math.Abs(d).ToString("0") + "°", course.ToString("0") + "° → " + to.ToString("0") + "°" + (is_near ? " · " + time_text(dist / speed) + " 뒤 " + turn.ToString("0") + "°" : set_text) };
+				// 좌표가 정수라 가까울수록 1 의 차이가 크게 돌아간다(거리 13 이면 9도)
+				if (is_set || ((Math.Abs(d) >= Math.Max(5, 115 / Math.Max(1, dist))) && (is_near || (dist >= 10))))		// 변침점에 붙으면 방향이 크게 흔들린다
+					text = new string[] { (Math.Abs(d) < 3) ? "이대로" : (d > 0 ? "오른쪽 " : "왼쪽 ") + Math.Abs(d).ToString("0") + "°", get_turn_hint(d, (ship.angle >= 0) ? turn_of(ship.angle, to) : 99) + (is_near ? "  " + time_text(dist / speed) + " 뒤 " + turn.ToString("0") + "°" : "") };
 			} else if (is_set) {
 				d = turn_of(course, ship.set_to);
-				text = new string[] { (d > 0 ? "오른쪽 " : "왼쪽 ") + Math.Abs(d).ToString("0") + "° 남음", course.ToString("0") + "°" + set_text };
+				text = new string[] { (d > 0 ? "오른쪽 " : "왼쪽 ") + Math.Abs(d).ToString("0") + "° 남음", course.ToString("0") + "° → " + ship.set_to.ToString() + "°" };
 			} else {
 				d = turn_of(ship.turn_last, ship.turn_base);		// 돌리기 전의 방향이 지금 어디에 있나
 				if (Math.Abs(d) >= 8) text = new string[] { (d < 0 ? "오른쪽 " : "왼쪽 ") + Math.Abs(d).ToString("0") + "° 돌림", ship.turn_base.ToString("0") + "° → " + ship.turn_last.ToString("0") + "°" };
@@ -3997,14 +4234,23 @@ namespace gvtrademap_cs {
 			if (text != null) {
 				ship.turn_text = text;
 				ship.turn_degree = to_degree;
-				ship.turn_set = is_set ? (int)Math.Round(turn_of(course, ship.set_to)) : game_hud.NO_TURN;
 				ship.turn_show = now;
 			} else if ((now - ship.turn_show).TotalSeconds > 1.5) ship.turn_text = null;		// 바로 지우면 깜빡인다
 		}
+		// 어떻게 돌릴지(사용자 설명 2026-12-31: 각도가 좁으면 옆을 더블클릭해도 잘 돌지 않아, 화면을 먼저 돌려 놓고 정면으로 변침한다)
+		// d 는 돌릴 각도, view 는 바라보는 방향에서 갈 방향까지
+		static private string get_turn_hint(float d, float view) {
+			if (Math.Abs(d) < 3) return "";
+			if (Math.Abs(view) <= 2) return "정면 더블클릭";
+			return (Math.Abs(d) <= 12) || (Math.Abs(view) > 29) ? "화면을 돌려 맞추기" : "기둥 더블클릭";
+		}
+		private int m_turn_tick;
 		private void update_huds() {
 			GlobalSettings s = m_lib.setting;
 			bool is_new = unchecked(Environment.TickCount - m_hud_tick) >= 250;
 			if (is_new) m_hud_tick = Environment.TickCount;
+			bool is_turn = unchecked(Environment.TickCount - m_turn_tick) >= 80;		// 방향은 좌표를 읽는 대로 따라간다
+			if (is_turn) m_turn_tick = Environment.TickCount;
 			foreach (ship_state ship in m_ships) {
 				int i = ship.slot;
 				gvo_client c = ship.client;
@@ -4016,7 +4262,7 @@ namespace gvtrademap_cs {
 					m_huds[i].Place = s.hud_place[i];
 					m_huds[i].PlaceChanged += delegate { m_lib.setting.hud_place[i] = m_huds[i].Place; };
 				}
-				if (is_on && is_new) with_ship(ship, delegate { update_turn(ship); });
+				if (is_on && is_turn) with_ship(ship, delegate { update_turn(ship); });
 				if (is_on && (is_new || (m_hud_lines[i] == null))) with_ship(ship, delegate { m_hud_lines[i] = get_hud_lines(ship).ToArray(); });
 				m_huds[i].IsMoving = m_is_hud_moving;
 				bool is_big = (c != null) && (c.reader != null) && c.reader.IsBigWindow;
@@ -4035,16 +4281,24 @@ namespace gvtrademap_cs {
 				m_huds[i].IsIdle = is_idle;
 				if (!is_idle || (m_hud_shown[i] == null)) m_hud_shown[i] = news ?? m_hud_lines[i];		// 흐려지는 동안에는 글을 바꾸지 않는다
 				m_huds[i].SetState((c != null) ? c.hwnd : IntPtr.Zero, ship.Label, m_hud_shown[i] ?? new string[0], is_ok && (m_is_hud_moving || ((DateTime.Now - m_hud_ok_time[i]).TotalSeconds >= 2)));
+				// 게임 화면의 가운데는 나침반이 가리키는, 바라보는 방향이다. 못 읽으면 진행 방향으로 본다
+				int view = (int)Math.Round((ship.angle >= 0) ? ship.angle : Math.Max(0, ship.Course)) % 360;
 				// 바다에 있는 동안 늘 보이는 방위각. 잠깐 못 읽어도 2초는 그대로 둔다
 				if ((m_skies[i] == null) && s.hud_sky) m_skies[i] = game_hud.CreateSky(i);
 				if (m_skies[i] != null) {
-					if (ship.IsAtSea && (ship.Course >= 0)) m_skies[i].SetHeading((int)Math.Round(ship.Course) % 360, ship.head_to, ship.set_to, ship.goal_name, ship.point_name, ship.goal_to);
+					if (ship.IsAtSea && (ship.Course >= 0)) m_skies[i].SetHeading(view, ship.head_to, (int)Math.Round(ship.Course) % 360, ship.goal_name, ship.point_name, ship.goal_to, ship.city_to);
 					m_skies[i].IsIdle = (DateTime.Now - ship.sky_time).TotalSeconds > 2;
 					m_skies[i].SetState((c != null) ? c.hwnd : IntPtr.Zero, ship.Label, SKY_LINES, is_on && s.hud_sky && !is_big && !m_is_hud_moving);
 				}
+				if (m_skies[i] != null) m_skies[i].SetHorizon((c != null) && (c.reader != null) ? c.reader.Horizon : 0);
 				if ((m_dials[i] == null) && s.hud_turn) m_dials[i] = new game_hud(i, true);
 				if (m_dials[i] != null) {
-					if (ship.turn_text != null) { m_dials[i].SetTurn(ship.turn_degree, ship.turn_set, ship.turn_name); m_dial_text[i] = ship.turn_text; }
+					if (ship.turn_text != null) {
+						int go = (ship.Course >= 0) ? (int)Math.Round(turn_of(view, ship.Course)) : 0;
+						m_dials[i].SetTurn((ship.turn_degree == game_hud.NO_TURN) ? game_hud.NO_TURN : go + ship.turn_degree, go, ship.turn_name);
+						m_dial_text[i] = ship.turn_text;
+					}
+					m_dials[i].SetHorizon((c != null) && (c.reader != null) ? c.reader.Horizon : 0);
 					m_dials[i].IsIdle = ship.turn_text == null;
 					m_dials[i].SetState((c != null) ? c.hwnd : IntPtr.Zero, ship.Label, m_dial_text[i] ?? new string[0], is_on && s.hud_turn && !is_big && !m_is_hud_moving);
 				}
@@ -4072,46 +4326,46 @@ namespace gvtrademap_cs {
 			ship.hud_urgent = false;
 			if (ship.sea == "") {
 				if (ship.city == "") return r;
-				// 도시: 팔 것(관심 품목 먼저, 비싼 순) → 살 것 → 할 일
-				GvoWorldInfo.Info info = m_db.World.FindInfo(ship.city);
-				List<market_price.entry> sells = new List<market_price.entry>(), buys = new List<market_price.entry>();
-				if (ship.server_is(m_lib.setting)) {
-					foreach (market_price.entry e in m_db.MarketPrice.Get(ship.city)) {
-						if (e.IsOld) continue;
-						if (e.is_sell) sells.Add(e); else if (e.percent <= m_watch_prices.Opt.buy_max) buys.Add(e);
-					}
-				}
-				Comparison<market_price.entry> by_watch = delegate(market_price.entry a, market_price.entry b) {
-					bool wa = is_watch(info, a), wb = is_watch(info, b);
-					return (wa != wb) ? (wa ? -1 : 1) : (a.is_sell ? b.percent.CompareTo(a.percent) : a.percent.CompareTo(b.percent));
-				};
-				sells.Sort(by_watch);
-				buys.Sort(by_watch);
+				// 도시: 할 일 → 시장(폭락·폭등). 팔 것·살 것·더 비싼 곳과 남은 날은 띄우지 않는다(사용자 결정 2026-12-31: 불필요한 정보)
+				bool is_field = ship.field != "";
 				// 한 가지씩 돌려 가며 보인다(사용자 지적 2026-12-31: 계속 같은 정보만 나온다). 값이 없는 쪽은 건너뛴다
 				List<KeyValuePair<string, string>> pages = new List<KeyValuePair<string, string>>();
-				if (stop != null) pages.Add(new KeyValuePair<string, string>("할 일", (stop.is_here && (stop.FirstNote != "")) ? stop.FirstNote : "다음 " + (stop.is_here ? "할 일을 끝내면 넘어갑니다" : stop.name)));
-				List<market_price.entry> good = sells.FindAll(delegate(market_price.entry e) { return e.percent >= 100; });
-				if (good.Count > 0) pages.Add(new KeyValuePair<string, string>("팔 것", hud_prices(good, 0)));
-				if (buys.Count > 0) pages.Add(new KeyValuePair<string, string>("살 것", hud_prices(buys, 0)));
-				string better = hud_better(info, sells);
-				if (better != "") pages.Add(new KeyValuePair<string, string>("더 비싼 곳", better));
+				// 와 있는 곳에 적어 둔 할 일이 없으면 그다음 갈 곳. 그것도 없으면 내지 않는다
+				string todo = (stop == null) ? "" : !stop.is_here ? "다음 " + stop.name : stop.FirstNote;
+				if ((stop != null) && (todo == "")) {
+					voyage_plan.stop after = m_voyage.Stops.Find(delegate(voyage_plan.stop s) { return !s.is_done && (s != stop); });
+					if (after != null) todo = "다음 " + after.name;
+				}
+				if (todo != "") pages.Add(new KeyValuePair<string, string>("할 일", todo));
 				string state_text = "";
-				if (ship.server_is(m_lib.setting)) foreach (market_state.entry e in m_db.MarketState.Get(ship.city)) state_text += ((state_text != "") ? " · " : "") + e.Text;
+				if (!is_field && ship.server_is(m_lib.setting)) foreach (market_state.entry e in m_db.MarketState.Get(ship.city)) state_text += ((state_text != "") ? " · " : "") + e.Text;
 				if (state_text != "") pages.Add(new KeyValuePair<string, string>("시장", state_text));
-				// 입항, 할 일, 시세, 폭락·폭등이 바뀌면 다시 띄운다. 남은 날만 바뀐 것은 알리지 않는다
-				ship.hud_key = ship.city;
+				// 입항, 할 일, 폭락·폭등이 바뀌면 다시 띄운다
+				ship.hud_key = ship.Where;
 				foreach (KeyValuePair<string, string> x in pages) ship.hud_key += "\n" + x.Key + x.Value;
-				string left_days = "이자 " + ship.Profile.Interest.GetDays().ToString() + "일" + (ship.Profile.Build.IsNowBuild ? " · " + ship.Profile.Build.GetBarLabel() + " " + ship.Profile.Build.GetBarString() : "");
-				user_timers.timer timer = m_db.Timers.Sorted.Find(delegate(user_timers.timer t) { return t.chr == ship.Profile.id; });
-				if (timer != null) left_days += " · " + timer.name + " " + timer.RemainShort;
-				pages.Add(new KeyValuePair<string, string>("남은 날", left_days));
+				if (pages.Count == 0) return r;
 				ship.hud_pages = pages.Count;		// 한 바퀴만 보인다
 				double past = (ship.hud_key != ship.hud_old) ? 0 : (DateTime.Now - ship.hud_since).TotalMilliseconds;
 				KeyValuePair<string, string> page = pages[(int)Math.Max(0, Math.Min(pages.Count - 1, past / HUD_PAGE_MS))];
-				r.Add(ship.city + "  " + page.Key);
+				r.Add(ship.Where + "  " + page.Key);
 				r.Add(page.Value);
 				return r;
 			}
+			// 전투 중에는 전투라고만 한 번 띄우고, 좌표가 끊겼거나 항구 앞에 섰으면 옛 자리로 만든 안내를 내지 않는다
+			if (ship.IsInBattle) {
+				ship.hud_pages = 1;
+				ship.hud_key = "전투\n" + ship.battle_time.Ticks.ToString();
+				r.Add(ship.BattleText);
+				r.Add(ship.sea + " · 끝나면 안내를 이어 갑니다");
+				return r;
+			}
+			if (is_at_goal(ship)) {
+				ship.hud_pages = 1;
+				ship.hud_key = "도착\n" + m_route_planner.Destination;
+				r.Add(m_route_planner.Destination + " 항구 앞");
+				return r;
+			}
+			if (ship.IsLost) return r;
 			// 바다
 			float speed = speed_of(ship), knot = speed_calculator.MapToKnotSpeed(speed);
 			string state = m_db.SeaArea.GetStateString(ship.sea);
@@ -4124,15 +4378,18 @@ namespace gvtrademap_cs {
 			bool is_goal;
 			if (m_route_planner.IsOn && ship.HasPos && (m_voyage.Start == null) && m_route_planner.GetGuide(ship.pos, out next, out dist, out head, out turn, out off, out is_goal)) {
 				float sec = (speed > 0.2f) ? dist / speed : -1;
-				ship.hud_urgent = (off > ROUTE_OFF_MAX) || ((sec >= 0) && (sec <= HUD_TURN_SEC));		// 변침점·도착지가 가깝거나 벗어났다
+				// 나침반이 떠 있으면 변침점·거리·목적지는 거기에 나온다. 막대에는 벗어났을 때와 해역만 쓴다(둘이 겹쳐 가린다)
+				bool is_short = m_lib.setting.hud_sky;
+				ship.hud_urgent = (off > ROUTE_OFF_MAX) || (!is_short && (sec >= 0) && (sec <= HUD_TURN_SEC));		// 변침점·도착지가 가깝거나 벗어났다
 				string left = (sec >= 0) ? " · " + time_text(sec) + " 뒤" : " · 거리 " + dist.ToString("#,0");
 				if (off > ROUTE_OFF_MAX) r.Add(arrow(head) + " 항로에서 벗어남 · " + head.ToString("0") + "° 쪽으로");
+				else if (is_short) { }
 				else if (is_goal) r.Add(arrow(head) + " " + m_route_planner.Destination + left);
 				else {
 					float d = ((turn - head) % 360 + 540) % 360 - 180;
 					r.Add((Math.Abs(d) < 2) ? "↑ 이대로 " + turn.ToString("0") + "°" + left : ((d >= 0) ? "↗ 오른쪽 " : "↖ 왼쪽 ") + Math.Abs(d).ToString("0") + "° (" + turn.ToString("0") + "°)" + left);
 				}
-				if (!is_goal) {
+				if (!is_goal && !is_short) {
 					float all = m_route_planner.Length;
 					r.Add(m_route_planner.Destination + "까지 " + all.ToString("#,0") + ((speed > 0.2f) ? " · 약 " + time_text(all / speed) : ""));
 				}
@@ -4151,31 +4408,6 @@ namespace gvtrademap_cs {
 		}
 		private const uint HUD_PAGE_MS = 6000;
 		private const float HUD_TURN_SEC = 30;
-		// 여기서 파는 것보다 5% 넘게 비싼, 같은 문화권의 도시(3시간 안에 본 시세만)
-		private string hud_better(GvoWorldInfo.Info here, List<market_price.entry> sells) {
-			if ((here == null) || (here.CityInfo == null)) return "";
-			List<string> t = new List<string>();
-			foreach (market_price.entry e in sells) {
-				market_price.entry best = null;
-				foreach (market_price.entry x in m_db.MarketPrice.GetItem(e.item)) {
-					if (!x.is_sell || x.IsOld || (x.city == e.city) || (x.percent <= e.percent + 5) || ((best != null) && (x.percent <= best.percent))) continue;
-					GvoWorldInfo.Info i = m_db.World.FindInfo(x.city);
-					if ((i != null) && (i.CityInfo != null) && (i.CityInfo.CulturalSphere == here.CityInfo.CulturalSphere)) best = x;
-				}
-				if (best != null) t.Add(best.item + " " + best.city + " " + best.percent.ToString() + "%");
-				if (t.Count >= 2) break;
-			}
-			return String.Join(" · ", t.ToArray());
-		}
-		private bool is_watch(GvoWorldInfo.Info info, market_price.entry e) {
-			if (!e.is_sell) return m_watch_prices.ContainsBuy(e.item);
-			return (info != null) && (info.CityInfo != null) && m_watch_prices.Contains((int)info.CityInfo.CulturalSphere, e.item);
-		}
-		static private string hud_prices(List<market_price.entry> list, int start) {
-			List<string> t = new List<string>();
-			for (int i = start; (i < list.Count) && (i < start + 3); i++) t.Add(list[i].item + " " + list[i].percent.ToString() + "%");
-			return String.Join(" · ", t.ToArray());
-		}
 		// 추천 항로의 안내 한 줄(지도 위 가운데)
 		private void draw_route_guide() {
 			float y = 8 * Useful.GetDpiRatio();
@@ -4212,7 +4444,7 @@ namespace gvtrademap_cs {
 		}
 		// 지도에 그릴 자리. 도시에 있으면 그 도시(마지막 측량 좌표는 떠나온 바다일 수 있다)
 		public bool GetShipPos(ship_state ship, out Point pos) {
-			ship = lead_of(ship);
+			ship = GetPlaceShip(ship);
 			pos = ship.pos;
 			if ((ship.sea == "") && (ship.city != "")) {
 				GvoWorldInfo.Info info = m_db.World.FindInfo(ship.city);
@@ -4234,14 +4466,13 @@ namespace gvtrademap_cs {
 					m_lib.device.line.Draw(new Vector2[] { p, p + transform.ToVector2(gvo_capture.AngleToVector(m_draw_ship.Course)) * (60 * dpi) }, color);
 					m_lib.device.SetDepthTest(true);
 				}
-				m_lib.device.sprites.BeginDrawSprites(m_lib.icons.texture);
-				m_lib.device.sprites.AddDrawSpritesNC(new Vector3(p.X, p.Y, 0.3f), m_lib.icons.GetIcon(icons.icon_index.myship), unchecked((int)0xFF9AD0FF));
-				m_lib.device.sprites.EndDrawSprites();
+				myship_info.DrawArrow(m_lib, p, Math.Max(0, m_draw_ship.Course), color);
 			}
 			string text = m_is_fleet ? "1P·2P" : m_draw_ship.FullLabel;
 			// 자리: 바다에서는 측량 좌표, 도시에서는 도시 이름(사용자 요청 2026-12-31)
-			if ((m_draw_ship.sea != "") || (m_draw_ship.city == "")) text += "  " + gpos.X.ToString() + "," + gpos.Y.ToString();
-			else text += "  " + m_draw_ship.city;
+			string place = GetPlaceShip(m_draw_ship).city;
+			if ((m_draw_ship.sea != "") || (place == "")) text += "  " + gpos.X.ToString() + "," + gpos.Y.ToString();
+			else text += "  " + place;
 			Rectangle size = m_lib.device.MeasureText(font_type.ui, text, Color.White);
 			float w = size.Width + 8 * dpi, h = size.Height + 2 * dpi;
 			// 1P 는 배의 위, 2P 는 아래. 두 배가 가까우면 1P 는 두 배보다 위, 2P 는 두 배보다 아래에 둔다(사용자 요청 2026-12-31: 겹치지 않게)
@@ -4399,7 +4630,7 @@ namespace gvtrademap_cs {
 		// 살 품목(문화권과 상관없이 한 목록)에 넣거나 뺀다
 		private void toggle_buy_item(string item) {
 			bool? res = m_watch_prices.ToggleBuy(item);
-			if (res == null) add_toast("살 품목이 이미 " + watch_prices.MAX_BUYS.ToString() + "개입니다. 하나를 뺀 뒤에 넣어 주세요");
+			if (res == null) add_toast("살 품목은 " + watch_prices.MAX_BUYS.ToString() + "개까지입니다");
 			else add_toast("살 품목" + (res.Value ? "에 넣음: " : "에서 뺌: ") + item);
 		}
 		private void update_buy_menu(ToolStripMenuItem menu, string item) {
@@ -4410,10 +4641,10 @@ namespace gvtrademap_cs {
 		// 지금 도시 창에 열린 도시의 문화권에 품목을 넣거나 뺀다
 		private void toggle_watch_item(string item) {
 			GvoWorldInfo.Info info = m_item_window.info;
-			if ((info == null) || (info.CulturalSphere == GvoWorldInfo.CulturalSphere.Unknown)) { add_toast("문화권을 모르는 장소입니다. 관심 품목 설정 창에서 문화권을 골라 넣어 주세요"); return; }
+			if ((info == null) || (info.CulturalSphere == GvoWorldInfo.CulturalSphere.Unknown)) { add_toast("문화권을 모르는 장소입니다. 관심 품목 창에서 넣어 주세요"); return; }
 			bool? res = m_watch_prices.Toggle((int)info.CulturalSphere, item);
 			string sphere = info.CulturalSphereStr;
-			if (res == null) add_toast(sphere + " 문화권의 관심 품목이 이미 " + watch_prices.MAX_ITEMS.ToString() + "개입니다. 하나를 뺀 뒤에 넣어 주세요");
+			if (res == null) add_toast(sphere + " 관심 품목은 " + watch_prices.MAX_ITEMS.ToString() + "개까지입니다");
 			else add_toast(sphere + " 관심 품목" + (res.Value ? "에 넣음: " : "에서 뺌: ") + item);
 			m_item_window.RefreshList();
 		}
@@ -4444,7 +4675,7 @@ namespace gvtrademap_cs {
 		}
 		private void show_price_bubbles(string item) {
 			m_price_bubbles.Show(item, m_item_window.info);
-			if (m_price_bubbles.TotalCount == 0) add_toast(item + ": 시세를 아는 도시가 없습니다 (게임 화면에서 읽거나 공유받은 시세만 나옵니다)");
+			if (m_price_bubbles.TotalCount == 0) add_toast(item + ": 아는 시세가 없습니다");
 		}
 		// 단추를 눌렀을 때: 문화권 고르기와 끄기
 		public void ShowPriceBubbleMenu() {
@@ -4896,6 +5127,7 @@ namespace gvtrademap_cs {
 				case KeyFunction.blue_line_reset:
 					// 각도 계산 리셋
 					m_db.SpeedCalculator.ResetAngle();
+					m_rec.track.Reset();
 					m_lib.device.SetMustDrawFlag();
 					break;
 				case KeyFunction.map_zoom_in:

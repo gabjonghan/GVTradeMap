@@ -256,6 +256,21 @@ namespace gvtrademap_cs
 			if((area.Width <= 0) || (area.Height <= 0)){	at	= Point.Empty;	return false;	}
 			return find_text(get_white(bmp, area), area, text, out at);
 		}
+		// 검은 글자(큰 창의 맨 위 하늘색 줄에 나오는 설명)
+		static public bool FindDarkText(Bitmap bmp, Rectangle area, string text)
+		{
+			area	= Rectangle.Intersect(area, new Rectangle(0, 0, bmp.Width, bmp.Height));
+			if((area.Width <= 0) || (area.Height <= 0))	return false;
+			bool[,]	on	= new bool[area.Width, area.Height];
+			for(int y=0; y<area.Height; y++){
+				for(int x=0; x<area.Width; x++){
+					Color	c	= bmp.GetPixel(area.X + x, area.Y + y);
+					on[x, y]	= Math.Max(c.R, Math.Max(c.G, c.B)) < 60;
+				}
+			}
+			Point	at;
+			return find_text(on, area, text, out at);
+		}
 		static private bool find_text(bool[,] on, Rectangle area, string text, out Point at)
 		{
 			at	= Point.Empty;
@@ -336,6 +351,82 @@ namespace gvtrademap_cs
 				x	+= (text[i] < 0x100)? 8: 16;
 			}
 			return new string(r);
+		}
+		static private bool is_beside(glyphs g, int x, int y)
+		{
+			return ((x > 0) && g.on[x - 1, y]) || ((x < g.width - 1) && g.on[x + 1, y]) || ((y > 0) && g.on[x, y - 1]) || ((y < g.height - 1) && g.on[x, y + 1]);
+		}
+		// 글자 칸의 왼쪽 위가 at 인 줄에서 후보 가운데 같은 것(가장 긴 것). 자리를 알아 MatchText 보다 훨씬 빠르다
+		static public string MatchAt(Bitmap bmp, Point at, string[] names)
+		{
+			Rectangle	area	= Rectangle.Intersect(new Rectangle(at.X, at.Y, 260, 20), new Rectangle(0, 0, bmp.Width, bmp.Height));
+			if((area.Width < 20) || (area.Height < 20))	return null;
+			// 글자는 새하얗고 검은 테두리가 있다. 글자의 점과 거기에 붙은 점만 본다(밝은 구름 앞에서는 배경도 희다)
+			int[,]	v		= new int[area.Width, area.Height];
+			for(int y=0; y<area.Height; y++){
+				for(int x=0; x<area.Width; x++){
+					Color	c	= bmp.GetPixel(area.X + x, area.Y + y);
+					v[x, y]	= Math.Min(c.R, Math.Min(c.G, c.B));
+				}
+			}
+			string	best	= null;
+			foreach(string n in names){
+				if((best != null) && (n.Length <= best.Length))	continue;
+				glyphs	g	= RenderGame(n);
+				int		limit	= g.count / 12;
+				bool	is_hit	= false;
+				for(int oy=Math.Max(0, g.top-2); (oy<=g.top+2) && (oy+g.height<=area.Height) && !is_hit; oy++){
+					for(int ox=Math.Max(0, g.left-2); (ox<=g.left+2) && (ox+g.width<=area.Width) && !is_hit; ox++){
+						int	bad	= 0;
+						for(int y=0; (y<g.height) && (bad<=limit); y++){
+							for(int x=0; x<g.width; x++){
+								if(g.on[x, y]? (v[ox + x, oy + y] < 245): (is_beside(g, x, y) && (v[ox + x, oy + y] > 200)))	bad++;
+							}
+						}
+						is_hit	= bad <= limit;
+					}
+				}
+				if(is_hit)	best	= n;
+			}
+			return best;
+		}
+		/*-------------------------------------------------------------------------
+		 한 줄에 그 말만 있을 때 가장 똑같은 것. 줄 전체를 견주므로 앞부분만 같은 이름과 헷갈리지 않는다
+		 at 은 글자 칸의 왼쪽 위(±2). 후보가 수천 개여도 글자의 점 수로 먼저 거른다. 없으면 null
+		---------------------------------------------------------------------------*/
+		static public string MatchLine(Bitmap bmp, Point at, int width, List<string> names)
+		{
+			Rectangle	area	= Rectangle.Intersect(new Rectangle(at.X - 2, at.Y - 2, width, 22), new Rectangle(0, 0, bmp.Width, bmp.Height));
+			if((area.Width < 20) || (area.Height < 20))	return null;
+			bool[,]	on		= get_white(bmp, area);
+			int		total	= 0, x0 = area.Width, x1 = -1, y0 = area.Height, y1 = -1;
+			for(int y=0; y<area.Height; y++)	for(int x=0; x<area.Width; x++)	if(on[x, y]){
+				total++;
+				x0	= Math.Min(x0, x);	x1	= Math.Max(x1, x);	y0	= Math.Min(y0, y);	y1	= Math.Max(y1, y);
+			}
+			if(total < 10)	return null;
+			string	best	= null;
+			int		min		= int.MaxValue;
+			foreach(string n in names){
+				glyphs	g	= RenderGame(n);
+				int		limit	= Math.Min(g.count / 12, min - 1);
+				if((Math.Abs(g.count - total) > limit) || (Math.Abs(g.width - (x1 - x0 + 1)) > 2) || (Math.Abs(g.height - (y1 - y0 + 1)) > 2))	continue;
+				for(int oy=y0-1; oy<=y0+1; oy++)	for(int ox=x0-1; ox<=x0+1; ox++){
+					int	bad	= 0, hit = 0;
+					for(int y=0; (y<g.height) && (bad<=limit); y++)	for(int x=0; x<g.width; x++){
+						int		px	= ox + x, py = oy + y;
+						bool	b	= (px >= 0) && (py >= 0) && (px < area.Width) && (py < area.Height) && on[px, py];
+						if(b)	hit++;
+						if(b != g.on[x, y])	bad++;
+					}
+					bad	+= total - hit;		// 글자 밖에 남은 점
+					if(bad > limit)	continue;
+					best	= n;
+					min		= bad;
+					limit	= bad - 1;
+				}
+			}
+			return best;
 		}
 		// 정해진 말 가운데 화면의 글자와 같은 것(가장 긴 것). 없으면 null
 		static public string MatchText(Bitmap bmp, Rectangle area, string[] names)

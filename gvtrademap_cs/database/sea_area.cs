@@ -144,6 +144,8 @@ namespace gvtrademap_cs {
 			// 언제 무엇으로 바뀌었는지(왼쪽 창의 세계 > 정세). 모르면 MinValue
 			public DateTime changed = DateTime.MinValue;
 			public string source = "";		// 인식(게임 화면), 직접, 공유, 로그
+			// 하루 넘게 새로 확인하지 못한 안전·무법. 그새 바뀌었을 수 있어 흐리게 보인다(사용자 결정 2026-12-31. 하루는 어림값이다)
+			public bool IsOld { get { return (m_type != sea_type.normal) && ((DateTime.Now - changed).TotalHours >= 24); } }
 
 			/*-------------------------------------------------------------------------
 			 
@@ -201,6 +203,7 @@ namespace gvtrademap_cs {
 			---------------------------------------------------------------------------*/
 			public void Draw(Vector2 offset, LoopXImage image, int alpha, int alpha2, color_type type) {
 				if (m_type == sea_type.normal) return;	  // 통상상태
+				if (IsOld) { alpha /= 2; alpha2 /= 2; }
 
 				int color;
 				// 지도 종류에 따라 색을 약간 바꾼다

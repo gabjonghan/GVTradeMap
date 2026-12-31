@@ -171,6 +171,52 @@ namespace gvtrademap_cs {
 			m_capture = null;
 		}
 
+		/*-------------------------------------------------------------------------
+		 발견물 하나를 지금 고른 캐릭터의 끝낸 것으로 적는다(사용자 요청 2026-12-31)
+		 그 발견물의 점(도시 발견물, 낚시, 기상, 천문)과 그 발견물을 주는 퀘스트도 함께 적는다. 새로 적은 퀘스트의 수를 돌려준다
+		---------------------------------------------------------------------------*/
+		private Dictionary<string, List<string>> m_discovery_quests;		// 발견물 → 퀘스트 이름들
+		public int MarkDiscovery(game_details.discovery d) {
+			m_game_info.SetDoneName(game_details.KIND_DISCOVERY, d.key, true);
+			bool is_double = d.key != d.name;		// 이름이 같은 발견물이 또 있다
+			foreach (game_info.category c in m_game_info.categories) {
+				bool is_city = c.name == "도시 발견물";
+				if (!is_city && (is_double || !(c.name.Contains("낚시") || c.name.Contains("기상") || c.name.Contains("천문")))) continue;
+				foreach (game_info.point p in c.points) {
+					if (!p.name.StartsWith(d.name, StringComparison.Ordinal)) continue;
+					string rest = p.name.Substring(d.name.Length);
+					if ((rest != "") && !rest.StartsWith(" [") && !rest.StartsWith("(") && !rest.StartsWith(" (")) continue;
+					if (is_double && (rest.IndexOf("[" + d.kind + "]", StringComparison.Ordinal) < 0)) continue;
+					if (!m_game_info.IsDone(c, p)) m_game_info.SetDone(c, p, true);
+				}
+			}
+			if (is_double) return 0;		// 어느 쪽을 주는 퀘스트인지 모른다
+			if (m_discovery_quests == null) {
+				m_discovery_quests = new Dictionary<string, List<string>>();
+				const string KEY = "발견물: ";
+				foreach (GvoWorldInfo.Info i in m_world_info.World) {
+					int count = i.GetCount(GvoWorldInfo.Info.GroupIndex._14);
+					for (int k = 0; k < count; k++) {
+						GvoWorldInfo.Info.Group.Data q = i.GetData(GvoWorldInfo.Info.GroupIndex._14, k);
+						foreach (string part in q.Price.Split(new string[] { " / " }, StringSplitOptions.None)) {
+							if (!part.StartsWith(KEY, StringComparison.Ordinal)) continue;
+							List<string> list;
+							string name = part.Substring(KEY.Length).Trim();
+							if (!m_discovery_quests.TryGetValue(name, out list)) m_discovery_quests.Add(name, list = new List<string>());
+							if (!list.Contains(q.Name)) list.Add(q.Name);
+						}
+					}
+				}
+			}
+			List<string> quests;
+			int r = 0;
+			if (m_discovery_quests.TryGetValue(d.name, out quests)) foreach (string q in quests) {
+				if (m_game_info.IsDoneName("퀘스트", q)) continue;
+				m_game_info.SetDoneName("퀘스트", q, true);
+				r++;
+			}
+			return r;
+		}
 		// 명단과 끝낸 것을 함께 쓴다. 끝낸 것은 이름으로 명단과 맞추므로, 이름이 바뀌었는데 한쪽만 쓰고 꺼지면 다른 캐릭터의 것이 된다
 		public bool SaveChars() {
 			bool is_ok = m_chars.Save();

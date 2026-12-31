@@ -124,6 +124,7 @@ GAMEINFO_MENUS = {
     "guide/09_aide.xml": "인물",
     "guide/10_event.xml": "이벤트",
     "guide/87_era_goods.xml": "캐릭터",
+    "guide/88_rare_goods.xml": "교역품",
 }
 
 
@@ -173,6 +174,7 @@ JOY_LISTS = [
     ("relicClue", "86_relic_piece", "렐릭 피스", "트레져 헌트·레거시"),
 ]
 FILE_STAMPS["guide/87_era_goods.xml"] = ("joy", "2026-12-30")
+FILE_STAMPS["guide/88_rare_goods.xml"] = ("inven", "2024-08-27")   # tools/make_rare_goods.py
 for _c, _f, _n, _m in JOY_LISTS:
     GAMEINFO_MENUS["guide/%s.xml" % _f] = _m
     FILE_STAMPS["guide/%s.xml" % _f] = ("joy", "2026-12-30" if _c in ("research", "researchAction", "transmutation", "relicClue") else "2026-12-26")

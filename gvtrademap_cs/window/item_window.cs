@@ -354,7 +354,21 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 업데이트
 		---------------------------------------------------------------------------*/
+		// 시세 쪽의 "언제"와 흐림은 시간이 지나면 바뀐다. 목록을 다시 만들면 고른 줄과 굴린 자리가 풀리므로 그 칸만 고친다
+		private int m_elapsed_tick;
+		private void update_elapsed() {
+			if ((m_tab_index != TAB_PRICE) || !m_list_view.Visible || (unchecked(Environment.TickCount - m_elapsed_tick) < 20000)) return;
+			m_elapsed_tick = Environment.TickCount;
+			foreach (ListViewItem item in m_list_view.Items) {
+				market_price.entry e = item.Tag as market_price.entry;
+				if ((e == null) || (e.time == DateTime.MinValue) || (item.SubItems.Count < 5)) continue;
+				string text = e.ElapsedText.Replace(" 전", "");
+				if (item.SubItems[4].Text != text) item.SubItems[4].Text = text;
+				if (e.IsOld && (item.ForeColor != Color.Gray)) item.ForeColor = item.SubItems[2].ForeColor = item.SubItems[3].ForeColor = Color.Gray;
+			}
+		}
 		override protected void OnUpdateClient() {
+			update_elapsed();
 			// 최소화 시에는 메모 윈도우를 비표시로 한다
 			if (base.window_mode == d3d_windows.window.mode.small) {
 				EnableMemoWindow(false);
@@ -455,6 +469,7 @@ namespace gvtrademap_cs {
 			int w1 = (lang1 != "") ? text_width(lang1) : 0;
 			int gap = (w2 > 0) ? scaled(8) : 0;
 			int name_w = (info != null) ? text_width(info.Name) : 0;
+			m_lang_text = new string[] { lang1, lang2 };
 			int right = client_w;
 			// 자리가 모자라면 단추의 여백을 줄인다
 			for (int pad = scaled(10); ; pad = scaled(3)) {
@@ -466,6 +481,17 @@ namespace gvtrademap_cs {
 				if (right - scaled(6) - w2 - gap - w1 >= flag_w + scaled(4) + name_w + scaled(6)) break;
 			}
 			if (right < client_w) right -= scaled(6);
+			// 그래도 모자라면 언어를 줄여 쓴다: "이탈리아어" → "이탈리아" → "이탈"(겹쳐 보였다, 2026-12-31. 온전한 이름은 툴팁)
+			for (int step = 0; (step < 2) && (right - w2 - gap - w1 < flag_w + scaled(4) + name_w + scaled(4)); step++) {
+				if ((info != null) && (info.SeaInfo != null)) break;		// 해역의 이 칸은 언어가 아니라 속도 상승이다
+				for (int i = 0; i < 2; i++) {
+					string l = m_lang_text[i];
+					if ((step == 0) && l.EndsWith("어") && (l.Length > 2)) m_lang_text[i] = l.Substring(0, l.Length - 1);
+					if ((step == 1) && (l.Length > 2)) m_lang_text[i] = l.Substring(0, 2);
+				}
+				w1 = (m_lang_text[0] != "") ? text_width(m_lang_text[0]) : 0;
+				w2 = (m_lang_text[1] != "") ? text_width(m_lang_text[1]) : 0;
+			}
 			ht = m_hittest_list[(int)item_index.lang2];
 			ht.rect = new Rectangle(right - w2, pos_y, w2, m_row_h);
 			ht = m_hittest_list[(int)item_index.lang1];
@@ -798,9 +824,9 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 언어
 		---------------------------------------------------------------------------*/
+		private string[] m_lang_text = new string[] { "", "" };		// 자리에 맞게 줄인 언어(update_rects)
 		private void draw_lang() {
-			string lang1, lang2;
-			get_lang_strings(out lang1, out lang2);
+			string lang1 = m_lang_text[0], lang2 = m_lang_text[1];
 			Rectangle rect = m_hittest_list[(int)item_index.lang1].CalcRect();
 			if (lang1 != "") base.device.DrawText(font_type.ui, lang1, rect.X, text_y(rect), Color.Black);
 			rect = m_hittest_list[(int)item_index.lang2].CalcRect();
@@ -1465,7 +1491,7 @@ namespace gvtrademap_cs {
 				case (int)item_index.lang2:
 					if ((info.Lang1 != "")
 						|| (info.Lang2 != "")) {
-						return "사용 언어\n좌클릭으로 장소 표시";
+						return "사용 언어: " + info.Lang1 + (((info.Lang1 != "") && (info.Lang2 != "")) ? ", " : "") + info.Lang2 + "\n좌클릭으로 장소 표시";
 					}
 					break;
 				case (int)item_index.country:
@@ -2019,7 +2045,7 @@ namespace gvtrademap_cs {
 					item.SubItems.Add(e.KindText, e.is_sell ? Color.SaddleBrown : Color.DimGray, item.BackColor, font);
 					item.SubItems.Add(e.PriceText, c, item.BackColor, font);
 					item.SubItems.Add(e.PercentText, e.IsOld ? Color.Gray : e.Color, item.BackColor, font);
-					item.SubItems.Add(e.ElapsedText, Color.DimGray, item.BackColor, font);
+					item.SubItems.Add(e.ElapsedText.Replace(" 전", ""), Color.DimGray, item.BackColor, font);		// 툴팁에는 온전히
 					item.ToolTipText = e.item + " " + e.KindText + ((wi >= 0) ? "  (관심 품목)" : "") + "\n" + e.time.ToString("M/d HH:mm") + " (" + e.ElapsedText + ")"
 										+ "\n" + ((e.source == "") ? "내가 읽음" : "공유: " + e.source)
 										+ ((e.history.Count > 0) ? "\n\n변한 내역\n" + e.HistoryText : "");
@@ -2160,10 +2186,23 @@ namespace gvtrademap_cs {
 		 아이템 목록의 컬럼 폭 조정
 		 첫 컬럼의 크기를 조정해서 가로 스크롤바가 나오지 않도록 한다
 		---------------------------------------------------------------------------*/
+		private int list_text_width(string text) {
+			return TextRenderer.MeasureText(text, m_list_view.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
+		}
 		private void ajust_item_columns_width() {
 			if (m_list_view.Columns.Count < 1) return;
 			if (data_group(m_tab_index) == TAB_PERSON) return;	   // 인물 탭은 특별히 아무것도 하지 않는다
 
+			if (m_tab_index == TAB_PRICE) {
+				// 나머지 칸은 글이 들어갈 만큼만 쓰고 남는 폭을 모두 이름에 준다(사용자 지적 2026-12-31: 이름이 한 글자만 보였다)
+				for (int i = 1; i < m_list_view.Columns.Count; i++) {
+					int w = list_text_width(m_list_view.Columns[i].Text);
+					foreach (ListViewItem item in m_list_view.Items) {
+						if ((i < item.SubItems.Count) && (item.SubItems[i].Text != "")) w = Math.Max(w, list_text_width(item.SubItems[i].Text));
+					}
+					m_list_view.Columns[i].Width = w + 12 + (int)(2 * Useful.GetDpiRatio());		// 목록은 글의 양쪽에 6 픽셀씩 비운다. 모자라면 "…"로 잘린다
+				}
+			}
 			Size size = m_list_view.ClientSize;
 			// 첫 컬럼 이외 컬럼들의 폭 합계를 구한다
 			int width = 0;
