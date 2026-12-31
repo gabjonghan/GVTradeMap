@@ -123,8 +123,10 @@
   <link type="road" from="나폴리" to="로마" />
   <link type="road" from="런던" to="옥스포드" />
   <link type="road" from="마르세이유" to="파리" />
+  <link type="road" from="베네치아" to="피렌체" src="joy" at="2026-12-26" />
   <link type="road" from="보스턴" to="오마하" />
   <link type="road" from="오마하" to="새크라멘토" />
+  <link type="road" from="샌프란시스코" to="새크라멘토" src="joy" at="2026-12-26" />
   <link type="road" from="서안" to="사마르칸드" />
   <link type="road" from="운대산" to="서안" />
   <link type="road" from="칼레" to="파리" />

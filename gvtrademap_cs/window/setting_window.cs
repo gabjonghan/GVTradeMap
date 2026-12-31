@@ -242,14 +242,34 @@ namespace gvtrademap_cs {
 			m_status_tick = tick;
 
 			record_status status = get_record_status();
-			if (status == m_record_status) return;
+			// 배가 둘이면 1P·2P 를 따로 적는다(사용자 요청 2026-12-31)
+			string two = "";
+			if (m_form.IsTwoShips && ((status == record_status.recording) || (status == record_status.wait) || (status == record_status.no_game))) {
+				foreach (ship_state s in m_form.Ships) {
+					bool is_on = (DateTime.Now - s.captured_time).TotalMilliseconds < RECORDING_TIME;
+					two += (is_on ? "+" : "-") + s.Label + ((s.client == null) ? " 게임 꺼짐" : is_on ? " 기록 중" : " 좌표 없음") + "\n";
+				}
+			}
+			if ((status == m_record_status) && (two == m_two_status)) return;
 			m_record_status = status;
+			m_two_status = two;
 			base.device.SetMustDrawFlag();
 		}
+		private string m_two_status = "";		// 배마다 한 줄. 맨 앞은 기록 중(+)인가
 		private void draw_status() {
 			Rectangle rect = m_status.CalcRect();
 			base.device.DrawFillRect(new Vector3(rect.X, rect.Y, base.z), new Vector2(rect.Width, rect.Height), Color.FromArgb(255, 70, 70, 70).ToArgb());
 
+			if (m_two_status != "") {
+				int px = rect.X + scaled(4), size = Math.Max(6, m_text_height / 2);
+				foreach (string line in m_two_status.Split(new char[] { '\n' }, StringSplitOptions.RemoveEmptyEntries)) {
+					Color c = (line[0] == '+') ? Color.FromArgb(255, 90, 220, 90) : Color.FromArgb(255, 255, 190, 60);
+					base.device.DrawFillRect(new Vector3(px, rect.Y + (rect.Height - size) / 2, base.z), new Vector2(size, size), c.ToArgb());
+					base.device.DrawText(font_type.ui, line.Substring(1), px + size + scaled(4), rect.Y + (rect.Height - m_text_height) / 2 - 1, Color.White);
+					px += size + scaled(4) + base.device.MeasureText(font_type.ui, line.Substring(1), Color.White).Width + scaled(12);
+				}
+				return;
+			}
 			string str;
 			Color color;
 			switch (m_record_status) {
@@ -328,13 +348,7 @@ namespace gvtrademap_cs {
 			} else if ((button & MouseButtons.Right) != 0) {
 				if (index == button_index.sail) {
 					// 항로도 설정
-					string info = m_lib.device.deviec_info_string;
-					using (setting_form2 dlg = new setting_form2(m_lib.setting, m_lib.KeyAssignManager.List, info, setting_form2.tab_index.sea_routes)) {
-						if (dlg.ShowDialog(base.device.form) == DialogResult.OK) {
-							// 설정 항목을 반영시킨다
-							m_form.UpdateSettings(dlg);
-						}
-					}
+					m_form.do_setting_dlg(setting_form2.tab_index.sea_routes);
 				}
 			}
 		}

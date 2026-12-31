@@ -1,0 +1,70 @@
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  railday    철도 이벤트의 차례(24일마다 되풀이). 손으로 적는다. 인벤 498/22483, 22448, 22308 의 표에서. database/inven_events.cs 가 쓴다
+    step     몇 번째 날(0 부터)
+    name     그날의 이벤트
+    invest   0 이면 철도에 투자할 수 없는 날
+    big      1 이면 눈에 띄게 보인다
+    note     설명
+  railstart  그 서버의 그날(date)이 몇 번째 날(step)인지. 취소로 차례가 밀리면 한 줄을 더한다
+  railfix    그 서버의 그날만 다른 것
+  bonus      경험치·숙련도·명성 배수 이벤트의 지난 기록(인벤 495/262025). 앞으로의 일정이 아니다
+    name     이름
+    rate     몇 배
+    from, until  열린 기간
+    moves    1 이면 음력 명절이라 해마다 날이 다르다
+    once     1 이면 그해에만 있던 것
+  railtable  글의 표가 있는 마지막 날(until. server 가 없으면 따로 적지 않은 서버 모두). 그 뒤는 차례로 셈한 것이라 어림이다
+    src      이 줄의 출처 (없으면 파일의 src 와 같다)
+    at       이 줄을 수집한 날 (없으면 파일의 at 과 같다)
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
+<events src="inven" at="2026-12-30">
+  <railday step="0" name="횡재8(새크라)" invest="1" />
+  <railday step="1" name="일정 없음" invest="1" />
+  <railday step="2" name="횡재4(새크라), 채굴자(보스턴)" invest="1" />
+  <railday step="3" name="횡재5(샌프란)" invest="1" />
+  <railday step="4" name="대감사제" invest="0" big="1" />
+  <railday step="5" name="대감사제" invest="0" big="1" />
+  <railday step="6" name="대감사제" invest="0" big="1" />
+  <railday step="7" name="대감사제" invest="0" big="1" />
+  <railday step="8" name="횡재1(샌프란)" invest="1" />
+  <railday step="9" name="일정 없음" invest="1" />
+  <railday step="10" name="횡재7(오마하), 증자" invest="1" note="증자는 어느 철도 회사에서 할지 정해져 있지 않다(하지 않을 때도 있다)" />
+  <railday step="11" name="횡재3(오마하)" invest="1" />
+  <railday step="12" name="금맥 발견" invest="0" big="1" />
+  <railday step="13" name="금맥 발견" invest="0" big="1" />
+  <railday step="14" name="금맥 발견" invest="0" big="1" />
+  <railday step="15" name="금맥 발견" invest="0" big="1" />
+  <railday step="16" name="중역(오마하)" invest="1" />
+  <railday step="17" name="횡재6(보스턴)" invest="1" />
+  <railday step="18" name="남만도래" invest="1" big="1" />
+  <railday step="19" name="횡재2(보스턴), 중역(새크라), 증자" invest="1" note="증자는 어느 철도 회사에서 할지 정해져 있지 않다(하지 않을 때도 있다)" />
+  <railday step="20" name="철도축제" invest="0" big="1" />
+  <railday step="21" name="철도축제" invest="0" big="1" />
+  <railday step="22" name="철도축제" invest="0" big="1" />
+  <railday step="23" name="철도축제" invest="0" big="1" />
+  <railstart server="헬레네" date="2026-12-11" step="0" src="inven" at="2026-12-30" />
+  <railstart server="헬레네" date="2027-01-01" step="0" src="inven" at="2026-12-30" />
+  <railstart server="폴라리스" date="2026-11-25" step="0" src="inven" at="2026-12-30" />
+  <railstart server="에이레네" date="2026-12-16" step="0" src="joy" at="2026-12-31" />
+  <railfix server="헬레네" date="2026-12-30" name="증자(이스트 코스트)" invest="1" note="긴급 증자로 횡재2와 중역은 없다" src="inven" at="2026-12-30" />
+  <railfix server="헬레네" date="2026-12-31" name="철도축제 취소" invest="1" note="긴급 증자로 철도축제가 취소되었다" src="inven" at="2026-12-30" />
+  <railtable until="2027-01-31" />
+  <railtable server="에이레네" until="2027-01-12" src="joy" at="2026-12-31" />
+  <bonus name="새해" rate="2" from="2025-12-31" until="2026-01-05" src="inven" at="2026-12-27" />
+  <bonus name="설날" rate="3" from="2026-02-13" until="2026-02-19" moves="1" src="inven" at="2026-12-27" />
+  <bonus name="삼일절" rate="2" from="2026-02-27" until="2026-03-03" src="inven" at="2026-12-27" />
+  <bonus name="4월 이벤트" rate="2" from="2026-04-03" until="2026-04-06" src="inven" at="2026-12-27" />
+  <bonus name="어린이날" rate="2" from="2026-04-30" until="2026-05-06" src="inven" at="2026-12-27" />
+  <bonus name="Two Decades 업데이트" rate="2" from="2026-05-14" until="2026-05-22" once="1" src="inven" at="2026-12-27" />
+  <bonus name="6월 이벤트" rate="2" from="2026-06-01" until="2026-06-08" src="inven" at="2026-12-27" />
+  <bonus name="월드컵 1승" rate="2" from="2026-06-12" until="2026-06-15" once="1" src="inven" at="2026-12-27" />
+  <bonus name="제헌절" rate="2" from="2026-07-16" until="2026-07-20" src="inven" at="2026-12-27" />
+  <bonus name="광복절" rate="2" from="2026-08-14" until="2026-08-18" src="inven" at="2026-12-27" />
+  <bonus name="추석" rate="3" from="2026-09-23" until="2026-09-29" moves="1" src="inven" at="2026-12-27" />
+  <bonus name="한글날" rate="2" from="2026-10-08" until="2026-10-12" src="inven" at="2026-12-27" />
+  <bonus name="21주년" rate="3" from="2026-11-26" until="2026-12-10" src="inven" at="2026-12-27" />
+  <bonus name="크리스마스" rate="2" from="2026-12-24" until="2026-12-28" src="inven" at="2026-12-27" />
+</events>

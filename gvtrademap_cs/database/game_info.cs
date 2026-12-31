@@ -68,6 +68,7 @@ namespace gvtrademap_cs
 			new style("보물",	SHAPE_X,		214, 158,   0, "보"),	// 금색(농장이 쓰던 노랑 계열)
 			new style("재조사",	SHAPE_FLAG,		255, 112,  16, "육"),	// 주황
 			new style("육지",	SHAPE_FLAG,		255, 112,  16, "육"),
+			new style("해역",	SHAPE_FLAG,		  0, 145, 200, "해"),	// 하늘(육지조사와 같은 깃발)
 			new style("퀘스트",	SHAPE_PIN,		 56,  56,  56, "퀘"),	// 먹색
 			new style("던전",	SHAPE_ARCH,		109,  76,  65, "던"),	// 밤색
 		};
@@ -349,7 +350,51 @@ namespace gvtrademap_cs
 		 끝낸 것 표시
 		 사용자가 끝냈다고 표시한 점에는 체크를 붙이고, 숨기는 설정이면 그리지 않는다
 		---------------------------------------------------------------------------*/
-		private Dictionary<string, bool>	m_done	= new Dictionary<string, bool>();	// 키만 쓴다
+		// 항목마다 uint 하나. 캐릭터 명단(char_list)의 번호가 비트 자리다(사용자 결정 2026-12-31).
+		// 보이고 고치는 것은 m_done_char 의 비트다
+		private readonly Dictionary<string, uint>	m_done	= new Dictionary<string, uint>();
+		private int				m_done_char;
+		public int DoneChar{
+			get{	return m_done_char;	}
+			set{	if(m_done_char != value){	m_done_char	= value;	m_done_serial++;	}	}
+		}
+		public Action<int>		SelectDone;		// 누구의 기록을 볼지 고른다(메인 창이 넣는다)
+		public bool HasMany{		get{	return char_list.Instance.Named > 1;	}}		// 누구의 기록인지 화면에 적는다
+		public string DoneLabel{	get{	char_profile p = char_list.Instance.Get(m_done_char);	return (p == null)? "": p.DisplayName;	}}
+		private bool has_done(string key)
+		{
+			uint	v;
+			return m_done.TryGetValue(key, out v) && ((v & (1u << m_done_char)) != 0);
+		}
+		private void put_done(string key, int id, bool is_done)
+		{
+			uint	v;
+			m_done.TryGetValue(key, out v);
+			v	= is_done? v | (1u << id): v & ~(1u << id);
+			if(v == 0)	m_done.Remove(key);
+			else		m_done[key]	= v;
+		}
+		public int CountDone(int id)
+		{
+			int	n	= 0;
+			foreach(uint v in m_done.Values){	if((v & (1u << id)) != 0)	n++;	}
+			return n;
+		}
+		// 캐릭터를 지울 때 그 비트를 모두 끈다
+		public void ClearDone(int id)
+		{
+			foreach(string key in new List<string>(m_done.Keys))	put_done(key, id, false);
+			if(m_done_char == id)	m_done_char	= char_list.Instance[0].id;
+			m_done_serial++;
+			write_done();
+		}
+		// 고른 캐릭터와 상관없이 id 의 기록으로 처리한다
+		public void WithChar(int id, Action proc)
+		{
+			int	old	= m_done_char;
+			m_done_char	= id;
+			try{	proc();	}finally{	m_done_char	= old;	}
+		}
 		private bool			m_is_hide_done;
 		private int				m_done_serial;
 		private const string	HIDE_DONE_LINE	= "#hide_done";
@@ -361,12 +406,11 @@ namespace gvtrademap_cs
 		}
 		public bool IsDone(category c, point p)
 		{
-			return m_done.ContainsKey(done_key(c, p));
+			return has_done(done_key(c, p));
 		}
 		public void SetDone(category c, point p, bool is_done)
 		{
-			if(is_done)	m_done[done_key(c, p)]	= true;
-			else		m_done.Remove(done_key(c, p));
+			put_done(done_key(c, p), m_done_char, is_done);
 			m_done_serial++;
 		}
 		public bool HideDone
@@ -374,21 +418,68 @@ namespace gvtrademap_cs
 			get{	return m_is_hide_done;	}
 			set{	m_is_hide_done	= value;	m_done_serial++;	}
 		}
-		public int DoneCount{	get{	return m_done.Count;	}}
+		public int DoneCount{	get{	return CountDone(m_done_char);	}}
 		private void load_done()
 		{
 			try{
+				m_done_char	= char_list.Instance[0].id;
 				if(!File.Exists(done_fname))	return;
-				foreach(string line in File.ReadAllLines(done_fname, Encoding.UTF8)){
-					if(line == HIDE_DONE_LINE)	m_is_hide_done	= true;
-					else if(line != "")			m_done[line]	= true;
-				}
+				List<string>	lines	= new List<string>(File.ReadAllLines(done_fname, Encoding.UTF8));
+				m_is_hide_done	= lines.Contains(HIDE_DONE_LINE);
+				read_done(lines, 0, null);
 				rename_done();
 			}catch(Exception ex){
 				Console.WriteLine(ex.ToString());
 			}
 		}
 
+		/*-------------------------------------------------------------------------
+		 끝낸 것의 줄
+		   #char<탭>비트<탭>이름              : 이 파일의 비트가 누구인가(명단과 번호가 달라도 이름으로 맞춘다)
+		   =비트플래그(16 진수)<탭>분류<탭>이름<탭>자리
+		   분류<탭>이름<탭>자리                : 캐릭터를 나누기 전의 줄. old_id 의 것으로 읽는다
+		 clear 가 있으면 파일에 나온 캐릭터의 기록을 먼저 비운다(가져오기의 "바꾸기"). 새로 켠 비트의 수를 돌려준다
+		---------------------------------------------------------------------------*/
+		private int read_done(List<string> lines, int old_id, Action<int> clear)
+		{
+			char_list	chars	= char_list.Instance;
+			int[]		to		= new int[char_list.MAX];
+			for(int i=0; i<to.Length; i++)	to[i]	= -1;
+			bool		is_old	= false;
+			foreach(string line in lines){
+				if((line == "") || (line == HIDE_DONE_LINE))	continue;
+				if(line[0] == '#'){
+					string[]	a	= line.Split('\t');
+					int			bit;
+					if((a[0] != "#char") || (a.Length < 3) || !int.TryParse(a[1], out bit) || (bit < 0) || (bit >= to.Length))	continue;
+					char_profile	p	= chars.Find(a[2]) ?? ((a[2] == "")? chars.Get(bit): null);
+					if((p != null) && (a[2] == "") && (p.name != ""))	p	= null;
+					if(p == null)	p	= (chars.List.Count < char_list.MAX)? chars.Add(a[2]): null;
+					if(p == null)	continue;
+					to[bit]	= p.id;
+					if(clear != null)	clear(p.id);
+				}else if(line[0] != '=')	is_old	= true;
+			}
+			if(is_old && (clear != null))	clear(old_id);
+			int	count	= 0;
+			foreach(string line in lines){
+				int	tab	= line.IndexOf('\t');
+				if((tab <= 0) || (line[0] == '#'))	continue;
+				string	key		= line;
+				uint	flags	= 0;
+				if(line[0] == '='){
+					uint	v;
+					if(!uint.TryParse(line.Substring(1, tab - 1), System.Globalization.NumberStyles.HexNumber, null, out v))	continue;
+					key	= line.Substring(tab + 1);
+					for(int i=0; i<to.Length; i++){	if(((v & (1u << i)) != 0) && (to[i] >= 0))	flags	|= 1u << to[i];	}
+				}else	flags	= 1u << old_id;
+				uint	now;
+				m_done.TryGetValue(key, out now);
+				for(uint add = flags & ~now; add != 0; add &= add - 1)	count++;
+				if((now | flags) != 0)	m_done[key]	= now | flags;
+			}
+			return count;
+		}
 		/*-------------------------------------------------------------------------
 		 자료의 이름이 바뀐 것은 끝냄 기록도 새 이름으로 옮긴다(manual/renames.xml)
 		 끝냄은 이름으로 기록하므로 옮기지 않으면 사용자의 체크가 풀린다
@@ -408,7 +499,10 @@ namespace gvtrademap_cs
 				string	to		= Utility.Useful.XmlGetAttribute(n, "kind", "") + "\t" + Utility.Useful.XmlGetAttribute(n, "name", "") + "\t";
 				foreach(string key in new List<string>(m_done.Keys)){
 					if(!key.StartsWith(head))	continue;
-					m_done[to + key.Substring(head.Length)]	= true;		// 옛 기록도 둔다(이름 하나가 둘로 나뉜 것이 있다)
+					string	k2	= to + key.Substring(head.Length);
+					uint	v2;
+					m_done.TryGetValue(k2, out v2);
+					m_done[k2]	= v2 | m_done[key];		// 옛 기록도 둔다(이름 하나가 둘로 나뉜 것이 있다)
 					is_changed	= true;
 				}
 			}
@@ -416,10 +510,11 @@ namespace gvtrademap_cs
 		}
 		private void write_done()
 		{
-			List<string>	lines	= new List<string>();
-			if(m_is_hide_done)	lines.Add(HIDE_DONE_LINE);
-			lines.AddRange(m_done.Keys);
 			try{
+				List<string>	lines	= new List<string>();
+				if(m_is_hide_done)	lines.Add(HIDE_DONE_LINE);
+				foreach(char_profile p in char_list.Instance.List)	lines.Add("#char\t" + p.id.ToString() + "\t" + p.name);
+				foreach(KeyValuePair<string, uint> kv in m_done)	lines.Add("=" + kv.Value.ToString("X") + "\t" + kv.Key);
 				File.WriteAllLines(done_fname, lines.ToArray(), Encoding.UTF8);
 			}catch(Exception ex){
 				Console.WriteLine(ex.ToString());
@@ -981,12 +1076,29 @@ namespace gvtrademap_cs
 		---------------------------------------------------------------------------*/
 		public bool IsDoneName(string kind, string name)
 		{
-			return m_done.ContainsKey(kind + "\t" + name + "\t");
+			return has_done(kind + "\t" + name + "\t");
 		}
 		public void SetDoneName(string kind, string name, bool is_done)
 		{
-			if(is_done)	m_done[kind + "\t" + name + "\t"]	= true;
-			else		m_done.Remove(kind + "\t" + name + "\t");
+			put_done(kind + "\t" + name + "\t", m_done_char, is_done);
+		}
+		// 다른 곳에서 가져온 기록(줄 그대로)을 더하거나 바꾼다. 새로 생긴 줄 수를 돌려준다
+		public int ImportDone(List<string> lines, bool is_merge)
+		{
+			Action<int>	clear	= null;
+			if(!is_merge)	clear	= delegate(int id){
+				foreach(string key in new List<string>(m_done.Keys))	put_done(key, id, false);
+			};
+			int	count	= read_done(lines, m_done_char, clear);
+			char_list.Instance.Save();
+			m_done_serial++;
+			try{
+				rename_done();		// 옛 판에서 내보낸 이름
+			}catch(Exception ex){
+				Console.WriteLine(ex.ToString());
+			}
+			write_done();
+			return count;
 		}
 		public void SaveDone()
 		{

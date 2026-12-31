@@ -28,6 +28,16 @@ namespace gvtrademap_cs
 		public List<change> Read(List<string> lines, IList<string> names)
 		{
 			List<change>	res	= new List<change>();
+			foreach(string l in ReadNew(lines)){
+				change	c	= Parse(l, names);
+				if(c != null)	res.Add(c);
+			}
+			return res;
+		}
+		// 앞에서 읽은 뒤로 새로 나온 줄(빈칸은 뺀다)
+		public List<string> ReadNew(List<string> lines)
+		{
+			List<string>	res	= new List<string>();
 			List<string>	now	= new List<string>();
 			foreach(string l in lines)	if(l.Trim() != "")	now.Add(l.Replace(" ", ""));
 			if(now.Count == 0)	return res;
@@ -44,10 +54,7 @@ namespace gvtrademap_cs
 				}
 				if(first < 0)	return res;
 			}
-			for(int i=first; i<now.Count; i++){
-				change	c	= Parse(now[i], names);
-				if(c != null)	res.Add(c);
-			}
+			for(int i=first; i<now.Count; i++)	res.Add(now[i]);
 			// 올려 보는 중(마지막 줄이 화면 밖으로 밀린 때)에는 꼬리를 바꾸지 않아야 하므로 여기까지 온 때만 바꾼다
 			m_tail	= now.GetRange(Math.Max(0, now.Count - TAIL), Math.Min(TAIL, now.Count));
 			return res;

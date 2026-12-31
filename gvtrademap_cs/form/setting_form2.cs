@@ -42,6 +42,7 @@ namespace gvtrademap_cs {
 			other,
 			version,
 			price = 9,			// 세계 화면·시세(OLD_PAGES)
+			backup = 10,		// 기록 저장·가져오기
 		};
 
 		private GlobalSettings m_setting;
@@ -232,7 +233,7 @@ namespace gvtrademap_cs {
 		 "게임 화면 자동 인식" 쪽(사용자 요청 2026-12-26: 상자를 없애고 한 줄씩 늘어놓는다. "캡처"라는 말은 쓰지 않는다)
 		   인식 주기 / 자동 인식 켜기 + 무엇을 읽을지(동맹국, 시세, 폭락·폭등) / 알림 / 확인용 표시
 		---------------------------------------------------------------------------*/
-		private CheckBox m_read_domain = new CheckBox(), m_read_price = new CheckBox(), m_read_state = new CheckBox(), m_read_build = new CheckBox(), m_read_sea = new CheckBox();
+		private CheckBox m_show_hud = new CheckBox(), m_read_domain = new CheckBox(), m_read_price = new CheckBox(), m_read_state = new CheckBox(), m_read_build = new CheckBox(), m_read_sea = new CheckBox();
 		private void flatten_capture_page(GroupBox read, Label tax) {
 			int row = line_height();
 			int pad = checkBox10.Left;
@@ -258,7 +259,7 @@ namespace gvtrademap_cs {
 			m_read_screen.Location = new Point(pad, y);
 			y += row;
 			CheckBox[] kinds = new CheckBox[] { m_read_domain, m_read_price, m_read_state, m_read_sea, m_read_build };
-			string[] kind_text = new string[] { "동맹국·내 나라", "교역소 시세 (구입·매각 창)", "폭락·폭등 (교역소 주인의 말)", "해역 변동 (채팅 창의 글)", "조선 (주문하면 조선 카운터 시작, 배를 받으면 끝냄)" };
+			string[] kind_text = new string[] { "동맹국·내 나라", "교역소 시세 (구입·매각 창)", "폭락·폭등 (교역소 주인의 말), 남만무역 도시 상태 (무역 상인)", "해역 변동 (채팅 창의 글)", "조선 (주문하면 조선 카운터 시작, 배를 받으면 끝냄)" };
 			bool[] kind_on = new bool[] { m_setting.read_domain, m_setting.read_price, m_setting.read_state, m_setting.read_sea, m_setting.read_build };
 			for (int i = 0; i < kinds.Length; i++) {
 				kinds[i].Text = kind_text[i];
@@ -268,6 +269,13 @@ namespace gvtrademap_cs {
 				kinds[i].Parent = groupBox5;
 				y += row;
 			}
+			m_show_hud.Text = "게임 창 위에 안내 띄우기 (다음 변침, 남은 거리, 도시의 시세)";
+			m_show_hud.AutoSize = true;
+			m_show_hud.Checked = m_setting.show_hud;
+			m_show_hud.Location = new Point(pad, y + row / 3);
+			m_show_hud.Parent = groupBox5;
+			toolTip1.SetToolTip(m_show_hud, "게임 창마다 1P·2P 의 안내를 투명하게 띄웁니다. 마우스는 통과합니다\n자리는 메뉴 > 게임 창 위 안내 > 자리 옮기기에서 끌어서 바꿉니다\n게임에서 큰 창을 열면 그동안 감춥니다");
+			y += row + row / 3;
 			EventHandler gray = delegate { foreach (CheckBox c in kinds) c.Enabled = m_read_screen.Checked; };
 			m_read_screen.CheckedChanged += gray;
 			gray(null, null);
@@ -476,6 +484,7 @@ namespace gvtrademap_cs {
 			init_legend();
 			split_basic_page();
 			init_price_page();
+			init_backup_page();
 			// 쪽 이름과 같은 상자 제목은 지운다(사용자 요청 2026-12-26: 왼쪽 목록에 이미 있다)
 			// 그 상자는 테두리도 없앤다(안에 상자가 또 있어 이중으로 보인다). 내용을 테두리 없는 패널로 옮긴다
 			List<Control> outers = new List<Control>();
@@ -589,12 +598,14 @@ namespace gvtrademap_cs {
 				case "기본 설정":
 				case PAGE_MAP:
 				case PAGE_PRICE:
-					// 세 쪽은 같은 패널 위에 있고 상자만 바꿔 보인다
+				case PAGE_BACKUP:
+					// 네 쪽은 같은 패널 위에 있고 상자만 바꿔 보인다
 					panelManager1.SelectedPanel = managedPanel1;
 					groupBox1.Visible = false;
 					if (m_basic_panel != null) m_basic_panel.Visible = name == "기본 설정";
 					groupBox4.Visible = name == PAGE_MAP;
 					if (m_price_panel != null) m_price_panel.Visible = name == PAGE_PRICE;
+					if (m_backup_panel != null) m_backup_panel.Visible = name == PAGE_BACKUP;
 					if (m_legend_box != null) m_legend_box.Visible = name == PAGE_MAP;
 					break;
 				case "항로도 설정":
@@ -703,6 +714,62 @@ namespace gvtrademap_cs {
 		   기본 설정: 서버·국가 + 고급 설정(위도·경도선, 스크린샷, 이름의 글꼴·크기, 도시 기호)
 		   지도 설정: 지도 그림 고르기 + 범례(그 지도에 무엇을 그릴지. 함께 고른다)
 		---------------------------------------------------------------------------*/
+		// 캐릭터: 지금 자리에 있는 둘을 보이고, 고치는 것은 캐릭터 창(char_form)에서 한다(사용자 요청 2026-12-31)
+		public readonly int[] PickedChars = new int[2];		// 주·부로 고른 캐릭터의 번호
+		public MethodInvoker Chars;		// 캐릭터 창을 연다(메인 창이 넣는다)
+		private void init_char_rows() {
+			int row = line_height(), pad = checkBox10.Left;
+			comboBox2.Visible = comboBox3.Visible = false;
+			groupBox3.Text = "캐릭터";
+			groupBox3.Width = groupBox1.Width - groupBox3.Left * 2;
+			int left = pad + TextRenderer.MeasureText("주 캐릭터 (1P)  ", groupBox3.Font).Width, y = row;
+			ComboBox[] box = new ComboBox[2];
+			for (int i = 0; i < 2; i++) {
+				Label name = new Label();
+				name.AutoSize = true;
+				name.Text = (i == 0) ? "주 캐릭터 (1P)" : "부 캐릭터 (2P)";
+				name.Parent = groupBox3;
+				box[i] = new ComboBox();
+				box[i].DropDownStyle = ComboBoxStyle.DropDownList;
+				box[i].Parent = groupBox3;
+				box[i].SetBounds(left, y, groupBox3.Width - left - pad, box[i].Height);
+				name.Location = new Point(pad, y + (box[i].Height - name.PreferredSize.Height) / 2);
+				toolTip1.SetToolTip(box[i], "게임을 켜면 먼저 켠 창이 1P 이고, 캐릭터는 게임에서 읽은 이름으로 저절로 바뀝니다.\n게임 창에서 이름을 읽고 있는 동안에는 고를 수 없습니다");
+				y += box[i].Height + row / 4;
+			}
+			bool is_filling = false;
+			MethodInvoker fill = delegate {
+				char_list chars = char_list.Instance;
+				is_filling = true;
+				for (int i = 0; i < 2; i++) {
+					if (chars.Get(PickedChars[i]) == null) PickedChars[i] = chars[i].id;
+					box[i].Items.Clear();
+					foreach (char_profile p in chars.List) box[i].Items.Add(p.FullName);
+					box[i].SelectedIndex = chars.List.IndexOf(chars.Get(PickedChars[i]));
+					box[i].Enabled = !chars.IsRead[i];
+				}
+				is_filling = false;
+			};
+			for (int i = 0; i < 2; i++) {
+				int slot = i;
+				PickedChars[i] = char_list.Instance[i].id;
+				box[i].SelectedIndexChanged += delegate {
+					if (is_filling || (box[slot].SelectedIndex < 0)) return;
+					int id = char_list.Instance.List[box[slot].SelectedIndex].id;
+					if (PickedChars[1 - slot] == id) PickedChars[1 - slot] = PickedChars[slot];		// 같은 캐릭터를 두 자리에 둘 수 없다
+					PickedChars[slot] = id;
+					fill();
+				};
+			}
+			fill();
+			Button open = new Button();
+			open.Text = "캐릭터 전체 설정...";
+			open.AutoSize = true;
+			open.Location = new Point(left, y);
+			open.Parent = groupBox3;
+			open.Click += delegate { if (Chars != null) { Chars(); fill(); } };
+			groupBox3.Height = y + open.PreferredSize.Height + row / 2;
+		}
 		private void split_basic_page() {
 			Point left = groupBox3.Location, right = groupBox7.Location;
 			int gap = groupBox8.Top - groupBox7.Bottom;
@@ -717,13 +784,7 @@ namespace gvtrademap_cs {
 			m_legend_box.Visible = false;
 
 			// --- 기본 설정: 서버·국가, 그 아래에 잘 쓰지 않는 것을 "고급 설정"으로 모은다
-			// 서버는 게임에서 읽지 못한다. 여기서 고른 것이 그대로 쓰인다는 것을 알린다(사용자 요청 2026-12-26)
-			Label server_note = new Label();
-			server_note.Text = "서버는 게임 화면에서 읽지 않습니다.\n여기서 고른 서버로 표시·공유하니\n접속한 서버와 맞춰 주세요.";
-			server_note.AutoSize = true;
-			server_note.ForeColor = SystemColors.GrayText;
-			server_note.Parent = groupBox1;
-			server_note.Location = new Point(groupBox3.Right + left.X, groupBox3.Top + left.Y);
+			init_char_rows();
 			m_map_box = new GroupBox();		// 고급 설정 상자
 			m_map_box.Font = groupBox1.Font;
 			m_map_box.Text = "고급 설정";
@@ -813,8 +874,59 @@ namespace gvtrademap_cs {
 			}
 			listBox1.Items.Insert(listBox1.Items.IndexOf(PAGE_MAP) + 1, PAGE_PRICE);
 		}
+		/*-------------------------------------------------------------------------
+		 "기록 저장·가져오기" 쪽(사용자 결정 2026-12-31: 메뉴가 아니라 설정 창 안에 둔다). 일은 메인 창이 한다
+		---------------------------------------------------------------------------*/
+		private const string PAGE_BACKUP = "기록 저장·가져오기";
+		private Panel m_backup_panel;
+		public Func<string> Export, Import;
+		private void init_backup_page() {
+			int row = line_height(), pad = checkBox10.Left, y = row + row / 3;
+			m_backup_panel = new Panel();
+			m_backup_panel.Font = groupBox1.Font;
+			m_backup_panel.Bounds = groupBox1.Bounds;
+			m_backup_panel.Parent = managedPanel1;
+			m_backup_panel.Visible = false;
+			GroupBox box = new GroupBox();
+			box.Text = PAGE_BACKUP;
+			box.Width = m_backup_panel.Width;
+			box.Parent = m_backup_panel;
+			Label result = new Label();
+			string[] names = new string[] { "내보내기 (한 파일로 저장)...", "가져오기..." };
+			string[] abouts = new string[] { "끝낸 발견물·퀘스트, 항로도, 항해 계획, 시세, 메모, 설정을 골라 zip 파일 하나로 저장합니다.\n디스코드 웹훅 주소와 공유용 ID는 넣지 않습니다.",
+				"저장해 둔 파일에서 고른 것만 가져옵니다. 끝낸 것은 지금 것에 더하거나 바꿀 수 있습니다.\n그 밖의 것을 가져오면 프로그램을 다시 켭니다. 바꾸기 전의 것은 temp\\backup 폴더에 남습니다." };
+			for (int i = 0; i < 2; i++) {
+				bool is_export = i == 0;
+				Button b = new Button();
+				b.Text = names[i];
+				b.Bounds = new Rectangle(pad, y, row * 9, row + row / 4);
+				b.Parent = box;
+				y = b.Bottom + row / 4;
+				Label about = new Label();
+				about.Text = abouts[i];
+				about.AutoSize = true;
+				about.ForeColor = SystemColors.GrayText;
+				about.MaximumSize = new Size(box.Width - pad * 2, 0);
+				about.Location = new Point(pad, y);
+				about.Parent = box;
+				y += about.PreferredHeight + row * 2 / 3;
+				b.Click += delegate {
+					Func<string> proc = is_export ? Export : Import;
+					string text = (proc != null) ? proc() : null;
+					if (text != null) result.Text = text;
+					if (gvtrademap_cs_form.IsRestartRequested) DialogResult = DialogResult.Cancel;
+				};
+			}
+			result.AutoSize = true;
+			result.MaximumSize = new Size(box.Width - pad * 2, 0);
+			result.Location = new Point(pad, y);
+			result.Parent = box;
+			box.Height = y + row * 3;
+			m_backup_panel.Height = Math.Max(m_backup_panel.Height, box.Height);
+			listBox1.Items.Insert(listBox1.Items.IndexOf("버전 정보"), PAGE_BACKUP);
+		}
 		// 옛 쪽 번호(0 기본, 1 항로도, 2 캡처, 3 공유, 4 표시 항목, 5 기타, 6 키보드, 7 버전) → 지금 목록의 줄
-		static private readonly int[] OLD_PAGES = new int[] { 0, 5, 3, 4, 1, 5, 6, 7, 1, 2 };		// 8 은 지도 설정(화면 확인용), 9 는 세계 화면·시세
+		static private readonly int[] OLD_PAGES = new int[] { 0, 5, 3, 4, 1, 5, 6, 8, 1, 2, 7 };		// 8 은 지도 설정(화면 확인용), 9 는 세계 화면·시세, 10 은 기록 저장·가져오기
 
 		/*-------------------------------------------------------------------------
 		 범례(사용자 결정 2026-12-26, 정리안의 대안 F)
@@ -1364,8 +1476,6 @@ namespace gvtrademap_cs {
 		}
 		// 창에서 고른 것을 설정(사본)에 옮긴다
 		private void store_settings() {
-			m_setting.server = GvoWorldInfo.GetServerFromString(comboBox2.Text);
-			m_setting.country = GvoWorldInfo.GetCountryFromString(comboBox3.Text);
 			m_setting.map = MapIndex.Map1 + comboBox1.SelectedIndex;
 			save_legend();
 			m_setting.ss_format = SSFormat.Bmp + comboBox8.SelectedIndex;
@@ -1380,6 +1490,7 @@ namespace gvtrademap_cs {
 			m_setting.read_state = m_read_state.Checked;
 			m_setting.read_build = m_read_build.Checked;
 			m_setting.read_sea = m_read_sea.Checked;
+			m_setting.show_hud = m_show_hud.Checked;
 			m_setting.show_toast = m_show_toast.Checked;
 			if (m_toast_kinds[0] != null) {
 				int toast_mask = 0;

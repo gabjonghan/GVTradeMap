@@ -1,0 +1,26 @@
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  shortcut  배가 함께 옮겨지는 지름길 하나 (손으로 적는다. 항해 계획이 쓴다. voyage_ride.cs)
+    name     이름
+    kind     종류 (육상, 철도, 운하, 캐러밴)
+    from, to 타고 내리는 항구. oneway = 1 이면 from 에서 to 로만 간다
+    via      지나는 내륙 도시 (쉼표로 나눔)
+    free     조건 없이 via 의 도시까지 갈 수 있는 끝
+    cargo    실을 수 있는 교역품의 수. 0 은 싣고는 못 감
+    timed    0 이면 기한 있는 퀘스트 중에는 못 쓴다
+    nation   이 나라 국적만 쓴다
+    need     그 밖의 조건
+    src      이 줄의 출처 (없으면 파일의 src 와 같다)
+    at       이 줄을 수집한 날 (없으면 파일의 at 과 같다)
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
+<shortcuts src="manual" at="2026-12-31">
+  <shortcut kind="육상" name="파리 마차" from="마르세이유" to="칼레" via="파리" free="마르세이유" cargo="200" need="파리-칼레는 비용과 회항 허가증이 든다" src="manual" at="2026-12-31" />
+  <shortcut kind="육상" name="피렌체 마차" from="피사" to="베네치아" via="피렌체" free="피사" cargo="200" need="피렌체-베네치아는 회항 허가증 1장. 두 도시를 모두 발견해 두어야 한다" src="joy" at="2026-12-26" />
+  <shortcut kind="육상" name="바스라 낙타" from="수에즈" to="바스라" cargo="0" nation="오스만 투르크" need="오스만 투르크 국적만. 수에즈와 바스라가 모두 자국 동맹항일 때. 실을 수 있는 교역품의 수는 확인하지 못했다" src="manual" at="2026-12-31" />
+  <shortcut kind="철도" name="북미 횡단 철도" from="보스턴" to="샌프란시스코" via="오마하,새크라멘토" free="보스턴,샌프란시스코" cargo="1300" timed="0" need="실을 수 있는 수는 철도 회사마다 600~1,300개(투자하면 2배까지). 샌프란시스코를 발견해 두어야 한다" src="inven" at="2022-10-11" />
+  <shortcut kind="운하" name="파나마 운하" from="포르토벨로" to="파나마" cargo="0" timed="0" need="파나마 운하 항해 허가(칙명). 포르토벨로와 파나마를 발견해 두어야 한다. 하루 한 번은 무료" src="joy" at="2026-12-24" />
+  <shortcut kind="운하" name="수에즈 운하" from="카이로" to="수에즈" cargo="0" timed="0" need="수에즈 운하 항해 허가(칙명). 카이로와 수에즈를 발견해 두어야 한다. 하루 한 번은 무료" src="joy" at="2026-12-24" />
+  <shortcut kind="캐러밴" name="서안 캐러밴" from="운대산" to="터키 북쪽 해안" via="서안" free="운대산" cargo="50" oneway="1" need="캐러밴 랭크 8 과 낙타 10마리부터. 교역품은 랭크 10 에 50개(낙타 20마리부터)이고 랭크가 오르면 는다. 낙타를 잃을 수 있고, 한 번 가면 얼마 동안 쉬어야 한다" src="inven" at="2025-12-01" />
+</shortcuts>

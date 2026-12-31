@@ -18,17 +18,21 @@ namespace gvtrademap_cs
 			public string Text
 			{
 				get{
+					if(kind == "금·보석")	return ((origin != "")? origin + " · ": "") + note;		// 분류 칸에 보석이라고 나온다
 					string	s	= kind + ((grade != "")? " " + grade: "");
-					if(origin != "")	s	+= " · " + origin;
-					if(note != "")		s	+= " · " + note;
+					// "육메 · 동남아 · 매각 24,300" 꼴로 짧게(사용자 요청). 자세한 것은 툴팁에
+					if(origin != "")	s	+= " · " + ((origin == "동남아시아")? "동남아": origin);
+					if((note != "") && !note.StartsWith("기본가"))	s	+= " · " + (IsPrice? "매각 ": "") + note;
 					return s;
 				}
 			}
+			private bool IsPrice{	get{	return (kind == "남만") || (kind == "특선") || (kind == "육메");	}}
 			public string SourceText
 			{
 				get{
-					string	s	= (src == "inven")? "인벤 글": (src == "jp")? "일본 서버의 글": (src == "joy")? "조이의 문화권과 기본 가격으로 고름": "직접 정함";
-					return "출처: " + s + " (" + at + ")" + ((grade != "")? "\n등급은 비싼 순서로 SS > S > A > B > C": "");
+					string	s	= (src == "inven")? "인벤 글": (src == "jp")? "일본 서버의 글": (src == "cafe")? "다음 카페의 옛 글": (src == "joy") && (kind == "남만")? "조이의 글": (src == "joy")? "조이의 문화권과 기본 가격으로 고름": "직접 정함";
+					if((kind == "육메") && (note != ""))	s	= (src == "inven")? "인벤 글의 표(1,000 미만은 버림)": "앱이 리스본에서 읽은 시세를 100% 로 바꾼 값";
+					return ((note != "") && IsPrice? "시세 100% 때의 매각가입니다" + (note.EndsWith("★")? ". ★ 는 우대": "") + "\n": "") + "출처: " + s + " (" + at + ")" + ((grade != "")? "\n등급은 비싼 순서로 SS > S > A > B > C": "");
 				}
 			}
 		}

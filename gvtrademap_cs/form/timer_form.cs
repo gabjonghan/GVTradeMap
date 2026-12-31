@@ -137,7 +137,7 @@ namespace gvtrademap_cs
 			m_view.Items.Clear();
 			foreach(user_timers.timer t in m_db.Timers.Sorted){
 				ListViewItem	item	= new ListViewItem(t.kind);
-				item.SubItems.Add(t.name);
+				item.SubItems.Add(m_db.Timers.Who(t) + t.name);
 				item.SubItems.Add(t.RemainLong);
 				item.SubItems.Add(t.EndString);
 				item.Tag		= t;
@@ -165,6 +165,7 @@ namespace gvtrademap_cs
 				}
 				t.kind		= dlg.Kind;
 				t.name		= dlg.TimerName;
+				t.chr		= dlg.Char;
 				t.seconds	= 0;
 				if(dlg.IsLength)	t.Start(dlg.Length);
 				else				t.SetEnd(dlg.End);
@@ -180,11 +181,12 @@ namespace gvtrademap_cs
 	public class timer_edit_form : Form
 	{
 		private GvoDatabase		m_db;
-		private ComboBox		m_kind, m_name;
+		private ComboBox		m_kind, m_name, m_who;
 		private RadioButton		m_by_length, m_by_end;
 		private NumericUpDown	m_days, m_hours, m_minutes;
 		private DateTimePicker	m_end;
 
+		public int Char{			get{	return m_db.Chars.List[Math.Max(0, m_who.SelectedIndex)].id;	}}
 		public string Kind{			get{	return m_kind.Text;	}}
 		public string TimerName{	get{	return m_name.Text.Trim();	}}
 		public bool IsLength{		get{	return m_by_length.Checked;	}}
@@ -208,6 +210,15 @@ namespace gvtrademap_cs
 			int		lw		= (int)(100 * dpi);
 			int		cw		= (int)(250 * dpi);
 			int		y		= pad;
+
+			add_label("캐릭터", pad, y);
+			m_who	= new ComboBox();
+			m_who.DropDownStyle	= ComboBoxStyle.DropDownList;
+			foreach(char_profile p in db.Chars.List)	m_who.Items.Add(p.FullName);
+			m_who.SelectedIndex	= Math.Max(0, db.Chars.List.IndexOf(db.Chars.Get((t != null)? t.chr: db.GameInfo.DoneChar)));
+			m_who.SetBounds(pad + lw, y, cw, row);
+			Controls.Add(m_who);
+			y	+= row;
 
 			add_label("종류", pad, y);
 			m_kind	= new ComboBox();

@@ -936,7 +936,29 @@ namespace Utility
 					Form	closed	= f;
 					f.Disposed	+= delegate{	m_fixed_forms.Remove(closed);	};
 					int		now	= (int)get_dpi_for_window(f.Handle);
+					// 글꼴을 따로 정한 컨트롤 가운데 아직 보이지 않은 것(설정 창의 다른 쪽 등)은 WinForms 가 글꼴을 맞추지 않는다
+					Dictionary<Control, float>	fonts	= new Dictionary<Control, float>();
+					collect_fonts(f, fonts);
+					int		last	= sys;
+					f.DpiChanged	+= delegate(object s, DpiChangedEventArgs e){
+						int	old	= last, next	= e.DeviceDpiNew;
+						last	= next;
+						closed.BeginInvoke(new MethodInvoker(delegate{	fix_fonts(fonts, old, next, sys);	}));
+					};
 					if((now < 48) || (now == sys))	continue;
+					// 뜨는 동안에 이미 그 모니터로 옮겨져 WinForms 가 맞춘 창(핸들을 먼저 만든 설정 창 등).
+					// 또 맞추면 두 번 줄어든다(사용자 지적 2026-12-31). 창의 글꼴이 배율만큼 바뀌어 있는지로 안다
+					if(Math.Abs(f.Font.Size - Control.DefaultFont.Size * now / sys) < 0.3f){
+						foreach(Control c in new List<Control>(fonts.Keys)){
+							// 보이지 않아 맞추지 못한 글꼴은 그대로 두고, 이미 바뀐 것은 시스템 배율의 크기로 적어 둔다
+							bool	is_done	= (now < sys)? fonts[c] <= 8.1f: fonts[c] > 11.5f;
+							if(is_done)	fonts[c]	= fonts[c] * sys / now;
+						}
+						closed.BeginInvoke(new MethodInvoker(delegate{	fix_fonts(fonts, sys, now, sys);	}));
+						scale_follow_all(f, now);
+						last	= now;
+						continue;
+					}
 
 					FieldInfo	field	= typeof(Control).GetField("deviceDpi", BindingFlags.Instance | BindingFlags.NonPublic);
 					if(field == null)	continue;
@@ -953,6 +975,27 @@ namespace Utility
 					scale_follow_all(f, now);		// 컨트롤은 이미 그 모니터의 배율로 알고 있어 스스로는 맞추지 않는다
 				}
 			}catch{
+			}
+		}
+		// 글꼴을 따로 정한 컨트롤과 시스템 배율에서의 크기. 창 자신의 글꼴은 WinForms 가 맞춘다
+		static private readonly MethodInfo	m_is_font_set	= typeof(Control).GetMethod("IsFontSet", BindingFlags.Instance | BindingFlags.NonPublic);
+		static private void collect_fonts(Control root, Dictionary<Control, float> fonts)
+		{
+			if(m_is_font_set == null)	return;
+			foreach(Control c in root.Controls){
+				if(!(c is Form) && (bool)m_is_font_set.Invoke(c, null))	fonts[c]	= c.Font.Size;
+				collect_fonts(c, fonts);
+			}
+		}
+		// 앞 배율의 크기 그대로 남은 글꼴만 새 배율로 바꾼다
+		static private void fix_fonts(Dictionary<Control, float> fonts, int old, int now, int sys)
+		{
+			if(old == now)	return;
+			foreach(KeyValuePair<Control, float> i in fonts){
+				if(i.Key.IsDisposed)	continue;
+				Font	f	= i.Key.Font;
+				if(Math.Abs(f.Size - i.Value * old / sys) > 0.3f)	continue;
+				i.Key.Font	= new Font(f.FontFamily, i.Value * now / sys, f.Style, f.Unit, f.GdiCharSet);
 			}
 		}
 		static private System.Collections.Generic.List<Form>	m_fixed_forms	= new System.Collections.Generic.List<Form>();

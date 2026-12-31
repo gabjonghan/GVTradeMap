@@ -423,6 +423,14 @@ namespace gvtrademap_cs {
 			if (string.IsNullOrEmpty(name)) return null;
 			return m_world_hash_table.GetValue(name);
 		}
+		// 띄어쓰기를 보지 않고 찾은 해역의 이름("중부인도양" → "중부 인도양"). 없으면 ""
+		public string FindSea(string name) {
+			string key = name.Replace(" ", "");
+			foreach (Info i in m_world) {
+				if ((i.InfoType == InfoType.Sea) && (i.Name.Replace(" ", "") == key)) return i.Name;
+			}
+			return "";
+		}
 
 		/*-------------------------------------------------------------------------
 		 전체검색

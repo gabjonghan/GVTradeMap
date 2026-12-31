@@ -41,6 +41,13 @@ namespace gvtrademap_cs
 				Application.EnableVisualStyles();
 				Application.SetCompatibleTextRenderingDefault(false);
 
+				// 가져오기로 풀어 둔 기록이 있으면 읽기 전에 제자리로 옮긴다
+				try{
+					user_backup.ApplyPending(Application.StartupPath);
+				}catch(Exception ex){
+					MessageBox.Show("가져온 기록을 넣지 못했습니다.\n" + ex.Message, def.WINDOW_TITLE, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				}
+
 				AssemblyName	error_ass	= null;
 				if(!load_assemblies(out error_ass)){
 					MessageBox.Show(error_ass.Name + ".dll 을 읽을 수 없습니다.\n압축을 푼 파일을 모두 같은 폴더에 두고 실행하십시오.", def.WINDOW_TITLE, MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -95,6 +102,11 @@ namespace gvtrademap_cs
 				// 이미 실행 중이다
 				// 활성화시키고 종료한다
 				gvtrademap_cs_form.ActiveGVTradeMap();
+			}
+			if(gvtrademap_cs_form.IsRestartRequested){
+				// 새로 켠 것이 "이미 실행 중"으로 끝나지 않게 먼저 놓아 준다
+				m.ReleaseMutex();
+				Process.Start(Application.ExecutablePath);
 			}
 			// m 이 GC 에 의해 해제되지 않도록 한다
 			GC.KeepAlive(m);

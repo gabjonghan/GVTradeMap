@@ -90,6 +90,7 @@ namespace gvtrademap_cs
 		private TreeView	m_tree;
 		private CheckBox	m_visible;
 		private CheckBox	m_hide_done;
+		private ComboBox	m_who;			// 누구의 끝낸 기록인가(2P 를 쓸 때만 보인다)
 		private TextBox		m_find;
 		private CheckBox	m_spot_check;			// 목록에 나온 것의 장소를 지도에 밝힌다
 		private List<row>	m_search_rows;			// 전체 검색의 줄(처음 쓸 때 모은다)
@@ -133,6 +134,10 @@ namespace gvtrademap_cs
 		public VoyageQuestHandler	OnVoyageQuest;
 		public delegate void VoyagePlaceHandler(voyage_place_form.role role, string place, Point gpos);
 		public VoyagePlaceHandler	OnVoyagePlace;
+		// 해역조사: 그 해역의 필수 지점을 차례대로 항해 계획에 넣는다
+		public delegate void VoyageSurveyHandler(string sea, bool is_replace);
+		public VoyageSurveyHandler	OnVoyageSurvey;
+		public const string	SURVEY_SEA	= "해역조사", SURVEY_LAND	= "육지조사";		// 게임 자료의 분류 이름(tools/make_survey.py)
 		private Button		m_title_link;			// 상세 칸 위: 호칭 → 그 호칭을 주는 퀘스트, 퀘스트 → 그 호칭으로 사는 물품(사용자 요청 2026-12-30)
 		private Button		m_voyage;				// 상세 칸 위: 고른 퀘스트의 항로 안내
 
@@ -188,6 +193,13 @@ namespace gvtrademap_cs
 			m_hide_done.Margin	= new Padding(8, 5, 0, 0);
 			m_hide_done.CheckedChanged	+= new EventHandler(find_TextChanged);
 
+			m_who				= new ComboBox();
+			m_who.DropDownStyle	= ComboBoxStyle.DropDownList;
+			m_who.Width			= (int)(170 * dpi);
+			m_who.Margin		= new Padding(8, 2, 0, 0);
+			fill_who();
+			m_who.SelectedIndexChanged	+= delegate{	if(!m_is_updating && (m_who.SelectedIndex >= 0) && (m_info.SelectDone != null))	m_info.SelectDone(m_who_ids[m_who.SelectedIndex]);	};
+
 			// 분류 하나만 고르기(사용자 요청 2026-12: 모험·상인·해양, 밀칙 등을 하나씩)
 			m_kind				= new ComboBox();
 			m_kind.DropDownStyle	= ComboBoxStyle.DropDownList;
@@ -221,7 +233,7 @@ namespace gvtrademap_cs
 			m_count.AutoSize	= true;
 			m_count.Margin		= new Padding(8, 8, 0, 0);
 
-			top.Controls.AddRange(new Control[]{ find_label, m_find, m_kind, m_with_discovery, m_hide_done, m_spot_check, m_visible, reload, folder, m_count });
+			top.Controls.AddRange(new Control[]{ find_label, m_find, m_kind, m_with_discovery, m_who, m_hide_done, m_spot_check, m_visible, reload, folder, m_count });
 
 			m_text				= new RichTextBox();
 			m_text.Dock			= DockStyle.Top;
@@ -569,13 +581,14 @@ namespace gvtrademap_cs
 				r.name			= p.name;
 				r.kind			= c.name;
 				r.place			= (!c.is_check && (p.group == c.name))? "": p.group;		// 구역을 나누지 않은 참고 표는 분류 이름이 되풀이될 뿐이다
-				r.text			= p.has_pos? String.Format("{0}, {1}", p.gpos.X, p.gpos.Y): ((p.note != "")? p.note: (c.is_check? "자리 모름": ""));
+				r.text			= p.has_pos? ((p.note != "")? p.note + "   ": "") + String.Format("{0}, {1}", p.gpos.X, p.gpos.Y): ((p.note != "")? p.note: (c.is_check? "자리 모름": ""));
 				r.is_checkable	= c.is_check;
 				r.c				= c;
 				r.p				= p;
 				r.has_pos		= p.has_pos;
 				r.gpos			= p.gpos;
 				r.discovery		= get_discovery(r);
+				if((c.name == SURVEY_LAND) && (m_db.World.FindInfo(p.name) != null))	r.place_name	= p.name;		// 필드의 이름이 곧 장소다
 				if(p.g.is_album){
 					// 메모리얼 앨범: 구역은 장소가 아니라 앨범(콜렉션) 이름이다. 분류 칸에 앨범 이름을,
 					// 장소 칸에는 완성 보상을 주는 사람이 있는 곳을 적는다(사용자 요청 2026-12-26)
@@ -1063,7 +1076,7 @@ namespace gvtrademap_cs
 		private void update_detail()
 		{
 			row	r	= selected_row;
-			m_voyage.Visible	= is_voyage_quest(r);
+			m_voyage.Visible	= is_voyage_quest(r) || is_survey(r, SURVEY_SEA) || is_survey(r, SURVEY_LAND);
 			string	title	= (r != null)? get_era_title(r): "";
 			m_title_link.Visible	= title != "";
 			if(title != "")	m_title_link.Text	= (r.done_kind == DONE_KIND_QUEST)? "이 호칭으로 사는 물품 보기 (" + title + ")": "이 호칭을 주는 퀘스트 보기 (" + CountTitleQuests(title).ToString() + ")";
@@ -1072,7 +1085,8 @@ namespace gvtrademap_cs
 				update_places(null);
 				return;
 			}
-			m_voyage.Text	= ((r.done_kind == DONE_KIND_LIBRARY)? "이 지도로": "이 퀘스트로") + " 항해 계획 만들기 ▾";
+			m_voyage.Text	= is_survey(r, SURVEY_SEA)? "이 해역의 조사로 항해 계획 만들기 ▾": is_survey(r, SURVEY_LAND)? "이 필드로 가는 길 ▾":
+							((r.done_kind == DONE_KIND_LIBRARY)? "이 지도로": "이 퀘스트로") + " 항해 계획 만들기 ▾";
 			if(m_split.Panel2Collapsed){
 				m_split.Panel2Collapsed	= false;
 				// 처음 열 때 목록과 반씩
@@ -1306,9 +1320,26 @@ namespace gvtrademap_cs
 			m_lib.device.SetMustDrawFlag();
 		}
 
+		// 누구의 끝낸 기록인가. 캐릭터가 여럿일 때만 보인다
+		private List<int>	m_who_ids	= new List<int>();
+		private void fill_who()
+		{
+			m_who_ids.Clear();
+			m_who.Items.Clear();
+			foreach(char_profile p in char_list.Instance.List){
+				if((p.name == "") && (p.id != m_info.DoneChar))	continue;
+				m_who_ids.Add(p.id);
+				m_who.Items.Add(p.FullName);
+			}
+			m_who.SelectedIndex	= m_who_ids.IndexOf(m_info.DoneChar);
+			m_who.Visible		= m_info.HasMany;
+		}
 		// 지도·도시 창에서 끝낸 것으로 표시한 것을 목록에 맞춘다
 		public void UpdateDone()
 		{
+			m_is_updating		= true;
+			fill_who();
+			m_is_updating		= false;
 			update_node_texts();
 			update_points();
 		}
@@ -1385,6 +1416,10 @@ namespace gvtrademap_cs
 			if(m_menu.Items.Count > 0)	m_menu.Show(m_points, e.Location);
 		}
 		// 항해 계획(사용자 요청 2026-12-30): 퀘스트·서고 지도는 들를 곳을 모두, 자리가 있는 것은 그 자리 하나를 넣는다
+		static private bool is_survey(row r, string name)
+		{
+			return (r != null) && (r.p != null) && r.has_pos && (r.c != null) && (r.c.name == name);
+		}
 		static private bool is_voyage_quest(row r)
 		{
 			return (r != null) && ((r.done_kind == DONE_KIND_QUEST) || (r.done_kind == DONE_KIND_LIBRARY));
@@ -1397,6 +1432,12 @@ namespace gvtrademap_cs
 				menu.Items.Add("새 항해 계획으로 (지금 계획은 지움)", null, delegate{	OnVoyageQuest(r.name, kind, r.page_id, r.place, r.text, true);	});
 				menu.Items.Add("지금 항해 계획 뒤에 잇기", null, delegate{	OnVoyageQuest(r.name, kind, r.page_id, r.place, r.text, false);	});
 				return;
+			}
+			if(is_survey(r, SURVEY_SEA) && (OnVoyageSurvey != null)){
+				string	sea	= r.p.group;
+				menu.Items.Add("새 항해 계획으로: " + sea + "의 필수 지점을 차례대로", null, delegate{	OnVoyageSurvey(sea, true);	});
+				menu.Items.Add("지금 항해 계획 뒤에 잇기", null, delegate{	OnVoyageSurvey(sea, false);	});
+				menu.Items.Add(new ToolStripSeparator());
 			}
 			if(!r.has_pos || r.is_dict || (OnVoyagePlace == null))	return;
 			menu.Items.Add("출발지로 설정", null, delegate{	OnVoyagePlace(voyage_place_form.role.start, r.place_name, r.gpos);	});

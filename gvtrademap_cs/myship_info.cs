@@ -118,6 +118,18 @@ namespace gvtrademap_cs {
 			}
 		}
 		public bool capture_sucess { get { return m_capture_sucess; } }
+		public int Slot;				// 읽고 있는 배가 1P(0)인가 2P(1)인가. 항로를 그 배의 것으로 잇는다
+		public bool IsHeld;			// 읽고 있는 창의 캐릭터를 아직 모른다. 그동안 이자일수·조선을 세지 않는다
+		public string Who = "";		// 항로에 적을 이름(1P 는 "")
+		public int CaptureInterval { get { return m_capture_interval; } }
+		// 다른 캐릭터의 배를 읽기 시작한다. pos 는 그 배의 마지막 자리(모르면 -1,-1)
+		public void Forget(Point pos, float angle) {
+			m_pos = pos;
+			m_angle = angle;
+			m_is_in_the_sea = false;
+			m_capture_sucess = false;
+			reset_expect();
+		}
 
 		/*-------------------------------------------------------------------------
 		 
@@ -338,19 +350,19 @@ namespace gvtrademap_cs {
 
 			// 조선 시작과 종료
 			// 동시에 플래그가 선 경우에는 종료를 우선한다
-			if (data.is_start_build_ship) {
-				m_db.BuildShipCounter.StartBuildShip(data.build_ship_name);
+			if (data.is_start_build_ship && !IsHeld) {
+				m_db.Chars[Slot].Build.StartBuildShip(data.build_ship_name);
 			}
-			if (data.is_finish_build_ship) {
-				m_db.BuildShipCounter.FinishBuildShip();
+			if (data.is_finish_build_ship && !IsHeld) {
+				m_db.Chars[Slot].Build.FinishBuildShip();
 			}
 
 			// 날짜 캡처에 성공했으면 이자로부터의 일수를 갱신한다
 			if (data.capture_days_success) {
 				// 이자로부터의 일수를 갱신한다
-				m_db.InterestDays.Update(data.days, data.interest);
+				if (!IsHeld) m_db.Chars[Slot].Interest.Update(data.days, data.interest);
 				// 조선 일수를 갱신한다
-				m_db.BuildShipCounter.Update(data.days);
+				if (!IsHeld) m_db.Chars[Slot].Build.Update(data.days);
 			} else {
 				if (m_expect_delay_timer.GetSectionTimeMilliseconds() > OUT_OF_SEA_TIME_OUT) {
 					// 해상이 아니다
@@ -382,12 +394,12 @@ namespace gvtrademap_cs {
 			// 위치에 따라서는 추가되지 않는다
 			m_db.SeaRoute.AddPoint(m_pos,
 									data.days,
-									gvo_chat.ToIndex(data.accident));
+									gvo_chat.ToIndex(data.accident), Slot, Who);
 
 			// 속도 산출
 			// 갱신 간격은 이미 설정되어 있다
 			m_db.SpeedCalculator.Add(m_pos, 0);
-			m_db.SeaRoute.NoteSpeed(m_db.SpeedCalculator.speed_knot);		// 항해 기록의 최고 속도
+			m_db.SeaRoute.NoteSpeed(m_db.SpeedCalculator.speed_knot, Slot);		// 항해 기록의 최고 속도
 
 			// 캡처 시에는 그리기를 스킵하지 않는다
 			m_lib.device.SetMustDrawFlag();
@@ -625,6 +637,7 @@ namespace gvtrademap_cs {
 		 도달예상위치
 		 도달예상위치를 그리기시작하면 true를 반환
 		---------------------------------------------------------------------------*/
+		private const int EXPECT_POS_MAX = 10 * 1000;		// 이보다 오래 좌표를 못 읽으면 마지막 자리에 그린다
 		private bool draw_expect_pos(Vector2 pos, float speed) {
 			// 표시할 필요가 있는지 확인
 			if (!is_draw_expect_pos) return false;
@@ -633,6 +646,8 @@ namespace gvtrademap_cs {
 
 			// 경과시간
 			int sectiontime = m_expect_pos_timer.GetSectionTimeMilliseconds();
+			// 전투 중에는 날짜만 읽히고 좌표가 읽히지 않는데 배는 그 자리에 있다. 계속 밀고 나가면 엉뚱한 곳에 그려진다(사용자 지적 2026-12-31)
+			if (sectiontime > EXPECT_POS_MAX) return false;
 
 			// 표시용 속도를 구한다
 			speed = transform_speed(speed, m_lib.loop_image);

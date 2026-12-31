@@ -792,6 +792,12 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 검색
 		---------------------------------------------------------------------------*/
+		// 해역의 지금 상태. 변동하지 않는 해역이면 ""
+		public string GetStateString(string sea) {
+			if (Array.IndexOf(ALWAYS_SAFE_SEAS, sea) >= 0) return "안전해역";
+			sea_area.sea_area_once area = m_groups.Find(delegate(sea_area.sea_area_once d) { return d.HasSea(sea); });
+			return (area != null) ? area.type_str : "";
+		}
 		public bool IsLawless(string sea) {
 			foreach (sea_area.sea_area_once d in m_groups) {
 				if ((d.type == sea_area_once.sea_type.lawless) && d.HasSea(sea)) return true;

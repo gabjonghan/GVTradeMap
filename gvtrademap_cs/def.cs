@@ -66,6 +66,8 @@ namespace gvtrademap_cs {
 		public static readonly string[] PLACE_INFOS_FULLNAMES = new string[] { DB_PATH + "place\\place.xml", DB_PATH + "discovery\\library_maps.xml", DB_PATH + "quest\\quest_list.xml", DB_PATH + "place\\sea.xml" };
 		public const string FIELD_MAPS_PATH = DB_PATH + "place\\fieldmaps";		// 필드·던전 지도 그림. tools/make_field_maps.py 가 만든다
 		public const string JOY_PAGES_FULLNAME = DB_PATH + "world\\joy_pages.xml";	// 장소의 조이 페이지 번호. tools/make_joy_pages.py 가 만든다
+		public const string SHORTCUTS_FULLNAME = DB_PATH + "world\\shortcuts.xml";	// 배가 함께 옮겨지는 지름길(마차, 철도, 운하, 캐러밴). 손으로 적는다
+		public const string EVENTS_FULLNAME = DB_PATH + "world\\events.xml";	// 철도 이벤트의 차례. 손으로 적는다
 		public const string NANBAN_FULLNAME = DB_PATH + "world\\nanban.xml";	// 남만무역. tools/make_nanban.py 가 만든다
 		public const string RECOMMEND_FULLNAME = DB_PATH + "world\\recommend.xml";	// 문화권마다 팔기 좋은 교역품. tools/make_recommend.py 가 만든다
 		public const string PLACE_LINKS_FULLNAME = DB_PATH + "world\\links.xml";		// 장소 사이의 육로 연결. tools/make_links.py 가 만든다
@@ -77,9 +79,14 @@ namespace gvtrademap_cs {
 		public const string NATION_RANK_FULLFNAME = SEAROUTE_PATH + "nation_rank.txt";	// 국가 순위·개척도시(공식 홈페이지에서 받은 것)
 		public const string OFFICIAL_URL = "https://dho.papayaplay.co.kr/";			// 공식 홈페이지(국가 순위, 중심도시)
 		public const string TIMERS_FULLFNAME = SEAROUTE_PATH + "timers.txt";	// 사용자 타이머
+		public const string INVEN_EVENTS_FULLFNAME = SEAROUTE_PATH + "inven_events.txt";	// 인벤 글에서 얻은 이벤트, 철도의 차례를 맞춘 것
+		public const string FOUND_LOG_FULLFNAME = SEAROUTE_PATH + "found_log.txt";	// 발견·조사 때의 글과 자리(좌표를 고치는 데 쓴다)
 		public const string NANBAN_FULLFNAME = SEAROUTE_PATH + "nanban.txt";	// 동아시아 도시의 상태(사용자가 고른 것)
 		public const string EVENTS_FULLFNAME = SEAROUTE_PATH + "events.txt";	// 게임 이벤트의 일정
 		public const string VOYAGE_PLAN_FULLFNAME = SEAROUTE_PATH + "voyage_plan.txt";	// 항해 계획(출발지, 중계지, 목적지)
+		public const string VOYAGE_PLAN2_FULLFNAME = SEAROUTE_PATH + "voyage_plan_2p.txt";	// 두 번째 캐릭터의 항해 계획
+		public const string VOYAGE_PLANS_PATH = SEAROUTE_PATH + "plans\\";	// 그다음 캐릭터들의 항해 계획
+		public const string CHARACTERS_FULLFNAME = SEAROUTE_PATH + "characters.txt";	// 캐릭터 명단과 캐릭터마다의 카운터
 		public const string WATCH_ITEMS_FULLFNAME = SEAROUTE_PATH + "watch_items.txt";	// 문화권별 관심 품목(watch_prices)
 		public const string SAIL_LOG_FULLFNAME = SEAROUTE_PATH + "sail_log.txt";		// 항해 중의 자리·방향 기록(변침 손실을 재는 데 쓴다. tools/analyze_sail_log.py)
 		public const string MARKET_STATE_FULLFNAME = SEAROUTE_PATH + "market_state.txt";	// 도시의 폭락·폭등

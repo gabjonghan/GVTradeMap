@@ -28,6 +28,7 @@ RAW = os.path.join(ROOT, "tools", "_raw", "joy")
 LISTS = dblayout.JOY_LISTS      # (조이 분류, 파일, 화면 이름, 묶음). 표는 dblayout 에 있다(put_legend 도 묶음·출처를 알아야 한다)
 
 A = dblayout.attr
+CHECKS = {"research": "마친 연구를 캐릭터마다 체크할 수 있습니다. 게임 화면에서 저절로 읽지는 않습니다."}    # 끝냄을 적는 목록(사용자 요청 2026-12-31)
 
 
 def read_head(cat):
@@ -152,12 +153,14 @@ def make(cat, fname, title, menu):
             order.append(group)
         groups[group].append((r["name"], " / ".join(parts), body))
     text = [
+        "%s 목록입니다. %s 지도에는 표시되지 않습니다. 내용 칸은 조이 목록의 칸 그대로입니다." % (title, CHECKS[cat])
+        if cat in CHECKS else
         "%s 목록입니다. 끝냄을 적지 않는 참고 표이고 지도에는 표시되지 않습니다. 내용 칸은 조이 목록의 칸 그대로입니다." % title,
         "출처: 대항해시대 조이 https://www.ssjoy.org/dho/%s (2026-12 수집)" % cat,
     ]
     if cat in GROUP_PAGES and bodies < len(rows):
         text.insert(1, "%d 건 가운데 %d 건은 상세 글을 아직 모으지 못해 목록의 짧은 내용만 있습니다." % (len(rows), len(rows) - bodies))
-    out = [dblayout.HEAD, '<gameinfo name=%s check="0">' % A(title), "  <text>%s</text>" % dblayout.text("\n".join(text))]
+    out = [dblayout.HEAD, '<gameinfo name=%s%s>' % (A(title), "" if cat in CHECKS else ' check="0"'), "  <text>%s</text>" % dblayout.text("\n".join(text))]
     n = 0
     for g in sorted(order) if len(order) > 1 else order:
         out.append("  <group name=%s>" % A(g or title))

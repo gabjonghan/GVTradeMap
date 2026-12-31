@@ -29,6 +29,7 @@ namespace directx
 		private const int	CACHE_MAX	= 1024;		// 이보다 많이 모이면 프레임을 시작할 때 비운다
 		private const int	PAD			= 2;		// 기울거나 튀어나온 획이 잘리지 않게 두는 여백
 
+		private int								m_scale	= 1;	// 글자를 이 배로 그린 뒤 줄인다(작은 글자를 부드럽게)
 		private d3d_device						m_device;
 		private IntPtr							m_hdc;
 		private IntPtr							m_hfont;
@@ -51,6 +52,22 @@ namespace directx
 			font.lfWeight			= is_bold? 800: 400;
 			font.lfCharSet			= 129;		// HANGEUL_CHARSET
 			initialize(device, font);
+		}
+		/*-------------------------------------------------------------------------
+		 창 안의 글자(font_type.ui)
+		 맑은 고딕은 작은 크기에서 Windows 가 가장자리를 다듬지 않고 점으로 찍어, 화면 배율 100% 에서 획이 뭉개진다.
+		 배율이 낮으면 네 배로 그려 줄인다(사용자 지적 2026-12-31: 150% 와 100% 의 차이가 너무 크다)
+		---------------------------------------------------------------------------*/
+		static internal gv_font CreateUi(d3d_device device, float dpi_ratio)
+		{
+			const string	FACE	= "맑은 고딕";
+			if(dpi_ratio >= 1.4f)	return new gv_font(device, FACE, (int)Math.Round(14 * dpi_ratio), false);
+			return new gv_font(device, FACE, (int)Math.Round(15 * dpi_ratio), false, 4);
+		}
+		private gv_font(d3d_device device, string face_name, int height, bool is_bold, int scale)
+			: this(device, face_name, height * scale, is_bold)
+		{
+			m_scale	= scale;
 		}
 		internal gv_font(d3d_device device, System.Drawing.Font font)
 		{
@@ -86,7 +103,7 @@ namespace directx
 
 			gv_gdi.RECT	r	= new gv_gdi.RECT();
 			gv_gdi.DrawText(m_hdc, str, str.Length, ref r, gv_gdi.DT_CALCRECT | gv_gdi.DT_NOPREFIX);
-			rect			= Rectangle.FromLTRB(r.left, r.top, r.right, r.bottom);
+			rect			= Rectangle.FromLTRB(r.left / m_scale, r.top / m_scale, (r.right + m_scale - 1) / m_scale, (r.bottom + m_scale - 1) / m_scale);
 			m_rects[str]	= rect;
 			return rect;
 		}
@@ -196,25 +213,40 @@ namespace directx
 
 			width	= rect.Right + PAD * 2;
 			height	= rect.Bottom + PAD * 2;
-			gv_gdi.BITMAPINFO	info	= new gv_gdi.BITMAPINFO(width, height);
+			int					big_w	= width * m_scale, big_h	= height * m_scale;
+			gv_gdi.BITMAPINFO	info	= new gv_gdi.BITMAPINFO(big_w, big_h);
 			IntPtr				bits;
 			IntPtr				bitmap	= gv_gdi.CreateDIBSection(m_hdc, ref info, 0, out bits, IntPtr.Zero, 0);
 			if(bitmap == IntPtr.Zero)	return null;
 
 			IntPtr				old		= gv_gdi.SelectObject(m_hdc, bitmap);
 			gv_gdi.RECT			r		= new gv_gdi.RECT();
-			r.left		= PAD;
-			r.top		= PAD;
-			r.right		= width;
-			r.bottom	= height;
+			r.left		= PAD * m_scale;
+			r.top		= PAD * m_scale;
+			r.right		= big_w;
+			r.bottom	= big_h;
 			gv_gdi.DrawText(m_hdc, str, str.Length, ref r, gv_gdi.DT_NOCLIP | gv_gdi.DT_NOPREFIX);
 			gv_gdi.GdiFlush();
 
 			// 검은 바탕에 흰 글자이므로 한 색의 밝기가 농도이다
-			int[]	pixels	= new int[width * height];
+			int[]	pixels	= new int[big_w * big_h];
 			Marshal.Copy(bits, pixels, 0, pixels.Length);
-			byte[]	alpha	= new byte[pixels.Length];
-			for(int i=0; i<pixels.Length; i++)	alpha[i]	= (byte)(pixels[i] >> 8);
+			byte[]	alpha	= new byte[width * height];
+			if(m_scale == 1){
+				for(int i=0; i<pixels.Length; i++)	alpha[i]	= (byte)(pixels[i] >> 8);
+			}else{
+				for(int y=0; y<height; y++){
+					for(int x=0; x<width; x++){
+						int		sum	= 0;
+						for(int j=0; j<m_scale; j++){
+							int	i	= (y * m_scale + j) * big_w + x * m_scale;
+							for(int k=0; k<m_scale; k++)	sum	+= (pixels[i + k] >> 8) & 0xff;
+						}
+						// 가는 획이 흐려지지 않게 조금 진하게 한다
+						alpha[y * width + x]	= (byte)Math.Round(255 * Math.Pow(sum / (255.0 * m_scale * m_scale), 0.75));
+					}
+				}
+			}
 			gv_gdi.SelectObject(m_hdc, old);
 			gv_gdi.DeleteObject(bitmap);
 			return alpha;

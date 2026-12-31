@@ -78,6 +78,8 @@
     <Reference Include="System.Deployment" />
     <Reference Include="System.Design" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="System.Security" />
     <Reference Include="System.Web" />
     <Reference Include="System.Windows.Forms" />
@@ -132,6 +134,22 @@
     <Compile Include="gvo\gvo_build_ship_counter.cs" />
     <Compile Include="gvo\gvo_capture.cs" />
     <Compile Include="gvo\gvo_screen_reader.cs" />
+    <Compile Include="gvo\gvo_clients.cs" />
+    <Compile Include="gvo\gvo_nanban_reader.cs" />
+    <Compile Include="gvo\gvo_map_reader.cs" />
+    <Compile Include="wreck_map.cs" />
+    <Compile Include="database\char_list.cs" />
+    <Compile Include="gvo\gvo_login_reader.cs" />
+    <Compile Include="gvo\gvo_world_reader.cs" />
+    <Compile Include="form\char_form.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="form\char_ask_form.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="form\game_hud.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="gvo\gvo_sea_reader.cs" />
     <Compile Include="gvo\gvo_text_match.cs" />
     <Compile Include="gvo\gvo_chat.cs" />
@@ -257,6 +275,7 @@
     <Compile Include="database\nation_rank.cs" />
     <Compile Include="database\market_state.cs" />
     <Compile Include="database\user_timers.cs" />
+    <Compile Include="database\user_backup.cs" />
     <Compile Include="database\game_events.cs" />
     <Compile Include="form\event_edit_form.cs">
       <SubType>Form</SubType>
@@ -265,13 +284,24 @@
     <Compile Include="route_option.cs" />
     <Compile Include="route_planner.cs" />
     <Compile Include="voyage_plan.cs" />
+    <Compile Include="voyage_ride.cs" />
+    <Compile Include="form\voyage_ride_form.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="form\nanban_route_form.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="form\voyage_place_form.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="watch_prices.cs" />
     <Compile Include="database\trade_recommend.cs" />
     <Compile Include="database\nanban_trade.cs" />
+    <Compile Include="database\inven_events.cs" />
     <Compile Include="form\watch_items_form.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="form\backup_form.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="form\timer_form.cs">

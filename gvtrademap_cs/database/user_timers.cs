@@ -4,6 +4,7 @@
  타로 카드, 기간제 아이템처럼 실제 시간으로 끝나는 것을 사용자가 직접 적어 둔다
  (사용자 결정 2026-12-27: 직접 입력 방식부터. 게임 화면에서 읽지 않는다)
  temp\timers.txt 에 "종류<탭>이름<탭>끝나는 시각<탭>길이(초)<탭>알린 것" 으로 저장한다.
+ 뒤에 캐릭터 명단의 번호가 붙는다(없으면 0).
  앱을 꺼 둔 동안에도 흐르고, 켰을 때 이미 끝난 것은 한 번 알린다.
 
 ---------------------------------------------------------------------------*/
@@ -28,6 +29,7 @@ namespace gvtrademap_cs
 			public DateTime	end;
 			public long		seconds;		// 처음 넣은 길이("다시 시작"에 쓴다)
 			public int		noted;
+			public int		chr;			// 캐릭터 명단의 번호
 
 			public TimeSpan Remain{		get{	return end - DateTime.Now;	}}
 			public bool IsDone{			get{	return DateTime.Now >= end;	}}
@@ -77,6 +79,12 @@ namespace gvtrademap_cs
 		private List<timer>	m_list	= new List<timer>();
 		private string		m_fname	= "";
 
+		// 캐릭터가 여럿이면 누구의 것인지 이름 앞에 적는다
+		public string Who(timer t)
+		{
+			char_profile	p	= char_list.Instance.Get(t.chr);
+			return ((p == null) || (char_list.Instance.Named <= 1))? "": p.DisplayName + " ";
+		}
 		public List<timer> List{	get{	return m_list;	}}
 
 		// 끝나는 순서
@@ -99,17 +107,17 @@ namespace gvtrademap_cs
 				TimeSpan	r	= t.Remain;
 				string		str	= null;
 				if(r.Ticks <= 0){
-					if((t.noted & NOTE_DONE) == 0)	str	= "타이머 끝: " + t.name;
+					if((t.noted & NOTE_DONE) == 0)	str	= "타이머 끝: " + Who(t) + t.name;
 					if(t.noted != (NOTE_DAY | NOTE_SOON | NOTE_DONE)){	t.noted	= NOTE_DAY | NOTE_SOON | NOTE_DONE;	changed	= true;	}
 				}else if(r.TotalMinutes < SOON_MINUTES){
 					if((t.noted & NOTE_SOON) == 0){
-						str		= "타이머: " + t.name + " - " + t.RemainShort + " 남았습니다";
+						str		= "타이머: " + Who(t) + t.name + " - " + t.RemainShort + " 남았습니다";
 						t.noted	|= NOTE_DAY | NOTE_SOON;
 						changed	= true;
 					}
 				}else if(r.TotalDays < 1){
 					if((t.noted & NOTE_DAY) == 0){
-						str		= "타이머: " + t.name + " - 하루 남았습니다 (" + t.EndString + ")";
+						str		= "타이머: " + Who(t) + t.name + " - 하루 남았습니다 (" + t.EndString + ")";
 						t.noted	|= NOTE_DAY;
 						changed	= true;
 					}
@@ -141,6 +149,7 @@ namespace gvtrademap_cs
 					if(!DateTime.TryParseExact(a[2], "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out t.end))	continue;
 					long.TryParse(a[3], out t.seconds);
 					int.TryParse(a[4], out t.noted);
+					if(a.Length > 5)	int.TryParse(a[5], out t.chr);
 					m_list.Add(t);
 				}
 			}catch{
@@ -155,7 +164,7 @@ namespace gvtrademap_cs
 				foreach(timer t in m_list){
 					sb.Append(t.kind.Replace('\t', ' ')).Append('\t').Append(t.name.Replace('\t', ' ')).Append('\t');
 					sb.Append(t.end.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)).Append('\t');
-					sb.Append(t.seconds).Append('\t').Append(t.noted).Append("\r\n");
+					sb.Append(t.seconds).Append('\t').Append(t.noted).Append('\t').Append(t.chr).Append("\r\n");
 				}
 				Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(m_fname)));
 				File.WriteAllText(m_fname, sb.ToString(), Encoding.UTF8);

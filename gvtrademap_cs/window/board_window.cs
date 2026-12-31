@@ -56,7 +56,7 @@ namespace gvtrademap_cs {
 		static private readonly Color GRID = Color.FromArgb(255, 240, 240, 240), HOT = Color.FromArgb(255, 213, 232, 250);
 		static private readonly Color INK = Color.Black, DIM = Color.FromArgb(120, 120, 120);
 		static private readonly Color NOW = Color.FromArgb(190, 75, 0), LINK = Color.FromArgb(0, 70, 160);
-		private enum group { state, sell, buy, sea, rank_old, ship, route, days, voyage, rank, events, nanban_state, nanban_bring, nanban_gain, clock }		// 저장하므로 끝에만 더한다
+		private enum group { state, sell, buy, sea, rank_old, ship, route, days, voyage, rank, events, nanban_state, nanban_bring, nanban_gain, clock, rail, atlantis, boom, nanban_stock, wreck, bonus }		// 저장하므로 끝에만 더한다
 
 		private List<line> m_lines = new List<line>();
 		private List<line> m_rows = new List<line>();		// 지금 만드는 묶음의 줄
@@ -259,16 +259,41 @@ namespace gvtrademap_cs {
 			dx = Math.Min(dx, w - dx);
 			return Math.Sqrt((double)dx * dx + (double)dy * dy);
 		}
-		private void add_bring(string name, GvoWorldInfo.Info to, string why) {
+		private void add_bring(nanban_trade.region region, string name, GvoWorldInfo.Info to, string why, string place = "", string gain = "", string city = "") {
 			good g;
 			m_goods.TryGetValue(name, out g);
-			int value = m_db.Nanban.GetValue(name), price = price_of(g);
+			int value = m_db.Nanban.GetValue(name), price = price_of(g), ratio;
+			region.ratios.TryGetValue(name, out ratio);
 			string type = (g != null) ? g.type : type_of(name);
 			string shops = shops_text(g, to, 1);
-			line l = add(name, (shops != "") ? shops : "생산", (value > 0) ? value.ToString("#,0") : (price > 0) ? price.ToString("#,0") : "-", type, delegate { m_form.ShowLinked(name); });
-			l.value_color = (value > 0) ? NOW : DIM;
+			line l = add(name, (gain != "") ? "→ " + gain : (shops != "") ? shops : "생산", (ratio > 0) ? "100:" + ratio.ToString() : "-", (gain != "") ? ((place != "") ? place : "생산") : type, delegate { m_form.ShowLinked(name); });
+			l.value_color = (ratio > 0) ? NOW : DIM;
+			// 어디서 사서(재료를 사서 만들어) 갈지(사용자 요청 2026-12-31)
+			string to_city = (city != "") ? city : (to != null) ? to.Name : "";
+			l.right_click = delegate {
+				ContextMenuStrip menu = new ContextMenuStrip();
+				filter_item(menu.Items, "어디서 사서 갈까… (사거나 만들어서)", false, delegate { m_form.ShowNanbanRoute(to_city, name); });
+				filter_item(menu.Items, "백과사전에서 보기", false, delegate { m_form.ShowLinked(name); });
+				menu.Show(Cursor.Position);
+			};
+			string full = "", stock = "";
+			foreach (nanban_trade.city c in region.cities) {
+				nanban_trade.stock k = m_db.Nanban.GetStock(c.name, type);
+				if (k != null) stock += ((stock != "") ? ", " : "") + c.name + " " + k.Percent.ToString() + "%(" + ago(k.time) + ")";
+			}
+			foreach (nanban_trade.city c in region.cities) if (Array.IndexOf(c.full, type) >= 0) full += ((full != "") ? ", " : "") + c.name;
 			l.tip = name + "  (" + type + ")" + ((why != "") ? "\n" + why : "") + "\n사는 곳: " + ((g != null) ? shops_text(g, to, 6) : "파는 곳이 없음(생산하거나 바꿔 온다)")
-				+ ((value > 0) ? "\n교환할 때의 가치 " + value.ToString("#,0") : "") + ((price > 0) ? "\n기본 가격 " + price.ToString("#,0") + ((value > 0) ? "" : " (교환할 때의 가치는 모릅니다)") : "") + "\n\n누르면 백과사전에서 봅니다";
+				+ ((full != "") ? "\n재고가 높아 피할 도시: " + full : "") + ((stock != "") ? "\n읽은 재고: " + stock : "") + ((ratio > 0) ? "\n교환비 100:" + ratio.ToString() + " (" + region.name + ". 옛 판의 표라 크고 작음만 봅니다)" : "")
+				+ ((value > 0) ? "\n교환할 때의 가치 " + value.ToString("#,0") : "") + ((price > 0) ? "\n기본 가격 " + price.ToString("#,0") + "" : "") + "\n\n누르면 백과사전에서 봅니다\n우클릭: 어디서 사서(재료를 사서 만들어) 갈지 골라 항해 계획으로";
+		}
+		static private string stock_text(nanban_trade.stock k) {
+			string s = k.city + " " + k.type + "  재고 " + k.Level + " (그래프 높이의 " + k.Percent.ToString() + "%)\n그래프: " + String.Join(" ", k.points);
+			if (k.history.Count > 0) {
+				s += "\n\n앞서 본 값";
+				foreach (KeyValuePair<DateTime, int> h in k.history) s += "\n" + h.Key.ToString("M/d HH:mm") + "  " + h.Value.ToString() + "%";
+				s += "\n" + k.time.ToString("M/d HH:mm") + "  " + k.Percent.ToString() + "%  ← 지금";
+			}
+			return s + "\n\n가져갈 것은 재고가 낮을수록, 바꿔 올 것은 높을수록 잘 바꿔 줍니다";
 		}
 		private void add_sub(string title, string note, string tip) {
 			line l = add(title, "", "", note, null);
@@ -303,13 +328,18 @@ namespace gvtrademap_cs {
 			Dictionary<string, List<string>> boosts = new Dictionary<string, List<string>>();		// 쳐주는 분류 → "도시 상태"
 			string all_good = "";
 			bool is_known = false;
-			foreach (nanban_trade.city c in region.cities) {
+			if (!region.HasTrade) {
+				add_dim("동방 무역 상인에게서 바꾸는 특선 교역품입니다");
+				add_dim("서안에는 운대산의 마부를 통해 갑니다");
+				end_group(group.nanban_state, region.name, "", 9);
+			}
+			else foreach (nanban_trade.city c in region.cities) {
 				DateTime time;
 				nanban_trade.state s = data.GetState(c.name, out time);
 				string name = c.name;
 				l = add(name, (s != null) ? s.name : (time != DateTime.MinValue) ? "보통" : "고르기…", "", (time != DateTime.MinValue) ? ago(time) : (c.trust > 0) ? "공헌도 " + c.trust.ToString("#,0") : "", delegate { show_state_menu(name); });
 				l.is_note_dim = true;
-				l.tip = name + ((c.trust > 0) ? "  (공헌도 " + c.trust.ToString("#,0") + "부터)" : "  (공헌도 없이 시작)") + ((s != null) ? "\n" + s.Text : "") + "\n\n누르면 지금 상태를 고릅니다";
+				l.tip = name + ((c.trust > 0) ? "  (공헌도 " + c.trust.ToString("#,0") + "부터)" : "  (공헌도 없이 시작)") + ((c.full.Length > 0) ? "\n평소에 재고가 높은 분류(가져가지 말 것): " + String.Join(", ", c.full) : "") + ((s != null) ? "\n" + s.Text : "") + "\n\n누르면 지금 상태를 고릅니다";
 				if (s == null) {
 					if (time == DateTime.MinValue) l.ink = DIM;
 					continue;
@@ -323,36 +353,78 @@ namespace gvtrademap_cs {
 					why.Add(name + " " + s.name);
 				}
 			}
-			end_group(group.nanban_state, "도시 상태", "누르면 고름", 9);
+			if (region.HasTrade) {
+			end_group(group.nanban_state, "도시 상태", (m_lib.setting.read_state && m_lib.setting.read_game_screen) ? "자동 인식" : "누르면 고름", 9);
+
+			// 재고: 낮은 분류부터(가져가면 잘 바꿔 준다). 무역 상인 창에서 분류를 누르면 채워진다(사용자 요청 2026-12-31)
+			List<nanban_trade.stock> stocks = new List<nanban_trade.stock>();
+			foreach (nanban_trade.city c in region.cities) stocks.AddRange(data.GetStocks(c.name));
+			stocks.Sort(delegate(nanban_trade.stock x, nanban_trade.stock y) { return (x.Percent != y.Percent) ? x.Percent.CompareTo(y.Percent) : String.Compare(x.city + x.type, y.city + y.type); });
+			foreach (nanban_trade.stock k in stocks) {
+				bool is_old = (DateTime.Now - k.time).TotalHours >= 3;
+				l = add(k.type, k.city, k.Percent.ToString() + "%" + ((k.Slope > 0) ? "↑" : (k.Slope < 0) ? "↓" : ""), (k.Change != 0) ? ((k.Change < 0) ? "▼" : "▲") + Math.Abs(k.Change).ToString() + " " + ago(k.time) : ago(k.time), null);
+				l.is_note_dim = true;
+				if (is_old) l.ink = DIM;
+				l.value_color = is_old ? DIM : (k.Percent < 40) ? NOW : INK;
+				l.tip = stock_text(k);
+			}
+			if (stocks.Count == 0) add_dim("무역 상인 창에서 교역품 분류를 누르면 적힙니다");
+			end_group(group.nanban_stock, "재고", "낮은 순", 8);
 
 			// 가져갈 교역품: 상태가 쳐주는 분류마다 셋, 그 뒤에 늘 무난한 것
 			GvoWorldInfo.Info to = m_db.World.FindInfo(region.cities[0].name);
 			List<string> types = new List<string>(boosts.Keys);
 			types.Sort(delegate(string x, string y) { return (boosts[x].Count != boosts[y].Count) ? boosts[y].Count.CompareTo(boosts[x].Count) : String.Compare(x, y); });
 			Predicate<string> own = delegate(string n) { return region.gains.Exists(delegate(nanban_trade.gain g) { return g.name == n; }); };
+			// 고른 상태마다 글에서 권하는 것이 먼저(사용자가 준 조이 글, 2026-12-31)
+			int picks = 0;
+			foreach (nanban_trade.city c in region.cities) {
+				DateTime time;
+				nanban_trade.state s = data.GetState(c.name, out time);
+				if (time == DateTime.MinValue) continue;
+				string state_name = (s != null) ? s.name : "보통";
+				List<nanban_trade.pick> list = c.picks.FindAll(delegate(nanban_trade.pick p) { return p.state == state_name; });
+				if (list.Count == 0) continue;
+				add_sub(c.name + " · " + state_name, "권하는 것", "가져갈 것 → 바꿔 올 것, 교환비, 사는 곳입니다.\n가져갈 것의 재고는 바닥이고 받을 것의 재고는 높아야 잘 바꿔 줍니다. 무역 상인에게서 재고를 먼저 보십시오\n\n조이 팁 \"동남아 남만무역의 원리\"(재미)");
+				foreach (nanban_trade.pick p in list) add_bring(region, p.name, to, c.name + " " + state_name + ": " + p.gain + " 로 바꿔 " + p.to + "에 팝니다", p.place, p.gain, c.name);
+				picks += list.Count + 1;
+			}
 			foreach (string type in types) {
 				string reason = String.Join(", ", boosts[type].ToArray());
 				add_sub(type, reason, type + "\n" + reason + "라서 쳐줍니다");
-				// 이 지역에 추천된 것, 가치를 아는 것, 기본 가격이 비싼 것 순
+				// 교환비가 좋은 것, 이 지역에 추천된 것, 가치를 아는 것, 기본 가격이 비싼 것 순
 				List<good> list = new List<good>();
 				foreach (good g in m_goods.Values) if ((g.type == type) && !own(g.name)) list.Add(g);
 				list.Sort(delegate(good x, good y) {
-					int a = bring_rank(region, x.name), b = bring_rank(region, y.name);
+					int a, b;
+					region.ratios.TryGetValue(x.name, out a);
+					region.ratios.TryGetValue(y.name, out b);
+					if (a != b) return b.CompareTo(a);
+					a = bring_rank(region, x.name);
+					b = bring_rank(region, y.name);
 					if (a != b) return a.CompareTo(b);
 					if (x.value != y.value) return y.value.CompareTo(x.value);
 					return (price_of(x) != price_of(y)) ? price_of(y).CompareTo(price_of(x)) : String.Compare(x.name, y.name);
 				});
-				for (int i = 0; (i < list.Count) && (i < m_lib.setting.world_top); i++) add_bring(list[i].name, to, reason);
+				for (int i = 0; (i < list.Count) && (i < m_lib.setting.world_top); i++) add_bring(region, list[i].name, to, reason);
 			}
 			if (all_good != "") add_sub("모든 분류를 쳐줌", all_good + " 호경기", "호경기에는 분류를 가리지 않고 쳐줍니다");
 			if (!is_known) add_dim("도시 상태를 고르면 쳐주는 것이 앞에 나옵니다");
 			add_sub("늘 무난한 것", "가까운 곳에서", "도시 상태와 상관없이 많이 가져가는 교역품입니다");
 			List<string> plain = new List<string>(region.brings);
 			foreach (string n in data.Near) if (!plain.Contains(n)) plain.Add(n);
-			foreach (string n in plain) add_bring(n, to, region.brings.Contains(n) ? region.name + "에서 잘 바꿔 준다고 알려진 것" : "가까운 곳에서 살 수 있는 것");
-			int first = m_lines.Count;
-			end_group(group.nanban_bring, region.name + "에 가져갈 것", "주황: 가치  회색: 기본가", types.Count * (m_lib.setting.world_top + 1) + 8);
-			m_lines[first].tip = "주황 수는 교환할 때의 가치, 회색 수는 가치를 몰라 대신 쓴 기본 가격입니다. 서로 견줄 수 없습니다\n\n" + m_lines[first].tip;
+			plain.Sort(delegate(string x, string y) {
+				int a, b;
+				region.ratios.TryGetValue(x, out a);
+				region.ratios.TryGetValue(y, out b);
+				return (a != b) ? b.CompareTo(a) : bring_rank(region, x).CompareTo(bring_rank(region, y));
+			});
+			foreach (string n in plain) add_bring(region, n, to, region.brings.Contains(n) ? region.name + "에서 잘 바꿔 준다고 알려진 것" : "가까운 곳에서 살 수 있는 것");
+			int at = m_lines.Count;
+			end_group(group.nanban_bring, region.name + "에 가져갈 것", "100개를 줄 때 받는 수", picks + types.Count * (m_lib.setting.world_top + 1) + 8, false, link("어디서 사서 갈까… (항해 계획 만들기)", delegate { m_form.ShowNanbanRoute(region.cities[0].name, ""); }));
+			m_lines[at].tip = "교환비는 옛 판의 표를 복구한 조이 글(이실리스, 2026-09-07)의 값입니다. 지금 게임과 다를 수 있어 크고 작음만 봅니다. 재고, 상태, 거래 랭크에 따라 달라집니다\n\n" + m_lines[at].tip;
+
+			}
 
 			// 바꿔 올 교역품
 			foreach (nanban_trade.gain g in region.gains) {
@@ -360,13 +432,15 @@ namespace gvtrademap_cs {
 				nanban_trade.sell best = g.sells[0];
 				l = add(name + ((g.city != "") ? " *" : ""), best.culture, (best.price > 0) ? best.price.ToString("#,0") : "-", type_of(name), delegate { m_form.ShowLinked(name); });
 				l.tip = name + "  (" + type_of(name) + ")";
-				if (g.city != "") l.tip += "\n* " + g.city + "에서만, 공헌도 " + g.trust.ToString("#,0") + "부터";
-				foreach (nanban_trade.sell s in g.sells) l.tip += "\n" + s.culture + ((s.price > 0) ? "  " + s.price.ToString("#,0") : "  비싸게 산다(값은 모름)");
+				if (g.city != "") l.tip += "\n* " + g.city + "에서만, 공헌도 " + g.trust.ToString("#,0") + "부터\n우대하지 않는 문화권에서는 후추 값쯤으로 떨어집니다(조이 팁, 2022-05)";
+				if ((type_of(name) == "주류") || (name == "멧돼지")) l.tip += "\n이슬람권에서는 거의 값을 쳐주지 않습니다(조이 팁, 2022-05)";
+				for (int i = 0; (i < g.sells.Count) && (i < 12); i++) l.tip += "\n" + g.sells[i].culture + ((g.sells[i].price > 0) ? "  " + g.sells[i].price.ToString("#,0") : "  비싸게 산다(값은 모름)") + (g.sells[i].is_good ? "  우대" : "");
+				if (g.sells.Count > 12) l.tip += "\n그 밖의 " + (g.sells.Count - 12).ToString() + "곳은 " + g.sells[12].price.ToString("#,0") + " 이하";
 				l.tip += "\n\n누르면 백과사전에서 봅니다";
 			}
-			first = m_lines.Count;
-			end_group(group.nanban_gain, region.name + "에서 바꿔 올 것", "매각가 높은 순", 10);
-			m_lines[first].tip = "비싸게 사는 문화권과 시세 100% 때의 매각가입니다(인벤 글, 2026-02-05). * 는 한 도시에서만 바꾸는 것\n\n" + m_lines[first].tip;
+			int first = m_lines.Count;
+			end_group(group.nanban_gain, region.name + "에서 바꿔 올 것", "매각가 높은 순", region.HasTrade ? 10 : 20);
+			m_lines[first].tip = "가장 비싸게 사는 문화권과 시세 100% 때의 매각가입니다(인벤 글, 2026-02-05). 줄에 마우스를 올리면 다른 문화권의 값도 나옵니다. * 는 한 도시에서만 바꾸는 것\n\n" + m_lines[first].tip;
 		}
 		private int bring_rank(nanban_trade.region r, string name) {
 			int i = r.brings.IndexOf(name);
@@ -387,7 +461,104 @@ namespace gvtrademap_cs {
 			filter_item(menu.Items, "모름 (지우기)", false, delegate { m_db.Nanban.SetState(city, null); });
 			menu.Show(Cursor.Position);
 		}
+		// 인벤 글에서 얻는 이벤트(사용자 요청 2026-12-31): 철도, 아틀란티스, 전대미문의 호경기
+		private MethodInvoker open_url(string url) {
+			return delegate { try { System.Diagnostics.Process.Start(url); } catch { } };
+		}
+		static private string day_text(DateTime d) {
+			double n = (d.Date - DateTime.Now.Date).TotalDays;
+			return (n == 0) ? "오늘" : (n == 1) ? "내일" : d.ToString("M'/'d(ddd)", System.Globalization.CultureInfo.GetCultureInfo("ko-KR"));
+		}
+		private void build_inven_events() {
+			inven_events ev = m_db.InvenEvents;
+			string server = GvoWorldInfo.GetServerString(m_lib.setting.server);
+			DateTime now = DateTime.Now, today = now.Date;
+			line l;
+			// 아틀란티스
+			inven_events.atlantis at = ev.GetAtlantis(server, now);
+			if (at != null) {
+				string sea = m_db.World.FindSea(at.sea);
+				l = add((sea != "") ? sea : at.sea, "", "", day_text(at.to) + "까지", go(sea));
+				l.is_note_dim = true;
+				l.tip = at.sea + ((at.note != "") ? "\n" + at.note : "") + "\n" + at.from.ToString("M'/'d") + " ~ " + at.to.ToString("M'/'d") + "\n\n누르면 지도에서 그 해역으로 갑니다. 정확한 자리는 글의 그림에 있습니다";
+			} else add_dim("이번 주의 글을 아직 받지 못했습니다");
+			end_group(group.atlantis, "아틀란티스", server, int.MaxValue, false, (at != null) ? link("자리 그림 보기 (인벤 글)…", open_url(inven_events.PostUrl(at.id))) : null);
+
+			// 철도: 같은 것이 이어지는 날은 한 줄로
+			bool has = ev.GetRailStep(server, today) >= 0;
+			inven_events.rail_day first = has ? ev.GetRail(server, today) : null;
+			for (int i = 0; has && (i < 24); ) {
+				inven_events.rail_day d = ev.GetRail(server, today.AddDays(i));
+				int n = 1;
+				while ((n < 4) && (i + n < 24) && (ev.GetRail(server, today.AddDays(i + n)).name == d.name)) n++;
+				DateTime last = today.AddDays(i + n - 1);
+				l = add(day_text(today.AddDays(i)) + ((n > 1) ? "~" + ((last.Month != today.AddDays(i).Month) ? last.ToString("M'/'d") : last.Day.ToString()) : ""), d.name, "", d.is_invest ? "" : "투자 X", null);
+				l.is_note_dim = true;
+				if (d.is_big) l.badge = (i == 0) ? Color.FromArgb(255, 30, 130, 70) : Color.Empty;
+				if (d.name == "일정 없음") l.ink = DIM;
+				else if (d.is_big) l.ink = NOW;
+				l.tip = d.name + "\n" + (d.is_invest ? "투자할 수 있는 날" : "투자할 수 없는 날") + ((d.tip != "") ? "\n" + d.tip : "")
+					+ (d.is_guess ? "\n\n아직 표가 없는 날이라 24일 차례로 셈한 것입니다" : "") + "\n대해전 공시나 긴급 증자로 바뀔 수 있습니다";
+				i += n;
+			}
+			if (!has) add_dim(server + "의 차례는 글에 없습니다. 오늘 것을 고르면 나옵니다");
+			int post = ev.GetRailPost(today);
+			end_group(group.rail, "철도", (first == null) ? "" : first.is_invest ? "오늘 투자 O" : "오늘 투자 X", 5, false,
+				link("오늘 맞추기…", show_rail_menu), ((post != 0) && (server != "에이레네")) ? link("이달의 표 보기 (인벤 글)…", open_url(inven_events.PostUrl(post))) : null);
+
+			// 호경기는 열리는 동안에만
+			List<inven_events.boom> booms = ev.GetBooms(now, out post);
+			if (booms.Count > 0) {
+				foreach (inven_events.boom b in booms) {
+					l = add(day_text(b.date), b.culture + " · " + b.type, "", "", null);
+					if (b.date == today) l.ink = NOW;
+					l.tip = "전대미문의 호경기\n" + b.culture + "에서 " + b.type + "을(를) 비싸게 삽니다";
+				}
+				end_group(group.boom, "전대미문의 호경기", day_text(booms[booms.Count - 1].date) + "까지", 7, false, link("추천 품목 보기 (인벤 글)…", open_url(inven_events.PostUrl(post))));
+			}
+		}
+		private void show_rail_menu() {
+			inven_events ev = m_db.InvenEvents;
+			string server = GvoWorldInfo.GetServerString(m_lib.setting.server);
+			int now = ev.GetRailStep(server, DateTime.Now), same = 0;
+			ContextMenuStrip menu = new ContextMenuStrip();
+			menu.Items.Add(new ToolStripMenuItem(server + ": 오늘의 철도 이벤트를 고르세요") { Enabled = false });
+			menu.Items.Add(new ToolStripSeparator());
+			for (int i = 0; i < ev.RailCycle.Count; i++) {
+				int step = i;
+				string name = ev.RailCycle[i].name;
+				bool is_run = ((i > 0) && (ev.RailCycle[i - 1].name == name)) || ((i + 1 < ev.RailCycle.Count) && (ev.RailCycle[i + 1].name == name));
+				same = ((i > 0) && (ev.RailCycle[i - 1].name == name)) ? same + 1 : 0;
+				if (is_run) name += " " + (same + 1).ToString() + "일째";
+				else if (name == "일정 없음") name += "  (" + ev.RailCycle[i - 1].name + " 다음 날)";
+				filter_item(menu.Items, name, i == now, delegate { ev.SetRailToday(server, step); });
+			}
+			if (ev.IsRailUser(server)) {
+				menu.Items.Add(new ToolStripSeparator());
+				filter_item(menu.Items, "맞춘 것 지우기 (글의 차례로)", false, delegate { ev.SetRailToday(server, -1); });
+			}
+			menu.Show(Cursor.Position);
+		}
+		// 배수 이벤트의 지난 기록. 다음 차례부터(사용자 요청 2026-12-31). 올해도 열리는지는 공지를 봐야 한다
+		private void build_bonus() {
+			DateTime now = DateTime.Now;
+			List<inven_events.bonus> list = new List<inven_events.bonus>();
+			foreach (inven_events.bonus b in m_db.InvenEvents.Bonuses) if (!b.is_once) list.Add(b);
+			if (list.Count == 0) return;
+			list.Sort(delegate(inven_events.bonus x, inven_events.bonus y) { return x.NextFrom(now).CompareTo(y.NextFrom(now)); });
+			foreach (inven_events.bonus b in list) {
+				line l = add(b.name + " " + b.rate.ToString() + "배", b.from.ToString("M'/'d") + "~" + b.until.ToString("M'/'d"), "", b.is_moving ? "날짜 바뀜" : "", null);
+				l.is_note_dim = true;
+				DateTime next = b.NextFrom(now);
+				if ((next - now).TotalDays < 7) l.ink = NOW;
+				l.tip = "경험치·스킬 숙련도·명성 " + b.rate.ToString() + "배\n지난번: " + b.from.ToString("yyyy'-'MM'-'dd") + " ~ " + b.until.ToString("yyyy'-'MM'-'dd")
+					+ (b.is_moving ? "\n음력 명절이라 올해는 날짜가 다릅니다" : "") + "\n\n지난 기록입니다. 이번에도 열리는지, 며칠인지는 공지를 확인하세요\n(인벤 자유게시판 262025, 2026-12-27)";
+			}
+			end_group(group.bonus, "배수 이벤트", "지난 1년의 기록", 5);
+		}
 		private void build_events() {
+			build_inven_events();
+			build_bonus();
 			DateTime now = DateTime.Now, from;
 			foreach (game_events.entry item in m_db.Events.GetSorted()) {
 				game_events.entry e = item;
@@ -409,7 +580,7 @@ namespace gvtrademap_cs {
 			}
 			int count = m_rows.Count;
 			if (count == 0) add_dim("적어 둔 일정이 없습니다");
-			end_group(group.events, "이벤트 일정", (count > 0) ? "가까운 것부터" : "", int.MaxValue, false,
+			end_group(group.events, "적어 둔 일정", (count > 0) ? "가까운 것부터" : "", int.MaxValue, false,
 				link("이벤트 적기…", delegate { if (event_edit_form.Edit(m_form, m_db.Events, null)) rebuild_now(); }));
 		}
 		private void build_prices() {
@@ -499,32 +670,38 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 월드 클락: 서버마다 다른 시대(15~18세기, 1~5기)를 골라 두면 그 시대의 역사적 사건과 시대 물품이 나온다
 		 시대 물품은 월드 클락이 다른 시대여도 호칭 "때를 아는 자(그 시대)"를 달면 판다(사용자 설명 2026-12-30)
-		 시대가 바뀌는 때는 자료마다 달라 적지 않는다. 역사적 사건은 참고 표(76_historical_event), 품목은 판매 줄의 era 다
+		 게임의 "서버 정보" 창을 열면 시대와 다음에 바뀌는 때를 읽어 적는다(gvo_world_reader). 역사적 사건은 참고 표(76_historical_event), 품목은 판매 줄의 era 다
 		---------------------------------------------------------------------------*/
 		private class era_good { public string name, city, era; }
 		private List<era_good> m_era_goods;
-		private bool get_era(out int century, out int period, out DateTime time) {
+		private bool get_era(out int century, out int period, out DateTime time, out DateTime next) {
 			century = period = 0;
-			time = DateTime.MinValue;
+			time = next = DateTime.MinValue;
 			string server = GvoWorldInfo.GetServerString(m_lib.setting.server) + "=";
 			foreach (string s in m_lib.setting.world_era.Split(';')) {
 				if (!s.StartsWith(server)) continue;
 				string[] p = s.Substring(server.Length).Split('-', '@');
 				long ticks;
-				if ((p.Length == 3) && Int32.TryParse(p[0], out century) && Int32.TryParse(p[1], out period) && Int64.TryParse(p[2], out ticks) && (ticks > 0) && (ticks < DateTime.MaxValue.Ticks)) {
+				if ((p.Length >= 3) && Int32.TryParse(p[0], out century) && Int32.TryParse(p[1], out period) && Int64.TryParse(p[2], out ticks) && (ticks > 0) && (ticks < DateTime.MaxValue.Ticks)) {
 					time = new DateTime(ticks);
+					if ((p.Length > 3) && Int64.TryParse(p[3], out ticks) && (ticks > 0) && (ticks < DateTime.MaxValue.Ticks)) next = new DateTime(ticks);
 					return true;
 				}
 			}
 			return false;
 		}
-		private void set_era(int century, int period) {
-			string server = GvoWorldInfo.GetServerString(m_lib.setting.server) + "=";
+		private void set_era(int century, int period) { SetEra(m_lib.setting.server, century, period, DateTime.MinValue); }
+		// 달라졌으면 true. next 는 다음에 바뀌는 때(모르면 MinValue)
+		public bool SetEra(GvoWorldInfo.Server sv, int century, int period, DateTime next) {
+			string server = GvoWorldInfo.GetServerString(sv) + "=";
 			List<string> list = new List<string>();
 			foreach (string s in m_lib.setting.world_era.Split(';')) if ((s != "") && !s.StartsWith(server)) list.Add(s);
-			if (century > 0) list.Add(server + century.ToString() + "-" + period.ToString() + "@" + DateTime.Now.Ticks.ToString());
+			string old = m_lib.setting.world_era, head = server + century.ToString() + "-" + period.ToString() + "@", tail = (next != DateTime.MinValue) ? "@" + next.Ticks.ToString() : "";
+			bool is_same = (century > 0) && Array.Exists(old.Split(';'), delegate(string s) { return s.StartsWith(head) && ((tail == "") || s.EndsWith(tail)); });
+			if (century > 0) list.Add(head + DateTime.Now.Ticks.ToString() + tail);
 			m_lib.setting.world_era = String.Join(";", list.ToArray());
 			rebuild_now();
+			return !is_same;
 		}
 		// "15세기 : 4, 5 / 16세기 : 1", "16세기 5기", "19세기"(기가 없으면 그 세기 내내)
 		static public bool IsEra(string era, int century, int period) {
@@ -557,13 +734,16 @@ namespace gvtrademap_cs {
 		}
 		private void build_clock() {
 			int century, period;
-			DateTime time;
-			bool is_known = get_era(out century, out period, out time);
+			DateTime time, next;
+			bool is_known = get_era(out century, out period, out time, out next);
+			bool is_past = (next != DateTime.MinValue) && (next < DateTime.Now);
 			string era = century.ToString() + "세기 " + period.ToString() + "기";
 			line l = add("", "", "", "", null);
 			l.pills = new List<pill>();
 			l.pills.Add(new pill(is_known ? era + " ▾" : "지금 시대 고르기 ▾", is_known, show_era_menu));
-			if (!is_known) add_dim("고르면 역사적 사건과 시대 물품이 나옵니다");
+			if (is_past) add_dim(next.ToString("M/d HH:mm") + " 에 시대가 바뀌었습니다. 게임의 \"서버 정보\"를 열면 새로 읽습니다");
+			else if (next != DateTime.MinValue) add_dim("다음 시대: " + next.ToString("M/d HH:mm"));
+			if (!is_known) add_dim("고르거나 게임의 \"서버 정보\"를 열면 역사적 사건과 시대 물품이 나옵니다");
 			else {
 				int events = 0, goods = 0;
 				foreach (game_info.category c in m_db.GameInfo.categories) {
@@ -586,12 +766,12 @@ namespace gvtrademap_cs {
 				}
 				if (events + goods == 0) add_dim("이 시대의 자료가 없습니다");
 			}
-			end_group(group.clock, "월드 클락", is_known ? ago(time) + " 적음" : "직접 적는 것", 14, false, is_known ? link("이 시대의 호칭을 주는 퀘스트 보기…", delegate { m_form.ShowEraQuests(century.ToString() + "세기-" + period.ToString()); }) : null, link("호칭별 시대 물품 보기…", delegate { m_form.ShowInfoCategory("호칭별 시대 물품"); }));
+			end_group(group.clock, "월드 클락", is_known ? ago(time) + " 적음" : "아직 모름", 14, false, is_known ? link("이 시대의 호칭을 주는 퀘스트 보기…", delegate { m_form.ShowEraQuests(century.ToString() + "세기-" + period.ToString()); }) : null, link("호칭별 시대 물품 보기…", delegate { m_form.ShowInfoCategory("호칭별 시대 물품"); }));
 		}
 		private void show_era_menu() {
 			int century, period;
-			DateTime time;
-			get_era(out century, out period, out time);
+			DateTime time, next;
+			get_era(out century, out period, out time, out next);
 			ContextMenuStrip menu = new ContextMenuStrip();
 			for (int c = 15; c <= 18; c++) {
 				ToolStripMenuItem m = new ToolStripMenuItem(c.ToString() + "세기");
@@ -881,23 +1061,59 @@ namespace gvtrademap_cs {
 			GlobalSettings s = m_lib.setting;
 			line l;
 			build_plan();
-			bool has_pos = m_myship_info.is_analized_pos;
-			l = add("위치", has_pos ? m_myship_info.pos.X.ToString() + ", " + m_myship_info.pos.Y.ToString() : "아직 읽지 못함", "", has_pos ? "지도로 가기" : "", null);
-			if (has_pos) l.click = delegate {
-				s.centering_gpos = m_myship_info.pos;
-				s.req_centering_gpos.Request();
-			};
-			if (m_info_windows.WhereText != "") add("있는 곳", m_info_windows.WhereText, "", "", null);
+			if (m_form.IsTwoShips) {
+				// 두 캐릭터의 자리
+				foreach (ship_state x in m_form.Ships) {
+					ship_state ship = x;
+					Point at;
+					bool is_known = m_form.GetShipPos(ship, out at);
+					l = add(ship.FullLabel, (ship.Where != "") ? ship.Where : is_known ? "" : "아직 읽지 못함", (ship.sea != "") ? at.X.ToString() + "," + at.Y.ToString() : "", (ship.client == null) ? "게임 꺼짐" : is_known ? "지도로" : "", null);
+					if (is_known) l.click = delegate { m_form.CenterMap(at); };
+					l.tip = ((ship.slot == 0) ? "주 캐릭터" : "부 캐릭터") + "\n게임을 켠 순서대로 1P, 2P 입니다";
+				}
+			} else {
+				bool has_pos = m_myship_info.is_analized_pos;
+				l = add("위치", has_pos ? m_myship_info.pos.X.ToString() + ", " + m_myship_info.pos.Y.ToString() : "아직 읽지 못함", "", has_pos ? "지도로 가기" : "", null);
+				if (has_pos) l.click = delegate {
+					s.centering_gpos = m_myship_info.pos;
+					s.req_centering_gpos.Request();
+				};
+				if (m_info_windows.WhereText != "") add("있는 곳", m_info_windows.WhereText, "", "", null);
+			}
 			l = add("배 따라가기", s.center_myship ? "켜짐" : "꺼짐", "", s.center_myship ? "끄기" : "켜기", exec(KeyFunction.setting_window_button_07));
 			l.tip = "내 배를 지도 가운데에 둡니다";
 			l = add("항로 기록", s.save_searoutes ? "켜짐" : "꺼짐", "", s.save_searoutes ? "끄기" : "켜기", exec(KeyFunction.setting_window_button_00));
 			end_group(group.ship, "내 배", "", 9);
 
-			add("이자일수", m_db.InterestDays.GetDays().ToString() + "일", "", "", null);
-			add(m_db.BuildShipCounter.GetBarLabel(), m_db.BuildShipCounter.GetBarString(), "", "", null);
+			foreach (ship_state x in m_form.Ships) {
+				if (!m_form.IsTwoShips && (x != m_form.RecordedShip)) continue;
+				string who = m_form.IsTwoShips ? x.Label + " " : "";
+				add(who + "이자일수", m_db.Chars[x.slot].Interest.GetDays().ToString() + "일", "", "", null);
+				add(who + m_db.Chars[x.slot].Build.GetBarLabel(), m_db.Chars[x.slot].Build.GetBarString(), "", "", null);
+			}
 			MethodInvoker timers = delegate { timer_form.Show(m_form, m_db); };
-			foreach (user_timers.timer t in m_db.Timers.Sorted) add((t.name != "") ? t.name : t.kind, t.RemainShort, "", "", timers).tip = t.kind + "  " + t.name + "\n" + t.EndString;
+			foreach (user_timers.timer t in m_db.Timers.Sorted) add(m_db.Timers.Who(t) + ((t.name != "") ? t.name : t.kind), t.RemainShort, "", "", timers).tip = t.kind + "  " + t.name + "\n" + t.EndString;
 			end_group(group.days, "남은 날", "", 9, false, link("타이머 열기…", timers));
+
+			// 침몰선: 게임의 조각지도에서 찾은 자리. 지도에서 감춰도 목록에는 남는다
+			wreck_map wrecks = m_form.WreckMap;
+			if ((wrecks != null) && (wrecks.List.Count > 0)) {
+				foreach (wreck_map.entry item in wrecks.List) {
+					wreck_map.entry w = item;
+					l = add(m_db.GameInfo.GetSeaRegionName(w.Center) ?? "바다", w.Center.X.ToString() + "," + w.Center.Y.ToString() + " 부근", "★" + w.stars.ToString(), ago(w.time), delegate { m_form.ShowWreck(w); rebuild_now(); });
+					l.is_note_dim = true;
+					if (!w.is_shown) l.ink = l.value_color = DIM;
+					l.right_click = delegate {
+						ContextMenuStrip menu = new ContextMenuStrip();
+						filter_item(menu.Items, w.is_shown ? "지도에서 감추기 (목록에는 남습니다)" : "지도에 보이기", false, delegate { wrecks.Show(w, !w.is_shown); });
+						filter_item(menu.Items, "목록에서 지우기", false, delegate { wrecks.Remove(w); });
+						menu.Show(Cursor.Position);
+					};
+					l.tip = "조각지도가 나타내는 범위의 가운데입니다. 지도에 자홍 네모로 그립니다" + (w.is_shown ? "" : " (지금은 감춤)") + "\n배가 그 안의 어디인지는 조각지도에 나오지 않습니다\n\n누르면 지도를 그곳으로 옮깁니다\n우클릭: 지도에서 감추기, 목록에서 지우기";
+				}
+				bool is_any = wrecks.IsAnyShown;
+				end_group(group.wreck, "침몰선", "조각지도에서 인식", 5, false, link(is_any ? "지도에서 감추기" : "지도에 보이기", delegate { wrecks.ShowAll(!is_any); rebuild_now(); }));
+			}
 
 			List<SeaRoutes.Voyage> list = new List<SeaRoutes.Voyage>();
 			foreach (SeaRoutes.Voyage v in m_db.SeaRoute.searoutes) if (!v.IsEmpty) list.Add(v);
@@ -909,7 +1125,9 @@ namespace gvtrademap_cs {
 					s.centering_gpos = v.GamePointLast;
 					s.req_centering_gpos.Request();
 				});
-				l.tip = name + "  " + v.DateTimeString + "\n평균 속도는 항로 길이 / 항해 일수입니다. \"?\" 가 붙은 이름은 읽지 못해 가까운 장소로 어림한 것입니다\n\n누르면 항로가 끝난 자리로 지도를 옮깁니다";
+				string who = v.Who + ((v.With != "") ? "·" + v.With : "");		// 함께 간 캐릭터(함대)
+				if (who != "") l.a = who + "  " + name;
+				l.tip = ((who != "") ? who + "\n" : "") + name + "  " + v.DateTimeString + "\n평균 속도는 항로 길이 / 항해 일수입니다. \"?\" 가 붙은 이름은 읽지 못해 가까운 장소로 어림한 것입니다\n\n누르면 항로가 끝난 자리로 지도를 옮깁니다";
 			}
 			if (list.Count == 0) add_dim("기록한 항해가 없습니다");
 			end_group(group.voyage, "지난 항해", "", 6, false, link("항로도 목록 열기…", exec(KeyFunction.setting_window_button_11)));
@@ -919,13 +1137,35 @@ namespace gvtrademap_cs {
 			voyage_plan plan = m_form.Voyage;
 			line l;
 			voyage_plan.stop next = plan.Next;
+			// 누구의 계획인가. 두 번째 캐릭터를 쓴 적이 있을 때만 나온다
+			if (m_form.HasSecondChar) {
+				l = add("", "", "", "", null);
+				l.pills = new List<pill>();
+				foreach (ship_state x in m_form.Ships) {
+					int slot = x.slot;
+					l.pills.Add(new pill(x.FullLabel, m_form.SelectedShip == x, delegate { m_form.SelectShip(slot); rebuild_now(); }));
+				}
+				l.tip = "끝낸 기록과 항해 계획, 추천 항로는 캐릭터마다 따로입니다. 고른 쪽의 계획을 아래에서 고치고, 지도 우클릭의 출발지·목적지도 고른 쪽에 넣습니다";
+			}
 			// 추천 항로의 기준(사용자 제안 2026-12-27). 하나를 고르고 유해 회피는 따로 켠다
 			GlobalSettings st = m_lib.setting;
 			l = add("", "", "", "", null);
 			l.pills = new List<pill>();
 			l.pills.Add(new pill("기준: " + route_option.NAMES[st.route_mode] + " ▾", st.route_mode != route_option.TURN, show_route_menu));
 			l.pills.Add(new pill("유해 회피", st.route_avoid, delegate { m_form.SetRouteOption(st.route_mode, !st.route_avoid); rebuild_now(); }));
+			l.pills.Add(new pill("이동 수단…", false, delegate { m_form.ShowVoyageRides(); rebuild_now(); }));
 			l.tip = route_option.TIPS[st.route_mode] + "\n\n유해 회피: 대서양은 해역이 바뀌는 자리 위주로, 무법 해역은 최적 항로에서 조금 비켜서, 희망봉 근처는 크게 돕니다";
+			// 배가 함께 옮겨지는 지름길(사용자 요청 2026-12-31). 뱃길보다 빠를 때만 계획에 들어간다
+			l = add("", "", "", "", null);
+			l.pills = new List<pill>();
+			l.pills.Add(new pill(voyage_rides.CARGOS[st.route_cargo] + " ▾", (st.route_cargo > 0) || st.route_timed || st.route_poseidon, show_cargo_menu));
+			for (int i = 0; i < voyage_rides.KINDS.Length; i++) {
+				int bit = i;
+				l.pills.Add(new pill(voyage_rides.KINDS[i], voyage_rides.IsKindOn(st, i), delegate { st.route_rides ^= 1 << bit; rebuild_now(); }));
+			}
+			l.tip = "배가 함께 옮겨지는 길입니다. 켜 둔 것 가운데 지금 조건에 맞고 뱃길보다 빠른 것만 씁니다. 교역품이 없으면 넷 다 쓸 수 있습니다\n";
+			foreach (voyage_rides.ride r in plan.Rides.Rides)
+				l.tip += "\n" + (plan.Rides.IsUsable(r, st) ? "○ " : "× ") + r.name + ": " + r.from + (r.is_oneway ? " → " : " ↔ ") + r.to + ((r.via.Length > 0) ? " (" + String.Join(", ", r.via) + ")" : "") + "\n      " + r.CargoText + (r.is_timed ? "" : ", 기한 있는 퀘스트 중에는 못 씀") + "\n      " + r.need;
 			if (!plan.IsEmpty) {
 				l = add("출발", (plan.Start != null) ? plan.Start.name : m_form.VoyageFrom, "", (plan.Start != null) ? "내 배로" : "", null);
 				l.tip = (plan.Start != null) ? "누르면 정해 둔 출발지를 지우고 내 배(또는 지금 있는 도시)에서 출발합니다.\n배가 이 항로에 들어오면 저절로 내 배의 위치로 바뀝니다" : "내 배의 자리, 지금 있는 도시, 마지막에 들른 곳, 왼쪽 창의 도시 순으로 정합니다.\n지도를 우클릭해 \"출발지로 설정\"으로 바꿀 수 있습니다";
@@ -936,21 +1176,23 @@ namespace gvtrademap_cs {
 			string quest = "";
 			for (int i = 0; i < plan.Stops.Count; i++) {
 				voyage_plan.stop s = plan.Stops[i];
-				if ((s.quest != "") && (s.quest != quest)) {
+				if (!s.is_auto && (s.quest != "") && (s.quest != quest)) {
 					string q = s.quest;
-					l = add("「" + q + "」", "", "", "", delegate { m_form.ShowLinked(q); });
+					l = add("「" + q + "」", "", "", "", delegate { m_form.ShowLinked((s.kind == voyage_plan.KIND_SURVEY) ? s.name : q); });
 					l.ink = DIM;
-					l.tip = "누르면 백과사전에서 이 " + ((s.kind == voyage_plan.KIND_MAP) ? "지도를" : "퀘스트를") + " 봅니다";
+					l.tip = "누르면 백과사전에서 이 " + ((s.kind == voyage_plan.KIND_MAP) ? "지도를" : (s.kind == voyage_plan.KIND_SURVEY) ? "해역의 조사를" : "퀘스트를") + " 봅니다";
 				}
-				quest = s.quest;
+				if (!s.is_auto) quest = s.quest;
 				float leg = s.is_done ? -1 : m_form.GetVoyageLeg(s);
 				if (leg > 0) total += leg;
 				bool is_last = i == plan.Stops.Count - 1;
 				string head = s.is_done ? "✓ " : (s == next) ? "▶ " : (i + 1).ToString() + ". ";
-				l = add(head + (is_last ? "목적지" : "중계지"), s.name, (!s.is_done && (leg > 0)) ? leg.ToString("#,0") : "", (!s.is_done && s.is_here) ? "도착" : "", delegate { m_form.CenterMap(s.pos); });
+				bool is_ride = !s.is_done && (s.ride != null);
+				l = add(head + (is_last ? "목적지" : s.is_auto ? (is_ride ? "내림" : "갈아탐") : "중계지"), s.name, (!s.is_done && (leg > 0)) ? leg.ToString("#,0") : "", (!s.is_done && s.is_here) ? "도착" : (is_ride && (leg < 0)) ? s.ride.kind : "", delegate { m_form.CenterMap(s.pos); });
 				l.right_click = delegate { show_stop_menu(plan, s); };
 				l.ink = s.is_done ? DIM : (s == next) ? NOW : INK;
-				l.tip = s.name + (s.IsWalk ? "  (" + s.port + "에 배를 대고 걸어서)" : "") + ((s.note != "") ? "\n" + s.note : "") + ((leg > 0) ? "\n앞의 곳에서 뱃길 " + leg.ToString("#,0") + " (측량 좌표)" : "")
+				l.is_note_dim = is_ride && !s.is_here;
+				l.tip = (is_ride ? s.ride_from + "에서 " + s.ride.By + " 옴: " + s.ride.CargoText + "\n" + s.ride.need + "\n\n" : "") + s.name + (s.IsWalk ? "  (" + s.port + "에 배를 대고 걸어서)" : "") + ((s.note != "") ? "\n" + s.note : "") + ((leg > 0) ? "\n앞의 곳에서 뱃길 " + leg.ToString("#,0") + " (측량 좌표)" : "")
 					+ "\n\n누르면 지도로 갑니다. 우클릭하면 끝냄·순서·빼기 메뉴가 나옵니다";
 				if (s != next) continue;
 				if (s.IsWalk) add("    " + s.port + "에 배를 대고 걸어서", "", "", "", null).ink = DIM;
@@ -961,6 +1203,10 @@ namespace gvtrademap_cs {
 				l = link("    여기 일을 끝냄" + (is_last ? "" : " → 다음으로"), delegate { plan.SetDone(s, true); rebuild_now(); });
 				l.tip = "게임 화면 자동 인식을 쓰면 들른 뒤 바다에 나올 때 저절로 끝냄이 됩니다";
 				m_rows.Add(l);
+			}
+			if ((plan.Rides.SavedSec >= 30) && plan.Stops.Exists(delegate(voyage_plan.stop s) { return !s.is_done && (s.ride != null); })) {
+				add_dim("이동 수단으로 약 " + Math.Max(1, (int)Math.Round(plan.Rides.SavedSec / 60)).ToString() + "분 줄임 (" + plan.Rides.Speed.ToString("0") + "kt)");
+				m_rows[m_rows.Count - 1].tip = "계획을 정할 때 견준 어림값입니다. 배의 속도와 갈아타는 시간은 \"이동 수단…\"에서 바꿉니다";
 			}
 			if (plan.Stops.Count == 0) add_dim("지도를 우클릭해 목적지를 정합니다");
 			else if (next == null) add_dim("모두 돌았습니다");
@@ -975,6 +1221,18 @@ namespace gvtrademap_cs {
 			if (!plan.IsEmpty) foot.Add(link("계획 지우기", delegate { plan.Clear(); rebuild_now(); }));
 			string note = (next == null) ? "" : plan.PendingCount.ToString() + "곳" + (m_form.IsRouteBusy ? " · 항로 계산 중…" : (total > 0) ? " · 거리 " + total.ToString("#,0") : "");
 			end_group(group.route, "항해 계획", note, 100, false, foot.ToArray());
+		}
+		private void show_cargo_menu() {
+			GlobalSettings st = m_lib.setting;
+			ContextMenuStrip menu = new ContextMenuStrip();
+			for (int i = 0; i < voyage_rides.CARGOS.Length; i++) {
+				int n = i;
+				((ToolStripMenuItem)menu.Items.Add(voyage_rides.CARGOS[i], null, delegate { st.route_cargo = n; rebuild_now(); })).Checked = st.route_cargo == i;
+			}
+			menu.Items.Add(new ToolStripSeparator());
+			((ToolStripMenuItem)menu.Items.Add("기한 있는 퀘스트 중 (철도·운하 못 씀)", null, delegate { st.route_timed = !st.route_timed; rebuild_now(); })).Checked = st.route_timed;
+			((ToolStripMenuItem)menu.Items.Add("포세이돈의 가호 사용 (교역품을 싣고 운하·마차)", null, delegate { st.route_poseidon = !st.route_poseidon; rebuild_now(); })).Checked = st.route_poseidon;
+			menu.Show(Cursor.Position);
 		}
 		private void show_route_menu() {
 			ContextMenuStrip menu = new ContextMenuStrip();
@@ -992,6 +1250,10 @@ namespace gvtrademap_cs {
 			int i = plan.Stops.IndexOf(s);
 			menu.Items.Add(s.is_done ? "끝냄 취소" : "끝냄", null, delegate { plan.SetDone(s, !s.is_done); rebuild_now(); });
 			if (s != plan.Next) menu.Items.Add("지금 이곳으로 가기 (앞은 끝냄)", null, delegate { plan.JumpTo(s); rebuild_now(); });
+			if (s.is_auto) {		// 지름길 때문에 저절로 넣은 곳은 순서를 바꾸거나 뺄 수 없다
+				menu.Show(Cursor.Position);
+				return;
+			}
 			menu.Items.Add(new ToolStripSeparator());
 			menu.Items.Add("위로", null, delegate { plan.Move(s, -1); rebuild_now(); }).Enabled = i > 0;
 			menu.Items.Add("아래로", null, delegate { plan.Move(s, 1); rebuild_now(); }).Enabled = i < plan.Stops.Count - 1;

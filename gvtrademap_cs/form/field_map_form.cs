@@ -98,6 +98,10 @@ namespace gvtrademap_cs
 				Console.WriteLine(ex.ToString());
 			}
 			set_image(image);
+			if (m.source == field_maps.MY_SOURCE) {
+				m_source.Text = " 게임 화면에서 저장한 지도 (다시 저장하려면 temp\\townmaps 의 그림을 지우세요)";
+				return;
+			}
 			string source = (m.source != "") ? "지도 출처: " + m.source + "  /  " : "";
 			m_source.Text = " " + source + "대항해시대 조이 (ssjoy.org)";
 		}

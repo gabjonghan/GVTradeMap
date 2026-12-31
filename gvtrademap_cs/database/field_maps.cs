@@ -25,6 +25,21 @@ namespace gvtrademap_cs
 		private readonly string m_path;
 		private readonly Dictionary<string, List<map>> m_maps = new Dictionary<string, List<map>>();
 		private static readonly List<map> EMPTY = new List<map>();
+		// 게임 화면에서 저장한 지도(사용자 요청 2026-12-31)
+		private const string MY_PATH = def.SEAROUTE_PATH + "townmaps\\";
+		public const string MY_SOURCE = "내 게임 화면";
+		static public string GetMyFileName(string place) { return Path.GetFullPath(MY_PATH + place + ".png"); }
+		private readonly List<string> m_my_places = new List<string>();
+		public void ReloadMine()
+		{
+			m_my_places.Clear();
+			try {
+				if (!Directory.Exists(MY_PATH)) return;
+				foreach (string f in Directory.GetFiles(MY_PATH, "*.png")) m_my_places.Add(Path.GetFileNameWithoutExtension(f));
+			} catch (Exception ex) {
+				Console.WriteLine(ex.ToString());
+			}
+		}
 
 		/*-------------------------------------------------------------------------
 		 path 는 그림 폴더
@@ -32,6 +47,7 @@ namespace gvtrademap_cs
 		public field_maps(string path)
 		{
 			m_path = path;
+			ReloadMine();
 			try {
 				string index = Path.Combine(path, "index.xml");
 				if (!File.Exists(index)) return;
@@ -66,9 +82,18 @@ namespace gvtrademap_cs
 		---------------------------------------------------------------------------*/
 		public List<map> Get(string place)
 		{
+			if (place == null) return EMPTY;
 			List<map> list;
-			if ((place != null) && m_maps.TryGetValue(place, out list)) return list;
-			return EMPTY;
+			if (!m_maps.TryGetValue(place, out list)) list = EMPTY;
+			if (!m_my_places.Contains(place)) return list;
+			map m = new map();
+			m.place = place;
+			m.title = place + " 지도";
+			m.file_name = GetMyFileName(place);		// 온전한 경로라 Path.Combine 이 그대로 돌려준다
+			m.source = MY_SOURCE;
+			list = new List<map>(list);
+			list.Insert(0, m);
+			return list;
 		}
 
 		public string GetFullName(map m)

@@ -33,14 +33,15 @@ namespace gvtrademap_cs {
 		public user_timers Timers { get { return m_timers; } }
 		private game_events m_events = new game_events();		// 게임 이벤트의 일정
 		public game_events Events { get { return m_events; } }
+		private inven_events m_inven_events = new inven_events();	// 인벤 글에서 얻는 이벤트(철도, 아틀란티스, 호경기)
+		public inven_events InvenEvents { get { return m_inven_events; } }
 		private market_state m_market_state = new market_state();	// 도시의 폭락·폭등
 		private SeaRoutes m_searoute;		   // 항로도
 		private speed_calculator m_speed;		   // 속도
 		private ShareRoutes m_share_routes;	 // 항로공유
 		private WebIcons m_web_icons;	   // @web icon
 		private gvo_chat m_gvochat;		 // 로그분석
-		private interest_days m_interest_days;  // 이자로부터의 경과 일수
-		private gvo_build_ship_counter m_build_ship_counter;	// 조선일수관리
+		private char_list m_chars = new char_list();		// 캐릭터 명단. 이자일수·조선도 캐릭터마다 있다
 		private map_mark m_map_mark;			// 메모아이콘
 		private game_info m_game_info;			// 게임 자료
 		private field_maps m_field_maps;		// 필드·던전 지도 그림
@@ -76,8 +77,7 @@ namespace gvtrademap_cs {
 		public ShareRoutes ShareRoutes { get { return m_share_routes; } }
 		public WebIcons WebIcons { get { return m_web_icons; } }
 		public gvo_chat GvoChat { get { return m_gvochat; } }
-		public interest_days InterestDays { get { return m_interest_days; } }
-		public gvo_build_ship_counter BuildShipCounter { get { return m_build_ship_counter; } }
+		public char_list Chars { get { return m_chars; } }
 		public map_mark MapMark { get { return m_map_mark; } }
 		public game_info GameInfo { get { return m_game_info; } }
 		public field_maps FieldMaps { get { return m_field_maps; } }
@@ -115,6 +115,7 @@ namespace gvtrademap_cs {
 			m_web_icons = new WebIcons(lib);
 			// 메모아이콘
 			m_map_mark = new map_mark(lib, def.MEMO_ICONS_FULLFNAME);
+			m_chars.Load(def.CHARACTERS_FULLFNAME, lib.setting);		// 끝낸 기록이 명단의 번호를 쓰므로 먼저 읽는다
 			m_game_info = new game_info(lib, def.GAME_INFO_PATHS, def.GAME_INFO_SETTING_FULLFNAME);
 			m_game_info.World = m_world_info;
 			m_world_info.SeaRegionOf = m_game_info.GetSeaRegionName;
@@ -125,16 +126,20 @@ namespace gvtrademap_cs {
 			m_capture = new gvo_capture(lib);
 			m_market_state.Load(def.MARKET_STATE_FULLFNAME);
 			m_timers.Load(def.TIMERS_FULLFNAME);
+			m_chars.Removed = delegate(char_profile p) {		// 지운 캐릭터의 비트와 타이머를 치운다
+				m_chars.Save();
+				m_game_info.SaveDone();
+				user_backup.BackupNow(Environment.CurrentDirectory);		// 가득 차서 저절로 지울 때도 되돌릴 수 있게
+				m_game_info.ClearDone(p.id);
+				m_timers.List.RemoveAll(delegate(user_timers.timer t) { return t.chr == p.id; });
+				m_timers.Save();
+			};
 			m_events.Load(def.EVENTS_FULLFNAME);
+			m_inven_events.Load(def.EVENTS_FULLNAME, def.INVEN_EVENTS_FULLFNAME);
 			m_nanban.Load(def.NANBAN_FULLNAME, def.NANBAN_FULLFNAME);
 			m_market_price.Load(def.MARKET_PRICE_FULLFNAME);
 			m_learned_price.Load(def.LEARNED_PRICE_FULLFNAME);
 			nation_rank.Instance.Load(def.NATION_RANK_FULLFNAME);
-
-			// 이자로부터의 경과 일수
-			m_interest_days = new interest_days(lib.setting);
-			// 조선일수관리
-			m_build_ship_counter = new gvo_build_ship_counter(lib.setting);
 
 			// 위험해역변동시스템
 			m_sea_area = new sea_area(lib, def.SEAAREA_FULLFNAME);
@@ -174,6 +179,7 @@ namespace gvtrademap_cs {
 			// 상세 정보 기록
 			m_world_info.WriteDomains(def.LOCAL_NEW_DOMAINS_INDEX_FULLFNAME);
 			m_market_state.Save(def.MARKET_STATE_FULLFNAME);
+			m_chars.Save();
 			m_timers.Save();
 			m_market_price.Save(def.MARKET_PRICE_FULLFNAME);
 			m_learned_price.Save(def.LEARNED_PRICE_FULLFNAME);

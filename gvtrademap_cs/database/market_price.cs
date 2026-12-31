@@ -98,7 +98,7 @@ namespace gvtrademap_cs
 			}
 			private string history_line()
 			{
-				return time.ToString("M/d HH:mm") + "  " + PercentText + "  " + price.ToString("#,0") + "  " + ((source == "")? "내가 읽음": "공유: " + source);
+				return time.ToString("M/d HH:mm") + "  " + PercentText + "  " + PriceText + "  " + ((source == "")? "내가 읽음": "공유: " + source);
 			}
 			// 게임의 화살표와 같은 쪽의 색(오름 주황, 내림 청록)
 			public Color Color{
@@ -173,7 +173,7 @@ namespace gvtrademap_cs
 				}
 			}
 			// 값이 바뀌었으면 앞의 값을 내역에 남긴다(사용자 요청 2026-12-25: 시세가 변한 내역)
-			if((e.price > 0) && ((e.price != price) || (e.percent != percent) || (e.tr != tr) || (e.source != (source ?? "")))){
+			if(((e.price > 0) || (e.percent > 0)) && ((e.price != price) || (e.percent != percent) || (e.tr != tr) || (e.source != (source ?? "")))){
 				e.history.Add(e.ToHistory());
 				if(e.history.Count > entry.HISTORY_MAX)	e.history.RemoveAt(0);
 			}

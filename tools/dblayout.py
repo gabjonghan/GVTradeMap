@@ -4,7 +4,7 @@
 tools 의 스크립트는 경로를 여기서 가져다 쓴다. 앱 쪽 경로는 gvtrademap_cs/def.cs 에 있고 둘이 같아야 한다.
 
     database/
-      world/      worldinfos.xml  sea_regions.xml  links.xml  domaininfo.xml  webicons.txt
+      world/      worldinfos.xml  sea_regions.xml  links.xml  shortcuts.xml  events.xml  domaininfo.xml  webicons.txt
       place/      city.xml(도시별 판매 품목·인물)  place.xml(던전·유적·재조사 보상)  fieldmaps/
       discovery/  NN_이름.xml(지도의 점: 침몰선, 낚시, 보물지도 …)  library_maps.xml(도시 서고의 지도)
                   discovery.xml  treasuremap.xml(상세 글)
@@ -76,6 +76,8 @@ FILE_STAMPS = {
     "world/sea_regions.xml": ("map", "2026-12-21"),
     "world/links.xml": ("dhosql", "2025-10"),
     "world/nanban.xml": ("inven", "2026-02-05"),
+    "world/events.xml": ("inven", "2026-12-30"),
+    "world/shortcuts.xml": ("manual", "2026-12-31"),
     "world/recommend.xml": ("inven", "2016-02-05"),     # tools/make_recommend.py. 줄마다 출처가 따로 있다
     "world/joy_pages.xml": ("dhosql", "2025-10"),
     "world/domaininfo.xml": ("manual", "unknown"),
@@ -103,7 +105,8 @@ for _n in ("01_shipwreck", "02_fishing", "03_weather", "04_astronomy", "11_city_
            "14_entry_quest", "15_dungeon", "16_treasure_hunt", "17_pursuit", "18_legacy"):
     FILE_STAMPS["discovery/%s.xml" % _n] = ("dhosql", "2025-10")
 FILE_STAMPS["discovery/18_legacy.xml"] = ("joy", "2026-12-26")   # tools/make_joy_legacy.py
-for _n in ("04_constellation_survey", "05_land_survey", "06_sea_survey", "09_aide", "10_event"):
+FILE_STAMPS["discovery/05_land_survey.xml"] = FILE_STAMPS["discovery/06_sea_survey.xml"] = ("inven", "2026-12-31")   # tools/make_survey.py
+for _n in ("04_constellation_survey", "09_aide", "10_event"):
     FILE_STAMPS["guide/%s.xml" % _n] = ("manual", "unknown")
 
 
@@ -116,8 +119,8 @@ GAMEINFO_MENUS = {
     "discovery/20_legacy_piece.xml": "트레져 헌트·레거시",
     "discovery/21_relic.xml": "트레져 헌트·레거시",
     "guide/04_constellation_survey.xml": "발견물",
-    "guide/05_land_survey.xml": "발견물",
-    "guide/06_sea_survey.xml": "발견물",
+    "discovery/05_land_survey.xml": "발견물",
+    "discovery/06_sea_survey.xml": "발견물",
     "guide/09_aide.xml": "인물",
     "guide/10_event.xml": "이벤트",
     "guide/87_era_goods.xml": "캐릭터",
@@ -263,21 +266,52 @@ LEGENDS = {
         "value     교환할 때의 가치를 아는 교역품 (글의 그림에 있던 직물·식료품만)",
         "near      가까운 곳에서 사 갈 수 있는 무난한 교역품. 줄의 순서가 추천 순서다",
         "region    남만무역을 하는 지역 (문화권 이름)",
-        "  city     도시와 교환을 할 수 있게 되는 공헌도(trust)",
+        "  city     도시와 교환을 할 수 있게 되는 공헌도(trust), 평소에 재고가 높은 분류(full. 가져가면 교환비가 나쁘다)",
+        "    pick    그 도시의 상태(state)일 때 가져갈 것(name)과 사는 곳(place. 비었으면 생산), 바꿔 올 것(gain), 파는 문화권(to)",
+        "  ratio    100개를 줄 때 받는 수 (옛 판의 표를 복구한 글이라 크고 작음만 견준다)",
         "  bring    그 지역에서 잘 바꿔 준다고 적힌 교역품",
         "  gain     그 지역에서 바꿔 오는 교역품. city·trust 가 있으면 그 도시에서만, 그 공헌도부터",
-        "    sell    비싸게 사는 문화권(culture)과 매각가(price. 시세 100%. 0 은 값을 모름)",
+        "    sell    비싸게 사는 문화권(culture)과 매각가(price. 시세 100%. 0 은 값을 모름). good = 1 은 우대하는 곳",
+        "  서안은 동방 특선 교역품만 있다 (도시 상태와 가져갈 것의 자료가 없다)",
         "  src 의 jp = 일본 서버의 글 (주소는 tools/make_recommend.py 의 머리말)"] + _SRC,
     "recommends": [
         "culture   파는 곳의 문화권",
         "  name     문화권 이름",
         "item      추천 품목 하나. 줄의 순서가 추천 순서다",
         "  name     교역품 이름 (item/items.xml 의 이름)",
-        "  kind     남만 = 동아시아의 남만품, 특선 = 서안의 특선품(우대는 어림), 육메 = 육두구·메이스·크로브, 명산 = 먼 문화권의 비싼 명산품, 교환 = 남만무역에 들고 갈 것",
+        "  kind     남만 = 동아시아의 남만품, 특선 = 서안의 특선품, 육메 = 육두구·메이스·크로브, 금·보석, 명산 = 먼 문화권의 비싼 명산품, 교환 = 남만무역에 들고 갈 것",
         "  grade    남만품의 등급 (SS > S > A > B > C. 인벤 글의 표기)",
         "  origin   나는 문화권",
         "  note     값이나 어림한 근거",
+        "  src 의 cafe = 다음 카페 글 (주소는 tools/make_recommend.py 의 머리말)",
         "  src 의 jp = 일본 서버의 글 (주소는 tools/make_recommend.py 의 머리말)"] + _SRC,
+    "events": [
+        "railday    철도 이벤트의 차례(24일마다 되풀이). 손으로 적는다. 인벤 498/22483, 22448, 22308 의 표에서. database/inven_events.cs 가 쓴다",
+        "  step     몇 번째 날(0 부터)",
+        "  name     그날의 이벤트",
+        "  invest   0 이면 철도에 투자할 수 없는 날",
+        "  big      1 이면 눈에 띄게 보인다",
+        "  note     설명",
+        "railstart  그 서버의 그날(date)이 몇 번째 날(step)인지. 취소로 차례가 밀리면 한 줄을 더한다",
+        "railfix    그 서버의 그날만 다른 것",
+        "bonus      경험치·숙련도·명성 배수 이벤트의 지난 기록(인벤 495/262025). 앞으로의 일정이 아니다",
+        "  name     이름",
+        "  rate     몇 배",
+        "  from, until  열린 기간",
+        "  moves    1 이면 음력 명절이라 해마다 날이 다르다",
+        "  once     1 이면 그해에만 있던 것",
+        "railtable  글의 표가 있는 마지막 날(until. server 가 없으면 따로 적지 않은 서버 모두). 그 뒤는 차례로 셈한 것이라 어림이다"] + _SRC,
+    "shortcuts": [
+        "shortcut  배가 함께 옮겨지는 지름길 하나 (손으로 적는다. 항해 계획이 쓴다. voyage_ride.cs)",
+        "  name     이름",
+        "  kind     종류 (육상, 철도, 운하, 캐러밴)",
+        "  from, to 타고 내리는 항구. oneway = 1 이면 from 에서 to 로만 간다",
+        "  via      지나는 내륙 도시 (쉼표로 나눔)",
+        "  free     조건 없이 via 의 도시까지 갈 수 있는 끝",
+        "  cargo    실을 수 있는 교역품의 수. 0 은 싣고는 못 감",
+        "  timed    0 이면 기한 있는 퀘스트 중에는 못 쓴다",
+        "  nation   이 나라 국적만 쓴다",
+        "  need     그 밖의 조건"] + _SRC,
     "links": [
         "link      장소 사이의 연결 하나",
         "  type     path = 걸어서 들어가는 곳(실선), road = 도시 사이의 육로(점선)",

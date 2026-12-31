@@ -1450,7 +1450,7 @@ namespace gvtrademap_cs {
 				case (int)item_index.web:
 					return info.GetToolTipString_HP();
 				case (int)item_index.field_map:
-					return has_field_map() ? "필드·던전 지도 그림 보기\n" + m_db.FieldMaps.Get(info.Name).Count.ToString() + " 장" : null;
+					return has_field_map() ? "지도 그림 보기(도시, 필드, 던전)\n" + m_db.FieldMaps.Get(info.Name).Count.ToString() + " 장" : null;
 				case (int)item_index.joy:
 					return (info.JoyId > 0) ? "대항해시대 조이\n클릭으로 브라우저 열기" : null;
 				case (int)item_index.county_name: {
@@ -1716,13 +1716,14 @@ namespace gvtrademap_cs {
 			if ((m_tab_index == TAB_PRICE) && m_filter_recent) parts.Add("3시간 안의 것만");
 			if ((m_tab_index == TAB_PRICE) && m_filter_mine) parts.Add("내가 읽은 것만");
 			if (is_checkable_tab && m_filter_hide_done) parts.Add("끝낸 것 제외");
-			if (parts.Count <= 0) return "필터 ▾  (눌러서 검색·조건 고르기)";
-			return "필터 ▾  " + String.Join(" · ", parts.ToArray()) + ((m_filter_hidden > 0) ? "  (" + m_filter_hidden.ToString() + " 줄 숨김)" : "");
+			string who = (is_checkable_tab && m_db.GameInfo.HasMany) ? m_db.GameInfo.DoneLabel + " 기록 · " : "";
+			if (parts.Count <= 0) return who + "필터 ▾  (눌러서 검색·조건 고르기)";
+			return who + "필터 ▾  " + String.Join(" · ", parts.ToArray()) + ((m_filter_hidden > 0) ? "  (" + m_filter_hidden.ToString() + " 줄 숨김)" : "");
 		}
 		private void draw_filter() {
 			if ((info == null) || (m_tab_index == TAB_MEMO)) return;
 			Rectangle rect = m_hittest_list[(int)item_index.filter].CalcRect();
-			bool is_on = !filter_text().StartsWith("필터 ▾  (");
+			bool is_on = !filter_text().Contains("필터 ▾  (눌러서");
 			// 창 바탕은 여기까지 칠해지지 않으므로 늘 칠한다
 			base.device.DrawFillRect(new Vector3(rect.X, rect.Y, base.z), new Vector2(rect.Width, rect.Height),
 										(is_on ? Color.FromArgb(255, 255, 240, 170) : Color.FromArgb(255, 245, 245, 245)).ToArgb());
@@ -1775,6 +1776,10 @@ namespace gvtrademap_cs {
 			}
 			if (is_checkable_tab) {
 				items.Add(new ToolStripSeparator());
+				if (m_db.GameInfo.HasMany) foreach (char_profile x in m_db.Chars.List) {
+					int id = x.id;
+					if (x.name != "") add_filter_check(items, "끝낸 기록: " + x.name, m_db.GameInfo.DoneChar == id, delegate { m_db.GameInfo.SelectDone(id); });
+				}
 				add_filter_check(items, "끝낸 것 제외", m_filter_hide_done, delegate { m_filter_hide_done = !m_filter_hide_done; });
 			}
 			items.Add(new ToolStripSeparator());

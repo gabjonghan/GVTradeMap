@@ -3,10 +3,13 @@
   value     교환할 때의 가치를 아는 교역품 (글의 그림에 있던 직물·식료품만)
   near      가까운 곳에서 사 갈 수 있는 무난한 교역품. 줄의 순서가 추천 순서다
   region    남만무역을 하는 지역 (문화권 이름)
-    city     도시와 교환을 할 수 있게 되는 공헌도(trust)
+    city     도시와 교환을 할 수 있게 되는 공헌도(trust), 평소에 재고가 높은 분류(full. 가져가면 교환비가 나쁘다)
+      pick    그 도시의 상태(state)일 때 가져갈 것(name)과 사는 곳(place. 비었으면 생산), 바꿔 올 것(gain), 파는 문화권(to)
+    ratio    100개를 줄 때 받는 수 (옛 판의 표를 복구한 글이라 크고 작음만 견준다)
     bring    그 지역에서 잘 바꿔 준다고 적힌 교역품
     gain     그 지역에서 바꿔 오는 교역품. city·trust 가 있으면 그 도시에서만, 그 공헌도부터
-      sell    비싸게 사는 문화권(culture)과 매각가(price. 시세 100%. 0 은 값을 모름)
+      sell    비싸게 사는 문화권(culture)과 매각가(price. 시세 100%. 0 은 값을 모름). good = 1 은 우대하는 곳
+    서안은 동방 특선 교역품만 있다 (도시 상태와 가져갈 것의 자료가 없다)
     src 의 jp = 일본 서버의 글 (주소는 tools/make_recommend.py 의 머리말)
     src      이 줄의 출처 (없으면 파일의 src 와 같다)
     at       이 줄을 수집한 날 (없으면 파일의 at 과 같다)
@@ -58,15 +61,177 @@
   <near name="석상" />
   <near name="커피" />
   <region name="일본">
-    <city name="나가사키" trust="0" />
-    <city name="사카이" trust="5000" />
-    <city name="에도" trust="40000" />
+    <city name="나가사키" trust="0" full="섬유 직물 총포류 잡화">
+      <pick state="조선 특수" name="유황" place="쿠칭" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="석탄" place="쿠칭" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="타프타" place="" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="자단" place="망갈" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="백단" place="룬" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="사향" place="캘리컷" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전염병" name="고구마" place="반자르마신" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="냉해" name="고구마" place="반자르마신" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="축제" name="고구마" place="반자르마신" gain="등심초" to="카리브" src="joy" at="2026-11-30" />
+      <pick state="수해" name="사금" place="샌프란시스코" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="양손검" place="" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="화승총" place="" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전쟁" name="코뿔소뿔" place="팔렘방" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사향" place="캘리컷" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="초석" place="마술리파탐" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사파이어" place="실론" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="백단" place="룬" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="자단" place="망갈" gain="타네가시마 총" to="이베리아" src="joy" at="2026-11-30" />
+    </city>
+    <city name="사카이" trust="5000" full="무기류 미술품 공예품 주류">
+      <pick state="조선 특수" name="유황" place="쿠칭" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="석탄" place="쿠칭" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="타프타" place="" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="자단" place="망갈" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="백단" place="하와이" gain="일본화" to="이탈리아/남프랑스" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="사향" place="캘리컷" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전염병" name="고구마" place="반자르마신" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="냉해" name="고구마" place="반자르마신" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="축제" name="고구마" place="반자르마신" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="사금" place="샌프란시스코" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="양손검" place="" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="화승총" place="" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전쟁" name="코뿔소뿔" place="팔렘방" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사향" place="캘리컷" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="초석" place="마술리파탐" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사파이어" place="실론" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="백단" place="하와이" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="자단" place="망갈" gain="가는 끈" to="이베리아" src="joy" at="2026-11-30" />
+    </city>
+    <city name="에도" trust="40000" full="잡화">
+      <pick state="조선 특수" name="유황" place="쿠칭" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="석탄" place="쿠칭" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="타프타" place="" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="자단" place="망갈" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="백단" place="룬" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="사향" place="캘리컷" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="전염병" name="고구마" place="반자르마신" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="냉해" name="고구마" place="반자르마신" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="축제" name="고구마" place="반자르마신" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="수해" name="사금" place="샌프란시스코" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="수해" name="양손검" place="" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="수해" name="화승총" place="" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="전쟁" name="코뿔소뿔" place="팔렘방" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사향" place="캘리컷" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="보통" name="초석" place="마술리파탐" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사파이어" place="실론" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="보통" name="백단" place="하와이" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+      <pick state="보통" name="자단" place="망갈" gain="초롱" to="브리튼 섬, 이탈리아/남프랑스, 터키" src="joy" at="2026-11-30" />
+    </city>
+    <ratio name="일랑일랑" value="20" src="joy" at="2026-09-07" />
+    <ratio name="오렌지오일" value="14" src="joy" at="2026-09-07" />
+    <ratio name="갑향" value="20" src="joy" at="2026-09-07" />
+    <ratio name="당목향" value="22" src="joy" at="2026-09-07" />
+    <ratio name="월하향" value="14" src="joy" at="2026-09-07" />
+    <ratio name="침향" value="34" src="joy" at="2026-09-07" />
+    <ratio name="시더우드" value="6" src="joy" at="2026-09-07" />
+    <ratio name="오크모스" value="34" src="joy" at="2026-09-07" />
+    <ratio name="시베트" value="52" src="joy" at="2026-09-07" />
+    <ratio name="사향" value="60" src="joy" at="2026-09-07" />
+    <ratio name="자스민" value="58" src="joy" at="2026-09-07" />
+    <ratio name="수선화" value="34" src="joy" at="2026-09-07" />
+    <ratio name="은방울꽃" value="34" src="joy" at="2026-09-07" />
+    <ratio name="제라늄" value="16" src="joy" at="2026-09-07" />
+    <ratio name="유향" value="46" src="joy" at="2026-09-07" />
+    <ratio name="백단" value="46" src="joy" at="2026-09-07" />
+    <ratio name="라벤더" value="14" src="joy" at="2026-09-07" />
+    <ratio name="용연향" value="52" src="joy" at="2026-09-07" />
+    <ratio name="용뇌" value="24" src="joy" at="2026-09-07" />
+    <ratio name="라일락" value="26" src="joy" at="2026-09-07" />
+    <ratio name="레몬오일" value="6" src="joy" at="2026-09-07" />
+    <ratio name="장미" value="52" src="joy" at="2026-09-07" />
+    <ratio name="안식향" value="16" src="joy" at="2026-09-07" />
+    <ratio name="패츌리" value="30" src="joy" at="2026-09-07" />
+    <ratio name="금목서" value="34" src="joy" at="2026-09-07" />
+    <ratio name="유칼리" value="10" src="joy" at="2026-09-07" />
+    <ratio name="향목" value="30" src="joy" at="2026-09-07" />
+    <ratio name="사금석" value="48" src="joy" at="2026-09-07" />
+    <ratio name="에메랄드" value="88" src="joy" at="2026-09-07" />
+    <ratio name="석류석" value="76" src="joy" at="2026-09-07" />
+    <ratio name="캣아이" value="74" src="joy" at="2026-09-07" />
+    <ratio name="공작석" value="62" src="joy" at="2026-09-07" />
+    <ratio name="호박" value="92" src="joy" at="2026-09-07" />
+    <ratio name="사파이어" value="98" src="joy" at="2026-09-07" />
+    <ratio name="산호" value="50" src="joy" at="2026-09-07" />
+    <ratio name="진주" value="62" src="joy" at="2026-09-07" />
+    <ratio name="수정" value="38" src="joy" at="2026-09-07" />
+    <ratio name="상아" value="62" src="joy" at="2026-09-07" />
+    <ratio name="터키석" value="38" src="joy" at="2026-09-07" />
+    <ratio name="다이아몬드" value="92" src="joy" at="2026-09-07" />
+    <ratio name="토파즈" value="56" src="joy" at="2026-09-07" />
+    <ratio name="하석" value="38" src="joy" at="2026-09-07" />
+    <ratio name="감람석" value="38" src="joy" at="2026-09-07" />
+    <ratio name="마노" value="50" src="joy" at="2026-09-07" />
+    <ratio name="청금석" value="62" src="joy" at="2026-09-07" />
+    <ratio name="루비" value="86" src="joy" at="2026-09-07" />
+    <ratio name="오팔" value="80" src="joy" at="2026-09-07" />
+    <ratio name="비취" value="58" src="joy" at="2026-09-07" />
+    <ratio name="별갑" value="40" src="joy" at="2026-09-07" />
+    <ratio name="핑크 다이아몬드" value="94" src="joy" at="2026-09-07" />
+    <ratio name="잉카 로즈" value="100" src="joy" at="2026-09-07" />
+    <ratio name="설화석고" value="8" src="joy" at="2026-09-07" />
+    <ratio name="유황" value="36" src="joy" at="2026-09-07" />
+    <ratio name="종이" value="1" src="joy" at="2026-09-07" />
+    <ratio name="놋쇠" value="14" src="joy" at="2026-09-07" />
+    <ratio name="수은" value="22" src="joy" at="2026-09-07" />
+    <ratio name="청동" value="14" src="joy" at="2026-09-07" />
+    <ratio name="석재" value="8" src="joy" at="2026-09-07" />
+    <ratio name="석탄" value="36" src="joy" at="2026-09-07" />
+    <ratio name="흑연" value="14" src="joy" at="2026-09-07" />
+    <ratio name="석유" value="8" src="joy" at="2026-09-07" />
+    <ratio name="대리석" value="44" src="joy" at="2026-09-07" />
+    <ratio name="철재" value="14" src="joy" at="2026-09-07" />
+    <ratio name="동" value="14" src="joy" at="2026-09-07" />
+    <ratio name="납" value="8" src="joy" at="2026-09-07" />
+    <ratio name="강철" value="22" src="joy" at="2026-09-07" />
+    <ratio name="파피루스" value="22" src="joy" at="2026-09-07" />
+    <ratio name="목재" value="8" src="joy" at="2026-09-07" />
+    <ratio name="양피지" value="44" src="joy" at="2026-09-07" />
+    <ratio name="왁스" value="14" src="joy" at="2026-09-07" />
+    <ratio name="고무" value="24" src="joy" at="2026-09-07" />
+    <ratio name="대나무" value="36" src="joy" at="2026-09-07" />
+    <ratio name="흑단" value="22" src="joy" at="2026-09-07" />
+    <ratio name="한지" value="36" src="joy" at="2026-09-07" />
+    <ratio name="등" value="64" src="joy" at="2026-09-07" />
+    <ratio name="납광석" value="8" src="joy" at="2026-09-07" />
+    <ratio name="철광석" value="8" src="joy" at="2026-09-07" />
+    <ratio name="동광석" value="14" src="joy" at="2026-09-07" />
+    <ratio name="주석" value="8" src="joy" at="2026-09-07" />
+    <ratio name="아연광석" value="8" src="joy" at="2026-09-07" />
+    <ratio name="진사" value="14" src="joy" at="2026-09-07" />
+    <ratio name="초석" value="58" src="joy" at="2026-09-07" />
+    <ratio name="맥반석" value="36" src="joy" at="2026-09-07" />
+    <ratio name="북투석" value="56" src="joy" at="2026-09-07" />
+    <ratio name="적동광" value="36" src="joy" at="2026-09-07" />
+    <ratio name="유리세공" value="100" src="joy" at="2026-09-07" />
+    <ratio name="금세공" value="38" src="joy" at="2026-09-07" />
+    <ratio name="은세공" value="56" src="joy" at="2026-09-07" />
+    <ratio name="고급의류" value="76" src="joy" at="2026-09-07" />
+    <ratio name="고급가구" value="48" src="joy" at="2026-09-07" />
+    <ratio name="도자기" value="76" src="joy" at="2026-09-07" />
+    <ratio name="피혁제품" value="28" src="joy" at="2026-09-07" />
+    <ratio name="보석세공" value="76" src="joy" at="2026-09-07" />
+    <ratio name="자수실" value="56" src="joy" at="2026-09-07" />
+    <ratio name="금실" value="76" src="joy" at="2026-09-07" />
+    <ratio name="유리알" value="100" src="joy" at="2026-09-07" />
+    <ratio name="상아세공" value="76" src="joy" at="2026-09-07" />
+    <ratio name="산호세공" value="66" src="joy" at="2026-09-07" />
+    <ratio name="툼바가" value="44" src="joy" at="2026-09-07" />
+    <ratio name="고려청자" value="78" src="joy" at="2026-09-07" />
+    <ratio name="각 세공" value="50" src="joy" at="2026-09-07" />
+    <ratio name="송백자" value="106" src="joy" at="2026-09-07" />
+    <ratio name="호필" value="100" src="joy" at="2026-09-07" />
+    <ratio name="오수" value="86" src="joy" at="2026-09-07" />
     <bring name="대리석상" src="inven" at="2026-02-05" />
     <bring name="사향" src="inven" at="2026-02-05" />
-    <bring name="와인" src="jp" at="2014-02-21" />
+    <bring name="와인" src="joy" at="2020-06-19" />
+    <bring name="초석" src="joy" at="2020-06-19" />
+    <bring name="유리세공" src="joy" at="2020-06-19" />
+    <bring name="토르마린" src="joy" at="2020-06-19" />
     <bring name="유리알" src="jp" at="2014-02-21" />
-    <bring name="유리세공" src="jp" at="2014-02-21" />
-    <bring name="초석" src="jp" at="2014-02-21" />
     <bring name="감자" src="jp" at="2014-02-21" />
     <bring name="사프란" src="jp" at="2011-04-18" />
     <bring name="잉카 로즈" src="jp" at="2011-04-18" />
@@ -175,15 +340,165 @@
     </gain>
   </region>
   <region name="대만">
-    <city name="단수이" trust="0" />
-    <city name="안평" trust="20000" />
+    <city name="단수이" trust="0" full="기호품 주류 향신료 의약품 섬유">
+      <pick state="조선 특수" name="유황" place="쿠칭" gain="대만 미주" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="석탄" place="쿠칭" gain="대만 미주" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="자단" place="망갈" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="패츌리" place="마닐라" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="사향" place="캘리컷" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전염병" name="고구마" place="반자르마신" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="냉해" name="설탕" place="마닐라" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="축제" name="고구마" place="반자르마신" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="은" place="아카풀코" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="양손검" place="" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="머스켓총" place="" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전쟁" name="코뿔소뿔" place="팔렘방" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="불경기" name="동광석" place="마닐라" gain="대만 미주" to="브리튼 섬, 발칸" src="joy" at="2026-11-30" />
+      <pick state="보통" name="서양 서적" place="" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사향" place="캘리컷" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="초석" place="마술리파탐" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사파이어" place="실론" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="백단" place="룬" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="자단" place="망갈" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+    </city>
+    <city name="안평" trust="20000" full="식료품 가축 섬유 직물 총포류">
+      <pick state="조선 특수" name="동" place="마닐라" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="자단" place="망갈" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="백단" place="룬" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="사향" place="캘리컷" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전염병" name="고구마" place="반자르마신" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="냉해" name="설탕" place="마닐라" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="축제" name="고구마" place="반자르마신" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="불경기" name="동광석" place="마닐라" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="불경기" name="초석" place="마술리파탐" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="불경기" name="서양 서적" place="" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="은" place="아카풀코" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="양손검" place="" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="머스켓총" place="" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전쟁" name="코뿔소뿔" place="팔렘방" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="서양 서적" place="" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사향" place="캘리컷" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="초석" place="마술리파탐" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사파이어" place="실론" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="백단" place="룬" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="자단" place="망갈" gain="사슴 가죽" to="이베리아" src="joy" at="2026-11-30" />
+    </city>
+    <ratio name="치자나무" value="44" src="joy" at="2026-09-07" />
+    <ratio name="일랑일랑" value="34" src="joy" at="2026-09-07" />
+    <ratio name="오렌지오일" value="22" src="joy" at="2026-09-07" />
+    <ratio name="갑향" value="34" src="joy" at="2026-09-07" />
+    <ratio name="당목향" value="36" src="joy" at="2026-09-07" />
+    <ratio name="월하향" value="22" src="joy" at="2026-09-07" />
+    <ratio name="침향" value="56" src="joy" at="2026-09-07" />
+    <ratio name="시더우드" value="12" src="joy" at="2026-09-07" />
+    <ratio name="오크모스" value="56" src="joy" at="2026-09-07" />
+    <ratio name="시베트" value="88" src="joy" at="2026-09-07" />
+    <ratio name="사향" value="98" src="joy" at="2026-09-07" />
+    <ratio name="자스민" value="98" src="joy" at="2026-09-07" />
+    <ratio name="수선화" value="56" src="joy" at="2026-09-07" />
+    <ratio name="은방울꽃" value="58" src="joy" at="2026-09-07" />
+    <ratio name="제라늄" value="26" src="joy" at="2026-09-07" />
+    <ratio name="유향" value="56" src="joy" at="2026-09-07" />
+    <ratio name="백단" value="76" src="joy" at="2026-09-07" />
+    <ratio name="라벤더" value="22" src="joy" at="2026-09-07" />
+    <ratio name="용연향" value="88" src="joy" at="2026-09-07" />
+    <ratio name="용뇌" value="40" src="joy" at="2026-09-07" />
+    <ratio name="라일락" value="44" src="joy" at="2026-09-07" />
+    <ratio name="레몬오일" value="12" src="joy" at="2026-09-07" />
+    <ratio name="장미" value="88" src="joy" at="2026-09-07" />
+    <ratio name="안식향" value="30" src="joy" at="2026-09-07" />
+    <ratio name="패츌리" value="50" src="joy" at="2026-09-07" />
+    <ratio name="금목서" value="44" src="joy" at="2026-09-07" />
+    <ratio name="유칼리" value="18" src="joy" at="2026-09-07" />
+    <ratio name="향목" value="50" src="joy" at="2026-09-07" />
+    <ratio name="사금석" value="38" src="joy" at="2026-09-07" />
+    <ratio name="에메랄드" value="66" src="joy" at="2026-09-07" />
+    <ratio name="석류석" value="58" src="joy" at="2026-09-07" />
+    <ratio name="캣아이" value="58" src="joy" at="2026-09-07" />
+    <ratio name="공작석" value="48" src="joy" at="2026-09-07" />
+    <ratio name="호박" value="74" src="joy" at="2026-09-07" />
+    <ratio name="사파이어" value="76" src="joy" at="2026-09-07" />
+    <ratio name="산호" value="38" src="joy" at="2026-09-07" />
+    <ratio name="진주" value="48" src="joy" at="2026-09-07" />
+    <ratio name="수정" value="30" src="joy" at="2026-09-07" />
+    <ratio name="상아" value="48" src="joy" at="2026-09-07" />
+    <ratio name="터키석" value="30" src="joy" at="2026-09-07" />
+    <ratio name="다이아몬드" value="72" src="joy" at="2026-09-07" />
+    <ratio name="토파즈" value="46" src="joy" at="2026-09-07" />
+    <ratio name="하석" value="30" src="joy" at="2026-09-07" />
+    <ratio name="감람석" value="30" src="joy" at="2026-09-07" />
+    <ratio name="마노" value="38" src="joy" at="2026-09-07" />
+    <ratio name="청금석" value="50" src="joy" at="2026-09-07" />
+    <ratio name="루비" value="66" src="joy" at="2026-09-07" />
+    <ratio name="오팔" value="64" src="joy" at="2026-09-07" />
+    <ratio name="비취" value="46" src="joy" at="2026-09-07" />
+    <ratio name="별갑" value="36" src="joy" at="2026-09-07" />
+    <ratio name="핑크 다이아몬드" value="72" src="joy" at="2026-09-07" />
+    <ratio name="잉카 로즈" value="100" src="joy" at="2026-09-07" />
+    <ratio name="설화석고" value="10" src="joy" at="2026-09-07" />
+    <ratio name="유황" value="48" src="joy" at="2026-09-07" />
+    <ratio name="종이" value="1" src="joy" at="2026-09-07" />
+    <ratio name="놋쇠" value="20" src="joy" at="2026-09-07" />
+    <ratio name="수은" value="28" src="joy" at="2026-09-07" />
+    <ratio name="청동" value="20" src="joy" at="2026-09-07" />
+    <ratio name="석재" value="10" src="joy" at="2026-09-07" />
+    <ratio name="석탄" value="10" src="joy" at="2026-09-07" />
+    <ratio name="흑연" value="20" src="joy" at="2026-09-07" />
+    <ratio name="석유" value="10" src="joy" at="2026-09-07" />
+    <ratio name="대리석" value="68" src="joy" at="2026-09-07" />
+    <ratio name="철재" value="38" src="joy" at="2026-09-07" />
+    <ratio name="동" value="48" src="joy" at="2026-09-07" />
+    <ratio name="납" value="10" src="joy" at="2026-09-07" />
+    <ratio name="강철" value="28" src="joy" at="2026-09-07" />
+    <ratio name="파피루스" value="38" src="joy" at="2026-09-07" />
+    <ratio name="목재" value="10" src="joy" at="2026-09-07" />
+    <ratio name="양피지" value="68" src="joy" at="2026-09-07" />
+    <ratio name="왁스" value="20" src="joy" at="2026-09-07" />
+    <ratio name="고무" value="38" src="joy" at="2026-09-07" />
+    <ratio name="대나무" value="42" src="joy" at="2026-09-07" />
+    <ratio name="화지" value="42" src="joy" at="2026-09-07" />
+    <ratio name="흑단" value="28" src="joy" at="2026-09-07" />
+    <ratio name="한지" value="42" src="joy" at="2026-09-07" />
+    <ratio name="납광석" value="12" src="joy" at="2026-09-07" />
+    <ratio name="철광석" value="12" src="joy" at="2026-09-07" />
+    <ratio name="동광석" value="56" src="joy" at="2026-09-07" />
+    <ratio name="주석" value="12" src="joy" at="2026-09-07" />
+    <ratio name="아연광석" value="12" src="joy" at="2026-09-07" />
+    <ratio name="진사" value="22" src="joy" at="2026-09-07" />
+    <ratio name="초석" value="90" src="joy" at="2026-09-07" />
+    <ratio name="백자광석" value="44" src="joy" at="2026-09-07" />
+    <ratio name="맥반석" value="44" src="joy" at="2026-09-07" />
+    <ratio name="적동광" value="44" src="joy" at="2026-09-07" />
+    <ratio name="유리세공" value="100" src="joy" at="2026-09-07" />
+    <ratio name="금세공" value="36" src="joy" at="2026-09-07" />
+    <ratio name="은세공" value="54" src="joy" at="2026-09-07" />
+    <ratio name="고급의류" value="74" src="joy" at="2026-09-07" />
+    <ratio name="고급가구" value="46" src="joy" at="2026-09-07" />
+    <ratio name="도자기" value="74" src="joy" at="2026-09-07" />
+    <ratio name="피혁제품" value="28" src="joy" at="2026-09-07" />
+    <ratio name="보석세공" value="74" src="joy" at="2026-09-07" />
+    <ratio name="칠기" value="40" src="joy" at="2026-09-07" />
+    <ratio name="자수실" value="54" src="joy" at="2026-09-07" />
+    <ratio name="금실" value="74" src="joy" at="2026-09-07" />
+    <ratio name="유리알" value="28" src="joy" at="2026-09-07" />
+    <ratio name="상아세공" value="74" src="joy" at="2026-09-07" />
+    <ratio name="산호세공" value="64" src="joy" at="2026-09-07" />
+    <ratio name="툼바가" value="42" src="joy" at="2026-09-07" />
+    <ratio name="고려청자" value="50" src="joy" at="2026-09-07" />
+    <ratio name="송백자" value="50" src="joy" at="2026-09-07" />
+    <ratio name="가는 끈" value="84" src="joy" at="2026-09-07" />
+    <ratio name="오수" value="84" src="joy" at="2026-09-07" />
     <bring name="자단" src="inven" at="2026-02-05" />
-    <bring name="유리세공" src="jp" at="2014-02-24" />
-    <bring name="초석" src="jp" at="2014-02-24" />
+    <bring name="초석" src="joy" at="2020-06-19" />
+    <bring name="비취" src="joy" at="2020-06-19" />
+    <bring name="침향" src="joy" at="2020-06-19" />
+    <bring name="백단" src="joy" at="2020-06-19" />
+    <bring name="사향" src="joy" at="2020-06-19" />
+    <bring name="토르마린" src="joy" at="2020-06-19" />
+    <bring name="서양 서적" src="joy" at="2020-06-19" />
+    <bring name="유리세공" src="joy" at="2020-06-19" />
     <bring name="유황" src="jp" at="2014-02-24" />
     <bring name="사프란" src="jp" at="2011-04-18" />
-    <bring name="사향" src="jp" at="2011-04-18" />
-    <bring name="서양 서적" src="jp" at="2011-04-18" />
     <bring name="동광석" src="jp" at="2011-04-18" />
     <bring name="머스켓총" src="jp" at="2011-04-18" />
     <bring name="다마스커스 소드" src="jp" at="2011-04-18" />
@@ -291,17 +606,182 @@
     </gain>
   </region>
   <region name="조선">
-    <city name="포항" trust="0" />
-    <city name="한양" trust="5000" />
-    <city name="부산" trust="40000" />
+    <city name="포항" trust="0" full="기호품 직물 향신료">
+      <pick state="조선 특수" name="철재" place="테르나테" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="자단" place="망갈" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="백단" place="룬" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="사향" place="캘리컷" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전염병" name="고구마" place="반자르마신" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="냉해" name="고구마" place="반자르마신" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="축제" name="고구마" place="반자르마신" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="사금" place="샌프란시스코" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="양손검" place="" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="서양갑옷" place="" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전쟁" name="코뿔소뿔" place="팔렘방" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사향" place="캘리컷" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사파이어" place="실론" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="초석" place="마술리파탐" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="백단" place="룬" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="자단" place="망갈" gain="산초" to="이베리아" src="joy" at="2026-11-30" />
+    </city>
+    <city name="한양" trust="5000" full="식료품 주류 섬유">
+      <pick state="조선 특수" name="철재" place="테르나테" gain="안동소주" to="프랑스 북부, 네덜란드, 독일" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="자단" place="망갈" gain="진달래" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="백단" place="룬" gain="안동소주" to="프랑스 북부, 네덜란드, 독일" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="사향" place="캘리컷" gain="진달래" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전염병" name="고구마" place="반자르마신" gain="진달래" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="냉해" name="고구마" place="반자르마신" gain="진달래" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="축제" name="고구마" place="반자르마신" gain="진달래" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="사금" place="샌프란시스코" gain="진달래" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="양손검" place="" gain="진달래" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="서양갑옷" place="" gain="진달래" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전쟁" name="코뿔소뿔" place="팔렘방" gain="진달래" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="불경기" name="담배" place="보스턴" gain="진달래" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사향" place="캘리컷" gain="진달래" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사파이어" place="실론" gain="진달래" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="초석" place="마술리파탐" gain="진달래" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="백단" place="룬" gain="진달래" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="철재" place="테르나테" gain="안동소주" to="프랑스 북부, 네덜란드, 독일" src="joy" at="2026-11-30" />
+      <pick state="보통" name="자단" place="망갈" gain="진달래" to="이베리아" src="joy" at="2026-11-30" />
+    </city>
+    <city name="부산" trust="40000" full="의약품 가축">
+      <pick state="조선 특수" name="철재" place="테르나테" gain="한우" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="자단" place="망갈" gain="인삼" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="백단" place="룬" gain="인삼" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="사향" place="캘리컷" gain="인삼" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="전염병" name="고구마" place="반자르마신" gain="인삼" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="냉해" name="고구마" place="반자르마신" gain="한우" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="축제" name="고구마" place="반자르마신" gain="인삼" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="수해" name="사금" place="샌프란시스코" gain="인삼" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="수해" name="양손검" place="" gain="인삼" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="수해" name="서양갑옷" place="" gain="인삼" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="전쟁" name="코뿔소뿔" place="팔렘방" gain="인삼" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="불경기" name="백단" place="룬" gain="한우" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사향" place="캘리컷" gain="인삼" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사파이어" place="실론" gain="인삼" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="보통" name="초석" place="마술리파탐" gain="인삼" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="보통" name="백단" place="룬" gain="인삼" to="프랑스 북부" src="joy" at="2026-11-30" />
+      <pick state="보통" name="자단" place="망갈" gain="인삼" to="프랑스 북부" src="joy" at="2026-11-30" />
+    </city>
+    <ratio name="치자나무" value="38" src="joy" at="2026-09-07" />
+    <ratio name="일랑일랑" value="24" src="joy" at="2026-09-07" />
+    <ratio name="오렌지오일" value="18" src="joy" at="2026-09-07" />
+    <ratio name="갑향" value="24" src="joy" at="2026-09-07" />
+    <ratio name="당목향" value="100" src="joy" at="2026-09-07" />
+    <ratio name="월하향" value="16" src="joy" at="2026-09-07" />
+    <ratio name="침향" value="46" src="joy" at="2026-09-07" />
+    <ratio name="시더우드" value="8" src="joy" at="2026-09-07" />
+    <ratio name="오크모스" value="44" src="joy" at="2026-09-07" />
+    <ratio name="시베트" value="62" src="joy" at="2026-09-07" />
+    <ratio name="사향" value="70" src="joy" at="2026-09-07" />
+    <ratio name="자스민" value="70" src="joy" at="2026-09-07" />
+    <ratio name="수선화" value="44" src="joy" at="2026-09-07" />
+    <ratio name="은방울꽃" value="46" src="joy" at="2026-09-07" />
+    <ratio name="제라늄" value="20" src="joy" at="2026-09-07" />
+    <ratio name="유향" value="56" src="joy" at="2026-09-07" />
+    <ratio name="백단" value="54" src="joy" at="2026-09-07" />
+    <ratio name="라벤더" value="16" src="joy" at="2026-09-07" />
+    <ratio name="용연향" value="62" src="joy" at="2026-09-07" />
+    <ratio name="용뇌" value="28" src="joy" at="2026-09-07" />
+    <ratio name="라일락" value="36" src="joy" at="2026-09-07" />
+    <ratio name="레몬오일" value="8" src="joy" at="2026-09-07" />
+    <ratio name="장미" value="62" src="joy" at="2026-09-07" />
+    <ratio name="안식향" value="22" src="joy" at="2026-09-07" />
+    <ratio name="패츌리" value="36" src="joy" at="2026-09-07" />
+    <ratio name="금목서" value="38" src="joy" at="2026-09-07" />
+    <ratio name="유칼리" value="14" src="joy" at="2026-09-07" />
+    <ratio name="향목" value="38" src="joy" at="2026-09-07" />
+    <ratio name="사금석" value="36" src="joy" at="2026-09-07" />
+    <ratio name="에메랄드" value="66" src="joy" at="2026-09-07" />
+    <ratio name="석류석" value="56" src="joy" at="2026-09-07" />
+    <ratio name="캣아이" value="56" src="joy" at="2026-09-07" />
+    <ratio name="공작석" value="48" src="joy" at="2026-09-07" />
+    <ratio name="호박" value="68" src="joy" at="2026-09-07" />
+    <ratio name="사파이어" value="74" src="joy" at="2026-09-07" />
+    <ratio name="산호" value="38" src="joy" at="2026-09-07" />
+    <ratio name="진주" value="48" src="joy" at="2026-09-07" />
+    <ratio name="수정" value="28" src="joy" at="2026-09-07" />
+    <ratio name="상아" value="48" src="joy" at="2026-09-07" />
+    <ratio name="터키석" value="28" src="joy" at="2026-09-07" />
+    <ratio name="다이아몬드" value="68" src="joy" at="2026-09-07" />
+    <ratio name="토파즈" value="42" src="joy" at="2026-09-07" />
+    <ratio name="하석" value="28" src="joy" at="2026-09-07" />
+    <ratio name="감람석" value="28" src="joy" at="2026-09-07" />
+    <ratio name="마노" value="38" src="joy" at="2026-09-07" />
+    <ratio name="청금석" value="48" src="joy" at="2026-09-07" />
+    <ratio name="루비" value="64" src="joy" at="2026-09-07" />
+    <ratio name="오팔" value="60" src="joy" at="2026-09-07" />
+    <ratio name="비취" value="44" src="joy" at="2026-09-07" />
+    <ratio name="별갑" value="34" src="joy" at="2026-09-07" />
+    <ratio name="핑크 다이아몬드" value="72" src="joy" at="2026-09-07" />
+    <ratio name="잉카 로즈" value="98" src="joy" at="2026-09-07" />
+    <ratio name="설화석고" value="12" src="joy" at="2026-09-07" />
+    <ratio name="유황" value="34" src="joy" at="2026-09-07" />
+    <ratio name="종이" value="1" src="joy" at="2026-09-07" />
+    <ratio name="놋쇠" value="22" src="joy" at="2026-09-07" />
+    <ratio name="수은" value="34" src="joy" at="2026-09-07" />
+    <ratio name="청동" value="22" src="joy" at="2026-09-07" />
+    <ratio name="석재" value="12" src="joy" at="2026-09-07" />
+    <ratio name="석탄" value="56" src="joy" at="2026-09-07" />
+    <ratio name="흑연" value="22" src="joy" at="2026-09-07" />
+    <ratio name="석유" value="12" src="joy" at="2026-09-07" />
+    <ratio name="대리석" value="64" src="joy" at="2026-09-07" />
+    <ratio name="철재" value="56" src="joy" at="2026-09-07" />
+    <ratio name="동" value="56" src="joy" at="2026-09-07" />
+    <ratio name="납" value="34" src="joy" at="2026-09-07" />
+    <ratio name="강철" value="68" src="joy" at="2026-09-07" />
+    <ratio name="파피루스" value="32" src="joy" at="2026-09-07" />
+    <ratio name="목재" value="12" src="joy" at="2026-09-07" />
+    <ratio name="양피지" value="64" src="joy" at="2026-09-07" />
+    <ratio name="왁스" value="22" src="joy" at="2026-09-07" />
+    <ratio name="고무" value="36" src="joy" at="2026-09-07" />
+    <ratio name="대나무" value="44" src="joy" at="2026-09-07" />
+    <ratio name="화지" value="44" src="joy" at="2026-09-07" />
+    <ratio name="흑단" value="34" src="joy" at="2026-09-07" />
+    <ratio name="등" value="44" src="joy" at="2026-09-07" />
+    <ratio name="납광석" value="12" src="joy" at="2026-09-07" />
+    <ratio name="철광석" value="34" src="joy" at="2026-09-07" />
+    <ratio name="동광석" value="44" src="joy" at="2026-09-07" />
+    <ratio name="주석" value="12" src="joy" at="2026-09-07" />
+    <ratio name="아연광석" value="12" src="joy" at="2026-09-07" />
+    <ratio name="진사" value="22" src="joy" at="2026-09-07" />
+    <ratio name="초석" value="78" src="joy" at="2026-09-07" />
+    <ratio name="백자광석" value="112" src="joy" at="2026-09-07" />
+    <ratio name="북투석" value="44" src="joy" at="2026-09-07" />
+    <ratio name="적동광" value="44" src="joy" at="2026-09-07" />
+    <ratio name="유리세공" value="100" src="joy" at="2026-09-07" />
+    <ratio name="금세공" value="60" src="joy" at="2026-09-07" />
+    <ratio name="은세공" value="80" src="joy" at="2026-09-07" />
+    <ratio name="고급의류" value="80" src="joy" at="2026-09-07" />
+    <ratio name="고급가구" value="50" src="joy" at="2026-09-07" />
+    <ratio name="도자기" value="60" src="joy" at="2026-09-07" />
+    <ratio name="피혁제품" value="30" src="joy" at="2026-09-07" />
+    <ratio name="보석세공" value="100" src="joy" at="2026-09-07" />
+    <ratio name="칠기" value="42" src="joy" at="2026-09-07" />
+    <ratio name="자수실" value="60" src="joy" at="2026-09-07" />
+    <ratio name="금실" value="80" src="joy" at="2026-09-07" />
+    <ratio name="유리알" value="100" src="joy" at="2026-09-07" />
+    <ratio name="상아세공" value="80" src="joy" at="2026-09-07" />
+    <ratio name="산호세공" value="70" src="joy" at="2026-09-07" />
+    <ratio name="툼바가" value="94" src="joy" at="2026-09-07" />
+    <ratio name="각 세공" value="52" src="joy" at="2026-09-07" />
+    <ratio name="송백자" value="52" src="joy" at="2026-09-07" />
+    <ratio name="가는 끈" value="82" src="joy" at="2026-09-07" />
+    <ratio name="호필" value="100" src="joy" at="2026-09-07" />
+    <ratio name="오수" value="100" src="joy" at="2026-09-07" />
     <bring name="고대 미술품" src="inven" at="2026-02-05" />
     <bring name="자단" src="inven" at="2026-02-05" />
-    <bring name="유리세공" src="jp" at="2014-02-25" />
-    <bring name="초석" src="jp" at="2014-02-25" />
+    <bring name="당목향" src="joy" at="2020-06-19" />
+    <bring name="초석" src="joy" at="2020-06-19" />
+    <bring name="비취" src="joy" at="2020-06-19" />
+    <bring name="유리세공" src="joy" at="2020-06-19" />
+    <bring name="토르마린" src="joy" at="2020-06-19" />
+    <bring name="침향" src="joy" at="2020-06-19" />
+    <bring name="고추" src="joy" at="2020-06-19" />
+    <bring name="담배" src="joy" at="2020-06-19" />
+    <bring name="고구마" src="joy" at="2020-06-19" />
     <bring name="유리알" src="jp" at="2014-02-25" />
-    <bring name="고추" src="jp" at="2014-02-25" />
     <bring name="풋고추" src="jp" at="2014-02-25" />
-    <bring name="담배" src="jp" at="2014-02-25" />
     <bring name="사향" src="jp" at="2011-04-18" />
     <bring name="사금" src="jp" at="2011-04-18" />
     <gain name="참다시마">
@@ -407,16 +887,220 @@
     </gain>
   </region>
   <region name="화남">
-    <city name="마카오" trust="0" />
-    <city name="천주" trust="10000" />
-    <city name="항주" trust="20000" />
-    <city name="운대산" trust="30000" />
-    <city name="중경" trust="40000" />
+    <city name="마카오" trust="0" full="가축 조미료 섬유 총포류 주류 향신료">
+      <pick state="조선 특수" name="유황" place="쿠칭" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="석탄" place="쿠칭" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="자단" place="망갈" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="백단" place="룬" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="사향" place="코친" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="가르다몬" place="코친" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="축제" name="망고" place="로프부리" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전염병" name="망고" place="로프부리" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="냉해" name="망고" place="로프부리" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="냉해" name="바나나" place="마닐라" gain="중국비단" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="수해" name="은" place="아카풀코" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="양손검" place="" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="화승총" place="" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전쟁" name="코뿔소뿔" place="팔렘방" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="호경기" name="동광석" place="마닐라" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="불경기" name="타로토란" place="딜리" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="서양 서적" place="" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사향" place="코친" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="가르다몬" place="코친" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="비취" place="페구" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="초석" place="마술리파탐" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사파이어" place="실론" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="백단" place="룬" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="자단" place="망갈" gain="두반장" to="이베리아" src="joy" at="2026-11-30" />
+    </city>
+    <city name="천주" trust="10000" full="공예품 미술품 직물">
+      <pick state="조선 특수" name="유황" place="쿠칭" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="석탄" place="쿠칭" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="자단" place="망갈" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="백단" place="룬" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="사향" place="코친" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="가르다몬" place="코친" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="축제" name="망고" place="로프부리" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전염병" name="망고" place="로프부리" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="냉해" name="꿀" place="쿠칭" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="불경기" name="서양 서적" place="" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="불경기" name="동광석" place="마닐라" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="은" place="아카풀코" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="양손검" place="" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="수해" name="화승총" place="" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="전쟁" name="코뿔소뿔" place="팔렘방" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="서양 서적" place="" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사향" place="코친" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="가르다몬" place="코친" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="비취" place="페구" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="초석" place="마술리파탐" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사파이어" place="실론" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="백단" place="룬" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="자단" place="망갈" gain="호필" to="이베리아" src="joy" at="2026-11-30" />
+    </city>
+    <city name="항주" trust="20000" full="공업품 공예품">
+      <pick state="조선 특수" name="유황" place="쿠칭" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="석탄" place="쿠칭" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="자단" place="망갈" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="백단" place="룬" gain="대나무" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="사향" place="코친" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="가르다몬" place="코친" gain="오수" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="축제" name="망고" place="로프부리" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="전염병" name="망고" place="로프부리" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="냉해" name="꿀" place="쿠칭" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="냉해" name="망고" place="로프부리" gain="대나무" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="수해" name="은" place="아카풀코" gain="대나무" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="수해" name="양손검" place="" gain="대나무" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="수해" name="화승총" place="" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="전쟁" name="코뿔소뿔" place="팔렘방" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="불경기" name="서양 서적" place="" gain="대나무" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="보통" name="서양 서적" place="" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사향" place="코친" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="보통" name="가르다몬" place="코친" gain="오수" to="이베리아" src="joy" at="2026-11-30" />
+      <pick state="보통" name="비취" place="페구" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="보통" name="초석" place="마술리파탐" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사파이어" place="실론" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="보통" name="백단" place="룬" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+      <pick state="보통" name="자단" place="망갈" gain="오수" to="브리튼 섬" src="joy" at="2026-11-30" />
+    </city>
+    <city name="운대산" trust="30000" full="잡화 미술품 직물">
+      <pick state="조선 특수" name="동" place="마닐라" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="조선 특수" name="자단" place="망갈" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="백단" place="룬" gain="중국비단" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="사향" place="코친" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="가뭄" name="가르다몬" place="코친" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="축제" name="망고" place="로프부리" gain="중국비단" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="전염병" name="망고" place="로프부리" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="냉해" name="꿀" place="쿠칭" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="수해" name="은" place="아카풀코" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="수해" name="양손검" place="" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="수해" name="화승총" place="" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="전쟁" name="코뿔소뿔" place="팔렘방" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="호경기" name="동광석" place="마닐라" gain="중국비단" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="호경기" name="동광석" place="마닐라" gain="중국 서화" to="이탈리아/남프랑스" src="joy" at="2026-11-30" />
+      <pick state="보통" name="서양 서적" place="" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사향" place="코친" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="보통" name="가르다몬" place="코친" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="보통" name="비취" place="페구" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="보통" name="초석" place="마술리파탐" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="보통" name="사파이어" place="실론" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="보통" name="백단" place="룬" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="보통" name="동광석" place="마닐라" gain="중국비단" to="발칸" src="joy" at="2026-11-30" />
+      <pick state="보통" name="자단" place="망갈" gain="고묵" to="발칸" src="joy" at="2026-11-30" />
+    </city>
+    <city name="중경" trust="40000" full="">
+    </city>
+    <ratio name="치자나무" value="38" src="joy" at="2026-09-07" />
+    <ratio name="일랑일랑" value="24" src="joy" at="2026-09-07" />
+    <ratio name="오렌지오일" value="16" src="joy" at="2026-09-07" />
+    <ratio name="갑향" value="24" src="joy" at="2026-09-07" />
+    <ratio name="당목향" value="34" src="joy" at="2026-09-07" />
+    <ratio name="월하향" value="16" src="joy" at="2026-09-07" />
+    <ratio name="침향" value="40" src="joy" at="2026-09-07" />
+    <ratio name="시더우드" value="8" src="joy" at="2026-09-07" />
+    <ratio name="오크모스" value="40" src="joy" at="2026-09-07" />
+    <ratio name="시베트" value="64" src="joy" at="2026-09-07" />
+    <ratio name="사향" value="98" src="joy" at="2026-09-07" />
+    <ratio name="자스민" value="72" src="joy" at="2026-09-07" />
+    <ratio name="수선화" value="40" src="joy" at="2026-09-07" />
+    <ratio name="은방울꽃" value="42" src="joy" at="2026-09-07" />
+    <ratio name="제라늄" value="18" src="joy" at="2026-09-07" />
+    <ratio name="유향" value="48" src="joy" at="2026-09-07" />
+    <ratio name="백단" value="56" src="joy" at="2026-09-07" />
+    <ratio name="라벤더" value="16" src="joy" at="2026-09-07" />
+    <ratio name="용연향" value="64" src="joy" at="2026-09-07" />
+    <ratio name="용뇌" value="30" src="joy" at="2026-09-07" />
+    <ratio name="라일락" value="32" src="joy" at="2026-09-07" />
+    <ratio name="레몬오일" value="8" src="joy" at="2026-09-07" />
+    <ratio name="장미" value="64" src="joy" at="2026-09-07" />
+    <ratio name="안식향" value="20" src="joy" at="2026-09-07" />
+    <ratio name="패츌리" value="38" src="joy" at="2026-09-07" />
+    <ratio name="유칼리" value="12" src="joy" at="2026-09-07" />
+    <ratio name="향목" value="38" src="joy" at="2026-09-07" />
+    <ratio name="사금석" value="40" src="joy" at="2026-09-07" />
+    <ratio name="에메랄드" value="72" src="joy" at="2026-09-07" />
+    <ratio name="석류석" value="62" src="joy" at="2026-09-07" />
+    <ratio name="캣아이" value="60" src="joy" at="2026-09-07" />
+    <ratio name="공작석" value="52" src="joy" at="2026-09-07" />
+    <ratio name="호박" value="90" src="joy" at="2026-09-07" />
+    <ratio name="사파이어" value="80" src="joy" at="2026-09-07" />
+    <ratio name="산호" value="42" src="joy" at="2026-09-07" />
+    <ratio name="진주" value="52" src="joy" at="2026-09-07" />
+    <ratio name="수정" value="32" src="joy" at="2026-09-07" />
+    <ratio name="상아" value="62" src="joy" at="2026-09-07" />
+    <ratio name="터키석" value="30" src="joy" at="2026-09-07" />
+    <ratio name="다이아몬드" value="74" src="joy" at="2026-09-07" />
+    <ratio name="토파즈" value="44" src="joy" at="2026-09-07" />
+    <ratio name="하석" value="72" src="joy" at="2026-09-07" />
+    <ratio name="감람석" value="32" src="joy" at="2026-09-07" />
+    <ratio name="마노" value="42" src="joy" at="2026-09-07" />
+    <ratio name="청금석" value="50" src="joy" at="2026-09-07" />
+    <ratio name="루비" value="70" src="joy" at="2026-09-07" />
+    <ratio name="오팔" value="64" src="joy" at="2026-09-07" />
+    <ratio name="비취" value="86" src="joy" at="2026-09-07" />
+    <ratio name="별갑" value="58" src="joy" at="2026-09-07" />
+    <ratio name="핑크 다이아몬드" value="78" src="joy" at="2026-09-07" />
+    <ratio name="잉카 로즈" value="100" src="joy" at="2026-09-07" />
+    <ratio name="설화석고" value="12" src="joy" at="2026-09-07" />
+    <ratio name="유황" value="54" src="joy" at="2026-09-07" />
+    <ratio name="종이" value="1" src="joy" at="2026-09-07" />
+    <ratio name="놋쇠" value="22" src="joy" at="2026-09-07" />
+    <ratio name="수은" value="32" src="joy" at="2026-09-07" />
+    <ratio name="청동" value="22" src="joy" at="2026-09-07" />
+    <ratio name="석재" value="12" src="joy" at="2026-09-07" />
+    <ratio name="석탄" value="54" src="joy" at="2026-09-07" />
+    <ratio name="흑연" value="22" src="joy" at="2026-09-07" />
+    <ratio name="석유" value="12" src="joy" at="2026-09-07" />
+    <ratio name="대리석" value="100" src="joy" at="2026-09-07" />
+    <ratio name="철재" value="22" src="joy" at="2026-09-07" />
+    <ratio name="동" value="54" src="joy" at="2026-09-07" />
+    <ratio name="납" value="12" src="joy" at="2026-09-07" />
+    <ratio name="강철" value="32" src="joy" at="2026-09-07" />
+    <ratio name="파피루스" value="32" src="joy" at="2026-09-07" />
+    <ratio name="목재" value="12" src="joy" at="2026-09-07" />
+    <ratio name="양피지" value="64" src="joy" at="2026-09-07" />
+    <ratio name="왁스" value="22" src="joy" at="2026-09-07" />
+    <ratio name="고무" value="38" src="joy" at="2026-09-07" />
+    <ratio name="화지" value="44" src="joy" at="2026-09-07" />
+    <ratio name="흑단" value="32" src="joy" at="2026-09-07" />
+    <ratio name="한지" value="44" src="joy" at="2026-09-07" />
+    <ratio name="등" value="44" src="joy" at="2026-09-07" />
+    <ratio name="납광석" value="12" src="joy" at="2026-09-07" />
+    <ratio name="철광석" value="12" src="joy" at="2026-09-07" />
+    <ratio name="동광석" value="66" src="joy" at="2026-09-07" />
+    <ratio name="주석" value="12" src="joy" at="2026-09-07" />
+    <ratio name="아연광석" value="12" src="joy" at="2026-09-07" />
+    <ratio name="진사" value="22" src="joy" at="2026-09-07" />
+    <ratio name="초석" value="88" src="joy" at="2026-09-07" />
+    <ratio name="백자광석" value="76" src="joy" at="2026-09-07" />
+    <ratio name="맥반석" value="44" src="joy" at="2026-09-07" />
+    <ratio name="북투석" value="44" src="joy" at="2026-09-07" />
+    <ratio name="유리세공" value="52" src="joy" at="2026-09-07" />
+    <ratio name="금세공" value="40" src="joy" at="2026-09-07" />
+    <ratio name="은세공" value="52" src="joy" at="2026-09-07" />
+    <ratio name="고급의류" value="80" src="joy" at="2026-09-07" />
+    <ratio name="고급가구" value="52" src="joy" at="2026-09-07" />
+    <ratio name="도자기" value="32" src="joy" at="2026-09-07" />
+    <ratio name="피혁제품" value="18" src="joy" at="2026-09-07" />
+    <ratio name="보석세공" value="80" src="joy" at="2026-09-07" />
+    <ratio name="칠기" value="74" src="joy" at="2026-09-07" />
+    <ratio name="자수실" value="40" src="joy" at="2026-09-07" />
+    <ratio name="금실" value="52" src="joy" at="2026-09-07" />
+    <ratio name="유리알" value="40" src="joy" at="2026-09-07" />
+    <ratio name="상아세공" value="52" src="joy" at="2026-09-07" />
+    <ratio name="산호세공" value="46" src="joy" at="2026-09-07" />
+    <ratio name="툼바가" value="62" src="joy" at="2026-09-07" />
+    <ratio name="고려청자" value="40" src="joy" at="2026-09-07" />
+    <ratio name="각 세공" value="60" src="joy" at="2026-09-07" />
+    <ratio name="가는 끈" value="74" src="joy" at="2026-09-07" />
     <bring name="자단" src="inven" at="2026-02-05" />
     <bring name="유럽 가재" src="inven" at="2026-02-05" />
-    <bring name="서양 서적" src="jp" at="2011-04-18" />
-    <bring name="사향" src="jp" at="2011-04-18" />
-    <bring name="초석" src="jp" at="2011-04-18" />
+    <bring name="초석" src="joy" at="2020-06-19" />
+    <bring name="비취" src="joy" at="2020-06-19" />
+    <bring name="토르마린" src="joy" at="2020-06-19" />
+    <bring name="사향" src="joy" at="2020-06-19" />
+    <bring name="백단" src="joy" at="2020-06-19" />
+    <bring name="서양 서적" src="joy" at="2020-06-19" />
     <bring name="와인" src="jp" at="2011-04-18" />
     <bring name="사프란" src="jp" at="2011-04-18" />
     <gain name="소흥주">
@@ -524,6 +1208,481 @@
     <gain name="대나무">
       <sell culture="브리튼 섬" price="36759" />
       <sell culture="북아프리카" price="27679" />
+    </gain>
+  </region>
+  <region name="서안">
+    <city name="서안" trust="0" src="joy" at="2026-12-25" />
+    <gain name="특선 양주 밤">
+      <sell culture="북아프리카" price="65052" />
+      <sell culture="동아프리카" price="36818" />
+      <sell culture="네덜란드" price="23200" />
+      <sell culture="독일" price="22875" />
+      <sell culture="이베리아" price="22647" />
+      <sell culture="발칸" price="22500" />
+      <sell culture="북유럽" price="22105" />
+      <sell culture="터키" price="22000" />
+      <sell culture="브리튼 섬" price="21714" />
+      <sell culture="서아시아" price="21428" />
+      <sell culture="프랑스 북부" price="21272" />
+      <sell culture="이탈리아/남프랑스" price="20880" />
+      <sell culture="오세아니아" price="13333" />
+      <sell culture="중남미 동해안" price="8586" />
+      <sell culture="카리브" price="8300" />
+      <sell culture="중남미 서해안" price="8188" />
+      <sell culture="서아프리카" price="7589" />
+      <sell culture="페르시아" price="7052" />
+      <sell culture="아랍" price="6790" />
+      <sell culture="인도" price="6778" />
+      <sell culture="동남아시아" price="5212" />
+      <sell culture="인도차이나" price="4688" />
+    </gain>
+    <gain name="특선 라한과">
+      <sell culture="중남미 동해안" price="46500" />
+      <sell culture="인도" price="32434" />
+      <sell culture="프랑스 북부" price="23294" />
+      <sell culture="북유럽" price="22900" />
+      <sell culture="터키" price="22842" />
+      <sell culture="발칸" price="22600" />
+      <sell culture="네덜란드" price="22592" />
+      <sell culture="독일" price="22250" />
+      <sell culture="이탈리아/남프랑스" price="22173" />
+      <sell culture="브리튼 섬" price="22000" />
+      <sell culture="서아시아" price="21920" />
+      <sell culture="이베리아" price="21818" />
+      <sell culture="북아프리카" price="10112" />
+      <sell culture="카리브" price="8515" />
+      <sell culture="중남미 서해안" price="8388" />
+      <sell culture="서아프리카" price="7947" />
+      <sell culture="동아프리카" price="7280" />
+      <sell culture="아랍" price="7280" />
+      <sell culture="페르시아" price="7034" />
+      <sell culture="오세아니아" price="5462" />
+      <sell culture="인도차이나" price="5268" />
+      <sell culture="동남아시아" price="5190" />
+    </gain>
+    <gain name="특선 소흥주">
+      <sell culture="북유럽" price="75822" good="1" />
+      <sell culture="브리튼 섬" price="75268" good="1" />
+      <sell culture="독일" price="74859" good="1" />
+      <sell culture="네덜란드" price="60000" />
+      <sell culture="발칸" price="58700" />
+      <sell culture="이탈리아/남프랑스" price="58504" />
+      <sell culture="이베리아" price="58300" />
+      <sell culture="프랑스 북부" price="58196" />
+      <sell culture="카리브" price="49247" />
+      <sell culture="중남미 동해안" price="44027" />
+      <sell culture="서아프리카" price="37848" />
+      <sell culture="동아프리카" price="31093" />
+      <sell culture="중남미 서해안" price="27558" />
+      <sell culture="인도차이나" price="12236" />
+    </gain>
+    <gain name="특선 중국차">
+      <sell culture="브리튼 섬" price="73800" good="1" />
+      <sell culture="북유럽" price="57976" />
+      <sell culture="발칸" price="57400" />
+      <sell culture="서아시아" price="57400" />
+      <sell culture="독일" price="57327" />
+      <sell culture="네덜란드" price="57327" />
+      <sell culture="프랑스 북부" price="57314" />
+      <sell culture="이탈리아/남프랑스" price="57314" />
+      <sell culture="터키" price="56969" />
+      <sell culture="이베리아" price="56896" />
+      <sell culture="중남미 동해안" price="48289" />
+      <sell culture="카리브" price="43695" />
+      <sell culture="북아프리카" price="42205" />
+      <sell culture="서아프리카" price="34051" />
+      <sell culture="동아프리카" price="27592" />
+      <sell culture="아랍" price="25666" />
+      <sell culture="중남미 서해안" price="25277" />
+      <sell culture="페르시아" price="24907" />
+      <sell culture="인도" price="22368" />
+      <sell culture="동남아시아" price="12000" />
+      <sell culture="인도차이나" price="12000" />
+      <sell culture="오세아니아" price="10897" />
+    </gain>
+    <gain name="특선 홍두">
+      <sell culture="브리튼 섬" price="76575" good="1" />
+      <sell culture="터키" price="75612" good="1" />
+      <sell culture="독일" price="55769" />
+      <sell culture="서아시아" price="55753" />
+      <sell culture="북유럽" price="55542" />
+      <sell culture="프랑스 북부" price="55161" />
+      <sell culture="네덜란드" price="54867" />
+      <sell culture="이탈리아/남프랑스" price="54778" />
+      <sell culture="발칸" price="54778" />
+      <sell culture="이베리아" price="54705" />
+      <sell culture="카리브" price="48709" />
+      <sell culture="북아프리카" price="44537" />
+      <sell culture="중남미 동해안" price="41923" />
+      <sell culture="서아프리카" price="33975" />
+      <sell culture="페르시아" price="30909" />
+      <sell culture="동아프리카" price="27968" />
+      <sell culture="중남미 서해안" price="24545" />
+      <sell culture="아랍" price="24090" />
+      <sell culture="인도" price="21061" />
+      <sell culture="인도차이나" price="10756" />
+      <sell culture="동남아시아" price="10670" />
+      <sell culture="오세아니아" price="10555" />
+    </gain>
+    <gain name="특선 조선인삼">
+      <sell culture="프랑스 북부" price="78181" good="1" />
+      <sell culture="이탈리아/남프랑스" price="54310" />
+      <sell culture="브리튼 섬" price="54090" />
+      <sell culture="서아시아" price="53513" />
+      <sell culture="네덜란드" price="53414" />
+      <sell culture="터키" price="52888" />
+      <sell culture="독일" price="52735" />
+      <sell culture="이베리아" price="52395" />
+      <sell culture="발칸" price="52368" />
+      <sell culture="북유럽" price="52230" />
+      <sell culture="카리브" price="48859" />
+      <sell culture="북아프리카" price="45853" />
+      <sell culture="중남미 동해안" price="39696" />
+      <sell culture="서아프리카" price="34393" />
+      <sell culture="동아프리카" price="31333" />
+      <sell culture="중남미 서해안" price="29545" />
+      <sell culture="아랍" price="28787" />
+      <sell culture="페르시아" price="28333" />
+      <sell culture="인도" price="23620" />
+      <sell culture="오세아니아" price="12040" />
+      <sell culture="인도차이나" price="10702" />
+      <sell culture="동남아시아" price="10289" />
+    </gain>
+    <gain name="엄선 사슴 가죽">
+      <sell culture="터키" price="73870" good="1" />
+      <sell culture="이베리아" price="73678" good="1" />
+      <sell culture="프랑스 북부" price="54000" />
+      <sell culture="발칸" price="53611" />
+      <sell culture="이탈리아/남프랑스" price="53291" />
+      <sell culture="북유럽" price="52900" />
+      <sell culture="서아시아" price="52700" />
+      <sell culture="독일" price="52631" />
+      <sell culture="브리튼 섬" price="52479" />
+      <sell culture="네덜란드" price="52343" />
+      <sell culture="카리브" price="46915" />
+      <sell culture="북아프리카" price="45000" />
+      <sell culture="중남미 동해안" price="44086" />
+      <sell culture="서아프리카" price="34193" />
+      <sell culture="중남미 서해안" price="27383" />
+      <sell culture="동아프리카" price="27209" />
+      <sell culture="페르시아" price="27209" />
+      <sell culture="아랍" price="27096" />
+      <sell culture="인도" price="24461" />
+      <sell culture="동남아시아" price="12283" />
+      <sell culture="오세아니아" price="10750" />
+      <sell culture="인도차이나" price="10670" />
+    </gain>
+    <gain name="극상 중국비단">
+      <sell culture="발칸" price="74418" good="1" />
+      <sell culture="브리튼 섬" price="61527" />
+      <sell culture="프랑스 북부" price="61250" />
+      <sell culture="서아시아" price="60581" />
+      <sell culture="터키" price="60322" />
+      <sell culture="북유럽" price="60300" />
+      <sell culture="독일" price="60186" />
+      <sell culture="네덜란드" price="60186" />
+      <sell culture="이탈리아/남프랑스" price="59669" />
+      <sell culture="이베리아" price="59473" />
+      <sell culture="카리브" price="50886" />
+      <sell culture="북아프리카" price="47361" />
+      <sell culture="중남미 동해안" price="45384" />
+      <sell culture="서아프리카" price="36236" />
+      <sell culture="페르시아" price="35443" />
+      <sell culture="아랍" price="30800" />
+      <sell culture="동아프리카" price="30253" />
+      <sell culture="중남미 서해안" price="24824" />
+      <sell culture="인도" price="20373" />
+      <sell culture="동남아시아" price="10627" />
+      <sell culture="인도차이나" price="10500" />
+      <sell culture="오세아니아" price="10500" />
+    </gain>
+    <gain name="엄선 자근">
+      <sell culture="서아시아" price="72820" good="1" />
+      <sell culture="이베리아" price="71844" good="1" />
+      <sell culture="이탈리아/남프랑스" price="53698" />
+      <sell culture="네덜란드" price="53295" />
+      <sell culture="브리튼 섬" price="53295" />
+      <sell culture="독일" price="53225" />
+      <sell culture="프랑스 북부" price="52857" />
+      <sell culture="발칸" price="52857" />
+      <sell culture="북유럽" price="52743" />
+      <sell culture="터키" price="52566" />
+      <sell culture="카리브" price="50967" />
+      <sell culture="북아프리카" price="44757" />
+      <sell culture="중남미 동해안" price="41111" />
+      <sell culture="서아프리카" price="36477" />
+      <sell culture="인도" price="31204" />
+      <sell culture="동아프리카" price="29152" />
+      <sell culture="중남미 서해안" price="27228" />
+      <sell culture="아랍" price="26626" />
+      <sell culture="페르시아" price="26559" />
+      <sell culture="오세아니아" price="10717" />
+      <sell culture="동남아시아" price="10662" />
+      <sell culture="인도차이나" price="10406" />
+    </gain>
+    <gain name="엄선 사마 은">
+      <sell culture="이베리아" price="76052" good="1" />
+      <sell culture="북유럽" price="65818" />
+      <sell culture="네덜란드" price="65818" />
+      <sell culture="프랑스 북부" price="65454" />
+      <sell culture="발칸" price="64687" />
+      <sell culture="서아시아" price="64687" />
+      <sell culture="독일" price="64520" />
+      <sell culture="브리튼 섬" price="63300" />
+      <sell culture="이탈리아/남프랑스" price="62844" />
+      <sell culture="터키" price="62844" />
+      <sell culture="북아프리카" price="46300" />
+      <sell culture="카리브" price="36707" />
+      <sell culture="서아프리카" price="36043" />
+      <sell culture="페르시아" price="32500" />
+      <sell culture="아랍" price="30181" />
+      <sell culture="동아프리카" price="28899" />
+      <sell culture="중남미 동해안" price="23119" />
+      <sell culture="인도" price="20439" />
+      <sell culture="중남미 서해안" price="14800" />
+      <sell culture="인도차이나" price="10527" />
+      <sell culture="오세아니아" price="10400" />
+      <sell culture="동남아시아" price="10366" />
+    </gain>
+    <gain name="엄선 북투석">
+      <sell culture="서아시아" price="77948" good="1" />
+      <sell culture="북유럽" price="56024" />
+      <sell culture="브리튼 섬" price="55909" />
+      <sell culture="이탈리아/남프랑스" price="55903" />
+      <sell culture="터키" price="55903" />
+      <sell culture="네덜란드" price="55698" />
+      <sell culture="이베리아" price="55641" />
+      <sell culture="프랑스 북부" price="55483" />
+      <sell culture="발칸" price="55185" />
+      <sell culture="독일" price="54892" />
+      <sell culture="카리브" price="49659" />
+      <sell culture="북아프리카" price="46440" />
+      <sell culture="중남미 동해안" price="43981" />
+      <sell culture="서아프리카" price="33539" />
+      <sell culture="페르시아" price="28767" />
+      <sell culture="아랍" price="28717" />
+      <sell culture="동아프리카" price="28135" />
+      <sell culture="중남미 서해안" price="24444" />
+      <sell culture="인도" price="17796" />
+      <sell culture="오세아니아" price="10767" />
+      <sell culture="인도차이나" price="10705" />
+      <sell culture="동남아시아" price="10650" />
+    </gain>
+    <gain name="엄선 해당화">
+      <sell culture="북유럽" price="74200" good="1" />
+      <sell culture="프랑스 북부" price="74100" good="1" />
+      <sell culture="독일" price="73529" good="1" />
+      <sell culture="네덜란드" price="54166" />
+      <sell culture="서아시아" price="53536" />
+      <sell culture="브리튼 섬" price="53522" />
+      <sell culture="터키" price="53191" />
+      <sell culture="이베리아" price="53181" />
+      <sell culture="이탈리아/남프랑스" price="53000" />
+      <sell culture="발칸" price="53000" />
+      <sell culture="중남미 동해안" price="46774" />
+      <sell culture="북아프리카" price="45000" />
+      <sell culture="카리브" price="42804" />
+      <sell culture="서아프리카" price="34634" />
+      <sell culture="아랍" price="27272" />
+      <sell culture="중남미 서해안" price="27258" />
+      <sell culture="동아프리카" price="27234" />
+      <sell culture="페르시아" price="26964" />
+      <sell culture="인도" price="23898" />
+      <sell culture="인도차이나" price="10471" />
+      <sell culture="오세아니아" price="10446" />
+      <sell culture="동남아시아" price="10352" />
+    </gain>
+    <gain name="엄선 양지백옥">
+      <sell culture="터키" price="77285" good="1" />
+      <sell culture="네덜란드" price="75892" good="1" />
+      <sell culture="이탈리아/남프랑스" price="62077" />
+      <sell culture="북유럽" price="62023" />
+      <sell culture="이베리아" price="61857" />
+      <sell culture="프랑스 북부" price="61428" />
+      <sell culture="브리튼 섬" price="61238" />
+      <sell culture="독일" price="61071" />
+      <sell culture="서아시아" price="61047" />
+      <sell culture="발칸" price="60756" />
+      <sell culture="카리브" price="59714" />
+      <sell culture="중남미 동해안" price="47472" />
+      <sell culture="북아프리카" price="46703" />
+      <sell culture="서아프리카" price="35571" />
+      <sell culture="동아프리카" price="31696" />
+      <sell culture="아랍" price="28452" />
+      <sell culture="페르시아" price="28452" />
+      <sell culture="중남미 서해안" price="27936" />
+      <sell culture="인도" price="21714" />
+      <sell culture="오세아니아" price="11063" />
+      <sell culture="인도차이나" price="10942" />
+      <sell culture="동남아시아" price="10831" />
+    </gain>
+    <gain name="특선 한우">
+      <sell culture="독일" price="74625" good="1" />
+      <sell culture="프랑스 북부" price="74111" good="1" />
+      <sell culture="이탈리아/남프랑스" price="63894" />
+      <sell culture="브리튼 섬" price="54666" />
+      <sell culture="북유럽" price="54375" />
+      <sell culture="네덜란드" price="54375" />
+      <sell culture="북아프리카" price="54250" />
+      <sell culture="서아시아" price="53894" />
+      <sell culture="터키" price="53714" />
+      <sell culture="이베리아" price="53428" />
+      <sell culture="발칸" price="53416" />
+      <sell culture="카리브" price="47500" />
+      <sell culture="중남미 동해안" price="41000" />
+      <sell culture="서아프리카" price="34000" />
+      <sell culture="중남미 서해안" price="31125" />
+      <sell culture="동아프리카" price="27666" />
+      <sell culture="아랍" price="23529" />
+      <sell culture="페르시아" price="23473" />
+      <sell culture="인도" price="20777" />
+      <sell culture="동남아시아" price="10389" />
+      <sell culture="인도차이나" price="10260" />
+      <sell culture="오세아니아" price="10222" />
+    </gain>
+    <gain name="명품 일본도">
+      <sell culture="브리튼 섬" price="76915" good="1" />
+      <sell culture="서아시아" price="71388" good="1" />
+      <sell culture="네덜란드" price="58472" />
+      <sell culture="북유럽" price="58101" />
+      <sell culture="독일" price="58101" />
+      <sell culture="발칸" price="57311" />
+      <sell culture="터키" price="57200" />
+      <sell culture="이탈리아/남프랑스" price="57009" />
+      <sell culture="프랑스 북부" price="56842" />
+      <sell culture="이베리아" price="56328" />
+      <sell culture="카리브" price="47956" />
+      <sell culture="중남미 동해안" price="45697" />
+      <sell culture="북아프리카" price="44683" />
+      <sell culture="서아프리카" price="40694" />
+      <sell culture="동아프리카" price="30600" />
+      <sell culture="페르시아" price="28000" />
+      <sell culture="아랍" price="27594" />
+      <sell culture="중남미 서해안" price="26666" />
+      <sell culture="인도" price="19651" />
+      <sell culture="오세아니아" price="10455" />
+      <sell culture="인도차이나" price="10186" />
+      <sell culture="동남아시아" price="10078" />
+    </gain>
+    <gain name="명품 타네가시마 총">
+      <sell culture="터키" price="77708" good="1" />
+      <sell culture="이베리아" price="77200" good="1" />
+      <sell culture="서아시아" price="71170" good="1" />
+      <sell culture="발칸" price="70882" good="1" />
+      <sell culture="독일" price="55434" />
+      <sell culture="프랑스 북부" price="55212" />
+      <sell culture="북유럽" price="55204" />
+      <sell culture="이탈리아/남프랑스" price="55104" />
+      <sell culture="네덜란드" price="55098" />
+      <sell culture="브리튼 섬" price="55096" />
+      <sell culture="카리브" price="47881" />
+      <sell culture="중남미 동해안" price="45918" />
+      <sell culture="북아프리카" price="44565" />
+      <sell culture="서아프리카" price="36698" />
+      <sell culture="아랍" price="31600" />
+      <sell culture="동아프리카" price="31011" />
+      <sell culture="중남미 서해안" price="27000" />
+      <sell culture="페르시아" price="26428" />
+      <sell culture="인도" price="20681" />
+      <sell culture="동남아시아" price="10300" />
+      <sell culture="인도차이나" price="10300" />
+      <sell culture="오세아니아" price="10300" />
+    </gain>
+    <gain name="걸작 중국 서화">
+      <sell culture="이탈리아/남프랑스" price="75825" good="1" />
+      <sell culture="네덜란드" price="58977" />
+      <sell culture="프랑스 북부" price="58750" />
+      <sell culture="터키" price="58602" />
+      <sell culture="독일" price="58543" />
+      <sell culture="이베리아" price="58433" />
+      <sell culture="북유럽" price="58425" />
+      <sell culture="브리튼 섬" price="58425" />
+      <sell culture="서아시아" price="58141" />
+      <sell culture="발칸" price="57966" />
+      <sell culture="카리브" price="54939" />
+      <sell culture="북아프리카" price="44722" />
+      <sell culture="중남미 동해안" price="42831" />
+      <sell culture="서아프리카" price="35227" />
+      <sell culture="동아프리카" price="31397" />
+      <sell culture="인도" price="28559" />
+      <sell culture="페르시아" price="28192" />
+      <sell culture="아랍" price="27956" />
+      <sell culture="중남미 서해안" price="26902" />
+      <sell culture="동남아시아" price="10638" />
+      <sell culture="인도차이나" price="10638" />
+      <sell culture="오세아니아" price="10485" />
+    </gain>
+    <gain name="걸작 송백자">
+      <sell culture="이탈리아/남프랑스" price="78450" good="1" />
+      <sell culture="북유럽" price="76952" good="1" />
+      <sell culture="이베리아" price="60857" />
+      <sell culture="브리튼 섬" price="58571" />
+      <sell culture="프랑스 북부" price="58285" />
+      <sell culture="터키" price="58285" />
+      <sell culture="독일" price="57448" />
+      <sell culture="네덜란드" price="57448" />
+      <sell culture="발칸" price="57244" />
+      <sell culture="서아시아" price="56666" />
+      <sell culture="카리브" price="53647" />
+      <sell culture="북아프리카" price="43660" />
+      <sell culture="중남미 동해안" price="42307" />
+      <sell culture="서아프리카" price="35000" />
+      <sell culture="동아프리카" price="30612" />
+      <sell culture="페르시아" price="27857" />
+      <sell culture="아랍" price="27346" />
+      <sell culture="중남미 서해안" price="26190" />
+      <sell culture="인도" price="25054" />
+      <sell culture="인도차이나" price="10604" />
+      <sell culture="동남아시아" price="10510" />
+      <sell culture="오세아니아" price="10476" />
+    </gain>
+    <gain name="극상 화지">
+      <sell culture="브리튼 섬" price="76770" good="1" />
+      <sell culture="북유럽" price="58444" />
+      <sell culture="독일" price="58404" />
+      <sell culture="프랑스 북부" price="58260" />
+      <sell culture="터키" price="58191" />
+      <sell culture="네덜란드" price="58076" />
+      <sell culture="이탈리아/남프랑스" price="58061" />
+      <sell culture="발칸" price="57924" />
+      <sell culture="서아시아" price="57870" />
+      <sell culture="이베리아" price="57692" />
+      <sell culture="북아프리카" price="56413" />
+      <sell culture="카리브" price="48571" />
+      <sell culture="중남미 동해안" price="43644" />
+      <sell culture="서아프리카" price="35480" />
+      <sell culture="동아프리카" price="29722" />
+      <sell culture="중남미 서해안" price="25555" />
+      <sell culture="페르시아" price="25326" />
+      <sell culture="아랍" price="25087" />
+      <sell culture="인도" price="22500" />
+      <sell culture="인도차이나" price="10306" />
+      <sell culture="오세아니아" price="10306" />
+      <sell culture="동남아시아" price="10283" />
+    </gain>
+    <gain name="극상 고묵">
+      <sell culture="북유럽" price="86555" good="1" />
+      <sell culture="서아시아" price="86470" good="1" />
+      <sell culture="발칸" price="85619" good="1" />
+      <sell culture="인도" price="32500" />
+      <sell culture="독일" price="23500" />
+      <sell culture="프랑스 북부" price="22941" />
+      <sell culture="이탈리아/남프랑스" price="22421" />
+      <sell culture="브리튼 섬" price="22307" />
+      <sell culture="네덜란드" price="21833" />
+      <sell culture="터키" price="21739" />
+      <sell culture="이베리아" price="21454" />
+      <sell culture="북아프리카" price="9411" />
+      <sell culture="카리브" price="7945" />
+      <sell culture="중남미 서해안" price="7940" />
+      <sell culture="중남미 동해안" price="7940" />
+      <sell culture="페르시아" price="7612" />
+      <sell culture="서아프리카" price="7200" />
+      <sell culture="동아프리카" price="7150" />
+      <sell culture="아랍" price="7150" />
+      <sell culture="동남아시아" price="5453" />
+      <sell culture="오세아니아" price="5453" />
+      <sell culture="인도차이나" price="4916" />
     </gain>
   </region>
 </nanban>

@@ -2168,8 +2168,8 @@
 		<name_offset2 x="20" y="0" />
 	</info>
 
-	<info name="그레이트플레인스" info_type="Shore2" angle="0">
-		<position x="11740" y="3556" />
+	<info name="그레이트플레인스" info_type="Shore2" angle="0" src="map" at="2026-12-31">
+		<position x="11732" y="3548" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 	</info>
@@ -3221,14 +3221,14 @@
 	</info>
 
 	<!-- 내륙도시 -->
-	<info name="파리" url_index="169" info_type="InlandCity" angle="0">
-		<position x="143" y="2797" />
+	<info name="파리" url_index="169" info_type="InlandCity" angle="0" src="map" at="2026-12-31">
+		<position x="142" y="2800" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="197" city_type="City" alliance_type="Territory" cultural_sphere="ItalySouthFrance" default_country="France" has_name_image="True" lang1="프랑스어" bar_flags="0" />
 	</info>
-	<info name="피렌체" url_index="187" info_type="InlandCity" angle="0">
-		<position x="444" y="2996" />
+	<info name="피렌체" url_index="187" info_type="InlandCity" angle="0" src="map" at="2026-12-31">
+		<position x="462" y="2892" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="198" city_type="City" alliance_type="Territory" cultural_sphere="ItalySouthFrance" default_country="Venezia" has_name_image="True" lang1="이탈리아어" bar_flags="0" />
@@ -3245,8 +3245,8 @@
 		<name_offset2 x="0" y="0" />
 		<city_detail index="200" city_type="City" alliance_type="Territory" cultural_sphere="Britain" default_country="England" has_name_image="True" lang1="영어" bar_flags="0" />
 	</info>
-	<info name="프랑크 프루트" url_index="-1" info_type="InlandCity" angle="0">
-		<position x="359" y="2539" />
+	<info name="프랑크 프루트" url_index="-1" info_type="InlandCity" angle="0" src="map" at="2026-12-31">
+		<position x="358" y="2544" />
 		<name_offset1 x="0" y="3" />
 		<name_offset2 x="0" y="3" />
 		<city_detail index="206" city_type="City" alliance_type="Territory" cultural_sphere="Germany" default_country="Germany" has_name_image="True" lang1="독일어" bar_flags="0" />
@@ -3301,14 +3301,14 @@
 		<name_offset2 x="0" y="0" />
 		<city_detail index="228" city_type="City" alliance_type="Alliance" cultural_sphere="NorthEurope" has_name_image="True" lang1="노르웨이어" bar_flags="0" />
 	</info>
-	<info name="새크라멘토" url_index="-1" info_type="City" angle="0">
-		<position x="10619" y="3012" />
+	<info name="새크라멘토" url_index="-1" info_type="City" angle="0" src="map" at="2026-12-31">
+		<position x="10978" y="3012" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="229" city_type="City" alliance_type="Unknown" cultural_sphere="WestNorthAmerica" has_name_image="True" lang1="북미어" bar_flags="0" src="joy" at="2026-12-25" />
 	</info>
-	<info name="오마하" url_index="-1" info_type="City" angle="0">
-		<position x="12417" y="3055" />
+	<info name="오마하" url_index="-1" info_type="City" angle="0" src="map" at="2026-12-31">
+		<position x="12830" y="2988" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="230" city_type="City" alliance_type="Unknown" cultural_sphere="EastNorthAmerica" has_name_image="True" lang1="북미어" bar_flags="0" src="joy" at="2026-12-25" />
@@ -3399,9 +3399,8 @@
 		<name_offset2 x="0" y="0" />
 		<city_detail index="233" city_type="City" alliance_type="Unknown" cultural_sphere="Unknown" has_name_image="True" lang1="중국어" bar_flags="0" />
 	</info>
-	<info name="사마르칸드" url_index="-1" info_type="InlandCity" angle="0" src="manual" at="2026-12-25">
-		<!-- 자리는 실제 경위도(동경 67.0, 북위 39.7)에서 어림한 값이다. 조이에 좌표가 없다 -->
-		<position x="3010" y="3120" />
+	<info name="사마르칸드" url_index="-1" info_type="InlandCity" angle="0" src="map" at="2026-12-31">
+		<position x="3050" y="3190" />
 		<name_offset1 x="0" y="0" />
 		<name_offset2 x="0" y="0" />
 		<city_detail index="234" city_type="City" alliance_type="Unknown" cultural_sphere="Persia" has_name_image="True" lang1="" bar_flags="0" />

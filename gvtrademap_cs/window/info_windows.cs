@@ -138,7 +138,7 @@ namespace gvtrademap_cs {
 			Size rect = new Size((int)m_lib.device.client_size.X, (int)m_lib.device.client_size.Y);
 			int space = WINDOW_SPACE;
 			// 좌표가 가장 길 때에 맞춘 너비
-			int width = Math.Max(scaled(78), text_width("16383 , 8191") + scaled(PADDING) * 2);
+			int width = Math.Max(scaled(78), text_width(((Ships != null) ? "2P " : "") + "16383 , 8191") + scaled(PADDING) * 2);
 			int bar_height = m_row_height + scaled(3);
 
 			// 속도윈도우
@@ -151,7 +151,13 @@ namespace gvtrademap_cs {
 			// 위치윈도우
 			{
 				hittest ht = m_windows[(int)window_index.position];
-				Size size = new Size(width, m_row_height * 5 + scaled(4));
+				int rows = 5;
+				if (Ships != null) {
+					// "헬 마르세이유" / "1P 1230 , 4567" 두 줄씩(사용자 결정 2026-12-31)
+					rows = m_lib.setting.show_where ? 8 : 6;
+					if (m_lib.setting.show_where) for (int i = 0; i < 2; i++) width = Math.Max(width, text_width(place_of(i)) + scaled(PADDING) * 2);
+				}
+				Size size = new Size(width, m_row_height * rows + scaled(4));
 				ht.rect = new Rectangle(rect.Width - size.Width, rect.Height - size.Height, size.Width, size.Height);
 			}
 
@@ -179,7 +185,7 @@ namespace gvtrademap_cs {
 				// 서버 모드일 때는 유효
 				if (m_lib.setting.is_server_mode) ht.enable = true;
 
-				Size size = new Size(width, bar_height);
+				Size size = new Size(width, bar_height * ((Ships != null) ? 2 : 1));
 				Rectangle prect = get_parent_window_rect((int)window_index.interest);
 				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - space, size.Width, size.Height);
 			}
@@ -195,10 +201,10 @@ namespace gvtrademap_cs {
 				if (m_lib.setting.is_server_mode) ht.enable = true;
 				if (!m_lib.setting.force_show_build_ship) {
 					// 조선 중이 아닐 때는 비표시
-					ht.enable = m_db.BuildShipCounter.IsNowBuild;
+					ht.enable = (Ships != null) ? (m_db.Chars[0].Build.IsNowBuild || m_db.Chars[1].Build.IsNowBuild) : m_db.Chars[m_myship_info.Slot].Build.IsNowBuild;
 				}
 
-				Size size = new Size(width, bar_height);
+				Size size = new Size(width, bar_height * ((Ships != null) ? 2 : 1));
 				Rectangle prect = get_parent_window_rect((int)window_index.build_ship);
 				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - space, size.Width, size.Height);
 			}
@@ -232,11 +238,12 @@ namespace gvtrademap_cs {
 			// 서버와 지금 있는 곳. 글이 길면 왼쪽으로 넓힌다
 			{
 				hittest ht = m_windows[(int)window_index.where];
-				ht.enable = m_lib.setting.show_where && ((WhereText != "") || (WhereServer != ""));
+				ht.enable = m_lib.setting.show_where && (Ships == null) && ((WhereText != "") || (WhereServer != ""));		// 배가 둘이면 아래 좌표와 함께 쓴다
 				// 서버는 작게, 있는 곳의 이름은 크게 쓴다
-				Rectangle big = m_lib.device.MeasureText(font_type.ui_big, (WhereText != "") ? where_short() : "가", Color.White);
-				int need = text_width(WhereServer) + scaled(PADDING) * 3 + ((WhereText != "") ? big.Width : 0);
-				Size size = new Size(Math.Max(width, need), Math.Max(bar_height, big.Height + scaled(2)));
+				int height = m_lib.device.MeasureText(font_type.ui_big, "가", Color.White).Height;
+				string t = where_short(WhereText);
+				int need = text_width(WhereServer) + scaled(PADDING) * 3 + ((t != "") ? m_lib.device.MeasureText(font_type.ui_big, t, Color.White).Width : 0);
+				Size size = new Size(Math.Max(width, need), Math.Max(bar_height, height + scaled(2)));
 				Rectangle prect = get_parent_window_rect((int)window_index.where);
 				if (m_timer_rects.Count > 0) prect = m_timer_rects[m_timer_rects.Count - 1];
 				ht.rect = new Rectangle(rect.Width - size.Width, prect.Y - size.Height - space, size.Width, size.Height);
@@ -253,17 +260,36 @@ namespace gvtrademap_cs {
 		// 막대에 쓰는 이름. 값이 들어갈 자리를 남기고 넘치면 줄인다
 		private string timer_label(user_timers.timer t, string value, int width) {
 			int room = width - scaled(PADDING) * 3 - text_width(value);
-			string name = t.name;
+			string name = m_db.Timers.Who(t) + t.name;
 			if (text_width(name) <= room) return name;
 			while ((name.Length > 1) && (text_width(name + "…") > room)) name = name.Substring(0, name.Length - 1);
 			return name + "…";
 		}
 		// 서버와 지금 있는 곳의 글(메인 창이 넣는다. 사용자 요청 2026-12-25: 이자일수 위에 같은 모양으로)
 		// 막대에는 다섯 글자까지만 쓴다. 넘으면 네 글자 + "…"(말줄임표 한 글자. 사용자 요청 2026-12-26). 온전한 이름은 툴팁에 나온다
-		private string where_short() {
-			return (WhereText.Length > 5) ? WhereText.Substring(0, 4) + "…" : WhereText;
+		private string where_short(string text) {
+			return (text.Length > 5) ? text.Substring(0, 4) + "…" : text;
+		}
+		// 배가 둘일 때의 "헬 마르세이유". 자리를 모르면 서버만
+		private string place_of(int slot) {
+			string text = (slot == 0) ? WhereText : WhereText2;
+			if (text.Length > 9) text = text.Substring(0, 8) + "…";
+			return (((slot == 0) ? WhereServer : WhereServer2) + " " + text).Trim();
+		}
+		public delegate bool ship_pos(ship_state ship, out Point pos);
+		public ship_pos ShipPos;		// 배의 자리(도시에 있으면 그 도시). 메인 창이 넣는다
+		// 배가 둘일 때 가리킨 자리가 1P(0)·2P(1)의 줄인가. 아니면 -1
+		private int ship_row_at(Point point) {
+			if (Ships == null) return -1;
+			int row = (point.Y - m_windows[(int)window_index.position].rect.Y - scaled(2)) / Math.Max(1, m_row_height) - 2, each = m_lib.setting.show_where ? 2 : 1;
+			return ((row >= 0) && (row < each * 2)) ? row / each : -1;
 		}
 		public Color WhereColor = Color.White;		// 있는 곳의 종류를 나타내는 색(바다, 도시, 상륙지)
+		public string WhereServer2 = "";
+		public string WhereText2 = "";		// 2P 가 있는 곳. Ships 가 있을 때만 쓴다
+		static private Color ship_color(int slot) { return (slot == 0) ? Color.FromArgb(255, 255, 190, 110) : Color.FromArgb(255, 150, 205, 255); }
+		public MethodInvoker ServerMenu;		// 서버를 고르는 메뉴를 띄운다(메인 창이 넣는다)
+		public ship_state[] Ships;		// 배가 둘일 때만(1P, 2P). 하나면 null
 		public string WhereText = "";		// 있는 곳(도시, 상륙지, 해역)
 		public string WhereServer = "";		// 서버의 짧은 이름
 
@@ -295,9 +321,11 @@ namespace gvtrademap_cs {
 			// 항로공유
 			draw_bar(window_index.share, "항로공유", m_db.ShareRoutes.ShareList.Count.ToString());
 			// 이자로부터의 경과 일수
-			draw_bar(window_index.interest, "이자일수", m_db.InterestDays.GetDays().ToString() + "일");
+			if (Ships != null) draw_bar_two(window_index.interest, "이자", new string[] { m_db.Chars[0].Interest.GetDays().ToString() + "일", m_db.Chars[1].Interest.GetDays().ToString() + "일" });
+			else draw_bar(window_index.interest, "이자일수", m_db.Chars[m_myship_info.Slot].Interest.GetDays().ToString() + "일");
 			// 조선으로부터의 경과 일수 윈도우
-			draw_bar(window_index.build_ship, m_db.BuildShipCounter.GetBarLabel(), m_db.BuildShipCounter.GetBarString());
+			if (Ships != null) draw_bar_two(window_index.build_ship, "조선", new string[] { m_db.Chars[0].Build.GetBarString(), m_db.Chars[1].Build.GetBarString() });
+			else draw_bar(window_index.build_ship, m_db.Chars[m_myship_info.Slot].Build.GetBarLabel(), m_db.Chars[m_myship_info.Slot].Build.GetBarString());
 			// TCP서버
 			draw_bar(window_index.tcp_server, "TCP SERVER", "");
 			// 타이머
@@ -324,9 +352,10 @@ namespace gvtrademap_cs {
 				if (ht.enable) {
 					draw_back(ht.rect);
 					draw_text(WhereServer, ht.rect.X + scaled(PADDING), ht.rect.Y + (ht.rect.Height - m_text_height) / 2, m_label_color);
-					if (WhereText != "") {
-						Rectangle big = m_lib.device.MeasureText(font_type.ui_big, where_short(), Color.White);
-						m_lib.device.DrawText(font_type.ui_big, where_short(), ht.rect.Right - scaled(PADDING) - big.Width, ht.rect.Y + (ht.rect.Height - big.Height) / 2 - 1, WhereColor);
+					string t = where_short(WhereText);
+					if (t != "") {
+						Rectangle big = m_lib.device.MeasureText(font_type.ui_big, t, Color.White);
+						m_lib.device.DrawText(font_type.ui_big, t, ht.rect.Right - scaled(PADDING) - big.Width, ht.rect.Y + (ht.rect.Height - big.Height) / 2 - 1, WhereColor);
 					}
 				}
 			}
@@ -381,14 +410,24 @@ namespace gvtrademap_cs {
 				draw_text_r("겨울", right, pos_y, Color.FromArgb(255, 140, 210, 255));
 			}
 
-			// 본인 배의 위치
-			pos_y += m_row_height;
-			string my_pos = "--- , ---";
-			Point tmp_p = game_pos_2_map_pos_for_debug(m_myship_info.pos);
-			if (m_myship_info.is_analized_pos) {
-				my_pos = String.Format("{0} , {1}", tmp_p.X, tmp_p.Y);
+			// 본인 배의 위치. 배가 둘이면 1P·2P 를 한 줄씩
+			Point tmp_p;
+			foreach (ship_state ship in Ships ?? new ship_state[] { null }) {
+				pos_y += m_row_height;
+				string my_pos = "--- , ---";
+				if ((ship != null) && m_lib.setting.show_where) {
+					draw_text(place_of(ship.slot), left, pos_y, ship_color(ship.slot));
+					pos_y += m_row_height;
+				}
+				Point at = m_myship_info.pos;
+				bool is_known = (ship != null) ? ShipPos(ship, out at) : m_myship_info.is_analized_pos;
+				tmp_p = game_pos_2_map_pos_for_debug(at);
+				if (is_known) {
+					my_pos = String.Format("{0} , {1}", tmp_p.X, tmp_p.Y);
+				}
+				if (ship != null) draw_text(ship.Label, left, pos_y, ship_color(ship.slot));
+				draw_text_r(my_pos, right, pos_y, (ship != null) ? ship_color(ship.slot) : Color.White);
 			}
-			draw_text_r(my_pos, right, pos_y, Color.White);
 
 			// 좌클릭한 위치
 			pos_y += m_row_height;
@@ -465,6 +504,24 @@ namespace gvtrademap_cs {
 		 한 줄짜리 창
 		 항로공유, 이자 일수, 조선 일수, TCP서버
 		---------------------------------------------------------------------------*/
+		// 1P·2P 를 한 줄씩
+		private void draw_bar_two(window_index index, string label, string[] values) {
+			hittest ht = m_windows[(int)index];
+			if (!ht.enable) return;
+			draw_back(ht.rect);
+			for (int i = 0; i < 2; i++) {
+				int x = ht.rect.X + scaled(PADDING), y = ht.rect.Y + ht.rect.Height / 2 * i + (ht.rect.Height / 2 - m_text_height) / 2;
+				draw_text((i + 1).ToString() + "P", x, y, ship_color(i));
+				draw_text(label, x + text_width("2P") + scaled(PADDING), y, m_label_color);
+				draw_text_r(values[i], ht.rect.Right - scaled(PADDING), y, Color.White);
+			}
+		}
+		// 가리킨 줄이 누구의 것인가
+		private int slot_at(window_index index, Point point) {
+			Rectangle r = m_windows[(int)index].rect;
+			return (Ships == null) ? m_myship_info.Slot : (point.Y < r.Y + r.Height / 2) ? 0 : 1;
+		}
+		private string who_at(window_index index, Point point) { return (Ships == null) ? "" : (slot_at(index, point) + 1).ToString() + "P "; }
 		private void draw_bar(window_index index, string label, string value) {
 			hittest ht = m_windows[(int)index];
 
@@ -487,6 +544,7 @@ namespace gvtrademap_cs {
 				case (int)window_index.interest: return true;
 				case (int)window_index.share: return true;
 				case (int)window_index.tcp_server: return true;
+				case (int)window_index.where: return true;
 			}
 			return false;
 		}
@@ -502,9 +560,15 @@ namespace gvtrademap_cs {
 				return true;
 			}
 			switch (m_windows.HitTest_Index(point)) {
-				case (int)window_index.position: return true;
+				case (int)window_index.position:
+					if ((ship_row_at(point) >= 0) && ((mouseButtons & MouseButtons.Right) != 0) && (ServerMenu != null)) ServerMenu();
+					return true;
 				case (int)window_index.speed: return true;
 				case (int)window_index.tcp_server: return true;
+				case (int)window_index.where:
+					// 우클릭으로 서버를 바꾼다(사용자 요청 2026-12-31)
+					if (((mouseButtons & MouseButtons.Right) != 0) && (ServerMenu != null)) ServerMenu();
+					return true;
 
 				case (int)window_index.share:
 					if ((mouseButtons & MouseButtons.Left) == 0) return true;
@@ -524,12 +588,12 @@ namespace gvtrademap_cs {
 				case (int)window_index.interest:
 					if ((mouseButtons & MouseButtons.Right) == 0) return true;
 					// 우클릭
-					build_ship_form.ResetInterest(form, m_db);
+					build_ship_form.ResetInterest(form, m_db, slot_at(window_index.interest, point), who_at(window_index.interest, point));
 					return true;
 				case (int)window_index.build_ship:
 					if ((mouseButtons & MouseButtons.Right) == 0) return true;
 					// 우클릭
-					build_ship_form.StartOrResetBuildShip(form, m_db);
+					build_ship_form.StartOrResetBuildShip(form, m_db, slot_at(window_index.build_ship, point), who_at(window_index.build_ship, point));
 					return true;
 			}
 
@@ -547,7 +611,7 @@ namespace gvtrademap_cs {
 					string str = "";
 					for (int i = index; i < m_timer_shown.Count; i++) {
 						user_timers.timer t = m_timer_shown[i];
-						str += t.name + " (" + t.kind + ")\n남은 시간: " + t.RemainLong + "\n끝나는 시각: " + t.EndString + "\n";
+						str += m_db.Timers.Who(t) + t.name + " (" + t.kind + ")\n남은 시간: " + t.RemainLong + "\n끝나는 시각: " + t.EndString + "\n";
 						if (!is_more) break;
 					}
 					return str + "(우클릭으로 타이머 창)";
@@ -555,6 +619,8 @@ namespace gvtrademap_cs {
 			}
 			switch (m_windows.HitTest_Index(pos)) {
 				case (int)window_index.position: {
+						int ship_row = ship_row_at(pos);
+						if (ship_row >= 0) return (ship_row + 1).ToString() + "P " + m_db.Chars[ship_row].FullName + "\n지금 있는 곳: " + (((ship_row == 0) ? WhereText : WhereText2) + "").PadLeft(1) + "\n우클릭으로 서버를 바꿉니다";
 						string str = "지도 확대/축소 비율\n계절(";
 						str += m_db.GvoSeason.next_season_start_shortstr;
 						str += "까지)\n본인 배의 위치\n십자 표시 위치\n마우스 위치";
@@ -573,10 +639,10 @@ namespace gvtrademap_cs {
 						if (str == "") str = "항로 공유 멤버가 없습니다";
 						return str;
 					}
-				case (int)window_index.where: return ((WhereText.Length > 5) ? "지금 있는 곳: " + WhereText + "\n" : "") + "서버는 게임에서 읽은 것이 아니라 설정 > 기본 설정에서 고른 서버입니다.\n지금 있는 곳은 게임 화면에서 인식한 위치입니다(측량 좌표의 해역, 또는 도시·상륙지 이름).\n색: 바다 하늘색, 도시 흰색, 상륙지·교외 주황";
-				case (int)window_index.interest: return m_db.InterestDays.GetPopupString() + "\n(우클릭으로 초기화)";
+				case (int)window_index.where: return ((WhereText.Length > 5) ? "지금 있는 곳: " + WhereText + "\n" : "") + "우클릭으로 서버를 바꿉니다. 로그인할 때의 월드 목록에서도 저절로 읽습니다. \"헬→폴\"은 원래 헬레네인 캐릭터가 폴라리스에 있다는 뜻입니다.\n지금 있는 곳은 게임 화면에서 인식한 위치입니다(측량 좌표의 해역, 또는 도시·상륙지 이름).\n" + "색: 바다 하늘색, 도시 흰색, 상륙지·교외 주황";
+				case (int)window_index.interest: return who_at(window_index.interest, pos) + m_db.Chars[slot_at(window_index.interest, pos)].Interest.GetPopupString() + "\n(우클릭으로 초기화)";
 				case (int)window_index.build_ship: {
-						return m_db.BuildShipCounter.GetPopupString() + "\n(우클릭으로 시작/초기화)";
+						return who_at(window_index.build_ship, pos) + m_db.Chars[slot_at(window_index.build_ship, pos)].Build.GetPopupString() + "\n(우클릭으로 시작/초기화)";
 					}
 				case (int)window_index.tcp_server: {
 						gvo_server_service server = m_myship_info.server_service;

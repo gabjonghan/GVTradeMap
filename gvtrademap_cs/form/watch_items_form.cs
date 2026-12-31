@@ -3,7 +3,7 @@
  관심 품목 고르기(사용자 요청 2026-12-30: 대시보드처럼. 무엇을 넣었는지, 어떻게 찾는지 한눈에 보이게)
  왼쪽: 어디에 무엇을 넣었는지(살 품목 한 줄 + 문화권마다 한 줄)
  오른쪽 위: 고른 곳에 넣은 품목의 표(줄의 단추로 빼고 순서를 바꾼다)
- 오른쪽 아래: 넣을 품목(찾기 + 추천·남만·육메·명산·전체 칩). 줄의 단추로 넣고 뺀다
+ 오른쪽 아래: 넣을 품목(찾기 + 추천·남만·특선·육메·금·보석·명산·전체 칩). 줄의 단추로 넣고 뺀다
  추천은 world/recommend.xml(trade_recommend, tools/make_recommend.py)
  표시 기준(watch_prices.options)은 이 창이 아니라 설정 창의 "세계 화면·시세" 쪽에 둔다(watch_option_box. 사용자 요청 2026-12-30)
 
@@ -42,7 +42,7 @@ namespace gvtrademap_cs
 		public const int		BUY	= 1000;		// "살 품목" 줄(문화권 번호와 겹치지 않는 값)
 		private int max_items{	get{	return (m_current == BUY)? watch_prices.MAX_BUYS: watch_prices.MAX_ITEMS;	}}
 
-		static private readonly string[]	CHIPS	= new string[]{ "추천", "남만", "육메", "명산", "전체" };
+		static private readonly string[]	CHIPS	= new string[]{ "추천", "남만", "특선", "육메", "금·보석", "명산", "전체" };
 		// 왼쪽 표의 묶음(문화권 번호의 끝)
 		static private readonly string[]	REGIONS	= new string[]{ "유럽·지중해", "아프리카·중동·인도", "동남아시아·오세아니아", "아메리카", "동아시아" };
 		static private int region_of(int culture)
@@ -144,13 +144,13 @@ namespace gvtrademap_cs
 			// 오른쪽 아래: 넣을 품목
 			Controls.Add(make_label("품목 넣기", x, y, px(70), bh, m_bold, AnchorStyles.Top | AnchorStyles.Left));
 			m_find	= new TextBox();
-			m_find.SetBounds(x + px(74), y + px(2), px(214), bh);
+			m_find.SetBounds(x + px(74), y + px(2), px(130), bh);
 			m_find.HandleCreated	+= delegate{	SendMessage(m_find.Handle, 0x1501, (IntPtr)1, "이름·분류로 찾기 (예: 후추)");	};	// EM_SETCUEBANNER
 			m_find.TextChanged		+= delegate{	fill_goods();	};
 			m_find.KeyDown			+= find_key;
 			Controls.Add(m_find);
 			m_chips	= new RadioButton[CHIPS.Length];
-			int		cw	= (rw - px(74 + 214 + 8)) / CHIPS.Length;
+			int		cw	= (rw - px(74 + 130 + 8)) / CHIPS.Length;
 			for(int i=0; i<CHIPS.Length; i++){
 				RadioButton	c	= m_chips[i]	= new RadioButton();
 				c.Appearance	= Appearance.Button;
@@ -160,7 +160,7 @@ namespace gvtrademap_cs
 				c.TextAlign		= ContentAlignment.MiddleCenter;
 				c.BackColor		= Color.White;
 				c.TabStop		= false;
-				c.SetBounds(x + px(74 + 214 + 8) + cw * i, y, cw - px(3), bh - px(2));
+				c.SetBounds(x + px(74 + 130 + 8) + cw * i, y, cw - px(3), bh - px(2));
 				c.CheckedChanged	+= delegate(object s, EventArgs e){	if(((RadioButton)s).Checked)	fill_goods();	};
 				Controls.Add(c);
 			}
@@ -370,9 +370,11 @@ namespace gvtrademap_cs
 		{
 			switch(chip){
 			case 0:	return g.kind != "";
-			case 1:	return (g.kind == "남만") || (g.kind == "특선") || (g.kind == "교환");
-			case 2:	return g.kind == "육메";
-			case 3:	return g.kind == "명산";
+			case 1:	return (g.kind == "남만") || (g.kind == "교환");
+			case 2:
+			case 3:
+			case 4:
+			case 5:	return g.kind == CHIPS[chip];
 			}
 			return true;
 		}

@@ -198,6 +198,17 @@ namespace gvtrademap_cs
 		public bool	read_price{					get{	return m_read_price;	}	set{	m_read_price	= value;	}}	// 교역소 시세
 		public bool	read_build{					get{	return m_read_build;	}	set{	m_read_build	= value;	}}	// 조선(주문·진수)
 		public bool	read_sea{					get;	set;	}	= true;		// 해역 변동(채팅 창의 글)
+		// 게임 창 위의 HUD(사용자 요청 2026-12-31). hud_place 는 1P·2P 의 자리(게임 화면에 대한 왼쪽·위의 비율)
+		public bool		show_hud{				get;	set;	}	= true;
+		public bool		hud_sky{				get;	set;	}	= true;		// 바다에서 화면 위쪽에 지금의 방위각을 띄운다
+		public bool		hud_turn{				get;	set;	}	= true;		// 변침할 때 배를 중심으로 각도를 띄운다
+		public int		fleet_mode{				get;	set;	}	= 0;		// 두 배를 함대로 보는가. 0 저절로, 1 늘, 2 보지 않음
+		public PointF[]	hud_place	= new PointF[]{ new PointF(0.14f, 0.02f), new PointF(0.14f, 0.02f) };
+		public string	char_main{				get;	set;	}	= "";		// 옛 판의 주 캐릭터. 명단(char_list)을 처음 만들 때만 읽는다
+		public readonly GvoWorldInfo.Server[]	old_server	= new GvoWorldInfo.Server[2];		// 옛 판의 두 캐릭터의 서버·국가. 명단을 처음 만들 때만 쓴다
+		public readonly GvoWorldInfo.Country[]	old_country	= new GvoWorldInfo.Country[2];
+		public string	char_sub{				get;	set;	}	= "";		// 부 캐릭터(2P)의 이름
+		// 1P·2P 의 서버와 국가(사용자 요청 2026-12-31). server·country 는 지금 쓰는 캐릭터의 값이다(메인 창의 apply_char_profile)
 		public bool	read_state{					get{	return m_read_state;	}	set{	m_read_state	= value;	}}	// 폭락·폭등
 		private bool					m_discord_enable;			// 디스코드 공유
 		private string					m_discord_server_fix	= "";	// 올린 사람의 서버 고치기("ID=서버;ID=제외". 내 PC 에서만 쓴다)
@@ -217,6 +228,12 @@ namespace gvtrademap_cs
 		public string	world_era{				get;	set;	}	= "";		// 월드 클락: "서버=세기-기@바꾼 때(ticks);…"
 		public int	route_mode{					get;	set;	}	// 추천 항로의 기준(route_option)
 		public bool	route_avoid{				get;	set;	}	// 유해 회피
+		public int	route_rides{				get;	set;	}	= 7;	// 항해 계획에서 쓸 지름길(voyage_rides.KINDS 의 비트. 캐러밴은 랭크 8 부터라 처음에는 끈다)
+		public int	route_cargo{				get;	set;	}	// 실은 교역품(voyage_rides.CARGOS)
+		public bool	route_timed{				get;	set;	}	// 기한 있는 퀘스트 중(철도·운하를 못 쓴다)
+		public int	route_knot{					get;	set;	}	// 지름길을 고를 때의 배의 속도(kt). 0 은 지난 항해의 평균
+		public int	route_ride_sec{				get;	set;	}	= 60;	// 지름길 하나를 갈아타는 데 걸리는 시간(초)
+		public bool	route_poseidon{				get;	set;	}	// 포세이돈의 가호를 쓴다(교역품을 싣고 운하·마차)
 		public int	world_tab{					get;	set;	}	// 세계 화면의 탭(board_window.TABS)
 		public int	world_top{				get;	set;	}	= 3;	// 세계 화면: 품목마다 보일 도시 수
 		public int	world_state_rows{				get;	set;	}	= 5;	// 세계 화면: 폭락·폭등을 접어 보일 줄 수
@@ -858,6 +875,13 @@ namespace gvtrademap_cs
 			s.read_state				= read_state;
 			s.read_build				= read_build;
 			s.read_sea					= read_sea;
+			s.char_main					= char_main;
+			s.char_sub					= char_sub;
+			s.show_hud					= show_hud;
+			s.hud_turn					= hud_turn;
+			s.hud_sky					= hud_sky;
+			s.fleet_mode				= fleet_mode;
+			s.hud_place					= (PointF[])hud_place.Clone();
 			s.show_where				= show_where;
 			s.left_view					= left_view;
 			s.board_open				= board_open;
@@ -868,6 +892,12 @@ namespace gvtrademap_cs
 			s.route_mode				= route_mode;
 			s.world_era					= world_era;
 			s.route_avoid				= route_avoid;
+			s.route_rides				= route_rides;
+			s.route_cargo				= route_cargo;
+			s.route_timed				= route_timed;
+			s.route_poseidon			= route_poseidon;
+			s.route_knot				= route_knot;
+			s.route_ride_sec			= route_ride_sec;
 			s.nanban_region				= nanban_region;
 			s.world_top				= world_top;
 			s.world_state_rows				= world_state_rows;
@@ -1021,6 +1051,13 @@ namespace gvtrademap_cs
 			read_state					= s.read_state;
 			read_build					= s.read_build;
 			read_sea					= s.read_sea;
+			char_main					= s.char_main;
+			char_sub					= s.char_sub;
+			show_hud					= s.show_hud;
+			hud_turn					= s.hud_turn;
+			hud_sky						= s.hud_sky;
+			fleet_mode				= s.fleet_mode;
+			hud_place					= (PointF[])s.hud_place.Clone();
 			show_where					= s.show_where;
 			left_view					= s.left_view;
 			board_open					= s.board_open;
@@ -1031,6 +1068,12 @@ namespace gvtrademap_cs
 			route_mode					= s.route_mode;
 			world_era					= s.world_era;
 			route_avoid					= s.route_avoid;
+			route_rides					= s.route_rides;
+			route_cargo					= s.route_cargo;
+			route_timed					= s.route_timed;
+			route_poseidon				= s.route_poseidon;
+			route_knot					= s.route_knot;
+			route_ride_sec				= s.route_ride_sec;
 			nanban_region				= s.nanban_region;
 			world_top				= s.world_top;
 			world_state_rows				= s.world_state_rows;
@@ -1205,6 +1248,18 @@ namespace gvtrademap_cs
 			read_state				= p.GetProfile("icon", "read_state",				read_state);
 			read_build				= p.GetProfile("icon", "read_build",				read_build);
 			read_sea				= p.GetProfile("icon", "read_sea",				read_sea);
+			char_main				= p.GetProfile("icon", "char_main",				char_main);
+			char_sub				= p.GetProfile("icon", "char_sub",				char_sub);
+			show_hud				= p.GetProfile("icon", "show_hud",				show_hud);
+			hud_turn				= p.GetProfile("icon", "hud_turn",				hud_turn);
+			hud_sky					= p.GetProfile("icon", "hud_sky",				hud_sky);
+			fleet_mode				= p.GetProfile("icon", "fleet_mode",			fleet_mode);
+			for(int i=0; i<2; i++){
+				string[]	v	= p.GetProfile("icon", "hud_place" + (i + 1).ToString(), "").Split('/');
+				float		x, y;
+				System.Globalization.CultureInfo	c	= System.Globalization.CultureInfo.InvariantCulture;
+				if((v.Length == 2) && Single.TryParse(v[0], System.Globalization.NumberStyles.Float, c, out x) && Single.TryParse(v[1], System.Globalization.NumberStyles.Float, c, out y))	hud_place[i]	= new PointF(x, y);
+			}
 			show_where				= p.GetProfile("icon", "show_where",				show_where);
 			left_view				= Math.Max(0, Math.Min(2, p.GetProfile("item_window", "view",			left_view)));
 			board_open				= p.GetProfile("item_window", "board_open",		board_open);
@@ -1216,6 +1271,12 @@ namespace gvtrademap_cs
 			if((route_mode < 0) || (route_mode >= route_option.NAMES.Length))	route_mode	= route_option.TURN;		// 없앤 기준
 			world_era				= p.GetProfile("item_window", "world_era",		world_era);
 			route_avoid				= p.GetProfile("item_window", "route_avoid",		route_avoid);
+			route_rides				= p.GetProfile("item_window", "route_rides",		route_rides);
+			route_cargo				= Math.Max(0, Math.Min(voyage_rides.CARGOS.Length - 1, p.GetProfile("item_window", "route_cargo",	route_cargo)));
+			route_timed				= p.GetProfile("item_window", "route_timed",		route_timed);
+			route_poseidon			= p.GetProfile("item_window", "route_poseidon",	route_poseidon);
+			route_knot				= Math.Max(0, Math.Min(99, p.GetProfile("item_window", "route_knot",	route_knot)));
+			route_ride_sec			= Math.Max(0, Math.Min(999, p.GetProfile("item_window", "route_ride_sec",	route_ride_sec)));
 			nanban_region			= Math.Max(0, p.GetProfile("item_window", "nanban_region",	nanban_region));
 			world_top				= Math.Max(1, Math.Min(10, p.GetProfile("item_window", "world_top",	world_top)));
 			world_state_rows				= Math.Max(1, Math.Min(30, p.GetProfile("item_window", "world_state_rows",	world_state_rows)));
@@ -1240,6 +1301,12 @@ namespace gvtrademap_cs
 			// 예전 ini 의 일본 서버는 한국 서버로 바꾼다
 			if (server == GvoWorldInfo.Server.Unknown) server = GvoWorldInfo.Server.Helene;
 			country				 = GvoWorldInfo.GetCountryFromString(p.GetProfile("dialog", "country", country.ToString()));
+			for(int i=0; i<2; i++){
+				string	key	= (i == 0)? "char_main_": "char_sub_";
+				old_server[i]	= GvoWorldInfo.GetServerFromString(p.GetProfile("dialog", key + "server", server.ToString()));
+				old_country[i]	= GvoWorldInfo.GetCountryFromString(p.GetProfile("dialog", key + "country", country.ToString()));
+				if(old_server[i] == GvoWorldInfo.Server.Unknown)	old_server[i]	= server;
+			}
 			map						= MapIndex.Map1 + p.GetProfile("dialog", "map_index_new",	(int)map);
 			map_icon				= MapIcon.Big + p.GetProfile("dialog", "map_icon",	(int)map_icon);
 			map_draw_names			= MapDrawNames.Draw + p.GetProfile("dialog", "map_draw_names",	(int)map_draw_names);
@@ -1376,6 +1443,14 @@ namespace gvtrademap_cs
 			p.SetProfile("icon", "read_state",				read_state);
 			p.SetProfile("icon", "read_build",				read_build);
 			p.SetProfile("icon", "read_sea",				read_sea);
+			p.SetProfile("icon", "show_hud",				show_hud);
+			p.SetProfile("icon", "hud_turn",				hud_turn);
+			p.SetProfile("icon", "hud_sky",				hud_sky);
+			p.SetProfile("icon", "fleet_mode",				fleet_mode);
+			for(int i=0; i<2; i++){
+				System.Globalization.CultureInfo	c	= System.Globalization.CultureInfo.InvariantCulture;
+				p.SetProfile("icon", "hud_place" + (i + 1).ToString(), hud_place[i].X.ToString("0.0000", c) + "/" + hud_place[i].Y.ToString("0.0000", c));
+			}
 			p.SetProfile("icon", "show_where",				show_where);
 			p.SetProfile("item_window", "view",				left_view);
 			p.SetProfile("item_window", "board_open",		board_open);
@@ -1386,6 +1461,12 @@ namespace gvtrademap_cs
 			p.SetProfile("item_window", "world_era",		world_era);
 			p.SetProfile("item_window", "route_mode",		route_mode);
 			p.SetProfile("item_window", "route_avoid",		route_avoid);
+			p.SetProfile("item_window", "route_rides",		route_rides);
+			p.SetProfile("item_window", "route_cargo",		route_cargo);
+			p.SetProfile("item_window", "route_timed",		route_timed);
+			p.SetProfile("item_window", "route_poseidon",	route_poseidon);
+			p.SetProfile("item_window", "route_knot",		route_knot);
+			p.SetProfile("item_window", "route_ride_sec",	route_ride_sec);
 			p.SetProfile("item_window", "nanban_region",	nanban_region);
 			p.SetProfile("item_window", "world_top",		world_top);
 			p.SetProfile("item_window", "world_state_rows",		world_state_rows);

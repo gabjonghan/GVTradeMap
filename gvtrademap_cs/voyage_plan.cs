@@ -21,7 +21,7 @@ namespace gvtrademap_cs
 {
 	public class voyage_plan
 	{
-		public const string		KIND_QUEST	= "퀘스트", KIND_MAP	= "지도";
+		public const string		KIND_QUEST	= "퀘스트", KIND_MAP	= "지도", KIND_SURVEY	= "해역조사";
 
 		public class stop
 		{
@@ -33,9 +33,12 @@ namespace gvtrademap_cs
 			public bool		is_done;
 			public bool		is_goal;			// "목적지로 설정"으로 넣은 것(다시 설정하면 바뀐다)
 			public string	quest	= "";		// 어느 퀘스트의 것인지
-			public string	kind	= "";		// KIND_QUEST, KIND_MAP
+			public string	kind	= "";		// KIND_QUEST, KIND_MAP, KIND_SURVEY
 			public string	note	= "";		// 거기서 할 일(여러 줄)
 			public bool		is_here;			// 도착해 있다(저장하지 않는다)
+			public bool		is_auto;			// 지름길을 타고 내리느라 저절로 넣은 곳(다시 고를 때 치운다)
+			public voyage_rides.ride	ride;		// 앞의 곳에서 여기까지 타고 온다. 배로 오면 null
+			public string	ride_from	= "";		// 타는 항구
 			public bool IsWalk{	get{	return port != name;	}}
 			public string FirstNote{
 				get{
@@ -48,12 +51,15 @@ namespace gvtrademap_cs
 		private GvoDatabase		m_db;
 		private List<stop>		m_stops	= new List<stop>();
 		private stop			m_start;		// null 이면 내 배(또는 지금 있는 도시)
-		private int				m_version	= 1;
+		private int				m_version	= 1, m_shape	= 1;
+		private voyage_rides	m_rides;
 		private string			m_fname	= "";
 
 		public List<stop> Stops{	get{	return m_stops;	}}
 		public stop Start{			get{	return m_start;	}}
 		public int Version{			get{	return m_version;	}}		// 바뀔 때마다 는다(항로를 다시 계산할 때)
+		public int Shape{			get{	return m_shape;	}}			// 사용자가 계획을 고칠 때마다 는다(지름길을 다시 고를 때)
+		public voyage_rides Rides{	get{	return m_rides;	}}
 		public bool IsEmpty{		get{	return (m_stops.Count == 0) && (m_start == null);	}}
 		public stop Next{			get{	return m_stops.Find(delegate(stop s){	return !s.is_done;	});	}}
 		public stop LastDone{		get{	return m_stops.FindLast(delegate(stop s){	return s.is_done;	});	}}
@@ -62,6 +68,7 @@ namespace gvtrademap_cs
 		public voyage_plan(GvoDatabase db)
 		{
 			m_db	= db;
+			m_rides	= new voyage_rides(db);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -74,8 +81,9 @@ namespace gvtrademap_cs
 			if(dx > def.GAME_WIDTH / 2)	dx	= def.GAME_WIDTH - dx;
 			return (float)Math.Sqrt(dx * dx + dy * dy);
 		}
-		static private bool is_port(GvoWorldInfo.Info i)
+		private bool is_port(GvoWorldInfo.Info i)
 		{
+			if(m_rides.IsInland(i.Name))	return false;
 			return (i.InfoType == GvoWorldInfo.InfoType.City) || (i.InfoType == GvoWorldInfo.InfoType.Shore)
 				|| (i.InfoType == GvoWorldInfo.InfoType.GuildCity) || (i.InfoType == GvoWorldInfo.InfoType.VirtualCity);
 		}
@@ -135,8 +143,51 @@ namespace gvtrademap_cs
 			m_version++;
 			Save();
 		}
+		// 지름길 때문에 넣은 곳을 치운다(끝낸 것은 둔다)
+		public void DropAuto()
+		{
+			m_stops.RemoveAll(delegate(stop s){	return s.is_auto && !s.is_done;	});
+			foreach(stop s in m_stops)	if(!s.is_done)	s.ride	= null;
+			m_shape++;
+		}
+		// 고른 지름길을 계획에 넣는다
+		public void ApplyRides(List<voyage_rides.node> nodes, string from_name)
+		{
+			string	prev	= from_name;
+			foreach(voyage_rides.node n in nodes){
+				stop	s	= n.stop;
+				if(!m_stops.Contains(s)){	prev	= s.port;	continue;	}
+				if(n.names[n.pick] != s.port){
+					// 같은 내륙 도시로 잇달아 가는 곳은 항구도 함께 바꾼다
+					string	name	= s.name;
+					foreach(stop o in m_stops)	if(!o.is_done && (o.name == name)){	o.port	= n.names[n.pick];	o.port_pos	= n.pos[n.pick];	}
+				}
+				foreach(voyage_rides.hop h in n.hops){
+					string	how	= h.ride.By + " " + h.to + "까지";
+					if(h.from != prev)	m_stops.Insert(m_stops.IndexOf(s), make_auto(h.from, how));
+					stop	t	= s;
+					if(h.to != s.port){
+						t	= make_auto(h.to, "");
+						m_stops.Insert(m_stops.IndexOf(s), t);
+					}
+					t.ride		= h.ride;
+					t.ride_from	= h.from;
+					prev		= h.to;
+				}
+				prev	= s.port;
+			}
+			changed();
+		}
+		private stop make_auto(string name, string note)
+		{
+			stop	s	= Make(m_db.World.FindInfo(name));
+			s.is_auto	= true;
+			s.note		= note;
+			return s;
+		}
 		public void SetStart(stop s)
 		{
+			DropAuto();
 			m_start	= s;
 			changed();
 		}
@@ -147,6 +198,7 @@ namespace gvtrademap_cs
 		}
 		public void SetGoal(stop s)
 		{
+			DropAuto();
 			drop_finished();
 			m_stops.RemoveAll(delegate(stop o){	return o.is_goal;	});
 			s.is_goal	= true;
@@ -156,6 +208,7 @@ namespace gvtrademap_cs
 		// 중계지: 목적지 앞의, 가장 덜 돌아가는 자리에 넣는다. 들를 순서는 화면에서 바꿀 수 있다
 		public void AddVia(stop s, Point from, bool has_from)
 		{
+			DropAuto();
 			drop_finished();
 			int		first	= m_stops.FindIndex(delegate(stop o){	return !o.is_done;	});
 			int		at		= m_stops.Count;
@@ -173,16 +226,19 @@ namespace gvtrademap_cs
 		}
 		public void Remove(stop s)
 		{
+			DropAuto();
 			m_stops.Remove(s);
 			changed();
 		}
 		public void RemoveQuest(string quest)
 		{
+			DropAuto();
 			m_stops.RemoveAll(delegate(stop s){	return s.quest == quest;	});
 			changed();
 		}
 		public void Move(stop s, int step)
 		{
+			DropAuto();
 			int	i	= m_stops.IndexOf(s), j	= i + step;
 			if((i < 0) || (j < 0) || (j >= m_stops.Count))	return;
 			m_stops[i]	= m_stops[j];
@@ -209,6 +265,7 @@ namespace gvtrademap_cs
 		{
 			m_stops.Clear();
 			m_start	= null;
+			DropAuto();
 			changed();
 		}
 		public bool HasQuest(string quest)
@@ -352,6 +409,7 @@ namespace gvtrademap_cs
 		}
 		public void AddQuest(List<stop> stops, bool is_replace)
 		{
+			DropAuto();
 			if(is_replace){	m_stops.Clear();	m_start	= null;	}
 			else			drop_finished();
 			m_stops.AddRange(stops);
@@ -373,6 +431,16 @@ namespace gvtrademap_cs
 				m_start	= null;
 				changed();
 			}
+			stop	after	= after_ride(s);
+			if(s.is_here && (after != null) && (town == after.port)){
+				// 지름길로 옮겨 왔다
+				s.is_done	= true;
+				s.is_here	= false;
+				after.is_here	= !after.IsWalk;
+				string	msg	= "이동: " + s.port + " → " + after.port + " (" + after.ride.name + ")";
+				changed();
+				return msg;
+			}
 			if(!s.is_here){
 				bool	is_name	= (town != "") && ((town == s.name) || (town == s.port));
 				if(s.is_sea)	s.is_here	= is_region(s)? (region == s.name): (has_pos && (Distance(pos, s.pos) <= ARRIVE_SEA));
@@ -391,9 +459,25 @@ namespace gvtrademap_cs
 				m_stops[i].is_done	= true;
 				m_stops[i].is_here	= false;
 			}
+			// 도시 이름을 못 읽은 채 지름길로 건너편 바다에 나왔으면 내린 곳도 지난 것으로 본다
+			if((after != null) && has_pos && (Distance(pos, after.port_pos) < Distance(pos, s.port_pos))){
+				if(after.is_auto)	after.is_done	= true;
+				else				after.is_here	= !after.IsWalk;
+			}
 			changed();
 			stop	n	= Next;
 			return "들름: " + port + ((n != null)? "  →  다음 " + n.name: "  (모두 돌았습니다)");
+		}
+		// s 의 항구에서 지름길을 타고 가는 다음 곳. 없으면 null
+		private stop after_ride(stop s)
+		{
+			for(int i=m_stops.IndexOf(s) + 1; i<m_stops.Count; i++){
+				stop	o	= m_stops[i];
+				if(o.is_done)	continue;
+				if(o.ride != null)	return (o.ride_from == s.port)? o: null;
+				if(o.port != s.port)	return null;
+			}
+			return null;
 		}
 		static private bool is_region(stop s){	return s.is_sea && (s.name.IndexOf(',') < 0);	}
 
@@ -421,6 +505,8 @@ namespace gvtrademap_cs
 					s.kind		= a[8];
 					s.quest		= a[9];
 					s.note		= a[11].Replace("\\n", "\n");
+					s.is_auto	= a[7].Contains("a");
+					if(s.is_auto && !s.is_done)	continue;		// 시작할 때 다시 고른다
 					if(a[0] == "start")	m_start	= s;
 					else				m_stops.Add(s);
 				}
@@ -449,7 +535,7 @@ namespace gvtrademap_cs
 		{
 			sb.Append(head).Append('\t').Append(s.name).Append('\t').Append(s.pos.X).Append('\t').Append(s.pos.Y).Append('\t');
 			sb.Append(s.port).Append('\t').Append(s.port_pos.X).Append('\t').Append(s.port_pos.Y).Append('\t');
-			sb.Append(s.is_sea? "s": "").Append(s.is_done? "d": "").Append(s.is_goal? "g": "").Append("-\t");
+			sb.Append(s.is_sea? "s": "").Append(s.is_done? "d": "").Append(s.is_goal? "g": "").Append(s.is_auto? "a": "").Append("-\t");
 			sb.Append(s.kind).Append('\t').Append(s.quest).Append("\t\t").Append(s.note.Replace("\t", " ").Replace("\n", "\\n")).Append("\r\n");
 		}
 	}

@@ -40,6 +40,7 @@ namespace gvtrademap_cs
 			m_by_name.Clear();
 			m_short.Clear();
 			m_loose.Clear();
+			m_recipes.Clear();
 			foreach(string fname in fnames){
 				try{
 					if(!File.Exists(fname))	continue;
@@ -52,6 +53,7 @@ namespace gvtrademap_cs
 						string	str		= n.InnerText.Replace("\r", "");
 						string	sh		= Utility.Useful.XmlGetAttribute(n, "short", "");
 						int		id;
+						if(str.IndexOf('←') >= 0)	add_recipes(name, str);
 						if(int.TryParse(Utility.Useful.XmlGetAttribute(n, "id", ""), out id) && !m_by_id.ContainsKey(id))	m_by_id.Add(id, str);
 						if(!m_by_name.ContainsKey(name))							m_by_name.Add(name, str);
 						string	loose	= loose_name(name);
@@ -77,6 +79,84 @@ namespace gvtrademap_cs
 			string	same;
 			if(m_loose.TryGetValue(loose_name(name), out same) && (same != null) && m_by_name.TryGetValue(same, out str))	return str;
 			return "";
+		}
+
+		/*-------------------------------------------------------------------------
+		 레시피: 책의 글에서 "· 유리세공 1 ← 수정 1 [공예 6]" 을 읽는다
+		 만드는 수가 적히지 않은 줄("· 채석 ← 돌 10")은 무엇이 나오는지 알 수 없어 뺀다
+		---------------------------------------------------------------------------*/
+		public class material
+		{
+			public string	name;
+			public int		count;
+			public material(string name, int count){	this.name = name;	this.count = count;	}
+		}
+		public class recipe
+		{
+			public string	book, name, skill	= "";
+			public int		count;
+			public List<material>	materials	= new List<material>();
+			public string Text
+			{
+				get{
+					List<string>	m	= new List<string>();
+					foreach(material x in materials)	m.Add(x.name + " " + x.count.ToString());
+					return String.Join(" + ", m.ToArray()) + " → " + name + " " + count.ToString();
+				}
+			}
+			// 한꺼번에 만드는 레시피(50개씩)와 하나씩 만드는 것은 재료가 같다
+			public string Key
+			{
+				get{
+					List<string>	m	= new List<string>();
+					foreach(material x in materials)	m.Add(x.name);
+					m.Sort(StringComparer.Ordinal);
+					return String.Join("/", m.ToArray());
+				}
+			}
+		}
+		static private Dictionary<string, List<recipe>>	m_recipes	= new Dictionary<string, List<recipe>>();
+		static private readonly System.Text.RegularExpressions.Regex	RECIPE_RE	= new System.Text.RegularExpressions.Regex(@"^· (.+?) (\d+) ← (.+?)(?: \[(.*)\])?$");
+		static private readonly System.Text.RegularExpressions.Regex	MATERIAL_RE	= new System.Text.RegularExpressions.Regex(@"^(.+) (\d+)$");
+		static private void add_recipes(string book, string text)
+		{
+			foreach(string l in text.Split('\n')){
+				System.Text.RegularExpressions.Match	m	= RECIPE_RE.Match(l);
+				if(!m.Success)	continue;
+				recipe	r	= new recipe();
+				r.book		= book;
+				r.name		= m.Groups[1].Value;
+				r.count		= int.Parse(m.Groups[2].Value);
+				r.skill		= m.Groups[4].Value;
+				bool	ok	= r.count > 0;
+				foreach(string s in m.Groups[3].Value.Split(new string[]{ ", " }, StringSplitOptions.None)){
+					System.Text.RegularExpressions.Match	x	= MATERIAL_RE.Match(s);
+					if(!x.Success){	ok	= false;	break;	}
+					r.materials.Add(new material(x.Groups[1].Value, int.Parse(x.Groups[2].Value)));
+				}
+				if(!ok)	continue;
+				List<recipe>	list;
+				if(!m_recipes.TryGetValue(r.name, out list))	m_recipes[r.name]	= list	= new List<recipe>();
+				list.Add(r);
+			}
+		}
+		/// <summary>그 아이템을 만드는 법. 재료가 같은 것은 적게 만드는 것(필요 랭크가 낮은 것) 하나만</summary>
+		static public List<recipe> GetRecipes(string item)
+		{
+			List<recipe>	list, res	= new List<recipe>();
+			if(!m_recipes.TryGetValue(item, out list))	return res;
+			foreach(recipe r in list){
+				int		at	= res.FindIndex(delegate(recipe o){	return o.Key == r.Key;	});
+				if(at < 0)	res.Add(r);
+				else if((r.count < res[at].count) || ((r.count == res[at].count) && (rank_sum(r.skill) < rank_sum(res[at].skill))))	res[at]	= r;
+			}
+			return res;
+		}
+		static private int rank_sum(string skill)
+		{
+			int	n	= 0;
+			foreach(System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(skill, @"\d+"))	n	+= int.Parse(m.Value);
+			return (n > 0)? n: 999;
 		}
 
 		/*-------------------------------------------------------------------------
