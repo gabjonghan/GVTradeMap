@@ -409,6 +409,14 @@ namespace gvtrademap_cs {
 				for (int i = 0; (i < list.Count) && (i < m_lib.setting.world_top); i++) add_bring(region, list[i].name, to, reason);
 			}
 			if (all_good != "") add_sub("모든 분류를 쳐줌", all_good + " 호경기", "호경기에는 분류를 가리지 않고 쳐줍니다");
+			// 관심 품목 창에서 이 지역에 가져갈 것으로 고른 것(사용자 요청 2027-01-01)
+			int mine = 0;
+			if (watch_prices.Instance != null) {
+				List<string> chosen = watch_prices.Instance.GetItems((int)to.CulturalSphere);
+				if (chosen.Count > 0) add_sub("내가 고른 것", "관심 품목", "관심 품목 창에서 이 지역에 가져갈 것으로 고른 교역품입니다");
+				foreach (string n in chosen) add_bring(region, n, to, "관심 품목");
+				if (chosen.Count > 0) mine = chosen.Count + 1;
+			}
 			if (!is_known) add_dim("도시 상태를 고르면 쳐주는 것이 앞에 나옵니다");
 			add_sub("늘 무난한 것", "가까운 곳에서", "도시 상태와 상관없이 많이 가져가는 교역품입니다");
 			List<string> plain = new List<string>(region.brings);
@@ -421,7 +429,7 @@ namespace gvtrademap_cs {
 			});
 			foreach (string n in plain) add_bring(region, n, to, region.brings.Contains(n) ? region.name + "에서 잘 바꿔 준다고 알려진 것" : "가까운 곳에서 살 수 있는 것");
 			int at = m_lines.Count;
-			end_group(group.nanban_bring, region.name + "에 가져갈 것", "100개를 줄 때 받는 수", picks + types.Count * (m_lib.setting.world_top + 1) + 8, false, link("어디서 사서 갈까… (항해 계획 만들기)", delegate { m_form.ShowNanbanRoute(region.cities[0].name, ""); }));
+			end_group(group.nanban_bring, region.name + "에 가져갈 것", "100개를 줄 때 받는 수", picks + mine + types.Count * (m_lib.setting.world_top + 1) + 8, false, link("어디서 사서 갈까… (항해 계획 만들기)", delegate { m_form.ShowNanbanRoute(region.cities[0].name, ""); }));
 			m_lines[at].tip = "교환비는 옛 판의 표를 복구한 조이 글(이실리스, 2026-09-07)의 값입니다. 지금 게임과 다를 수 있어 크고 작음만 봅니다. 재고, 상태, 거래 랭크에 따라 달라집니다\n\n" + m_lines[at].tip;
 
 			}

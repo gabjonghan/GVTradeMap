@@ -64,11 +64,12 @@ namespace gvtrademap_cs
 			m_view.GridColor				= Color.FromArgb(225, 225, 225);
 			m_view.AutoSizeColumnsMode		= DataGridViewAutoSizeColumnsMode.Fill;
 			m_view.ColumnHeadersHeightSizeMode	= DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+			m_view.ColumnHeadersDefaultCellStyle.WrapMode	= DataGridViewTriState.False;
 			m_view.EditMode					= DataGridViewEditMode.EditOnEnter;
 			m_view.DefaultCellStyle.SelectionBackColor	= Color.FromArgb(215, 232, 250);
 			m_view.DefaultCellStyle.SelectionForeColor	= Color.Black;
-			add_text("번호", 45, true);
-			add_text("지금", 45, true);
+			add_text("번호", 52, true);
+			add_text("지금", 52, true);
 			add_text("이름", 150, false);
 			List<string>	servers	= new List<string>(), countries	= new List<string>();
 			foreach(GvoWorldInfo.Server s in Enum.GetValues(typeof(GvoWorldInfo.Server))){	if(s != GvoWorldInfo.Server.Unknown)	servers.Add(GvoWorldInfo.GetServerString(s));	}
@@ -117,7 +118,11 @@ namespace gvtrademap_cs
 			ClientSize			= new Size(w + pad * 2, y + bh + pad);
 			fill(m_db.Chars[0]);
 			m_help	= help;
-			Resize	+= delegate{	do_layout();	};
+			Resize	+= delegate{
+				do_layout();
+				// 배율이 다른 모니터에 뜰 때는 이 뒤에 WinForms 가 컨트롤을 한 번 더 줄인다. 그것이 끝난 뒤에 다시 놓는다
+				if(IsHandleCreated)	BeginInvoke(new MethodInvoker(delegate{	if(!IsDisposed)	do_layout();	}));
+			};
 			Shown	+= delegate{	do_layout();	};
 			// 칸에 나오는 편집 상자는 배율이 다른 모니터에서 글꼴이 한 번 더 줄어든다
 			m_view.EditingControlShowing	+= delegate(object sender, DataGridViewEditingControlShowingEventArgs e){	e.CellStyle.Font	= m_view.Font;	e.Control.Font	= m_view.Font;	};

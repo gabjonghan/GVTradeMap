@@ -22,15 +22,15 @@ namespace gvtrademap_cs
 		// 넣을 품목의 한 줄
 		private class good
 		{
-			public string	name, type, kind = "", why = "", tip = "";
-			public int		price, order = int.MaxValue;
+			public string	name, type, kind = "", why = "", tip = "", shop = "";		// shop: 파는 도시("툼베스 외 2")
+			public int		shops, price, order = int.MaxValue;
 		}
 		private GvoDatabase		m_db;
 		private watch_prices	m_watch;
 		private ListView		m_places, m_chosen, m_goods;
 		private Label			m_title, m_count, m_hint;
 		private TextBox			m_find;
-		private Button			m_fill, m_fill_all;
+		private Button			m_fill, m_fill_all, m_clear, m_clear_all;
 		private RadioButton[]	m_chips;
 		private Dictionary<int, List<string>>	m_work	= new Dictionary<int, List<string>>();
 		private Dictionary<string, good>		m_all	= new Dictionary<string, good>();		// 모든 교역품(이름, 분류, 기본가)
@@ -112,19 +112,32 @@ namespace gvtrademap_cs
 			m_places.SelectedIndexChanged	+= delegate{
 				if(m_places.SelectedItems.Count > 0)	show((int)m_places.SelectedItems[0].Tag);
 			};
-			m_fill_all	= make_button("빈 문화권을 모두 추천으로 채우기", pad, pad + h - bh, lw, bh, AnchorStyles.Bottom | AnchorStyles.Left);
+			// 묶음의 제목이나 문화권을 우클릭하면 한꺼번에 채우고 비운다(사용자 요청 2027-01-01)
+			m_places.ContextMenuStrip	= new ContextMenuStrip();
+			m_places.ContextMenuStrip.Opening	+= delegate(object s, System.ComponentModel.CancelEventArgs e){
+				e.Cancel	= !make_places_menu(m_places.PointToClient(Control.MousePosition));
+			};
+			m_fill_all	= make_button("빈 문화권을 모두 추천으로 채우기", pad, pad + h - bh, lw - px(96), bh, AnchorStyles.Bottom | AnchorStyles.Left);
 			m_fill_all.Click	+= delegate{	fill_empty();	};
+			// 확인을 눌러야 저장되므로 묻지 않는다(취소하면 그대로다)
+			m_clear_all	= make_button("전부 비우기", pad + lw - px(90), pad + h - bh, px(90), bh, AnchorStyles.Bottom | AnchorStyles.Left);
+			m_clear_all.Click	+= delegate{
+				foreach(List<string> list in m_work.Values)	list.Clear();
+				refresh();
+			};
 
 			// 오른쪽 위: 넣은 품목
-			int		x	= pad * 2 + lw, y = pad, bw = px(116);
+			int		x	= pad * 2 + lw, y = pad, bw = px(116), cw2 = px(70);
 			AnchorStyles	top	= AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-			m_title	= make_label("", x, y, rw - bw - px(80), bh, m_bold, top);
+			m_title	= make_label("", x, y, rw - bw - cw2 - px(80), bh, m_bold, top);
 			Controls.Add(m_title);
-			m_count	= make_label("", x + rw - bw - px(80), y, px(72), bh, Font, AnchorStyles.Top | AnchorStyles.Right);
+			m_count	= make_label("", x + rw - bw - cw2 - px(80), y, px(72), bh, Font, AnchorStyles.Top | AnchorStyles.Right);
 			m_count.TextAlign	= ContentAlignment.MiddleRight;
 			Controls.Add(m_count);
-			m_fill	= make_button("추천으로 채우기", x + rw - bw, y, bw, bh - px(2), AnchorStyles.Top | AnchorStyles.Right);
+			m_fill	= make_button("추천으로 채우기", x + rw - bw - cw2, y, bw - px(4), bh - px(2), AnchorStyles.Top | AnchorStyles.Right);
 			m_fill.Click	+= delegate{	fill_recommend(m_current);	refresh();	};
+			m_clear	= make_button("비우기", x + rw - cw2, y, cw2, bh - px(2), AnchorStyles.Top | AnchorStyles.Right);
+			m_clear.Click	+= delegate{	m_work[m_current].Clear();	refresh();	};
 			y	+= bh;
 			m_chosen	= make_list(x, y, rw, px(150), top);
 			m_chosen.Columns.Add("품목", px(130));
@@ -169,9 +182,9 @@ namespace gvtrademap_cs
 			m_goods.VirtualMode	= false;
 			m_goods.Columns.Add("품목", px(130));
 			m_goods.Columns.Add("분류", px(64), HorizontalAlignment.Center);
-			m_goods.Columns.Add("추천", px(170));
+			m_goods.Columns.Add("추천", px(164));
 			m_goods.Columns.Add("아는 시세", px(120));
-			m_goods.Columns.Add("기본가", px(46), HorizontalAlignment.Right);
+			m_goods.Columns.Add("기본가", px(52), HorizontalAlignment.Right);
 			m_goods.Columns.Add("", px(46), HorizontalAlignment.Center);
 			m_goods.DrawSubItem	+= goods_draw;
 			m_goods.MouseDown	+= delegate(object s, MouseEventArgs e){
@@ -201,7 +214,10 @@ namespace gvtrademap_cs
 			Useful.SetDoubleBuffered(this);
 			m_chips[0].Checked	= true;
 			select_place(m_work.ContainsKey(culture)? culture: BUY);
-			Shown	+= delegate{	m_find.Focus();	};
+			Shown	+= delegate{
+				m_find.Focus();
+				if(TestMenu)	BeginInvoke(new MethodInvoker(test_menu));
+			};
 			FontChanged	+= delegate{	if(IsHandleCreated)	BeginInvoke(new MethodInvoker(fit_lists));	};
 		}
 		// 배율이 다른 모니터로 가면 창의 글꼴이 바뀐다. 굵은 글꼴도 따라간다
@@ -213,7 +229,15 @@ namespace gvtrademap_cs
 		private void fit_lists()
 		{
 			if(IsDisposed)	return;
-			int		gap	= (int)(6 * Useful.GetLayoutDpiRatio(this));
+			int		gap	= (int)(6 * Useful.GetLayoutDpiRatio(this)), row = (int)(21 * Useful.GetLayoutDpiRatio(this));
+			foreach(ListView l in new ListView[]{ m_places, m_chosen, m_goods }){
+				// 줄 높이는 그림 목록의 높이다. WinForms 가 맞추지 않는다
+				if(l.SmallImageList.ImageSize.Height == row)	continue;
+				ImageList	old	= l.SmallImageList;
+				l.SmallImageList	= new ImageList();
+				l.SmallImageList.ImageSize	= new Size(1, row);
+				old.Dispose();
+			}
 			m_places.Height	= m_fill_all.Top - gap - m_places.Top;
 			m_goods.Height	= m_fill_all.Top - gap - m_goods.Top;
 		}
@@ -287,13 +311,20 @@ namespace gvtrademap_cs
 					List<int>	list;
 					if(!prices.TryGetValue(d.Name, out list))	prices[d.Name]	= list	= new List<int>();
 					list.Add(d.BasePrice);
+					good	at;
+					if(m_all.TryGetValue(d.Name, out at)){
+						if(at.shop == "")	at.shop	= i.Name;
+						at.shops++;
+					}
 					if(!m_type_colors.ContainsKey(d.Type ?? ""))	m_type_colors[d.Type ?? ""]	= d.CategolyColor;
 				}
 			}
 			foreach(KeyValuePair<string, List<int>> kv in prices){
 				kv.Value.Sort();
 				good	g;
-				if(m_all.TryGetValue(kv.Key, out g))	g.price	= kv.Value[0];		// 가장 싼 도시(몇 도시만 자릿수가 다른 자료가 있다)
+				if(!m_all.TryGetValue(kv.Key, out g))	continue;
+				if(g.shops > 1)	g.shop	+= " 외 " + (g.shops - 1).ToString();
+				g.price	= kv.Value[0];		// 가장 싼 도시(몇 도시만 자릿수가 다른 자료가 있다)
 			}
 		}
 		private void load_places()
@@ -305,7 +336,7 @@ namespace gvtrademap_cs
 			ListViewGroup	buy	= new ListViewGroup("살 품목");
 			m_places.Groups.Add(buy);
 			ListViewGroup[]	groups	= new ListViewGroup[REGIONS.Length];
-			for(int i=0; i<REGIONS.Length; i++)	m_places.Groups.Add(groups[i] = new ListViewGroup("팔 품목 - " + REGIONS[i]));
+			for(int i=0; i<REGIONS.Length; i++)	m_places.Groups.Add(groups[i] = new ListViewGroup((i == REGIONS.Length - 1)? "가져갈 품목 - 동아시아 (남만무역)": "팔 품목 - " + REGIONS[i]));
 			m_work[BUY]	= m_watch.GetBuys();
 			add_place(BUY, "모든 문화권", buy);
 			foreach(int c in cultures.Keys){
@@ -377,6 +408,7 @@ namespace gvtrademap_cs
 			good	g	= new good();
 			g.name	= src.name;
 			g.type	= src.type;
+			g.shop	= src.shop;
 			g.price	= src.price;
 			return g;
 		}
@@ -396,11 +428,11 @@ namespace gvtrademap_cs
 		{
 			List<string>	work	= m_work[m_current];
 			bool	is_buy	= m_current == BUY, is_east = !is_buy && trade_recommend.IsEast(m_current);
-			m_title.Text	= is_buy? "싸게 살 품목 (모든 문화권)": culture_name(m_current) + "에서 팔 품목";
+			m_title.Text	= is_buy? "싸게 살 품목 (모든 문화권)": culture_name(m_current) + (is_east? "에 가져갈 품목 (남만무역)": "에서 팔 품목");
 			m_count.Text	= work.Count.ToString() + " / " + max_items.ToString();
 			m_count.ForeColor	= (work.Count >= max_items)? Color.FromArgb(200, 70, 0): DIM;
 			m_fill.Enabled	= (work.Count < max_items) && m_list.Exists(delegate(good g){	return (g.kind != "") && !work.Contains(g.name);	});
-			m_hint.Text		= is_east? "동아시아의 남만무역은 물물교환이라 시세가 없습니다. 들고 갈 품목은 \"살 품목\"의 추천에 있습니다":
+			m_hint.Text		= is_east? "고른 것은 남만무역 탭의 \"내가 고른 것\"에 나옵니다":
 								(work.Count >= max_items)? "가득 찼습니다. 하나를 빼면 넣을 수 있습니다":
 								"줄 끝의 단추나 더블클릭으로 넣고 뺍니다. 추천 칸에 마우스를 올리면 출처가 보입니다";
 
@@ -422,6 +454,8 @@ namespace gvtrademap_cs
 			}
 			m_places.Invalidate();
 			m_fill_all.Enabled	= empty_places().Count > 0;
+			m_clear.Enabled		= work.Count > 0;
+			m_clear_all.Enabled	= new List<List<string>>(m_work.Values).Exists(delegate(List<string> l){	return l.Count > 0;	});
 		}
 		private void add_good(ListView to, good g, string extra)
 		{
@@ -430,24 +464,28 @@ namespace gvtrademap_cs
 			i.UseItemStyleForSubItems	= false;
 			i.SubItems.Add(g.type);
 			i.SubItems.Add(g.why);
-			i.SubItems.Add(price_text(g.name));
+			i.SubItems.Add(price_text(g));
 			i.SubItems.Add(extra);
 			i.SubItems.Add("");
 			i.ToolTipText	= g.name + ((g.tip != "")? "\n" + g.tip: "");
 			to.Items.Add(i);
 		}
 		// 아는 시세: 팔 품목은 그 문화권에서 가장 비싼 곳, 살 품목은 가장 싼 곳
-		private string price_text(string item)
+		// 동아시아에 가져갈 것은 사는 곳이 중요하다: 아는 매입 시세, 모르면 파는 도시
+		private string price_text(good g)
 		{
+			string	item	= g.name;
+			bool	is_east	= trade_recommend.IsEast(m_current), is_buy = is_east || (m_current == BUY);
 			market_price.entry	best	= null;
 			foreach(market_price.entry e in m_db.MarketPrice.GetItem(item)){
-				if((e.percent <= 0) || (e.is_sell == (m_current == BUY)))	continue;
-				if(m_current != BUY){
+				if((e.percent <= 0) || (e.is_sell == is_buy))	continue;
+				if(!is_buy){
 					GvoWorldInfo.Info	info	= m_db.World.FindInfo(e.city);
 					if((info == null) || ((int)info.CulturalSphere != m_current))	continue;
 				}
-				if((best == null) || ((m_current == BUY)? (e.percent < best.percent): (e.percent > best.percent)))	best	= e;
+				if((best == null) || (is_buy? (e.percent < best.percent): (e.percent > best.percent)))	best	= e;
 			}
+			if((best == null) && is_east)	return (g.shop != "")? g.shop: "생산";
 			return (best == null)? "": best.city + " " + best.percent.ToString() + "%";
 		}
 		// 찾는 말이 있으면 칩과 상관없이 모든 교역품에서 찾는다(추천한 것이 앞에 온다)
@@ -524,6 +562,66 @@ namespace gvtrademap_cs
 				if(list.Count >= max)	break;
 				if(m_all.ContainsKey(e.name) && !list.Contains(e.name))	list.Add(e.name);
 			}
+		}
+		/*-------------------------------------------------------------------------
+		 왼쪽 표의 우클릭 메뉴. 확인을 눌러야 저장되므로 묻지 않는다
+		---------------------------------------------------------------------------*/
+		private bool make_places_menu(Point pos)
+		{
+			ContextMenuStrip	menu	= m_places.ContextMenuStrip;
+			menu.Items.Clear();
+			ListViewItem	row	= m_places.GetItemAt(pos.X, pos.Y), next = row;
+			if(next == null){
+				// 묶음의 제목: 바로 아래에 있는 줄의 묶음이다
+				foreach(ListViewItem i in m_places.Items){
+					if((i.Bounds.Top >= pos.Y) && ((next == null) || (i.Bounds.Top < next.Bounds.Top)))	next	= i;
+				}
+			}
+			if(next == null)	return false;
+			if(row != null)	add_places_menu(menu, row.Text, new List<int>(new int[]{ (int)row.Tag }));
+			ListViewGroup	g	= next.Group;
+			if((g != null) && (g.Items.Count > 1)){
+				List<int>	list	= new List<int>();
+				foreach(ListViewItem i in g.Items)	list.Add((int)i.Tag);
+				if(row != null)	menu.Items.Add(new ToolStripSeparator());
+				add_places_menu(menu, g.Header.Replace("팔 품목 - ", "").Replace("가져갈 품목 - ", "") + " 모두", list);
+			}else if(row == null){
+				add_places_menu(menu, next.Text, new List<int>(new int[]{ (int)next.Tag }));
+			}
+			return true;
+		}
+		private void add_places_menu(ContextMenuStrip menu, string name, List<int> places)
+		{
+			bool	is_empty	= !places.Exists(delegate(int c){	return m_work[c].Count > 0;	});
+			menu.Items.Add(name + " 추천으로 채우기 (빈 자리만)", null, delegate{
+				foreach(int c in places)	fill_recommend(c);
+				refresh();
+			});
+			menu.Items.Add(name + " 추천으로 바꾸기", null, delegate{
+				foreach(int c in places){
+					m_work[c].Clear();
+					fill_recommend(c);
+				}
+				refresh();
+			}).Enabled	= !is_empty;
+			menu.Items.Add(name + " 비우기", null, delegate{
+				foreach(int c in places)	m_work[c].Clear();
+				refresh();
+			}).Enabled	= !is_empty;
+		}
+		// 화면 확인용: 그 문화권이 든 묶음의 제목을 우클릭한 것처럼
+		static public bool	TestMenu;
+		private void test_menu()
+		{
+			foreach(ListViewItem i in m_places.Items)	if(trade_recommend.IsEast((int)i.Tag))	fill_recommend((int)i.Tag);
+			refresh();
+			ListViewItem	first	= m_places.Items[1];
+			first.EnsureVisible();
+			Rectangle	r	= first.Bounds;
+			if(!make_places_menu(new Point(r.X + 20, r.Y - 6)))	return;
+			ContextMenuStrip	menu	= new ContextMenuStrip();
+			while(m_places.ContextMenuStrip.Items.Count > 0)	menu.Items.Add(m_places.ContextMenuStrip.Items[0]);
+			menu.Show(m_places, new Point(r.X + 20, r.Y - 6));
 		}
 		private List<int> empty_places()
 		{

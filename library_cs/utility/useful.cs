@@ -768,12 +768,36 @@ namespace Utility
 		/// </summary>
 		static public void SetDefaultFont()
 		{
+			ToolStripManager.Renderer	= new menu_renderer();
 			try{
 				System.Reflection.FieldInfo	f	= typeof(Control).GetField("defaultFont", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
 				Font	font	= new Font("맑은 고딕", 9);
 				if((f != null) && (font.Name == "맑은 고딕"))	f.SetValue(null, font);
 			}catch(Exception ex){
 				Console.WriteLine(ex.ToString());		// 못 바꾸면 종전 글꼴로 쓴다
+			}
+		}
+
+		// 메뉴의 체크 표시. WinForms 의 그림은 주 모니터의 배율로 커져서, 배율이 낮은 모니터의 메뉴에서는 잘린다(사용자 지적 2027-01-01)
+		private class menu_renderer : ToolStripProfessionalRenderer
+		{
+			protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
+			{
+				if(!(e.Item is ToolStripMenuItem) || (e.Item.Image != null)){	base.OnRenderItemCheck(e);	return;	}
+				float		dpi	= (e.ToolStrip != null)? e.ToolStrip.DeviceDpi / 96.0f: 1;
+				int			s	= Math.Min((int)(18 * dpi), e.Item.Height - 2);
+				Rectangle	r	= new Rectangle((int)(4 * dpi), (e.Item.Height - s) / 2, s, s);
+				using(Brush back = new SolidBrush(ColorTable.CheckBackground))		e.Graphics.FillRectangle(back, r);
+				using(Pen line = new Pen(ColorTable.ButtonSelectedBorder))			e.Graphics.DrawRectangle(line, r);
+				System.Drawing.Drawing2D.SmoothingMode	old	= e.Graphics.SmoothingMode;
+				e.Graphics.SmoothingMode	= System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+				using(Pen pen = new Pen(Color.FromArgb(30, 30, 30), 1.7f * dpi)){
+					e.Graphics.DrawLines(pen, new PointF[]{
+						new PointF(r.X + s * 0.26f, r.Y + s * 0.52f),
+						new PointF(r.X + s * 0.44f, r.Y + s * 0.70f),
+						new PointF(r.X + s * 0.76f, r.Y + s * 0.32f) });
+				}
+				e.Graphics.SmoothingMode	= old;
 			}
 		}
 

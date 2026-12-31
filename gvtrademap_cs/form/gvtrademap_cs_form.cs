@@ -2251,6 +2251,10 @@ namespace gvtrademap_cs {
 					// "관심:" 은 관심 품목 설정 창(화면 확인용). "관심:살"은 살 품목, "관심:키"는 키를 누르고 있는 것처럼
 					if (linked == "관심:키") m_watch_prices.StartPeek(Keys.None);
 					else if (linked == "관심:살") ShowWatchItems(watch_items_form.BUY);
+					else if (linked == "관심:화남") {
+						watch_items_form.TestMenu = true;
+						ShowWatchItems((int)GvoWorldInfo.CulturalSphere.China);
+					}
 					else ShowWatchItems();
 				} else if (linked.StartsWith("시세:")) {
 					// "시세:품목" 은 그 품목의 시세를 지도에 말풍선으로(화면 확인용)

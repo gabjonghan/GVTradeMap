@@ -73,6 +73,7 @@ namespace gvtrademap_cs {
 				if (m_recommend == null) {
 					m_recommend = new trade_recommend();
 					m_recommend.Load(def.RECOMMEND_FULLNAME);
+					m_recommend.SetEast(Nanban.Regions);
 				}
 				return m_recommend;
 			}

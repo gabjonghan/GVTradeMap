@@ -14,10 +14,12 @@ namespace gvtrademap_cs
 	{
 		public class entry
 		{
+			public int		value;		// 교환비(동아시아. 100개를 줄 때 받는 수)
 			public string	name, kind = "", grade = "", origin = "", note = "", src = "", at = "";
 			public string Text
 			{
 				get{
+					if(value > 0)	return "교환비 100:" + value.ToString();
 					if(kind == "금·보석")	return ((origin != "")? origin + " · ": "") + note;		// 분류 칸에 보석이라고 나온다
 					string	s	= kind + ((grade != "")? " " + grade: "");
 					// "육메 · 동남아 · 매각 24,300" 꼴로 짧게(사용자 요청). 자세한 것은 툴팁에
@@ -30,6 +32,7 @@ namespace gvtrademap_cs
 			public string SourceText
 			{
 				get{
+					if(value > 0)	return "100개를 줄 때 받는 수. 옛 판의 표를 복구한 조이 글(" + at + ")이라 크고 작음만 봅니다.\n재고와 도시 상태에 따라 달라집니다";
 					string	s	= (src == "inven")? "인벤 글": (src == "jp")? "일본 서버의 글": (src == "cafe")? "다음 카페의 옛 글": (src == "joy") && (kind == "남만")? "조이의 글": (src == "joy")? "조이의 문화권과 기본 가격으로 고름": "직접 정함";
 					if((kind == "육메") && (note != ""))	s	= (src == "inven")? "인벤 글의 표(1,000 미만은 버림)": "앱이 리스본에서 읽은 시세를 100% 로 바꾼 값";
 					return ((note != "") && IsPrice? "시세 100% 때의 매각가입니다" + (note.EndsWith("★")? ". ★ 는 우대": "") + "\n": "") + "출처: " + s + " (" + at + ")" + ((grade != "")? "\n등급은 비싼 순서로 SS > S > A > B > C": "");
@@ -111,7 +114,36 @@ namespace gvtrademap_cs
 			e.note	= culture;
 			m_buys.Add(e);
 		}
-		// 그 문화권에서 팔기 좋은 것(추천 순서)
+		/*-------------------------------------------------------------------------
+		 동아시아는 팔 것이 아니라 남만무역에 가져갈 것이다. 교환비가 높은 순서로 추천한다(사용자 결정 2027-01-01)
+		 남만무역으로 받아 오는 것(호필, 가는 끈 등)은 유럽에 가져가 파는 것이라 뺀다
+		---------------------------------------------------------------------------*/
+		private const int	EAST_RATIO_MIN	= 60;		// 100개를 줄 때 이만큼은 받는 것만 추천한다
+		public void SetEast(List<nanban_trade.region> regions)
+		{
+			Dictionary<string, bool>	gains	= new Dictionary<string, bool>();
+			foreach(nanban_trade.region r in regions)	foreach(nanban_trade.gain g in r.gains)	gains[g.name]	= true;
+			foreach(GvoWorldInfo.CulturalSphere c in Enum.GetValues(typeof(GvoWorldInfo.CulturalSphere))){
+				if(!IsEast((int)c))	continue;
+				string	culture	= GvoWorldInfo.GetCulturalSphereString(c);
+				nanban_trade.region	region	= regions.Find(delegate(nanban_trade.region r){	return culture.StartsWith(r.name, StringComparison.Ordinal);	});
+				if(region == null)	continue;
+				List<entry>	list	= new List<entry>();
+				foreach(KeyValuePair<string, int> kv in region.ratios){
+					if((kv.Value < EAST_RATIO_MIN) || gains.ContainsKey(kv.Key))	continue;
+					entry	e	= new entry();
+					e.name	= kv.Key;
+					e.kind	= "교환";
+					e.value	= kv.Value;
+					e.src	= "joy";
+					e.at	= "2026-09-07";
+					list.Add(e);
+				}
+				list.Sort(delegate(entry a, entry b){	return (a.value != b.value)? b.value.CompareTo(a.value): String.Compare(a.name, b.name, StringComparison.CurrentCulture);	});
+				m_items[(int)c]	= list;
+			}
+		}
+		// 그 문화권에서 팔기 좋은 것(추천 순서). 동아시아는 가져갈 것
 		public List<entry> Get(int culture)
 		{
 			List<entry>	list;
