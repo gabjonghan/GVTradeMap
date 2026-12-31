@@ -453,7 +453,8 @@ namespace directx
 		}
 		public gv_font CreateFont(string face_name, int height, bool is_bold)
 		{
-			return new gv_font(this, face_name, height, is_bold);
+			// 작은 글자는 크게 그려 줄인다. Windows 가 작은 글자를 점으로 찍어 획이 뭉개진다
+			return new gv_font(this, face_name, height, is_bold, (height < 32)? 3: 1);
 		}
 
 		/*-------------------------------------------------------------------------

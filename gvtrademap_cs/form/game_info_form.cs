@@ -92,7 +92,7 @@ namespace gvtrademap_cs
 		private TreeView	m_tree;
 		private CheckBox	m_visible;
 		private CheckBox	m_hide_done;
-		private ComboBox	m_who;			// 누구의 끝낸 기록인가(2P 를 쓸 때만 보인다)
+		private Button		m_who;			// 누구의 끝낸 기록인가(2P 를 쓸 때만 보인다)
 		private TextBox		m_find;
 		private CheckBox	m_spot_check;			// 목록에 나온 것의 장소를 지도에 밝힌다
 		private List<row>	m_search_rows;			// 전체 검색의 줄(처음 쓸 때 모은다)
@@ -195,12 +195,11 @@ namespace gvtrademap_cs
 			m_hide_done.Margin	= new Padding(8, 5, 0, 0);
 			m_hide_done.CheckedChanged	+= new EventHandler(find_TextChanged);
 
-			m_who				= new ComboBox();
-			m_who.DropDownStyle	= ComboBoxStyle.DropDownList;
-			m_who.Width			= (int)(170 * dpi);
-			m_who.Margin		= new Padding(8, 2, 0, 0);
+			m_who				= new Button();
+			m_who.AutoSize		= true;
+			m_who.Margin		= new Padding(8, 0, 0, 0);
 			fill_who();
-			m_who.SelectedIndexChanged	+= delegate{	if(!m_is_updating && (m_who.SelectedIndex >= 0) && (m_info.SelectDone != null))	select_who(m_who_ids[m_who.SelectedIndex]);	};
+			m_who.Click			+= delegate{	ShowWhoMenu();	};
 
 			// 분류 하나만 고르기(사용자 요청 2026-12: 모험·상인·해양, 밀칙 등을 하나씩)
 			m_kind				= new ComboBox();
@@ -1365,32 +1364,80 @@ namespace gvtrademap_cs
 		}
 
 		// 누구의 끝낸 기록인가. 캐릭터가 여럿일 때만 보인다
-		private List<int>	m_who_ids	= new List<int>();
-		private const int	WHO_ALL	= -1, WHO_ANY	= -2;
-		private void select_who(int id)
+		// 단추를 누르면 찾기 칸, 켜져 있는 캐릭터의 네 가지(1P, 2P, 1P or 2P, 1P and 2P), 그 밖의 캐릭터 순으로 나온다(사용자 요청 2027-01-01)
+		private ContextMenuStrip	m_who_menu;
+		public void ShowWhoMenu()
 		{
-			if(id >= 0){	m_info.SelectDone(id);	return;	}
-			List<int>	ids	= m_info.ActiveChars().ConvertAll<int>(delegate(char_profile p){	return p.id;	});
-			if(ids.Count > 1)	m_info.SelectDoneMany(ids, id == WHO_ALL);
-			else				BeginInvoke(new MethodInvoker(UpdateDone));		// 그새 하나가 꺼졌다
+			if((m_info.ActiveChars == null) || (m_info.SelectDone == null))	return;
+			if(m_who_menu != null)	m_who_menu.Dispose();
+			m_who_menu	= new ContextMenuStrip();
+			ToolStripItemCollection	items	= m_who_menu.Items;
+			ToolStripTextBox		box		= new ToolStripTextBox();
+			box.AutoSize	= false;
+			box.Width		= (int)(180 * Useful.GetLayoutDpiRatio(this));
+			box.ToolTipText	= "이름·서버·국가로 찾기 (Enter: 첫째 것 고르기)";
+			items.Add(new ToolStripLabel("찾기 (이름·서버·국가)"));
+			items.Add(box);
+			items.Add(new ToolStripSeparator());
+
+			bool				is_many	= m_info.IsDoneMany;
+			List<char_profile>	now		= m_info.ActiveChars();
+			foreach(char_profile p in now)	add_who(items, m_info.CharLabel(p.id) + " (" + p.DisplayName + ")", p.FullName, !is_many && (m_info.DoneChar == p.id), who_one(p.id));
+			if(now.Count > 1){
+				List<int>	ids	= now.ConvertAll<int>(delegate(char_profile p){	return p.id;	});
+				add_who(items, "1P or 2P (하나라도 끝낸 것)", "", is_many && !m_info.IsDoneAll, delegate{	m_info.SelectDoneMany(ids, false);	});
+				add_who(items, "1P and 2P (둘 다 끝낸 것)", "", is_many && m_info.IsDoneAll, delegate{	m_info.SelectDoneMany(ids, true);	});
+			}
+			items.Add(new ToolStripSeparator());
+			foreach(char_profile p in char_list.Instance.List){
+				if((p.name == "") || now.Contains(p))	continue;
+				add_who(items, p.DisplayName + "  -  " + p.FullName.Replace(" " + p.DisplayName, ""), p.FullName, !is_many && (m_info.DoneChar == p.id), who_one(p.id));
+			}
+			box.TextChanged	+= delegate{
+				string	key	= box.Text.Replace(" ", "");
+				foreach(ToolStripItem i in items){
+					string	text	= i.Tag as string;
+					if(text != null)	i.Visible	= (key == "") || (text.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0);
+				}
+			};
+			box.KeyDown	+= delegate(object s, KeyEventArgs e){
+				if((e.KeyCode != Keys.Enter) || (box.Text.Trim() == ""))	return;
+				e.SuppressKeyPress	= true;
+				foreach(ToolStripItem i in items){
+					if((i.Tag == null) || !i.Available)	continue;
+					m_who_menu.Close();
+					i.PerformClick();
+					return;
+				}
+			};
+			m_who_menu.Show(m_who, new Point(0, m_who.Height));
+			box.Focus();
+		}
+		private EventHandler who_one(int id)
+		{
+			return delegate{	m_info.SelectDone(id);	};
+		}
+		private void add_who(ToolStripItemCollection items, string text, string find, bool is_checked, EventHandler proc)
+		{
+			ToolStripMenuItem	item	= new ToolStripMenuItem(text);
+			item.Tag		= (text + find).Replace(" ", "");		// 찾기 칸이 견주는 글
+			item.Checked	= is_checked;
+			item.Click		+= proc;
+			items.Add(item);
 		}
 		private void fill_who()
 		{
-			m_who_ids.Clear();
-			m_who.Items.Clear();
-			foreach(char_profile p in char_list.Instance.List){
-				if((p.name == "") && (p.id != m_info.DoneChar))	continue;
-				m_who_ids.Add(p.id);
-				m_who.Items.Add(p.FullName);
+			char_profile	p	= char_list.Instance.Get(m_info.DoneChar);
+			string			text;
+			if(m_info.IsDoneMany || (m_info.CharLabel == null) || (p == null)){
+				text	= m_info.IsDoneAll? "1P and 2P": "1P or 2P";
+			}else{
+				text	= m_info.CharLabel(p.id);
+				if((text == "1P") || (text == "2P"))	text	+= " (" + p.DisplayName + ")";
+				else									text	= p.DisplayName;
 			}
-			// 켜져 있는 두 캐릭터를 함께(사용자 요청 2027-01-01)
-			List<char_profile>	two	= (m_info.ActiveChars != null)? m_info.ActiveChars(): null;
-			if(((two != null) && (two.Count > 1)) || m_info.IsDoneMany){
-				m_who_ids.Add(WHO_ALL);	m_who.Items.Add("1P and 2P");
-				m_who_ids.Add(WHO_ANY);	m_who.Items.Add("1P or 2P");
-			}
-			m_who.SelectedIndex	= m_who_ids.IndexOf(!m_info.IsDoneMany? m_info.DoneChar: m_info.IsDoneAll? WHO_ALL: WHO_ANY);
-			m_who.Visible		= m_info.HasMany;
+			m_who.Text		= "완료 표시: " + text + " ▾";
+			m_who.Visible	= m_info.HasMany;
 		}
 		// 지도·도시 창에서 끝낸 것으로 표시한 것을 목록에 맞춘다
 		public void UpdateDone()
@@ -1425,11 +1472,28 @@ namespace gvtrademap_cs
 		 더블클릭한 줄의 자리를 지도 중심으로
 		 장소가 있는 줄은 그 장소를 도시 창에 연다
 		---------------------------------------------------------------------------*/
+		private voyage_plan	m_spot_finder;		// 발견물의 자리를 찾는 데만 쓴다
 		private void points_DoubleClick(object sender, EventArgs e)
 		{
 			row	r	= selected_row;
 			if(r == null)		return;
 
+			// 발견물은 마지막에 찾는 자리로 간다(항구는 그 항구)
+			if(r.found != null){
+				if(m_spot_finder == null)	m_spot_finder	= new voyage_plan(m_db);
+				voyage_plan.stop	s	= m_spot_finder.FindDiscovery(r.found);
+				if(s == null){
+					m_count.Text	= "「" + r.name + "」을(를) 찾는 자리가 자료에 없습니다";
+					return;
+				}
+				row		to	= new row();
+				to.place_name	= (m_db.World.FindInfo(s.name) != null)? s.name: "";
+				to.has_pos		= true;
+				to.gpos			= s.pos;
+				go_place(to);
+				m_count.Text	= r.name + " → " + s.name;
+				return;
+			}
 			// 여러 곳에 있는 것(아이템 등)은 첫 번째 있는 곳으로 간다. 나머지는 오른쪽의 "있는 곳"에서 고른다
 			if(r.is_dict){
 				List<row>	places	= build_place_rows(r.name);

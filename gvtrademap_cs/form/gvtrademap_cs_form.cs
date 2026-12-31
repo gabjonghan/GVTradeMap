@@ -818,6 +818,7 @@ namespace gvtrademap_cs {
 				m_db.GameInfo.SelectDone = SelectDone;
 				m_db.GameInfo.SelectDoneMany = select_done_many;
 				m_db.GameInfo.ActiveChars = ActiveChars;
+				m_db.GameInfo.CharLabel = CharLabel;
 			}
 		}
 		/*-------------------------------------------------------------------------
@@ -2189,6 +2190,14 @@ namespace gvtrademap_cs {
 				} else if (linked.StartsWith("기록:")) {
 					ImportUserData(linked.Substring(3), this);
 					if (IsRestartRequested) Close();		// "기록:파일" 은 가져오기 창(화면 확인용)
+				} else if (linked.StartsWith("발견위치:")) {
+					// "발견위치:파일" 은 모든 발견물의 자리를 찾아 파일로 적는다(확인용)
+					List<string> spots = new List<string>();
+					foreach (game_details.discovery d in game_details.GetDiscoveries()) {
+						voyage_plan.stop s = m_voyage.FindDiscovery(d);
+						spots.Add(d.kind + "\t" + d.key + "\t" + ((s == null) ? "-" : s.name + "\t" + s.note.Replace("\n", " | ")));
+					}
+					System.IO.File.WriteAllLines(linked.Substring(5), spots.ToArray());
 				} else if (linked.StartsWith("항로시험:")) {
 					m_route_planner.WriteTest(m_db, linked.Substring(5));
 				} else if (linked.StartsWith("항로:")) {
@@ -2254,7 +2263,10 @@ namespace gvtrademap_cs {
 				} else if (linked.StartsWith("백과:")) {
 					// "백과:묶음" 은 관리 창의 백과사전
 					ShowLinked("");
-					m_game_info_form.ShowDict(linked.Substring(3));
+					if (linked == "백과:누구") {		// 누구의 완료 표시인지 고르는 메뉴(화면 확인용)
+						m_game_info_form.ShowCategory("사적");
+						m_game_info_form.BeginInvoke(new MethodInvoker(m_game_info_form.ShowWhoMenu));
+					} else m_game_info_form.ShowDict(linked.Substring(3));
 					m_game_info_form.SelectFirstRow();
 				} else if (linked.StartsWith("장소:")) {
 					// "장소:이름,쪽" 은 그 장소를 도시 창에 열고 쪽(0 아이템 … 2 인물)을 고른다

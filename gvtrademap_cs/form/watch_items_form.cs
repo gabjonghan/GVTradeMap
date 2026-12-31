@@ -202,6 +202,20 @@ namespace gvtrademap_cs
 			m_chips[0].Checked	= true;
 			select_place(m_work.ContainsKey(culture)? culture: BUY);
 			Shown	+= delegate{	m_find.Focus();	};
+			FontChanged	+= delegate{	if(IsHandleCreated)	BeginInvoke(new MethodInvoker(fit_lists));	};
+		}
+		// 배율이 다른 모니터로 가면 창의 글꼴이 바뀐다. 굵은 글꼴도 따라간다
+		private Font bold{	get{
+			if(Math.Abs(m_bold.Size - Font.Size) > 0.1f)	m_bold	= new Font(Font, FontStyle.Bold);		// 앞의 것은 이름표가 쓰고 있을 수 있다
+			return m_bold;
+		}}
+		// 배율을 맞추는 동안 목록이 늘어나 아래 단추를 덮는다. 단추 바로 위까지로 되돌린다
+		private void fit_lists()
+		{
+			if(IsDisposed)	return;
+			int		gap	= (int)(6 * Useful.GetLayoutDpiRatio(this));
+			m_places.Height	= m_fill_all.Top - gap - m_places.Top;
+			m_goods.Height	= m_fill_all.Top - gap - m_goods.Top;
 		}
 		protected override void Dispose(bool disposing)
 		{
@@ -552,7 +566,7 @@ namespace gvtrademap_cs
 			int		culture	= (int)e.Item.Tag, count = m_work[culture].Count, max = (culture == BUY)? watch_prices.MAX_BUYS: watch_prices.MAX_ITEMS;
 			draw_back(e, (culture == m_current)? Color.FromArgb(205, 226, 248): Color.White);
 			switch(e.ColumnIndex){
-			case 0:	draw_text(e, e.SubItem.Text, (count > 0)? Color.Black: DIM, HorizontalAlignment.Left, (count > 0)? m_bold: Font);	break;
+			case 0:	draw_text(e, e.SubItem.Text, (count > 0)? Color.Black: DIM, HorizontalAlignment.Left, (count > 0)? bold: Font);	break;
 			case 1:	draw_text(e, (count > 0)? count.ToString() + "/" + max.ToString(): "-", (count > 0)? Color.Black: Color.Silver, HorizontalAlignment.Center, Font);	break;
 			case 2:	draw_text(e, e.SubItem.Text, Color.FromArgb(70, 70, 70), HorizontalAlignment.Left, Font);	break;
 			}
@@ -564,7 +578,7 @@ namespace gvtrademap_cs
 			bool	is_top	= l == m_chosen, is_in = m_work[m_current].Contains(g.name), is_full = m_work[m_current].Count >= max_items;
 			draw_back(e, e.Item.Selected? Color.FromArgb(230, 241, 252): (is_in && !is_top)? Color.FromArgb(255, 248, 214): Color.White);
 			switch(e.ColumnIndex){
-			case 0:	draw_text(e, g.name, Color.Black, HorizontalAlignment.Left, is_top? m_bold: Font);	break;
+			case 0:	draw_text(e, g.name, Color.Black, HorizontalAlignment.Left, is_top? bold: Font);	break;
 			case 1:{
 					Color	c;
 					draw_text(e, g.type, m_type_colors.TryGetValue(g.type, out c)? c: DIM, HorizontalAlignment.Center, Font);

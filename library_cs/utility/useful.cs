@@ -763,6 +763,22 @@ namespace Utility
 
 		//-------------------------------------------------------------------------
 		/// <summary>
+		/// 대화상자와 목록의 기본 글꼴을 맑은 고딕으로 바꾼다. 창을 만들기 전에 호출할 것.
+		/// WinForms 의 기본값인 굴림은 화면 배율 100% 에서 점 글자로 찍힌다(사용자 지적 2027-01-01). 정하는 함수가 없어 필드에 직접 넣는다
+		/// </summary>
+		static public void SetDefaultFont()
+		{
+			try{
+				System.Reflection.FieldInfo	f	= typeof(Control).GetField("defaultFont", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+				Font	font	= new Font("맑은 고딕", 9);
+				if((f != null) && (font.Name == "맑은 고딕"))	f.SetValue(null, font);
+			}catch(Exception ex){
+				Console.WriteLine(ex.ToString());		// 못 바꾸면 종전 글꼴로 쓴다
+			}
+		}
+
+		//-------------------------------------------------------------------------
+		/// <summary>
 		/// 이 프로세스의 DPI 인식을 켠다. 창을 만들기 전에 호출할 것
 		/// </summary>
 		static public void EnableDpiAware()
@@ -943,8 +959,9 @@ namespace Utility
 					f.DpiChanged	+= delegate(object s, DpiChangedEventArgs e){
 						int	old	= last, next	= e.DeviceDpiNew;
 						last	= next;
-						closed.BeginInvoke(new MethodInvoker(delegate{	fix_fonts(fonts, old, next, sys);	}));
+						closed.BeginInvoke(new MethodInvoker(delegate{	fix_fonts(fonts, old, next, sys);	settle(closed, old, next, sys);	}));
 					};
+					if(now >= 48)	closed.BeginInvoke(new MethodInvoker(delegate{	settle(closed, sys, last, sys);	}));
 					if((now < 48) || (now == sys))	continue;
 					// 뜨는 동안에 이미 그 모니터로 옮겨져 WinForms 가 맞춘 창(핸들을 먼저 만든 설정 창 등).
 					// 또 맞추면 두 번 줄어든다(사용자 지적 2026-12-31). 창의 글꼴이 배율만큼 바뀌어 있는지로 안다
@@ -985,6 +1002,69 @@ namespace Utility
 			foreach(Control c in root.Controls){
 				if(!(c is Form) && (bool)m_is_font_set.Invoke(c, null))	fonts[c]	= c.Font.Size;
 				collect_fonts(c, fonts);
+			}
+		}
+		/*-------------------------------------------------------------------------
+		 배율을 맞춘 뒤의 마무리(사용자 지적 2027-01-01: 100% 모니터에서 어떤 글자는 두 번 줄고 어떤 글자는 그대로 크다)
+		 WinForms 는 숨은 쪽의 글꼴을 빠뜨리거나 두 번 바꾼다. 앱이 쓰는 글꼴은 9 와 9.75 뿐이므로,
+		 지금 크기가 어느 것이 몇 번 바뀐 값인지 찾아 바른 크기로 되돌린다. 이름표의 크기도 글자에 다시 맞춘다
+		---------------------------------------------------------------------------*/
+		static private readonly float[]	BASE_FONTS	= new float[]{ 9, 9.75f };
+		static private void settle(Form f, int old, int now, int sys)
+		{
+			if(f.IsDisposed)	return;
+			float[]	r	= new float[]{ 1, (float)now / sys, (float)old / sys };
+			settle_fonts(f, r, r[1]);
+			if((now != sys) || (old != sys)){
+				settle_controls(f);
+				watch_pages(f);
+			}
+		}
+		static private void settle_fonts(Control root, float[] r, float target)
+		{
+			foreach(Control c in root.Controls){
+				if((m_is_font_set != null) && !(c is Form) && (bool)m_is_font_set.Invoke(c, null)){
+					Font	f	= c.Font;
+					float	size	= 0, best	= 0.12f;
+					foreach(float b in BASE_FONTS)	foreach(float x in r)	foreach(float y in r){
+						float	d	= Math.Abs(f.Size - b * x * y);
+						if(d < best){	best	= d;	size	= b * target;	}
+					}
+					if((size > 0) && (Math.Abs(f.Size - size) > 0.12f))	c.Font	= new Font(f.FontFamily, size, f.Style, f.Unit, f.GdiCharSet);
+				}
+				settle_fonts(c, r, target);
+			}
+		}
+		// 이름표·체크 상자는 크기를, 글 상자·고르는 상자는 글꼴을 다시 넣는다(앞 배율의 글꼴로 그려지는 것이 있다)
+		static private void settle_controls(Control root)
+		{
+			foreach(Control c in root.Controls){
+				if((c is Label) || (c is ButtonBase)){
+					if(c.AutoSize && (c.Dock == DockStyle.None)){	c.AutoSize	= false;	c.AutoSize	= true;	}
+				}else if((c is TextBoxBase) || (c is ComboBox)){
+					bool	is_set	= (m_is_font_set != null) && (bool)m_is_font_set.Invoke(c, null);
+					Font	f		= c.Font;
+					c.Font			= new Font(f.FontFamily, f.Size + 1, f.Style, f.Unit, f.GdiCharSet);
+					c.Font			= is_set? f: null;
+				}
+				settle_controls(c);
+			}
+		}
+		// 숨어 있던 쪽은 처음 보일 때 다시 맞춘다(보이지 않는 동안에는 맞춰지지 않는다)
+		static private void watch_pages(Control root)
+		{
+			foreach(Control c in root.Controls){
+				if((c is ScrollableControl) && !c.Visible){
+					Control			page	= c;
+					EventHandler	proc	= null;
+					proc	= delegate{
+						if(!page.Visible || !page.IsHandleCreated)	return;
+						page.VisibleChanged	-= proc;
+						page.BeginInvoke(new MethodInvoker(delegate{	if(!page.IsDisposed)	settle_controls(page);	}));
+					};
+					page.VisibleChanged	+= proc;
+				}
+				watch_pages(c);
 			}
 		}
 		// 앞 배율의 크기 그대로 남은 글꼴만 새 배율로 바꾼다

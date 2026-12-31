@@ -40,6 +40,7 @@ namespace gvtrademap_cs
 			if(m.WaitOne(0, false)){
 				Application.EnableVisualStyles();
 				Application.SetCompatibleTextRenderingDefault(false);
+				Useful.SetDefaultFont();		// 창을 만들기 전에 부른다
 
 				// 가져오기로 풀어 둔 기록이 있으면 읽기 전에 제자리로 옮긴다
 				try{

@@ -353,6 +353,104 @@ namespace gvtrademap_cs
 			foreach(stop s in res){	s.quest	= name;	s.kind	= kind;	}
 			return res;
 		}
+		/*-------------------------------------------------------------------------
+		 발견물을 마지막에 찾는 자리(사용자 요청 2027-01-01: 더블클릭하면 그리로 간다). 모르면 null
+		   항구-마을 → 그 항구 / 지도에 점이 있는 것(도시 발견물, 낚시, 기상, 천문) → 그 점
+		   → 그 발견물을 주는 퀘스트의 마지막 단계 → 서고 지도의 마지막 단계 → 보물지도의 점 → "얻는 곳"의 장소
+		---------------------------------------------------------------------------*/
+		private class source{	public string name, kind, place, text;	public int id;	}
+		private Dictionary<string, List<source>>	m_sources;		// 발견물 이름 → 그것을 주는 퀘스트·서고 지도
+		public stop FindDiscovery(game_details.discovery d)
+		{
+			GvoWorldInfo.Info	port	= m_db.World.FindInfo(d.name);
+			if((port != null) && d.kind.StartsWith("항구"))	return Make(port);
+
+			game_info.point	map_point	= null;
+			bool			is_double	= d.key != d.name;		// 이름이 같은 발견물이 또 있다(라오콘: 전승, 미술품)
+			foreach(game_info.category c in m_db.GameInfo.categories){
+				bool	is_map	= c.name == "보물지도";
+				if(!is_map && !(c.name == "도시 발견물" || c.name.Contains("낚시") || c.name.Contains("기상") || c.name.Contains("천문")))	continue;
+				foreach(game_info.point p in c.points){
+					if(!p.has_pos)	continue;
+					if(is_map){
+						int	at	= (p.name + " " + p.note).IndexOf("→ " + d.name, StringComparison.Ordinal);
+						if((at >= 0) && (map_point == null))	map_point	= p;
+						continue;
+					}
+					if(!p.name.StartsWith(d.name, StringComparison.Ordinal))	continue;
+					string	rest	= p.name.Substring(d.name.Length);
+					if((rest != "") && !rest.StartsWith(" [") && !rest.StartsWith("(") && !rest.StartsWith(" ("))	continue;
+					if(is_double && (rest.IndexOf("[" + d.kind + "]", StringComparison.Ordinal) < 0))	continue;
+					return make_point(p);
+				}
+			}
+
+			if(m_sources == null)	load_sources();
+			List<source>	list;
+			if(m_sources.TryGetValue(d.name, out list)){
+				foreach(string kind in new string[]{ KIND_QUEST, KIND_MAP }){
+					foreach(source s in list){
+						if(s.kind != kind)	continue;
+						List<stop>	stops	= FromQuest(s.name, s.kind, s.id, s.place, s.text, Point.Empty, false);
+						if(stops == null)	continue;
+						// 발견물의 이름이 나오는 단계가 있으면 그것, 없으면 마지막 단계
+						for(int i=stops.Count-1; i>=0; i--)	if(stops[i].note.Contains(d.name))	return stops[i];
+						return stops[stops.Count - 1];
+					}
+				}
+			}
+			if(map_point != null)	return make_point(map_point);
+
+			Match	m	= Regex.Match(d.text, @"^얻는 곳: (.*)$", RegexOptions.Multiline);
+			if(m.Success){
+				List<string>	hit	= FindPlaces(m.Groups[1].Value, 1);
+				if(hit.Count > 0)	return Make(m_db.World.FindInfo(hit[0]));
+			}
+			return (port != null)? Make(port): null;
+		}
+		// 점이 장소의 자리에 찍힌 것이면 그 장소로 간다
+		private stop make_point(game_info.point p)
+		{
+			GvoWorldInfo.Info	i	= m_db.World.FindInfo(p.group);
+			return ((i != null) && (i.InfoType != GvoWorldInfo.InfoType.Sea))? Make(i): Make(p.gpos);
+		}
+		private void load_sources()
+		{
+			m_sources	= new Dictionary<string, List<source>>();
+			foreach(GvoWorldInfo.Info i in m_db.World.World){
+				foreach(GvoWorldInfo.Info.GroupIndex g in new GvoWorldInfo.Info.GroupIndex[]{ GvoWorldInfo.Info.GroupIndex._13, GvoWorldInfo.Info.GroupIndex._14 }){
+					int	count	= i.GetCount(g);
+					for(int k=0; k<count; k++){
+						GvoWorldInfo.Info.Group.Data	q	= i.GetData(g, k);
+						string	name;
+						if(g == GvoWorldInfo.Info.GroupIndex._14){
+							int	at	= q.Price.IndexOf("발견물: ", StringComparison.Ordinal);
+							if(at < 0)	continue;
+							name	= q.Price.Substring(at + 5);
+							int	end	= name.IndexOf(" / ", StringComparison.Ordinal);
+							if(end >= 0)	name	= name.Substring(0, end);
+						}else{
+							// 서고 지도: "… → 장소 (발견물)"
+							string	t	= q.Price.TrimEnd();
+							int		at	= t.LastIndexOf('(');
+							if((at < 0) || !t.EndsWith(")"))	continue;
+							name	= t.Substring(at + 1, t.Length - at - 2);
+						}
+						name	= name.Trim();
+						List<source>	list;
+						if(!m_sources.TryGetValue(name, out list))	m_sources.Add(name, list = new List<source>());
+						if(list.Exists(delegate(source x){	return (x.id == q.PageId) && (x.name == q.Name);	}))	continue;
+						source	s	= new source();
+						s.name	= q.Name;
+						s.kind	= (g == GvoWorldInfo.Info.GroupIndex._14)? KIND_QUEST: KIND_MAP;
+						s.place	= i.Name;
+						s.text	= q.Price;
+						s.id	= q.PageId;
+						list.Add(s);
+					}
+				}
+			}
+		}
 		private void add_step(List<stop> list, GvoWorldInfo.Info i, Point pos, bool has_pos, string note)
 		{
 			stop	s;
@@ -404,6 +502,8 @@ namespace gvtrademap_cs
 				if(n.Length < min_len)	continue;
 				string	now	= new string(t);
 				int		i	= now.IndexOf(n, StringComparison.Ordinal);
+				// 낱말의 가운데에서 나온 것은 그 장소가 아니다("카리마타 해협" 의 "리마")
+				while((i > 0) && (now[i - 1] >= '가') && (now[i - 1] <= '힣'))	i	= now.IndexOf(n, i + 1, StringComparison.Ordinal);
 				if(i < 0)	continue;
 				found[i]	= n;
 				for(int k=0; k<n.Length; k++)	t[i + k]	= '\0';

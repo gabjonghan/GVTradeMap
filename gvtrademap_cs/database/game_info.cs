@@ -376,6 +376,7 @@ namespace gvtrademap_cs
 			m_done_serial++;
 		}
 		public Action<List<int>, bool>	SelectDoneMany;		// 여럿을 함께 본다
+		public Func<int, string>	CharLabel;			// 켜져 있으면 "1P"·"2P", 아니면 이름
 		public Func<List<char_profile>>	ActiveChars;		// 게임이 켜져 있는 캐릭터
 		public Action<int>		SelectDone;		// 누구의 기록을 볼지 고른다(메인 창이 넣는다)
 		public bool HasMany{		get{	return char_list.Instance.Named > 1;	}}		// 누구의 기록인지 화면에 적는다

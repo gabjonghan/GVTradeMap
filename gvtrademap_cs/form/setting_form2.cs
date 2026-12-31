@@ -1045,6 +1045,7 @@ namespace gvtrademap_cs {
 			line = add_place_line(place, m_icon_sea, m_name_sea, "해역", pad, y, img);
 			// 해역의 기호는 풍향 화살표다. 글로 쓰지 않고 그림으로 보인다(사용자 요청 2026-12-26)
 			PictureBox wind_pic = new PictureBox();
+			wind_pic.SizeMode = PictureBoxSizeMode.Zoom;		// 배율이 다른 모니터에서 그림이 잘리지 않게
 			wind_pic.Image = new Bitmap(imageList1.Images[4], img, img);
 			wind_pic.Size = new Size(img, img);
 			wind_pic.Margin = new Padding(img / 2, 2, 0, 0);
@@ -1328,6 +1329,7 @@ namespace gvtrademap_cs {
 		}
 		private void add_legend_symbol(FlowLayoutPanel line, PointF[] shape, Color color, int circle_kind, string text, int img) {
 			PictureBox pic = new PictureBox();
+			pic.SizeMode = PictureBoxSizeMode.Zoom;		// 배율이 다른 모니터에서 그림이 잘리지 않게
 			using (Bitmap src = gvtrademap_cs_form.create_legend_image(shape, color, circle_kind)) {
 				pic.Image = new Bitmap(src, img, img);
 			}

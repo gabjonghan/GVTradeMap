@@ -56,15 +56,15 @@ namespace directx
 		/*-------------------------------------------------------------------------
 		 창 안의 글자(font_type.ui)
 		 맑은 고딕은 작은 크기에서 Windows 가 가장자리를 다듬지 않고 점으로 찍어, 화면 배율 100% 에서 획이 뭉개진다.
-		 배율이 낮으면 네 배로 그려 줄인다(사용자 지적 2026-12-31: 150% 와 100% 의 차이가 너무 크다)
+		 크게 그려 줄인다(사용자 지적 2026-12-31: 150% 와 100% 의 차이가 너무 크다. 2027-01-01 부터 150% 도 같은 방법)
 		---------------------------------------------------------------------------*/
 		static internal gv_font CreateUi(d3d_device device, float dpi_ratio)
 		{
 			const string	FACE	= "맑은 고딕";
-			if(dpi_ratio >= 1.4f)	return new gv_font(device, FACE, (int)Math.Round(14 * dpi_ratio), false);
+			if(dpi_ratio >= 1.4f)	return new gv_font(device, FACE, (int)Math.Round(14 * dpi_ratio), false, 3);
 			return new gv_font(device, FACE, (int)Math.Round(15 * dpi_ratio), false, 4);
 		}
-		private gv_font(d3d_device device, string face_name, int height, bool is_bold, int scale)
+		internal gv_font(d3d_device device, string face_name, int height, bool is_bold, int scale)
 			: this(device, face_name, height * scale, is_bold)
 		{
 			m_scale	= scale;
