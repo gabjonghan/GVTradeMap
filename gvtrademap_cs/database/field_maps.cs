@@ -36,12 +36,21 @@ namespace gvtrademap_cs
 		// 잠겨서 못 옮긴 것은 다음에 켤 때 다시 한다
 		static public void MoveSurveys()
 		{
-			if (!Directory.Exists(MY_PATH)) return;
-			foreach (string f in Directory.GetFiles(MY_PATH, "*.png")) {
+			string[] files;
+			try {
+				if (!Directory.Exists(MY_PATH)) return;
+				files = Directory.GetFiles(MY_PATH, "*.png");
+			} catch (Exception ex) {
+				Console.WriteLine(ex.ToString());		// 폴더를 읽을 수 없어도 앱은 뜬다
+				return;
+			}
+			foreach (string f in files) {
 				try {
 					string place = Path.GetFileNameWithoutExtension(f), now = GetSurveyFileName(place);
-					if (place.EndsWith(SURVEY) || File.Exists(now)) continue;
+					if (place.Contains(SURVEY)) continue;
 					using (System.Drawing.Image b = System.Drawing.Image.FromFile(f)) { if (b.Size == gvo_map_reader.TOWN_MAP) continue; }
+					// 그새 새로 저장한 측량 지도가 있으면 옛것은 번호를 붙여 남긴다(그대로 두면 펼친 지도를 저장할 자리가 막힌다)
+					for (int i = 2; File.Exists(now); i++) now = GetMyFileName(place + SURVEY + " " + i.ToString());
 					File.Move(f, now);
 				} catch (Exception ex) {
 					Console.WriteLine(ex.ToString());
