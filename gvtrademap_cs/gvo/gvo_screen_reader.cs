@@ -978,6 +978,7 @@ namespace gvtrademap_cs
 		// 어긋나도 되는 점은 글자의 점의 1/40 까지. 게임 글꼴로 그린 그림과 실제 화면이 점까지 같으므로 좁혀도 읽히고,
 		// 넓으면 자료에 없는 발견물이 한 글자만 다른 이름(말라가와 말라카)으로 적힌다
 		private const int	DISCOVERY_PART	= 40;
+		private const int	DISCOVERY_FONT	= 14, DISCOVERY_TOP = 2;		// 글자의 높이, 가지런할 때 줄의 위에서 글자까지
 		static public List<game_details.discovery> ReadDiscoveries(Bitmap full)
 		{
 			int			cx		= full.Width / 2, cy = full.Height / 2;
@@ -987,8 +988,12 @@ namespace gvtrademap_cs
 			foreach(game_details.discovery d in all)	if(!kinds.Contains(d.kind))	kinds.Add(d.kind);
 			string		kind	= gvo_text_match.MatchLine(full, new Point(cx - 314, cy - 194), 200, kinds);
 			foreach(game_details.discovery d in all)	if((kind == null) || (d.kind == kind))	names.Add(d.name);
-			for(int i=0; i<DISCOVERY_ROWS; i++){
-				string	n	= gvo_text_match.MatchLine(full, new Point(cx - 318, cy - 134 + i * 20), 256, names, DISCOVERY_PART);
+			// 끌어서 굴리면 줄이 어긋나고 맨 위와 맨 아래가 잘린다. 온전히 보이는 줄만 읽는다
+			int		top	= gvo_text_match.FindRowTop(full, new Rectangle(cx - 318, cy - 134, 256, DISCOVERY_ROWS * 20), 20, DISCOVERY_FONT);
+			if(top < 0)	return r;
+			for(int y=(top > 20 - DISCOVERY_TOP)? top - 20: top; y+DISCOVERY_FONT<=DISCOVERY_ROWS*20+1; y+=20){
+				if(y < -1)	continue;
+				string	n	= gvo_text_match.MatchLine(full, new Point(cx - 318, cy - 134 + y - DISCOVERY_TOP), 256, names, DISCOVERY_PART);
 				if(n == null)	continue;
 				List<game_details.discovery>	same	= all.FindAll(delegate(game_details.discovery d){	return (d.name == n) && ((kind == null) || (d.kind == kind));	});
 				if(same.Count == 1)	r.Add(same[0]);		// 같은 이름이 둘이면 분류를 알 때만

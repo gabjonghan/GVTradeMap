@@ -390,6 +390,29 @@ namespace gvtrademap_cs
 			}
 			return best;
 		}
+		// 줄이 pitch 픽셀마다 되풀이되는 목록에서 첫 글자 줄의 위쪽(area 의 위에서 몇 픽셀, 0 ~ pitch-1). 글자가 없으면 -1
+		// 목록의 막대를 끌면 줄이 픽셀 단위로 어긋난다(사용자 지적 2027-01-01)
+		static public int FindRowTop(Bitmap bmp, Rectangle area, int pitch, int height)
+		{
+			area	= Rectangle.Intersect(area, new Rectangle(0, 0, bmp.Width, bmp.Height));
+			if((area.Width <= 0) || (area.Height < pitch))	return -1;
+			bool[,]	on		= get_white(bmp, area);
+			int[]	sum		= new int[pitch];
+			int		total	= 0;
+			for(int y=0; y<area.Height; y++)	for(int x=0; x<area.Width; x++)	if(on[x, y]){	sum[y % pitch]++;	total++;	}
+			if(total < 10)	return -1;
+			// 글자 높이만큼의 띠에 점이 가장 많이 드는 자리. 똑같은 자리가 이어지면 그 가운데
+			int[]	band	= new int[pitch];
+			int		max		= 0, at = 0;
+			for(int k=0; k<pitch; k++){
+				for(int j=0; j<height; j++)	band[k]	+= sum[(k + j) % pitch];
+				if(band[k] > max){	max	= band[k];	at	= k;	}
+			}
+			int		a	= at, b = at;
+			while((b - a < pitch) && (band[(a - 1 + pitch) % pitch] == max))	a	= (a - 1 + pitch) % pitch + ((a == 0)? -pitch: 0);
+			while((b - a < pitch) && (band[(b + 1) % pitch] == max))			b++;
+			return ((a + b) / 2 % pitch + pitch) % pitch;
+		}
 		/*-------------------------------------------------------------------------
 		 한 줄에 그 말만 있을 때 가장 똑같은 것. 줄 전체를 견주므로 앞부분만 같은 이름과 헷갈리지 않는다
 		 at 은 글자 칸의 왼쪽 위(±2). 후보가 수천 개여도 글자의 점 수로 먼저 거른다. 없으면 null
