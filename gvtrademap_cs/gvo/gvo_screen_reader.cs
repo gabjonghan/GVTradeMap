@@ -137,6 +137,8 @@ namespace gvtrademap_cs
 			m_exit.Set();
 			if(m_thread != null)	m_thread.Join(3000);
 			m_thread	= null;
+			if(m_trade_thread != null)	m_trade_thread.Join(3000);
+			m_trade_thread	= null;
 		}
 
 		private volatile bool	m_is_town_line;
@@ -152,7 +154,7 @@ namespace gvtrademap_cs
 		}
 		// 해역 정보 툴팁에서 읽은 것을 가져간다(없으면 빈 목록)
 		// 교역품 목록에서 읽은 줄들(바뀌었을 때만 한 번 나온다). 없으면 null
-		private List<trade_row>	m_trade_rows;
+		private readonly List<List<trade_row>>	m_trade_rows	= new List<List<trade_row>>();		// 읽은 화면마다 하나
 		private string			m_trade_key	= "";
 		// 채팅 창에서 읽은 교역소 주인의 말("지금 향신료는 남아돌고 있어.")
 		public class market_talk
@@ -342,10 +344,7 @@ namespace gvtrademap_cs
 		{
 			if(AllItemNames == null)	return;
 			List<Rectangle>	boxes	= gvo_icon_reader.FindBoxes(full);
-			List<trade_row>	rows	= m_picture_rows;		// 이번 화면의 것만 쓴다. 남기면 다음 화면의 다른 칸이 이 이름으로 저장된다
-			m_picture_rows	= null;
 			if(boxes.Count == 0){	m_tip_key	= "";	return;	}
-			if(rows != null) foreach(KeyValuePair<string, Rectangle> kv in FindRowBoxes(boxes, rows))	SavePicture(kv.Key, gvo_icon_reader.Cut(full, kv.Value));
 			if(m_item_keys == null){
 				Dictionary<string, string>	keys	= new Dictionary<string, string>();
 				foreach(string n in AllItemNames)	keys[n.Replace(" ", "")]	= n;
@@ -365,7 +364,6 @@ namespace gvtrademap_cs
 			}
 			if(!has_tip)	m_tip_key	= "";
 		}
-		private List<trade_row>	m_picture_rows;		// 이번 화면에서 새로 읽은 시세 줄
 		static public List<KeyValuePair<string, Rectangle>> FindRowBoxes(List<Rectangle> boxes, List<trade_row> rows)
 		{
 			List<KeyValuePair<string, Rectangle>>	r	= new List<KeyValuePair<string, Rectangle>>();
@@ -841,8 +839,9 @@ namespace gvtrademap_cs
 		public List<trade_row> TakeTradeRows()
 		{
 			lock(m_sync){
-				List<trade_row>	r	= m_trade_rows;
-				m_trade_rows	= null;
+				if(m_trade_rows.Count == 0)	return null;
+				List<trade_row>	r	= m_trade_rows[0];
+				m_trade_rows.RemoveAt(0);
 				return r;
 			}
 		}
@@ -978,6 +977,7 @@ namespace gvtrademap_cs
 		// 어긋나도 되는 점은 글자의 점의 1/40 까지. 게임 글꼴로 그린 그림과 실제 화면이 점까지 같으므로 좁혀도 읽히고,
 		// 넓으면 자료에 없는 발견물이 한 글자만 다른 이름(말라가와 말라카)으로 적힌다
 		private const int	DISCOVERY_PART	= 40;
+		private const int	LIST_INTERVAL	= 100;
 		private const int	DISCOVERY_FONT	= 14, DISCOVERY_TOP = 2;		// 글자의 높이, 가지런할 때 줄의 위에서 글자까지
 		static public List<game_details.discovery> ReadDiscoveries(Bitmap full)
 		{
@@ -1067,36 +1067,79 @@ namespace gvtrademap_cs
 			return ((min <= 0.35) && (second - min >= 0.1))? best: -1;
 		}
 
+		private volatile bool	m_is_trade_open;		// 교역 창의 줄을 읽었다(그동안 자주 본다)
+		// 한 화면을 읽는 데 1초쯤 걸려 굴리는 동안의 화면을 놓친다. 달라진 화면을 모아 두고 뒤에서 차례로 읽는다
+		private const int				TRADE_SHOTS		= 5;
+		private readonly List<Bitmap>	m_trade_shots	= new List<Bitmap>();
+		private readonly AutoResetEvent	m_trade_wake	= new AutoResetEvent(false);
+		private Thread					m_trade_thread;
+		private void trade_proc()
+		{
+			WinOcr	ocr	= new WinOcr("ko");
+			while(WaitHandle.WaitAny(new WaitHandle[]{ m_exit, m_trade_wake }) != 0){
+				while(!m_exit.WaitOne(0)){
+					Bitmap	shot;
+					lock(m_trade_shots){	shot	= (m_trade_shots.Count > 0)? m_trade_shots[0]: null;	}
+					if(shot == null)	break;
+					try{
+						read_trade_shot(shot, ocr);
+					}catch(Exception ex){
+						s_trade_status	= "시세 읽기 실패: " + ex.Message;
+					}
+					lock(m_trade_shots){	m_trade_shots.RemoveAt(0);	}		// 읽는 동안에도 자리를 차지한다
+					shot.Dispose();
+				}
+			}
+		}
+		private void read_trade_shot(Bitmap full, WinOcr ocr)
+		{
+			List<trade_row>	rows	= ReadTradeRows(full, ocr);
+			if(rows.Count <= 0){
+				m_is_trade_open	= false;
+				s_trade_status	= "시세 화살표를 찾았지만 가격을 읽지 못함 (" + DateTime.Now.ToString("HH:mm:ss") + ")";
+				return;
+			}
+			m_is_trade_open	= true;
+			lock(m_sync){	m_trade_rows.Add(rows);	}
+			// 줄과 그림은 같은 화면에서 읽는다
+			if(AllItemNames != null) foreach(KeyValuePair<string, Rectangle> kv in FindRowBoxes(gvo_icon_reader.FindBoxes(full), rows))	SavePicture(kv.Key, gvo_icon_reader.Cut(full, kv.Value));
+		}
 		private void read_trade(Bitmap full)
 		{
 			List<int>		trends	= new List<int>();
 			List<Rectangle>	arrows	= FindArrows(full, trends);
 			if((arrows.Count < 1) || (arrows.Count > 12)){
+				m_is_trade_open	= false;
 				m_trade_key	= "";
 				return;
 			}
-			// 화살표의 자리와 가격 글자 자리의 밝기 합이 같으면 다시 읽지 않는다
+			// 화살표의 자리와 이름·가격 글자의 그림이 같으면 다시 읽지 않는다. 비치는 배경은 움직이므로 밝은 점만 본다
 			System.Text.StringBuilder	key	= new System.Text.StringBuilder();
 			for(int k=0; k<arrows.Count; k++){
 				Rectangle	a	= arrows[k];
 				int			sum	= 0;
 				for(int x=a.Left-150; x<a.Left-10; x+=2){
-					for(int y=a.Top-6; y<a.Top+10; y+=2){
+					for(int y=a.Top-26; y<a.Top+10; y+=2){
 						if((x < 0) || (y < 0) || (x >= full.Width) || (y >= full.Height))	continue;
-						sum	+= full.GetPixel(x, y).G >> 4;
+						Color	c	= full.GetPixel(x, y);
+						sum	= unchecked(sum * 31 + ((Math.Min(c.R, Math.Min(c.G, c.B)) >= 95)? 1: 0));
 					}
 				}
 				key.Append(a.X).Append(',').Append(a.Y).Append(',').Append(trends[k]).Append(',').Append(sum).Append(';');
 			}
 			if(key.ToString() == m_trade_key)	return;
-			m_trade_key	= key.ToString();
-			List<trade_row>	rows	= ReadTradeRows(full, m_ocr);
-			if(rows.Count <= 0){
-				s_trade_status	= "시세 화살표 " + arrows.Count.ToString() + "개를 찾았지만 가격을 읽지 못함 (" + DateTime.Now.ToString("HH:mm:ss") + ")";
-				return;
+			lock(m_trade_shots){
+				if(m_trade_shots.Count >= TRADE_SHOTS)	return;		// 밀렸다. 다음에 다시 본다(멈춘 화면은 빠지지 않는다)
+				m_trade_shots.Add(full.Clone(new Rectangle(0, 0, full.Width, full.Height), PixelFormat.Format32bppArgb));
 			}
-			m_picture_rows	= rows;
-			lock(m_sync){	m_trade_rows	= rows;	}
+			m_trade_key	= key.ToString();
+			if(m_trade_thread == null){
+				m_trade_thread	= new Thread(trade_proc);
+				m_trade_thread.IsBackground	= true;
+				m_trade_thread.Priority		= ThreadPriority.BelowNormal;
+				m_trade_thread.Start();
+			}
+			m_trade_wake.Set();
 		}
 		public List<tip> TakeTips()
 		{
@@ -1191,10 +1234,25 @@ namespace gvtrademap_cs
 		---------------------------------------------------------------------------*/
 		private void thread_proc()
 		{
-			while(!m_exit.WaitOne((m_is_discovery_open || m_is_quest_open)? 300: INTERVAL)){
+			int		full_at	= Environment.TickCount - INTERVAL, wait = INTERVAL;
+			while(!m_exit.WaitOne(wait)){
+				wait	= INTERVAL;
 				if(!m_lib.setting.read_game_screen)	continue;
 				try{
-					read_once();
+					int		start	= Environment.TickCount;
+					// 굴리는 목록(발견물, 교역소의 구입·매각·시세)이 떠 있는 동안에는 그 목록만 0.1초마다 읽고(사용자 요청 2027-01-01: 굴리면 금방 지나간다)
+					// 나머지는 종전 주기로 읽는다
+					if((m_is_discovery_open || m_is_trade_open) && (unchecked(start - full_at) < INTERVAL)){
+						using(Bitmap full = capture_window()){
+							if((full != null) && m_is_discovery_open)	read_discoveries(full);
+							if((full != null) && m_is_trade_open)		read_trade(full);
+						}
+					}else{
+						read_once();
+						full_at	= Environment.TickCount;
+					}
+					if(m_is_discovery_open || m_is_trade_open)	wait	= Math.Max(20, LIST_INTERVAL - unchecked(Environment.TickCount - start));
+					else if(m_is_quest_open)	wait	= 300;
 				}catch(Exception ex){
 					set_status("읽기 실패: " + ex.Message);
 				}
