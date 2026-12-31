@@ -135,6 +135,20 @@ namespace gvtrademap_cs {
 			SelectDone(m_ships[slot].Profile.id);		// 끝낸 기록도 고른 캐릭터의 것을 보인다
 			m_lib.device.SetMustDrawFlag();
 		}
+		// 짧은 이름. 지금 자리에 있으면 1P·2P, 아니면 이름(길면 자른다)
+		public string CharLabel(int id) {
+			foreach (ship_state s in m_ships) if ((s.Profile.id == id) && ((s.client != null) || (s == SelectedShip) || (s == m_rec))) return s.Label;
+			char_profile p = m_db.Chars.Get(id);
+			if (p == null) return "";
+			return (p.DisplayName.Length > 6) ? p.DisplayName.Substring(0, 5) + "…" : p.DisplayName;
+		}
+		// 누구의 끝낸 기록을 보는가: "1P", "1P and 2P", "1P or 2P"
+		public string DoneShortLabel() {
+			List<string> names = new List<string>();
+			foreach (char_profile p in m_db.Chars.List) if (m_db.GameInfo.IsDoneChar(p.id)) names.Add(CharLabel(p.id));
+			names.Sort(String.CompareOrdinal);
+			return String.Join(m_db.GameInfo.IsDoneAll ? " and " : " or ", names.ToArray());
+		}
 		// 게임이 켜져 있는 캐릭터(1P·2P). 하나도 없으면 고른 쪽
 		public List<char_profile> ActiveChars() {
 			List<char_profile> res = new List<char_profile>();

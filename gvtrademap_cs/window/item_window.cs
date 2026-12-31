@@ -1733,27 +1733,35 @@ namespace gvtrademap_cs {
 				&& m_db.GameInfo.IsDoneName(done_kind, d.Name)) return false;
 			return true;
 		}
-		private string filter_text() {
+		private string filter_text(out bool is_on) {
 			List<string> parts = new List<string>();
 			if (m_filter_text != "") parts.Add("\"" + m_filter_text + "\"");
-			if ((is_quest_tab) && (m_filter_series != "")) parts.Add(m_filter_series + "만");
-			if (((m_tab_index == TAB_LIBRARY) || is_quest_tab) && m_filter_discovery_only) parts.Add("발견물 있는 것만");
-			if ((m_tab_index == TAB_PRICE) && (m_filter_trade != 0)) parts.Add((m_filter_trade == 1) ? "매입만" : "매각만");
-			if ((m_tab_index == TAB_PRICE) && m_filter_recent) parts.Add("3시간 안의 것만");
-			if ((m_tab_index == TAB_PRICE) && m_filter_mine) parts.Add("내가 읽은 것만");
-			if (is_checkable_tab && m_filter_hide_done) parts.Add("끝낸 것 제외");
-			string who = (is_checkable_tab && m_db.GameInfo.HasMany) ? m_db.GameInfo.DoneLabel + " 기록 · " : "";
-			if (parts.Count <= 0) return who + "필터 ▾  (눌러서 검색·조건 고르기)";
-			return who + "필터 ▾  " + String.Join(" · ", parts.ToArray()) + ((m_filter_hidden > 0) ? "  (" + m_filter_hidden.ToString() + " 줄 숨김)" : "");
+			if ((is_quest_tab) && (m_filter_series != "")) parts.Add(m_filter_series);
+			if (((m_tab_index == TAB_LIBRARY) || is_quest_tab) && m_filter_discovery_only) parts.Add("발견물 O");
+			if ((m_tab_index == TAB_PRICE) && (m_filter_trade != 0)) parts.Add((m_filter_trade == 1) ? "매입" : "매각");
+			if ((m_tab_index == TAB_PRICE) && m_filter_recent) parts.Add("3시간");
+			if ((m_tab_index == TAB_PRICE) && m_filter_mine) parts.Add("공유 X");
+			if (is_checkable_tab && m_filter_hide_done) parts.Add("종료 X");
+			is_on = parts.Count > 0;
+			// 이름은 길 수 있어 1P·2P 로 쓰고 조건은 짧게 쓴다(사용자 요청 2027-01-01)
+			string who = (is_checkable_tab && m_db.GameInfo.HasMany) ? m_form.DoneShortLabel() + " · " : "";
+			return who + "필터 ▾" + (is_on ? "  " + String.Join(" · ", parts.ToArray()) : "") + ((is_on && (m_filter_hidden > 0)) ? "  (-" + m_filter_hidden.ToString() + ")" : "");
 		}
 		private void draw_filter() {
 			if ((info == null) || (m_tab_index == TAB_MEMO)) return;
 			Rectangle rect = m_hittest_list[(int)item_index.filter].CalcRect();
-			bool is_on = !filter_text().Contains("필터 ▾  (눌러서");
+			bool is_on;
+			string text = filter_text(out is_on);
+			// 창 밖으로 나가지 않게 자른다(찾는 말이 긴 때)
+			int max = rect.Width - scaled(8);
+			if (base.device.MeasureText(font_type.ui, text, Color.White).Width > max) {
+				while ((text.Length > 1) && (base.device.MeasureText(font_type.ui, text + "…", Color.White).Width > max)) text = text.Substring(0, text.Length - 1);
+				text += "…";
+			}
 			// 창 바탕은 여기까지 칠해지지 않으므로 늘 칠한다
 			base.device.DrawFillRect(new Vector3(rect.X, rect.Y, base.z), new Vector2(rect.Width, rect.Height),
 										(is_on ? Color.FromArgb(255, 255, 240, 170) : Color.FromArgb(255, 245, 245, 245)).ToArgb());
-			base.device.DrawText(font_type.ui, filter_text(), rect.X + scaled(4), text_y(rect), is_on ? Color.Black : Color.FromArgb(255, 90, 90, 90));
+			base.device.DrawText(font_type.ui, text, rect.X + scaled(4), text_y(rect), is_on ? Color.Black : Color.FromArgb(255, 90, 90, 90));
 		}
 		private ContextMenuStrip m_filter_menu;
 		private void show_filter_menu() {
@@ -1806,7 +1814,7 @@ namespace gvtrademap_cs {
 				List<char_profile> chars = m_form.ActiveChars();
 				if ((chars.Count > 1) || ((chars.Count == 1) && (chars[0].id != m_db.GameInfo.DoneChar))) foreach (char_profile x in chars) {
 					int id = x.id;
-					add_filter_check(items, "끝낸 기록: " + x.name, m_db.GameInfo.IsDoneChar(id), delegate {
+					add_filter_check(items, "끝낸 기록: " + m_form.CharLabel(x.id) + " " + x.name, m_db.GameInfo.IsDoneChar(id), delegate {
 						// 둘을 함께 고를 수 있다(사용자 요청 2027-01-01). 하나는 늘 남긴다
 						List<int> ids = new List<int>();
 						foreach (char_profile c in chars) if (m_db.GameInfo.IsDoneChar(c.id) != (c.id == id)) ids.Add(c.id);
@@ -1816,7 +1824,7 @@ namespace gvtrademap_cs {
 				if (m_db.GameInfo.IsDoneMany) {
 					foreach (bool is_all in new bool[] { true, false }) {
 						bool all = is_all;
-						add_filter_check(items, all ? "    둘 다 끝냈을 때만 끝냄 (AND)" : "    하나라도 끝냈으면 끝냄 (OR)", m_db.GameInfo.IsDoneAll == all, delegate {
+						add_filter_check(items, all ? "    1P and 2P (둘 다 끝낸 것만 종료)" : "    1P or 2P (하나라도 끝냈으면 종료)", m_db.GameInfo.IsDoneAll == all, delegate {
 							List<int> ids = new List<int>();
 							foreach (char_profile c in m_db.Chars.List) if (m_db.GameInfo.IsDoneChar(c.id)) ids.Add(c.id);
 							m_db.GameInfo.SelectDoneMany(ids, all);

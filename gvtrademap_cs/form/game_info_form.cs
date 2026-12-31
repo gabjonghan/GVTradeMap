@@ -1386,9 +1386,8 @@ namespace gvtrademap_cs
 			// 켜져 있는 두 캐릭터를 함께(사용자 요청 2027-01-01)
 			List<char_profile>	two	= (m_info.ActiveChars != null)? m_info.ActiveChars(): null;
 			if(((two != null) && (two.Count > 1)) || m_info.IsDoneMany){
-				string	names	= ((two != null) && (two.Count > 1))? two[0].DisplayName + "+" + two[1].DisplayName: "함께";
-				m_who_ids.Add(WHO_ALL);	m_who.Items.Add(names + " 둘 다 끝낸 것");
-				m_who_ids.Add(WHO_ANY);	m_who.Items.Add(names + " 하나라도 끝낸 것");
+				m_who_ids.Add(WHO_ALL);	m_who.Items.Add("1P and 2P");
+				m_who_ids.Add(WHO_ANY);	m_who.Items.Add("1P or 2P");
 			}
 			m_who.SelectedIndex	= m_who_ids.IndexOf(!m_info.IsDoneMany? m_info.DoneChar: m_info.IsDoneAll? WHO_ALL: WHO_ANY);
 			m_who.Visible		= m_info.HasMany;
