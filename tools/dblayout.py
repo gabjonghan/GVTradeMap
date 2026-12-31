@@ -4,7 +4,7 @@
 tools 의 스크립트는 경로를 여기서 가져다 쓴다. 앱 쪽 경로는 gvtrademap_cs/def.cs 에 있고 둘이 같아야 한다.
 
     database/
-      world/      worldinfos.xml  sea_regions.xml  links.xml  shortcuts.xml  events.xml  domaininfo.xml  webicons.txt
+      world/      worldinfos.xml  sea_regions.xml  links.xml  shortcuts.xml  step_spots.xml  events.xml  domaininfo.xml  webicons.txt
       place/      city.xml(도시별 판매 품목·인물)  place.xml(던전·유적·재조사 보상)  fieldmaps/
       discovery/  NN_이름.xml(지도의 점: 침몰선, 낚시, 보물지도 …)  library_maps.xml(도시 서고의 지도)
                   discovery.xml  treasuremap.xml(상세 글)
@@ -78,6 +78,7 @@ FILE_STAMPS = {
     "world/nanban.xml": ("inven", "2026-02-05"),
     "world/events.xml": ("inven", "2026-12-30"),
     "world/shortcuts.xml": ("manual", "2026-12-31"),
+    "world/step_spots.xml": ("manual", "2027-01-01"),
     "world/recommend.xml": ("inven", "2016-02-05"),     # tools/make_recommend.py. 줄마다 출처가 따로 있다
     "world/joy_pages.xml": ("dhosql", "2025-10"),
     "world/domaininfo.xml": ("manual", "unknown"),
@@ -304,6 +305,12 @@ LEGENDS = {
         "  moves    1 이면 음력 명절이라 해마다 날이 다르다",
         "  once     1 이면 그해에만 있던 것",
         "railtable  글의 표가 있는 마지막 날(until. server 가 없으면 따로 적지 않은 서버 모두). 그 뒤는 차례로 셈한 것이라 어림이다"] + _SRC,
+    "spots": [
+        "spot  퀘스트 공략의 글이 좌표 없이 가리키는 자리 (손으로 적는다. 항해 계획이 쓴다. voyage_plan.FindSpot)",
+        "  text     공략의 글에 들어 있는 말 (글자 그대로)",
+        "  name     보일 이름",
+        "  x, y     측량 좌표. 지도 그림의 강 모양에서 잰 어림값",
+    ],
     "shortcuts": [
         "shortcut  배가 함께 옮겨지는 지름길 하나 (손으로 적는다. 항해 계획이 쓴다. voyage_ride.cs)",
         "  name     이름",

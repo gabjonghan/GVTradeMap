@@ -66,6 +66,7 @@ namespace gvtrademap_cs {
 		public static readonly string[] PLACE_INFOS_FULLNAMES = new string[] { DB_PATH + "place\\place.xml", DB_PATH + "discovery\\library_maps.xml", DB_PATH + "quest\\quest_list.xml", DB_PATH + "place\\sea.xml" };
 		public const string FIELD_MAPS_PATH = DB_PATH + "place\\fieldmaps";		// 필드·던전 지도 그림. tools/make_field_maps.py 가 만든다
 		public const string JOY_PAGES_FULLNAME = DB_PATH + "world\\joy_pages.xml";	// 장소의 조이 페이지 번호. tools/make_joy_pages.py 가 만든다
+		public const string STEP_SPOTS_FULLNAME = DB_PATH + "world\\step_spots.xml";	// 공략의 글("나일강을 따라 올라가다가 첫번째 코너")이 가리키는 자리. 손으로 적는다
 		public const string SHORTCUTS_FULLNAME = DB_PATH + "world\\shortcuts.xml";	// 배가 함께 옮겨지는 지름길(마차, 철도, 운하, 캐러밴). 손으로 적는다
 		public const string EVENTS_FULLNAME = DB_PATH + "world\\events.xml";	// 철도 이벤트의 차례. 손으로 적는다
 		public const string NANBAN_FULLNAME = DB_PATH + "world\\nanban.xml";	// 남만무역. tools/make_nanban.py 가 만든다

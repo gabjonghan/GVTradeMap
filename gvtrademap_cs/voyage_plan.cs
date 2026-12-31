@@ -330,6 +330,9 @@ namespace gvtrademap_cs
 				bool	has_pos	= FindPos(line, out pos);
 				string	front	= line.Split(',', '，')[0];
 				List<string>	hit	= FindPlaces(front, 1);
+				// 좌표가 없고 글로만 짚은 자리
+				string	spot	= has_pos? null: FindRough(line, (hit.Count > 0)? hit[0]: "", out pos);
+				has_pos	|= spot != null;
 				if(hit.Count == 0)	hit	= FindPlaces(line, 3);
 				if((hit.Count == 0) && !has_pos){
 					// 장소를 알 수 없는 단계는 앞의 곳에서 할 일로 적는다
@@ -337,11 +340,11 @@ namespace gvtrademap_cs
 					continue;
 				}
 				steps++;
-				if(hit.Count == 0){	add_step(res, null, pos, true, line);	continue;	}
+				if(hit.Count == 0){	add_step(res, null, pos, true, line, spot);	continue;	}
 				// "사사리와 칼비 중간에서"처럼 둘이 나오면 첫째 곳까지 안내한다(글은 그대로 보인다)
 				string	note	= line;
 				if((hit.Count == 1) && note.StartsWith(hit[0]))	note	= note.Substring(hit[0].Length).TrimStart(' ', ',', '，');
-				add_step(res, m_db.World.FindInfo(hit[0]), pos, has_pos, note);
+				add_step(res, m_db.World.FindInfo(hit[0]), pos, has_pos, note, spot);
 			}
 			if(steps == 0){
 				Match	m	= Regex.Match(text, @"^목적지: (.*)$", RegexOptions.Multiline);
@@ -451,7 +454,7 @@ namespace gvtrademap_cs
 				}
 			}
 		}
-		private void add_step(List<stop> list, GvoWorldInfo.Info i, Point pos, bool has_pos, string note)
+		private void add_step(List<stop> list, GvoWorldInfo.Info i, Point pos, bool has_pos, string note, string spot = null)
 		{
 			stop	s;
 			if(i == null)	s	= Make(pos);
@@ -465,6 +468,7 @@ namespace gvtrademap_cs
 					s.is_sea	= true;
 				}
 			}
+			if(spot != null)	s.name	= s.port	= spot;
 			if((list.Count > 0) && (list[list.Count - 1].name == s.name)){
 				add_note(list[list.Count - 1], note);
 				return;
@@ -476,11 +480,173 @@ namespace gvtrademap_cs
 		{
 			if(note != "")	s.note	+= ((s.note != "")? "\n": "") + note;
 		}
+		/*-------------------------------------------------------------------------
+		 좌표 없이 글로만 짚은 자리(사용자 지적 2027-01-01: "동 지중해, 나일강을 따라 올라가다가 첫번째 코너"가 동 지중해 한가운데였다)
+		 글과 자리는 world/step_spots.xml 에 손으로 적는다. 자리는 지도 그림의 강 모양에서 쟀다. 없으면 null
+		---------------------------------------------------------------------------*/
+		static private List<KeyValuePair<string, KeyValuePair<string, Point>>>	m_spots;
+		static private string find_spot(string text, out Point pos)
+		{
+			pos	= Point.Empty;
+			if(m_spots == null){
+				m_spots	= new List<KeyValuePair<string, KeyValuePair<string, Point>>>();
+				try{
+					System.Xml.XmlDocument	doc	= new System.Xml.XmlDocument();
+					doc.Load(def.STEP_SPOTS_FULLNAME);
+					foreach(System.Xml.XmlNode n in doc.SelectNodes("/spots/spot")){
+						m_spots.Add(new KeyValuePair<string, KeyValuePair<string, Point>>(n.Attributes["text"].Value,
+									new KeyValuePair<string, Point>(n.Attributes["name"].Value, new Point(int.Parse(n.Attributes["x"].Value), int.Parse(n.Attributes["y"].Value)))));
+					}
+				}catch(Exception ex){	System.Diagnostics.Debug.WriteLine("step_spots.xml: " + ex.Message);	}
+			}
+			foreach(KeyValuePair<string, KeyValuePair<string, Point>> i in m_spots){
+				if(text.IndexOf(i.Key, StringComparison.Ordinal) < 0)	continue;
+				pos	= i.Value.Value;
+				return i.Value.Key;
+			}
+			return null;
+		}
+		/*-------------------------------------------------------------------------
+		 해역 이름 뒤의 글("말라가 동쪽 해상", "하바나와 나소 사이", "캘리컷에서 고어 가는 길 2/3")로 자리를 어림한다
+		 (사용자 요청 2027-01-01: 대략의 방향만 알리고 완벽하지 않다고 적는다. 그래서 이름 끝에 "(어림)"이 붙는다)
+		 글에 거리가 없으므로 거리는 정한 값이고, 바다이면서 그 해역 안인 가장 가까운 자리로 옮긴다. 모르면 null
+		---------------------------------------------------------------------------*/
+		public const string		ROUGH	= " (어림)";
+		public const string		ROUGH_TIP	= "공략의 글로 어림한 자리입니다. 대략의 방향만 참고하고 정확한 자리는 글을 보세요";
+		static public bool IsRough(string name){	return name.EndsWith(ROUGH, StringComparison.Ordinal);	}
+		private const int		ROUGH_FAR = 60, ROUGH_NEAR = 36, ROUGH_ISLAND = 80, ROUGH_MAX = 600, ROUGH_SNAP = 160;		// 측량 좌표
+		static private readonly string[]	DIR_NAMES	= { "북", "북동", "동", "남동", "남", "남서", "서", "북서" };
+		static private readonly Regex	m_rough_head	= new Regex(@"^\s*(?:섬|항구|제도|상륙지|만 |의|에서|를|을|가 있는|이 있는|이나|바로|정|약간|부근|근처|주변|인근|앞|옆|연안|근해|출항|출발|위|아래|오른쪽|왼쪽|입구|해안|[동서남북]+(?:쪽|부|으로|해))");
+		static private readonly Regex	m_rough_dir		= new Regex(@"(동북|북동|남동|동남|북서|서북|남서|서남|북|남|동|서)(?=쪽|부|으로|해안|해상)|위쪽|위로|위의|아래쪽|아래로|오른쪽|왼쪽");
+		public string FindRough(string text, string sea, out Point pos)
+		{
+			string	name	= find_spot(text, out pos);
+			if(name != null)	return name + ROUGH;
+			GvoWorldInfo.Info	s	= m_db.World.FindInfo(sea);
+			if((s == null) || (s.InfoType != GvoWorldInfo.InfoType.Sea))	return null;
+			int		cut		= text.IndexOf(sea, StringComparison.Ordinal);
+			string	rest	= (cut < 0)? text: text.Substring(cut + sea.Length);
+			List<string>	names	= FindPlaces(rest, 2);
+			for(int k=0; k<names.Count; k++){
+				GvoWorldInfo.Info	a	= m_db.World.FindInfo(names[k]);
+				if((a == null) || (a.InfoType == GvoWorldInfo.InfoType.Sea))	continue;
+				string	tail	= rest.Substring(rest.IndexOf(names[k], StringComparison.Ordinal) + names[k].Length);
+				Point	from	= GamePos(a);
+				if(k + 1 < names.Count){
+					// 두 곳의 사이
+					GvoWorldInfo.Info	b	= m_db.World.FindInfo(names[k + 1]);
+					int		at	= tail.IndexOf(names[k + 1], StringComparison.Ordinal);
+					string	mid	= (at < 0)? "": tail.Substring(0, at).Trim(), end = (at < 0)? "": tail.Substring(at + names[k + 1].Length);
+					bool	is_way	= (mid == "에서") && Regex.IsMatch(end, @"^\s*(?:으로|로)?\s*가는 길");
+					if((b != null) && (b.InfoType != GvoWorldInfo.InfoType.Sea) && (is_way || (Regex.IsMatch(mid, @"^(?:과|와|-|~)$") && Regex.IsMatch(end, @"^[^,.]{0,8}(?:사이|중간)")))){
+						Match	f		= Regex.Match(end, @"(\d)/(\d)");
+						float	part	= (is_way && f.Success && (f.Groups[2].Value != "0"))? Math.Min(1, float.Parse(f.Groups[1].Value) / float.Parse(f.Groups[2].Value)): 0.5f;
+						Point	to		= GamePos(b);
+						int		dx		= to.X - from.X;
+						if(dx > def.GAME_WIDTH / 2)			dx	-= def.GAME_WIDTH;
+						else if(dx < -def.GAME_WIDTH / 2)	dx	+= def.GAME_WIDTH;
+						if(snap_sea(new Point(from.X + (int)(dx * part), from.Y + (int)((to.Y - from.Y) * part)), sea, ROUGH_SNAP * 2, out pos))	return names[k] + "·" + names[k + 1] + " 사이" + ROUGH;
+						continue;
+					}
+				}
+				if(!m_rough_head.IsMatch(tail) || tail.TrimStart().StartsWith("서고"))	continue;
+				string	near	= (tail.Length > 24)? tail.Substring(0, 24): tail;
+				Match	m		= m_rough_dir.Match(near);
+				if(!m.Success){
+					if(snap_sea(from, sea, ROUGH_SNAP, out pos))	return names[k] + " 앞" + ROUGH;
+					continue;
+				}
+				int		dir		= dir_of(m.Value);
+				double	rad		= dir * Math.PI / 4;
+				int		far		= Regex.IsMatch(near, "조금|약간|바로|곶|나와")? ROUGH_NEAR: near.Contains("섬")? ROUGH_ISLAND: ROUGH_FAR;
+				for(int d=0; d<ROUGH_MAX; d+=8){
+					foreach(int sign in new int[]{ 1, -1 }){
+						int		r	= far + d * sign;
+						if(r < 16)	continue;
+						Point	p	= new Point(from.X + (int)(Math.Sin(rad) * r), from.Y - (int)(Math.Cos(rad) * r));
+						if(!is_in_sea(p, sea))	continue;
+						pos	= wrap(p);
+						return names[k] + " " + DIR_NAMES[dir] + "쪽" + ROUGH;
+					}
+				}
+				if(snap_sea(new Point(from.X + (int)(Math.Sin(rad) * far), from.Y - (int)(Math.Cos(rad) * far)), sea, ROUGH_SNAP, out pos))	return names[k] + " " + DIR_NAMES[dir] + "쪽" + ROUGH;
+			}
+			pos	= Point.Empty;
+			return null;
+		}
+		static private int dir_of(string s)
+		{
+			if(s.StartsWith("위"))		return 0;
+			if(s.StartsWith("오른"))	return 2;
+			if(s.StartsWith("아래"))	return 4;
+			if(s.StartsWith("왼"))		return 6;
+			bool	n	= s.Contains("북"), e = s.Contains("동"), w = s.Contains("서");
+			if(n)	return e? 1: w? 7: 0;
+			if(s.Contains("남"))	return e? 3: w? 5: 4;
+			return e? 2: 6;
+		}
+		static private Point wrap(Point p){	return new Point(((p.X % def.GAME_WIDTH) + def.GAME_WIDTH) % def.GAME_WIDTH, p.Y);	}
+		// p 에서 가장 가까운, 그 해역의 바다
+		private bool snap_sea(Point p, string sea, int max, out Point pos)
+		{
+			for(int r=0; r<=max; r+=4){
+				int		n	= Math.Max(1, r);
+				for(int k=0; k<n; k++){
+					double	a	= Math.PI * 2 * k / n;
+					Point	q	= new Point(p.X + (int)Math.Round(Math.Cos(a) * r), p.Y + (int)Math.Round(Math.Sin(a) * r));
+					if(!is_in_sea(q, sea))	continue;
+					pos	= wrap(q);
+					return true;
+				}
+			}
+			pos	= Point.Empty;
+			return false;
+		}
+		// 땅 자료는 map/worldmap_land.dat (route_planner 와 같은 파일. 1 이 땅)
+		static private byte[]	m_land;
+		static private int		m_land_w, m_land_h;
+		private bool is_in_sea(Point p, string sea)
+		{
+			if(m_land == null){
+				m_land	= new byte[0];
+				try{
+					byte[]	d	= System.IO.File.ReadAllBytes(def.MAP_LAND_FULLFNAME);
+					int		w	= BitConverter.ToInt32(d, 4), h = BitConverter.ToInt32(d, 8);
+					if((w > 0) && (h > 0) && (d.Length >= 12 + ((long)w * h + 7) / 8)){	m_land_w	= w;	m_land_h	= h;	m_land	= d;	}
+				}catch(Exception ex){	System.Diagnostics.Debug.WriteLine("worldmap_land.dat: " + ex.Message);	}
+			}
+			if((m_land.Length == 0) || (p.Y < 0) || (p.Y >= def.GAME_HEIGHT))	return false;
+			p	= wrap(p);
+			// 해안에 바짝 붙지 않게 둘레 한 칸도 바다여야 한다
+			int		cx	= (int)((long)p.X * m_land_w / def.GAME_WIDTH), cy = (int)((long)p.Y * m_land_h / def.GAME_HEIGHT);
+			for(int j=-1; j<=1; j++)	for(int i=-1; i<=1; i++){
+				int	y	= Math.Min(m_land_h - 1, Math.Max(0, cy + j)), at = y * m_land_w + (cx + i + m_land_w) % m_land_w;
+				if(((m_land[12 + (at >> 3)] >> (at & 7)) & 1) != 0)	return false;
+			}
+			return m_db.GameInfo.GetSeaRegionName(p) == sea;
+		}
+		// 자리를 어림하기 전에 저장한 계획의 "해역" 을 어림한 자리로 바꾼다
+		private void fix_region(stop s)
+		{
+			Point	pos;
+			if(!is_region(s) || (s.kind != KIND_QUEST) || (s.note == ""))	return;
+			string	name	= FindRough(s.note.Split('\n')[0], s.name, out pos);
+			if(name == null)	return;
+			s.name		= s.port		= name;
+			s.pos		= s.port_pos	= pos;
+		}
 		// "8260, 1100", "(2057, 4687근처)", "(409 4903)", "5460.3460" 같은 측량 좌표
 		static public bool FindPos(string text, out Point pos)
 		{
 			pos	= Point.Empty;
-			Match	m	= Regex.Match(text, @"(?<![\d,])(\d{2,5})(?:\s*[,，./]\s*|\s+)(?!000)(\d{3,4})(?!\d|\s*(?:명|개|회|척|일|두캇|상자|봉지|통))");
+			Match	m	= Regex.Match(text, @"X\s*[:：]?\s*(\d{1,5})\s*[,，/]?\s*Y\s*[:：]?\s*(\d{3,4})(?!\d)|(?<!\d)(\d{3,5})\s*[x×]\s*(\d{3,4})(?!\d)", RegexOptions.IgnoreCase);		// "X:4529, Y:4526", "3360x4960"
+			if(m.Success){
+				int	g	= m.Groups[1].Success? 1: 3;
+				pos	= new Point(int.Parse(m.Groups[g].Value), int.Parse(m.Groups[g + 1].Value));
+				if((pos.X < def.GAME_WIDTH) && (pos.Y < def.GAME_HEIGHT))	return true;
+				pos	= Point.Empty;
+			}
+			m	= Regex.Match(text, @"(?<![\d,])(\d{2,5})(?:\s*[,，./]\s*|\s+)(?!000)(\d{3,4})(?!\d|\s*(?:명|개|회|척|일|두캇|상자|봉지|통))");
 			if(!m.Success)	return false;
 			int	x	= int.Parse(m.Groups[1].Value), y	= int.Parse(m.Groups[2].Value);
 			if((x >= def.GAME_WIDTH) || (y >= def.GAME_HEIGHT))	return false;
@@ -591,7 +757,7 @@ namespace gvtrademap_cs
 		 town	지금 있는 도시(바다면 ""), region 지금 있는 해역(도시면 "")
 		 has_pos	이번에 측량 좌표를 읽었다, can_read 도시 이름을 읽는 설정인가
 		---------------------------------------------------------------------------*/
-		private const float	ARRIVE_SEA	= 40, LEAVE_SEA	= 120, ARRIVE_PORT	= 24, LEAVE_PORT	= 60;
+		private const float	ARRIVE_SEA	= 40, LEAVE_SEA	= 120, ARRIVE_ROUGH	= 100, LEAVE_ROUGH	= 220, ARRIVE_PORT	= 24, LEAVE_PORT	= 60;
 		public string Update(string town, string region, Point pos, bool has_pos, bool can_read)
 		{
 			stop	s	= Next;
@@ -613,7 +779,7 @@ namespace gvtrademap_cs
 			}
 			if(!s.is_here){
 				bool	is_name	= (town != "") && ((town == s.name) || (town == s.port));
-				if(s.is_sea)	s.is_here	= is_region(s)? (region == s.name): (has_pos && (Distance(pos, s.pos) <= ARRIVE_SEA));
+				if(s.is_sea)	s.is_here	= is_region(s)? (region == s.name): (has_pos && (Distance(pos, s.pos) <= (IsRough(s.name)? ARRIVE_ROUGH: ARRIVE_SEA)));
 				else			s.is_here	= is_name || (!can_read && has_pos && (Distance(pos, s.port_pos) <= ARRIVE_PORT));
 				if(!s.is_here)	return null;
 				// 마지막 곳이고 적어 둔 할 일이 없으면 도착이 곧 끝이다(사용자 지적 2026-12-31: 할 일도 없는데 계속 보인다)
@@ -628,7 +794,7 @@ namespace gvtrademap_cs
 			bool	is_left;
 			if(!s.is_sea)			is_left	= has_pos && (town == "") && (Distance(pos, s.port_pos) > LEAVE_PORT);
 			else if(is_region(s))	is_left	= (town != "") || ((region != "") && (region != s.name));
-			else					is_left	= (town != "") || (has_pos && (Distance(pos, s.pos) > LEAVE_SEA));
+			else					is_left	= (town != "") || (has_pos && (Distance(pos, s.pos) > (IsRough(s.name)? LEAVE_ROUGH: LEAVE_SEA)));
 			if(!is_left)	return null;
 			// 같은 항구에서 걸어서 들르는 곳은 함께 끝낸 것으로 본다(잘못됐으면 화면에서 되돌린다)
 			string	port	= s.port;
@@ -656,7 +822,7 @@ namespace gvtrademap_cs
 			}
 			return null;
 		}
-		static private bool is_region(stop s){	return s.is_sea && (s.name.IndexOf(',') < 0);	}
+		static private bool is_region(stop s){	return s.is_sea && (s.name.IndexOf(',') < 0) && !IsRough(s.name);	}
 
 		/*-------------------------------------------------------------------------
 		 읽기 / 쓰기
@@ -683,6 +849,7 @@ namespace gvtrademap_cs
 					s.quest		= a[9];
 					s.note		= a[11].Replace("\\n", "\n");
 					s.is_auto	= a[7].Contains("a");
+					if(!s.is_done)	try{	fix_region(s);	}catch{	}
 					if(s.is_auto && !s.is_done)	continue;		// 시작할 때 다시 고른다
 					if(a[0] == "start")	m_start	= s;
 					else				m_stops.Add(s);

@@ -2216,6 +2216,24 @@ namespace gvtrademap_cs {
 						spots.Add(d.kind + "\t" + d.key + "\t" + ((s == null) ? "-" : s.name + "\t" + s.note.Replace("\n", " | ")));
 					}
 					System.IO.File.WriteAllLines(linked.Substring(5), spots.ToArray());
+				} else if (linked.StartsWith("공략위치:")) {
+					// "공략위치:파일" 은 모든 퀘스트의 들를 곳을 파일로 적는다(확인용)
+					List<string> steps = new List<string>();
+					Dictionary<int, bool> seen = new Dictionary<int, bool>();
+					foreach (GvoWorldInfo.Info i in m_db.World.World) for (int k = 0; k < i.GetCount(GvoWorldInfo.Info.GroupIndex._14); k++) {
+						GvoWorldInfo.Info.Group.Data d = i.GetData(GvoWorldInfo.Info.GroupIndex._14, k);
+						if (seen.ContainsKey(d.PageId)) continue;
+						seen[d.PageId] = true;
+						List<voyage_plan.stop> stops = m_voyage.FromQuest(d.Name, voyage_plan.KIND_QUEST, d.PageId, i.Name, d.Price, Point.Empty, false);
+						if (stops != null) foreach (voyage_plan.stop s in stops) {
+							// 좌표가 적힌 단계는 글로만 어림하면 얼마나 어긋나는지도 적는다
+							Point rough;
+							string sea = System.Text.RegularExpressions.Regex.Replace(s.name, @" ?\d+, \d+$", "");
+							string guess = ((sea != "") && (sea != s.name)) ? m_voyage.FindRough(s.note, sea, out rough) + "\t" + (int)voyage_plan.Distance(rough, s.pos) : "\t";
+							steps.Add(d.Name + "\t" + s.name + "\t" + s.pos.X + "\t" + s.pos.Y + "\t" + (s.is_sea ? "바다" : "") + "\t" + s.note.Replace("\n", " | ") + "\t" + guess);
+						}
+					}
+					System.IO.File.WriteAllLines(linked.Substring(5), steps.ToArray());
 				} else if (linked.StartsWith("항로시험:")) {
 					m_route_planner.WriteTest(m_db, linked.Substring(5));
 				} else if (linked.StartsWith("항로:")) {

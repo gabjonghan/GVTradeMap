@@ -1206,13 +1206,15 @@ namespace gvtrademap_cs {
 				bool is_last = i == plan.Stops.Count - 1;
 				string head = s.is_done ? "✓ " : (s == next) ? "▶ " : (i + 1).ToString() + ". ";
 				bool is_ride = !s.is_done && (s.ride != null);
-				l = add(head + (is_last ? "목적지" : s.is_auto ? (is_ride ? "내림" : "갈아탐") : "중계지"), s.name, (!s.is_done && (leg > 0)) ? leg.ToString("#,0") : "", (!s.is_done && s.is_here) ? "도착" : (is_ride && (leg < 0)) ? s.ride.kind : "", delegate { m_form.CenterMap(s.pos); });
+				l = add(head + (is_last ? "목적지" : s.is_auto ? (is_ride ? "내림" : "갈아탐") : "중계지"), voyage_plan.IsRough(s.name) ? s.name.Substring(0, s.name.Length - voyage_plan.ROUGH.Length) : s.name, (!s.is_done && (leg > 0)) ? leg.ToString("#,0") : "", (!s.is_done && s.is_here) ? "도착" : (is_ride && (leg < 0)) ? s.ride.kind : (!s.is_done && voyage_plan.IsRough(s.name)) ? "어림" : "", delegate { m_form.CenterMap(s.pos); });
 				l.right_click = delegate { show_stop_menu(plan, s); };
 				l.ink = s.is_done ? DIM : (s == next) ? NOW : INK;
 				l.is_note_dim = is_ride && !s.is_here;
 				l.tip = (is_ride ? s.ride_from + "에서 " + s.ride.By + " 옴: " + s.ride.CargoText + "\n" + s.ride.need + "\n\n" : "") + s.name + (s.IsWalk ? "  (" + s.port + "에 배를 대고 걸어서)" : "") + ((s.note != "") ? "\n" + s.note : "") + ((leg > 0) ? "\n앞의 곳에서 뱃길 " + leg.ToString("#,0") + " (측량 좌표)" : "")
 					+ "\n\n누르면 지도로 갑니다. 우클릭하면 끝냄·순서·빼기 메뉴가 나옵니다";
+				if (voyage_plan.IsRough(s.name)) l.tip = voyage_plan.ROUGH_TIP + "\n\n" + l.tip;
 				if (s != next) continue;
+				if (voyage_plan.IsRough(s.name)) add("    글로 어림한 자리 · 방향만 참고", "", "", "", null).ink = DIM;
 				if (s.IsWalk) add("    " + s.port + "에 배를 대고 걸어서", "", "", "", null).ink = DIM;
 				if (s.note != "") foreach (string n in s.note.Split('\n')) {
 					l = add("    · " + n, "", "", "", null);
@@ -1260,7 +1262,7 @@ namespace gvtrademap_cs {
 			string to = (Array.Find(parts, delegate(string x) { return x.StartsWith("→"); }) ?? "").TrimStart('→', ' ');		// "나폴리 서고"처럼 도시 안의 자리까지
 			if (q.via_text != "") add("경유지", q.via_text, "", "", null).tip = q.via_text;
 			string goal = (q.goal_text == "") ? ((to != "") ? to : q.via) : to.StartsWith(q.goal_text) ? to : q.goal_text;
-			if (goal != "") add("목적지", goal, "", "", null).tip = goal + ((q.via != "") ? "\n" + q.via : "");
+			if (goal != "") add("목적지", goal, "", "", null).tip = goal + (voyage_plan.IsRough(goal) ? "\n" + voyage_plan.ROUGH_TIP : "") + ((q.via != "") ? "\n" + q.via : "");
 			foreach (string part in parts) {
 				if (part.StartsWith("발견물: ") || (part.StartsWith("→") && (to == goal))) continue;		// 위에 썼다
 				int at = part.IndexOf(": ", StringComparison.Ordinal);
