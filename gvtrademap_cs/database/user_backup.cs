@@ -190,22 +190,79 @@ namespace gvtrademap_cs
 		{
 			string	dir	= Path.Combine(root, PENDING_PATH);
 			if(!Directory.Exists(dir))	return false;
-			if(File.Exists(Path.Combine(root, READY_FILE))){
-				BackupNow(root);
-				foreach(string f in Directory.GetFiles(dir, "*", SearchOption.AllDirectories)){
-					string	path	= f.Substring(dir.Length);
-					if(FindPart(path) == null)	continue;
-					string	to		= Path.Combine(root, path);
-					byte[]	data	= File.ReadAllBytes(f);
-					if(path == def.INI_FNAME)	data	= keep_secret(data, File.Exists(to)? File.ReadAllBytes(to): new byte[0]);
-					Directory.CreateDirectory(Path.GetDirectoryName(to));
-					File.WriteAllBytes(to, data);
+			string	ready	= Path.Combine(root, READY_FILE);
+			if(File.Exists(ready)){
+				// 바꾼 파일과 그 전의 내용(없던 파일은 null). 하나라도 실패하면 모두 되돌린다
+				List<KeyValuePair<string, byte[]>>	old	= new List<KeyValuePair<string, byte[]>>();
+				try{
+					BackupNow(root);
+					Dictionary<string, bool>	paths	= new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+					foreach(string f in Directory.GetFiles(dir, "*", SearchOption.AllDirectories)){
+						string	path	= f.Substring(dir.Length);
+						if(FindPart(path) == null)	continue;
+						string	to		= Path.Combine(root, path);
+						byte[]	now		= File.Exists(to)? File.ReadAllBytes(to): null;
+						byte[]	data	= File.ReadAllBytes(f);
+						if(path == def.INI_FNAME)	data	= keep_secret(data, now ?? new byte[0]);
+						Directory.CreateDirectory(Path.GetDirectoryName(to));
+						old.Add(new KeyValuePair<string, byte[]>(to, now));
+						File.WriteAllBytes(to, data);
+						paths[path]	= true;
+					}
+					// 계획과 타이머는 명단의 번호로 찾는다. 명단이 바뀌었으면 가져온 것에 없는 옛 파일은 남의 것이 된다
+					if(paths.ContainsKey(def.CHARACTERS_FULLFNAME)) foreach(string path in GetFiles(root, FindPart(def.CHARACTERS_FULLFNAME))){
+						if(paths.ContainsKey(path) || !is_by_char(path))	continue;
+						string	to	= Path.Combine(root, path);
+						old.Add(new KeyValuePair<string, byte[]>(to, File.ReadAllBytes(to)));
+						File.Delete(to);
+					}
+					File.Delete(ready);		// 여기까지 되면 끝난 것이다. 다시 켜도 또 넣지 않는다
+				}catch(Exception ex){
+					string	bad	= "";
+					for(int i=old.Count-1; i>=0; i--){
+						try{
+							if(old[i].Value != null)			File.WriteAllBytes(old[i].Key, old[i].Value);
+							else if(File.Exists(old[i].Key))	File.Delete(old[i].Key);
+						}catch{
+							// 쓰지 못해 처음부터 바뀌지 않은 파일이면 되돌릴 것도 없다
+							if(!is_content(old[i].Key, old[i].Value))	bad	+= "\n" + old[i].Key;
+						}
+					}
+					// 남겨 두면 켤 때마다 다시 넣어 그 사이의 기록을 덮는다
+					try{	File.Delete(ready);	}catch{	}
+					delete_dir(dir);
+					throw new IOException(ex.Message + ((bad == "")? "\n\n기록은 가져오기 전 그대로입니다. 설정 창에서 다시 가져오세요.":
+												"\n\n되돌리지 못한 파일이 있습니다. 가져오기 전의 기록은 " + BACKUP_PATH + " 에 있습니다." + bad), ex);
 				}
-				Directory.Delete(dir, true);
+				delete_dir(dir);
 				return true;
 			}
 			Directory.Delete(dir, true);		// 풀다가 끊긴 것
 			return false;
+		}
+		static private bool is_by_char(string path)
+		{
+			foreach(string f in new string[]{ def.VOYAGE_PLAN_FULLFNAME, def.VOYAGE_PLAN2_FULLFNAME, def.TIMERS_FULLFNAME }){
+				if(String.Equals(path, f, StringComparison.OrdinalIgnoreCase))	return true;
+			}
+			return path.StartsWith(def.VOYAGE_PLANS_PATH, StringComparison.OrdinalIgnoreCase);
+		}
+		static private bool is_content(string fname, byte[] data)
+		{
+			try{
+				if(!File.Exists(fname))	return data == null;
+				return (data != null) && (Convert.ToBase64String(File.ReadAllBytes(fname)) == Convert.ToBase64String(data));
+			}catch{
+				return false;
+			}
+		}
+		static private void delete_dir(string dir)
+		{
+			try{
+				Directory.Delete(dir, true);
+			}catch(Exception ex){
+				Console.WriteLine(ex.ToString());		// ready.txt 가 없으면 다음에 켤 때 지운다
+			}
 		}
 		// 바꾸기 전의 것을 남긴다. 만든 파일의 이름을 돌려준다
 		static public string BackupNow(string root)
@@ -233,7 +290,10 @@ namespace gvtrademap_cs
 		}
 		static private bool is_secret(string line)
 		{
-			foreach(string k in SECRET_KEYS){	if(line.TrimStart().StartsWith(k + "=", StringComparison.OrdinalIgnoreCase))	return true;	}
+			int	eq	= line.IndexOf('=');
+			if(eq < 0)	return false;
+			string	key	= line.Substring(0, eq).Trim();		// "user_id = 값"처럼 띄어 적어도 읽히는 줄이다
+			foreach(string k in SECRET_KEYS){	if(String.Equals(key, k, StringComparison.OrdinalIgnoreCase))	return true;	}
 			return false;
 		}
 		static private byte[] strip_secret(byte[] ini)
@@ -251,7 +311,7 @@ namespace gvtrademap_cs
 			bool	is_done	= keep.Count == 0;
 			foreach(string l in raw.GetString(strip_secret(ini)).Split('\n')){
 				res.Add(l);
-				if(is_done || (l.Trim() != "[discord]"))	continue;
+				if(is_done || !String.Equals(l.Trim(), "[discord]", StringComparison.OrdinalIgnoreCase))	continue;
 				foreach(string k in keep)	res.Add(k + "\r");
 				is_done	= true;
 			}

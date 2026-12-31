@@ -440,12 +440,50 @@ namespace gvtrademap_cs
 		   분류<탭>이름<탭>자리                : 캐릭터를 나누기 전의 줄. old_id 의 것으로 읽는다
 		 clear 가 있으면 파일에 나온 캐릭터의 기록을 먼저 비운다(가져오기의 "바꾸기"). 새로 켠 비트의 수를 돌려준다
 		---------------------------------------------------------------------------*/
+		static private uint used_bits(List<string> lines)
+		{
+			uint	used	= 0, v;
+			foreach(string line in lines){
+				int	tab	= line.IndexOf('\t');
+				if((tab > 1) && (line[0] == '=') && uint.TryParse(line.Substring(1, tab - 1), System.Globalization.NumberStyles.HexNumber, null, out v))	used	|= v;
+			}
+			return used;
+		}
+		/// <summary>가져온 뒤의 명단이 몇 명이 되는가. 넘치면 그만큼의 끝낸 기록이 버려지므로 가져오기 전에 본다.
+		/// done 은 가져올 끝낸 것, chars 는 가져올 명단의 줄(고르지 않았으면 null)</summary>
+		public int CountCharsAfterImport(List<string> done, List<string> chars)
+		{
+			Dictionary<string, bool>	names	= new Dictionary<string, bool>();
+			int				blank	= 0;
+			foreach(char_profile p in char_list.Instance.List){
+				if(p.name != "")										names[p.name]	= true;
+				else if((chars == null) || (CountDone(p.id) > 0))		blank++;
+			}
+			if(chars != null) foreach(string line in chars){
+				string[]	a	= line.Split('\t');
+				if((a[0].StartsWith("#")) || (a.Length < 9))	continue;
+				if(a[1] != "")	names[a[1]]	= true;
+				else			blank++;
+			}
+			if(done != null){
+				uint	used	= used_bits(done);
+				foreach(string line in done){
+					string[]	a	= line.Split('\t');
+					int			bit;
+					if((a[0] != "#char") || (a.Length < 3) || !int.TryParse(a[1], out bit) || (bit < 0) || (bit >= char_list.MAX))	continue;
+					if(a[2] != "")							names[a[2]]	= true;
+					else if((used & (1u << bit)) != 0)		blank++;
+				}
+			}
+			return names.Count + blank;
+		}
 		private int read_done(List<string> lines, int old_id, Action<int> clear)
 		{
 			char_list	chars	= char_list.Instance;
 			int[]		to		= new int[char_list.MAX];
 			for(int i=0; i<to.Length; i++)	to[i]	= -1;
 			bool		is_old	= false;
+			uint		used	= used_bits(lines);
 			foreach(string line in lines){
 				if((line == "") || (line == HIDE_DONE_LINE))	continue;
 				if(line[0] == '#'){
@@ -454,6 +492,7 @@ namespace gvtrademap_cs
 					if((a[0] != "#char") || (a.Length < 3) || !int.TryParse(a[1], out bit) || (bit < 0) || (bit >= to.Length))	continue;
 					char_profile	p	= chars.Find(a[2]) ?? ((a[2] == "")? chars.Get(bit): null);
 					if((p != null) && (a[2] == "") && (p.name != ""))	p	= null;
+					if((p == null) && (a[2] == "") && ((used & (1u << bit)) == 0))	continue;		// 이름도 기록도 없다
 					if(p == null)	p	= (chars.List.Count < char_list.MAX)? chars.Add(a[2]): null;
 					if(p == null)	continue;
 					to[bit]	= p.id;
@@ -508,7 +547,7 @@ namespace gvtrademap_cs
 			}
 			if(is_changed)	m_done_serial++;
 		}
-		private void write_done()
+		private bool write_done()
 		{
 			try{
 				List<string>	lines	= new List<string>();
@@ -516,8 +555,10 @@ namespace gvtrademap_cs
 				foreach(char_profile p in char_list.Instance.List)	lines.Add("#char\t" + p.id.ToString() + "\t" + p.name);
 				foreach(KeyValuePair<string, uint> kv in m_done)	lines.Add("=" + kv.Value.ToString("X") + "\t" + kv.Key);
 				File.WriteAllLines(done_fname, lines.ToArray(), Encoding.UTF8);
+				return true;
 			}catch(Exception ex){
 				Console.WriteLine(ex.ToString());
+				return false;
 			}
 		}
 
@@ -1100,9 +1141,9 @@ namespace gvtrademap_cs
 			write_done();
 			return count;
 		}
-		public void SaveDone()
+		public bool SaveDone()
 		{
-			write_done();
+			return write_done();
 		}
 
 		/*-------------------------------------------------------------------------

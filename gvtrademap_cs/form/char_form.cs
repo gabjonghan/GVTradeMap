@@ -104,7 +104,10 @@ namespace gvtrademap_cs
 				if(p == null)	return;
 				if(MessageBox.Show(this, p.DisplayName + " 을(를) 지울까요?\n이 캐릭터의 끝낸 기록 " + m_db.GameInfo.CountDone(p.id).ToString("#,0") + "건, 이자일수, 조선, 타이머, 항해 계획도 함께 지워지고 되돌릴 수 없습니다.", "캐릭터 지우기",
 									MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)	return;
-				m_db.Chars.Remove(p);
+				if(!m_db.Chars.Remove(p)){
+					MessageBox.Show(this, "지금 기록을 파일에 저장하거나 백업하지 못해 지우지 않았습니다.\n다른 프로그램이 temp 폴더의 파일을 쓰고 있는지 보고 다시 하세요.", "캐릭터 지우기", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+					return;
+				}
 				store();
 				fill(null);
 			};
@@ -243,7 +246,7 @@ namespace gvtrademap_cs
 		private void store()
 		{
 			m_shown	= get_key();
-			m_db.Chars.Save();
+			m_db.SaveChars();
 			if(m_changed != null)	m_changed();
 		}
 	}

@@ -712,19 +712,38 @@ namespace gvtrademap_cs {
 			foreach (ship_state ship in m_ships) ship.client = m_clients.List.Find(delegate(gvo_client x) { return x.slot == ship.slot; });
 			foreach (ship_state ship in m_ships) {
 				gvo_client c = ship.client;
-				if (c == null) { ship.is_held = false; m_db.Chars.IsRead[ship.slot] = false; continue; }
+				if (c == null) { ship.is_held = false; ship.last_hwnd = IntPtr.Zero; m_db.Chars.IsRead[ship.slot] = false; continue; }
 				ship_state other = m_ships[1 - ship.slot];
-				ship.last_hwnd = c.hwnd;
+				if (ship.last_hwnd != c.hwnd) {
+					// 창이 바뀌었다. 같은 이름이라도 그 사이에 자리의 캐릭터가 바뀌었을 수 있으므로 다시 맞춘다
+					ship.last_hwnd = c.hwnd;
+					if (ship.read_name != "") ship.last_name = ship.read_name;
+					ship.read_name = "";
+					ship.read_country = GvoWorldInfo.Country.Unknown;
+				}
 				m_db.Chars.IsRead[ship.slot] = ship.read_name != "";
 				// 누구인지 읽기 전에는 카운터를 세지 않는다. 30초가 지나도 읽지 못하면 마지막에 이 자리에 있던 캐릭터로 본다
-				ship.is_held = s.read_game_screen && (c.name == "") && ((DateTime.Now - c.found).TotalSeconds < 30);
-				if ((c.name == "") || (ship.read_name == c.name)) continue;
-				bool is_forget = ship.read_name != "";		// 같은 자리에 다른 캐릭터로 들어왔다
+				ship.is_held = s.read_game_screen && (ship.is_full || ((c.name == "") && ((DateTime.Now - c.found).TotalSeconds < 30)));
+				bool is_same = (other.client != null) && (other.client.name == c.name);
+				if ((c.name == "") || ((ship.read_name == c.name) && (!ship.is_refused || is_same))) continue;
+				if (ship.is_full && (DateTime.Now < ship.retry_time)) continue;
+				if (ship.read_name != "") ship.last_name = ship.read_name;
+				bool is_forget = (ship.last_name != "") && (ship.last_name != c.name);		// 같은 자리에 다른 캐릭터로 들어왔다
 				ship.read_name = c.name;
 				ship.read_country = GvoWorldInfo.Country.Unknown;
 				char_profile added;
 				char_profile old = ship.Profile;
-				if (m_db.Chars.SetSlot(ship.slot, c.name, (other.client != null) && (other.client.name == c.name), out added)) {
+				bool is_set = m_db.Chars.SetSlot(ship.slot, c.name, is_same, out added);
+				ship.is_full = m_db.Chars.Find(c.name) == null;
+				if (ship.is_full) {
+					ship.read_name = "";
+					ship.is_held = true;
+					ship.retry_time = DateTime.Now.AddSeconds(30);
+					add_toast("캐릭터 명단이 찼는데 옛 기록을 백업하지 못해 " + c.name + " 을(를) 넣지 못함 (메뉴 > 캐릭터에서 지워 주세요)", TOAST_ALWAYS);
+					continue;
+				}
+				ship.is_refused = is_same && (ship.name != c.name);
+				if (is_set) {
 					reload_char(ship);
 					if (other.Profile == old) reload_char(other);		// 두 자리를 맞바꾸었다
 				}
@@ -736,7 +755,7 @@ namespace gvtrademap_cs {
 				}
 				if (c.world != GvoWorldInfo.Server.Unknown) ship.Profile.server = c.world;		// 로그인할 때 고른 월드
 				ship.Profile.seen = DateTime.Now;
-				m_db.Chars.Save();
+				if (added != null) m_db.SaveChars(); else m_db.Chars.Save();
 				if (is_forget) {
 					ship.ForgetPlace();
 					m_db.SeaRoute.BreakVoyage(ship.slot);
@@ -843,11 +862,16 @@ namespace gvtrademap_cs {
 					add_toast("월드 클락: " + GvoWorldInfo.GetServerString(w.selected) + " " + w.century.ToString() + "세기 " + w.period.ToString() + "기" + ((w.next != DateTime.MinValue) ? " · " + w.next.ToString("M/d HH:mm") + " 까지" : ""), TOAST_ALWAYS);
 			}
 			foreach (gvo_client c in m_clients.List) {
-				gvo_screen_reader.login_info info = (c.reader == null) ? null : c.reader.TakeLogin();
+				gvo_screen_reader.login_info fresh = (c.reader == null) ? null : c.reader.TakeLogin();
+				gvo_screen_reader.login_info info = fresh ?? c.login_wait;
 				if (info == null) continue;
+				// 이름을 모른 채 쌓인 기록은 처음 접속하는 캐릭터의 것이 된다(SetSlot). 그 전에 목록으로 새로 넣으면 이어지지 않는다
+				bool is_wait = (m_db.Chars[0].name == "") || ((c.slot >= 0) && (c.slot < 2) && (m_db.Chars[c.slot].name == ""));
+				if ((fresh == null) && is_wait) continue;
+				c.login_wait = null;
 				// 로그인 화면이다. 앞서 있던 자리로 안내를 내지 않는다
 				ship_state here = Array.Find(m_ships, delegate(ship_state x) { return x.client == c; });
-				if (here != null) {
+				if ((here != null) && (fresh != null)) {
 					here.city = here.sea = here.guide = "";
 					here.follow = null;
 				}
@@ -857,6 +881,7 @@ namespace gvtrademap_cs {
 				foreach (gvo_login_reader.row row in info.rows) {
 					char_profile p = m_db.Chars.Find(row.name);
 					if (p == null) {
+						if (is_wait) { c.login_wait = info; continue; }		// 이름을 읽은 뒤에 넣는다
 						if (m_db.Chars.List.Count >= char_list.MAX) continue;		// 목록에 보이기만 한 캐릭터 때문에 있던 것을 지우지는 않는다
 						p = m_db.Chars.List.Find(delegate(char_profile x) { return (x.name == "") && (m_db.Chars.SlotOf(x) < 0); }) ?? m_db.Chars.Add(row.name);
 						p.name = row.name;
@@ -867,7 +892,7 @@ namespace gvtrademap_cs {
 					else if (is_known) p.home = info.world;
 					if (is_known) p.server = info.world;
 				}
-				if (info.rows.Count > 0) m_db.Chars.Save();
+				if (added.Count > 0) m_db.SaveChars(); else if (info.rows.Count > 0) m_db.Chars.Save();
 				if (added.Count > 0) { add_toast("캐릭터를 명단에 넣음: " + String.Join(", ", added.ToArray()), TOAST_ALWAYS); UpdateGameInfoDone(); }
 			}
 		}
@@ -3257,6 +3282,14 @@ namespace gvtrademap_cs {
 					string result = "";
 					List<user_backup.part> parts = dlg.Selected;
 					user_backup.part done = user_backup.PARTS[0];
+					byte[] done_data = null, chars_data = null;
+					if (parts.Contains(done)) a.files.TryGetValue(user_backup.DONE_FILE, out done_data);
+					if (parts.Contains(user_backup.FindPart(def.CHARACTERS_FULLFNAME))) a.files.TryGetValue(def.CHARACTERS_FULLFNAME, out chars_data);
+					int people = m_db.GameInfo.CountCharsAfterImport((done_data == null) ? null : user_backup.Lines(done_data), (chars_data == null) ? null : user_backup.Lines(chars_data));
+					if (people > char_list.MAX) {
+						MessageBox.Show(owner, "지금 명단과 가져올 명단을 합치면 " + people.ToString() + "명이라 " + char_list.MAX.ToString() + "명을 넘습니다.\n넘치는 캐릭터의 끝낸 기록이 사라지므로 가져오지 않았습니다.\n\n메뉴 > 캐릭터에서 쓰지 않는 캐릭터를 지우고 다시 가져오세요.", "기록 가져오기", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+						return null;
+					}
 					if (parts.Remove(done)) {
 						m_db.GameInfo.SaveDone();
 						user_backup.BackupNow(m_current_path);
@@ -3754,11 +3787,12 @@ namespace gvtrademap_cs {
 						// 못 고르면 뱃길로만 간다
 						foreach (voyage_rides.node n in nodes) { n.hops.Clear(); n.saved = 0; }
 					}
-					lock (rides) ship.ride_done = nodes;
+					if (ship.ride_wait == nodes) ship.ride_done = nodes;		// 늦게 끝난 옛 계산이 새 것을 덮지 않게
 				});
 			}
 			if (m_ride_wait == null) return false;
-			lock (rides) if (m_cur.ride_done != m_ride_wait) return true;
+			// 잠그지 않는다. Solve 가 계산하는 내내 rides 를 잡고 있어 화면이 멈춘다
+			if (m_cur.ride_done != m_ride_wait) return true;
 			rides.SetSaved(m_ride_wait);
 			m_voyage.ApplyRides(m_ride_wait, m_ride_from);
 			m_ride_wait = null;

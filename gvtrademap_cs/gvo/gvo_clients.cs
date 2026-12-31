@@ -29,6 +29,7 @@ namespace gvtrademap_cs
 		public int					slot	= -1;	// 0 이 1P, 1 이 2P
 		public GvoWorldInfo.Server	world	= GvoWorldInfo.Server.Unknown;		// 로그인할 때 고른 월드
 		public DateTime				found	= DateTime.Now;
+		public gvo_screen_reader.login_info	login_wait;		// 이름을 읽을 때까지 미룬 캐릭터 목록
 		public DateTime			added	= DateTime.Now;		// 이 창을 처음 본 때
 		public DateTime			start	= DateTime.MinValue;	// 게임을 켠 때. 아직 모르면 MinValue
 	}
@@ -39,7 +40,11 @@ namespace gvtrademap_cs
 	public class ship_state
 	{
 		public readonly int		slot;
-		public string			read_name	= "";		// 게임 화면에서 읽은 이름
+		public string			read_name	= "";		// 게임 화면에서 읽은 이름. 창이 바뀌면 다시 읽을 때까지 ""
+		public string			last_name	= "";		// 앞 창에서 읽은 이름
+		public bool				is_refused;				// 두 창의 이름이 같아 자리를 바꾸지 못했다. 다른 창의 이름이 바뀌면 다시 한다
+		public bool				is_full;				// 명단이 찼는데 자리를 비우지 못했다. 누구의 것인지 정해질 때까지 세지 않는다
+		public DateTime			retry_time	= DateTime.MinValue;
 		public GvoWorldInfo.Country	read_country	= GvoWorldInfo.Country.Unknown;	// 게임 화면에서 읽은 내 나라
 		public bool				is_held;				// 아직 누구인지 모른다. 알 때까지 이자일수·조선을 세지 않는다
 		public gvo_client		client;					// 지금 켜져 있는 게임 창. 없으면 null
@@ -68,7 +73,7 @@ namespace gvtrademap_cs
 		public string			voyage_from	= "내 배", voyage_key	= "";
 		public List<voyage_plan.stop>	ports	= new List<voyage_plan.stop>();
 		public string			ride_key	= "", ride_from	= "";
-		public List<voyage_rides.node>	ride_wait, ride_done;
+		public volatile List<voyage_rides.node>	ride_wait, ride_done;	// ride_done 은 뒤에서 계산이 끝나면 넣는다
 		public string			guide	= "";
 		public string			follow;			// 따라가는 상대의 이름. "" 이면 따라가기를 끝냈다, null 이면 모른다
 		public Point			alert_at;		// 곧 변침한다고 알린 변침점

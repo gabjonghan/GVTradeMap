@@ -126,13 +126,19 @@ namespace gvtrademap_cs {
 			m_capture = new gvo_capture(lib);
 			m_market_state.Load(def.MARKET_STATE_FULLFNAME);
 			m_timers.Load(def.TIMERS_FULLFNAME);
-			m_chars.Removed = delegate(char_profile p) {		// 지운 캐릭터의 비트와 타이머를 치운다
-				m_chars.Save();
-				m_game_info.SaveDone();
-				user_backup.BackupNow(Environment.CurrentDirectory);		// 가득 차서 저절로 지울 때도 되돌릴 수 있게
+			m_chars.Removed = delegate(char_profile p) {		// 지울 캐릭터의 비트와 타이머를 치운다
+				// 가득 차서 저절로 지울 때도 되돌릴 수 있게 먼저 백업한다. 백업하지 못했으면 지우지 않는다
+				if (!SaveChars()) return false;
+				try {
+					user_backup.BackupNow(Environment.CurrentDirectory);
+				} catch (Exception ex) {
+					Console.WriteLine(ex.ToString());
+					return false;
+				}
 				m_game_info.ClearDone(p.id);
 				m_timers.List.RemoveAll(delegate(user_timers.timer t) { return t.chr == p.id; });
 				m_timers.Save();
+				return true;
 			};
 			m_events.Load(def.EVENTS_FULLFNAME);
 			m_inven_events.Load(def.EVENTS_FULLNAME, def.INVEN_EVENTS_FULLFNAME);
@@ -165,6 +171,11 @@ namespace gvtrademap_cs {
 			m_capture = null;
 		}
 
+		// 명단과 끝낸 것을 함께 쓴다. 끝낸 것은 이름으로 명단과 맞추므로, 이름이 바뀌었는데 한쪽만 쓰고 꺼지면 다른 캐릭터의 것이 된다
+		public bool SaveChars() {
+			bool is_ok = m_chars.Save();
+			return m_game_info.SaveDone() && is_ok;
+		}
 		/*-------------------------------------------------------------------------
 		 설정 항목 기록
 		---------------------------------------------------------------------------*/

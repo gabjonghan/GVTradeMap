@@ -23,6 +23,10 @@ namespace gvtrademap_cs
 		static private readonly Regex	RE	= new Regex(@"^\W*([가-힣 ]{2,14}?)\s*[가이]?\s*(위험|안전|무법)\s*해\s*역\s*(으로\s*돌아|[이가]\s*되)");
 		private const int	TAIL	= 3;		// 마지막 몇 줄로 새 글의 자리를 찾는가(글자 인식이 한 줄을 달리 읽어도 되게)
 		private List<string>	m_tail;
+		// 글이 한꺼번에 지나가 꼬리를 놓쳤을 때 다시 잡는 데 쓴다
+		private const int	LOST_STEPS	= 3, LOST_TIME = 30 * 1000;
+		private List<string>	m_lost;				// 놓친 뒤에 본 화면의 꼬리
+		private int			m_lost_steps, m_lost_tick;
 
 		// lines 는 위에서부터. names 는 해역 이름의 목록. 새로 나온 변동을 나온 순서대로 돌려준다
 		public List<change> Read(List<string> lines, IList<string> names)
@@ -35,7 +39,8 @@ namespace gvtrademap_cs
 			return res;
 		}
 		// 앞에서 읽은 뒤로 새로 나온 줄(빈칸은 뺀다)
-		public List<string> ReadNew(List<string> lines)
+		public List<string> ReadNew(List<string> lines){	return ReadNew(lines, Environment.TickCount);	}
+		public List<string> ReadNew(List<string> lines, int tick)
 		{
 			List<string>	res	= new List<string>();
 			List<string>	now	= new List<string>();
@@ -44,20 +49,43 @@ namespace gvtrademap_cs
 			int		first	= 0;
 			if(m_tail != null){
 				// 앞의 마지막 줄이 지금 어디에 있는가. 없으면 올려 보는 중이거나 다른 탭이다
-				first	= -1;
-				for(int k=m_tail.Count-1; (k >= 0) && (first < 0); k--){
-					for(int i=now.Count-1; i>=0; i--){
-						if(!is_same(now[i], m_tail[k]))	continue;
-						first	= i + 1 + (m_tail.Count - 1 - k);		// 그 뒤의 줄은 달리 읽혔을 뿐 이미 본 줄이다
-						break;
-					}
-				}
+				first	= find_after(now, m_tail);
+				if(first < 0)	first	= find_lost(now, tick);
 				if(first < 0)	return res;
 			}
+			m_lost	= null;
 			for(int i=first; i<now.Count; i++)	res.Add(now[i]);
 			// 올려 보는 중(마지막 줄이 화면 밖으로 밀린 때)에는 꼬리를 바꾸지 않아야 하므로 여기까지 온 때만 바꾼다
-			m_tail	= now.GetRange(Math.Max(0, now.Count - TAIL), Math.Min(TAIL, now.Count));
+			m_tail	= get_tail(now);
 			return res;
+		}
+		static private List<string> get_tail(List<string> now){	return now.GetRange(Math.Max(0, now.Count - TAIL), Math.Min(TAIL, now.Count));	}
+		// tail 의 뒤가 now 의 몇째 줄부터인가. 없으면 -1
+		static private int find_after(List<string> now, List<string> tail)
+		{
+			for(int k=tail.Count-1; k>=0; k--){
+				for(int i=now.Count-1; i>=0; i--){
+					if(is_same(now[i], tail[k]))	return i + 1 + (tail.Count - 1 - k);		// 그 뒤의 줄은 달리 읽혔을 뿐 이미 본 줄이다
+				}
+			}
+			return -1;
+		}
+		/*-------------------------------------------------------------------------
+		 꼬리가 보이지 않는다. 올려 보는 중이면 기다려야 하고, 읽는 사이에 글이 화면보다 많이 지나갔으면
+		 기다려도 다시 나오지 않는다. 글이 30초 넘게 세 번 이상 아래로만 이어지면 지나간 것으로 보고 거기서부터 받는다
+		 (올려 보았다가 천천히 내리는 것과는 이것으로 가린다). 그 사이에 지나간 글은 받지 않는다
+		---------------------------------------------------------------------------*/
+		private int find_lost(List<string> now, int tick)
+		{
+			int	next	= (m_lost == null)? -1: find_after(now, m_lost);
+			if((next >= 0) && (next >= now.Count))	return -1;		// 새로 나온 줄이 없다
+			m_lost	= get_tail(now);
+			if(next < 0){
+				m_lost_steps	= 0;
+				return -1;
+			}
+			if(m_lost_steps++ == 0)	m_lost_tick	= tick;
+			return ((m_lost_steps >= LOST_STEPS) && (unchecked(tick - m_lost_tick) >= LOST_TIME))? next: -1;
 		}
 		static public change Parse(string line, IList<string> names)
 		{

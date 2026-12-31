@@ -64,7 +64,7 @@ namespace gvtrademap_cs
 		// 지금 1P(0)·2P(1) 자리에 있는 캐릭터. 게임이 꺼져 있으면 마지막에 있던 캐릭터
 		public char_profile this[int slot]{	get{	return m_slot[slot];	}}
 		public readonly bool[]		IsRead	= new bool[2];		// 그 자리의 게임 창에서 이름을 읽었다
-		public Action<char_profile>	Removed;		// 지운 캐릭터의 기록을 치운다
+		public Func<char_profile, bool>	Removed;		// 지울 캐릭터의 기록을 치운다. 백업하지 못했으면 false(지우지 않는다)
 
 		public char_profile Get(int id){	return m_list.Find(delegate(char_profile p){	return p.id == id;	});	}
 		public char_profile Find(string name){	return (name == "")? null: m_list.Find(delegate(char_profile p){	return p.name == name;	});	}
@@ -81,7 +81,7 @@ namespace gvtrademap_cs
 		}
 		public int SlotOf(char_profile p){	return Array.IndexOf(m_slot, p);	}
 
-		// 새 캐릭터. 가득 찼으면 가장 오래 보이지 않은 캐릭터를 지우고 그 자리에 넣는다
+		// 새 캐릭터. 가득 찼으면 가장 오래 보이지 않은 캐릭터를 지우고 그 자리에 넣는다. 지우지 못했으면 null
 		public char_profile Add(string name)
 		{
 			if(m_list.Count >= MAX){
@@ -89,7 +89,7 @@ namespace gvtrademap_cs
 				foreach(char_profile p in m_list){
 					if((SlotOf(p) < 0) && ((old == null) || (p.seen < old.seen)))	old	= p;
 				}
-				Remove(old);
+				if(!Remove(old))	return null;
 			}
 			int	id	= 0;
 			while(Get(id) != null)	id++;
@@ -99,18 +99,24 @@ namespace gvtrademap_cs
 			if(m_slot[0] != null){	n.home	= n.server	= m_slot[0].server;	}
 			n.Start();
 			m_list.Insert(id, n);		// 빈 번호 가운데 가장 낮은 것이므로 번호가 곧 자리다
-			try{
-				if((id >= 2) && File.Exists(n.PlanFile))	File.Delete(n.PlanFile);		// 지운 캐릭터의 계획
-			}catch{
-			}
+			delete_plan(n);		// 그 번호를 쓰던 캐릭터의 계획
 			return n;
 		}
-		// 지금 자리에 있는 캐릭터는 지울 수 없다
+		static private void delete_plan(char_profile p)
+		{
+			try{
+				if(File.Exists(p.PlanFile))	File.Delete(p.PlanFile);
+			}catch(Exception ex){
+				Console.WriteLine(ex.ToString());
+			}
+		}
+		// 지금 자리에 있는 캐릭터는 지울 수 없다. 지우기 전의 백업에 실패해도 지우지 않는다
 		public bool Remove(char_profile p)
 		{
 			if((p == null) || (SlotOf(p) >= 0))	return false;
-			if(Removed != null)	Removed(p);
+			if((Removed != null) && !Removed(p))	return false;
 			m_list.Remove(p);
+			delete_plan(p);
 			return true;
 		}
 		/*-------------------------------------------------------------------------
@@ -125,6 +131,7 @@ namespace gvtrademap_cs
 				// 이름을 모른 채 쌓인 기록이 있으면 그것이 이 캐릭터의 것이 된다
 				p	= (now.name == "")? now: m_list.Find(delegate(char_profile x){	return (x.name == "") && (x != other);	});
 				if(p == null)	p	= Add(name);
+				if(p == null)	return false;		// 가득 찼는데 자리를 비우지 못했다. 부른 쪽이 Find 로 안다
 				p.name	= name;
 				added	= p;
 			}
@@ -166,16 +173,14 @@ namespace gvtrademap_cs
 			}catch(Exception ex){
 				Console.WriteLine(ex.ToString());
 			}
-			// 명단이 없던 판의 기록은 1P 의 것이다
-			if(Get(0) == null){
+			// 명단이 없던 판의 기록은 1P 의 것이다. 명단이 있으면 0번이 비어 있어도(지운 것이다) 되살리지 않는다
+			if(m_list.Count == 0){
 				char_profile	p	= new char_profile(0);
-				if(m_list.Count == 0){
-					p.name			= s.char_main;
-					p.interest_days	= s.interest_days;
-					p.is_build		= s.is_now_build_ship;
-					p.build_name	= s.build_ship_name;
-					p.build_days	= s.build_ship_days;
-				}
+				p.name			= s.char_main;
+				p.interest_days	= s.interest_days;
+				p.is_build		= s.is_now_build_ship;
+				p.build_name	= s.build_ship_name;
+				p.build_days	= s.build_ship_days;
 				p.home	= p.server	= s.old_server[0];
 				p.country	= s.old_country[0];
 				m_list.Add(p);
@@ -199,9 +204,9 @@ namespace gvtrademap_cs
 			GvoWorldInfo.Server	v	= GvoWorldInfo.GetServerFromString(str);
 			return (v == GvoWorldInfo.Server.Unknown)? def_server: v;
 		}
-		public void Save()
+		public bool Save()
 		{
-			if(m_fname == "")	return;
+			if(m_fname == "")	return true;
 			try{
 				StringBuilder	sb	= new StringBuilder();
 				sb.Append("#slot\t").Append(m_slot[0].id).Append('\t').Append(m_slot[1].id).Append("\r\n");
@@ -214,8 +219,10 @@ namespace gvtrademap_cs
 				}
 				Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(m_fname)));
 				File.WriteAllText(m_fname, sb.ToString(), Encoding.UTF8);
+				return true;
 			}catch(Exception ex){
 				Console.WriteLine(ex.ToString());
+				return false;
 			}
 		}
 	}

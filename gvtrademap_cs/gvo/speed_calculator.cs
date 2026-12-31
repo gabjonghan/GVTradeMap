@@ -178,6 +178,11 @@ namespace gvtrademap_cs
 			if(is_moved || (m_list.Count == 0))	m_move_tick	= tick;
 			m_is_stop	= unchecked(tick - m_move_tick) > GAP_TIME;
 			m_tick	= tick;
+			if(is_gap && is_moved){
+				// 못 읽은 동안 어떻게 왔는지 모른다. 앞의 자취와 이으면 엉뚱한 방향이 나온다. 새 방향을 알 때까지 마지막 값을 둔다
+				m_list.Clear();
+				m_line	= -1;
+			}
 			add_line(pos, tick);
 			// 서 있는 동안에는 방향을 알 수 없다. 마지막 값을 둔다
 			if(is_gap || (unchecked(tick - m_move_tick) > GAP_TIME)){
