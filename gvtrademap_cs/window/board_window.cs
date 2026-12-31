@@ -1252,11 +1252,17 @@ namespace gvtrademap_cs {
 			line l = add((m_form.IsTwoShips ? ship.Label + " " : "") + q.name, "", "", "", delegate { m_form.ShowLinked(q.name); });
 			l.ink = NOW;
 			l.tip = "누르면 백과사전에서 의뢰 내용과 진행을 봅니다";
+			// 순서는 게임 창 위의 안내와 같다(사용자 요청 2027-01-01): 완료, 발견물, 경유지, 목적지, 그 밖
 			l = add("완료", m_form.QuestDoneText(ship, q.name), "", "", null);
 			l.tip = "캐릭터마다 적힌 끝낸 기록입니다. 게임의 발견물 목록을 열어 읽으면 그 발견물을 주는 퀘스트도 완료로 적힙니다.\n발견물이 없는 퀘스트는 백과사전에서 직접 체크한 것만 압니다";
-			if (q.Discovery == "") add("발견물", "X", "", "", null);
-			if (q.via != "") add("목적지", q.via, "", "", null).tip = q.via;
-			foreach (string part in q.price.Split(new string[] { " / " }, StringSplitOptions.RemoveEmptyEntries)) {
+			add("발견물", q.DiscoveryText, "", "", null).tip = "이 퀘스트로 얻는 발견물" + ((q.Discovery != "") ? ": " + q.DiscoveryText : "이 없습니다");
+			string[] parts = q.price.Split(new string[] { " / " }, StringSplitOptions.RemoveEmptyEntries);
+			string to = (Array.Find(parts, delegate(string x) { return x.StartsWith("→"); }) ?? "").TrimStart('→', ' ');		// "나폴리 서고"처럼 도시 안의 자리까지
+			if (q.via_text != "") add("경유지", q.via_text, "", "", null).tip = q.via_text;
+			string goal = (q.goal_text == "") ? ((to != "") ? to : q.via) : to.StartsWith(q.goal_text) ? to : q.goal_text;
+			if (goal != "") add("목적지", goal, "", "", null).tip = goal + ((q.via != "") ? "\n" + q.via : "");
+			foreach (string part in parts) {
+				if (part.StartsWith("발견물: ") || (part.StartsWith("→") && (to == goal))) continue;		// 위에 썼다
 				int at = part.IndexOf(": ", StringComparison.Ordinal);
 				l = (at > 0) ? add(part.Substring(0, at), part.Substring(at + 2), "", "", null) : add(part.StartsWith("★") ? "난이도" : part.StartsWith("→") ? "가는 곳" : (part.IndexOf(" · ", StringComparison.Ordinal) > 0) ? "종류" : "스킬", part.TrimStart('→', ' '), "", "", null);
 				l.tip = part;

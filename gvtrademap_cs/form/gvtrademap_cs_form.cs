@@ -4377,6 +4377,20 @@ namespace gvtrademap_cs {
 			return (Math.Abs(d) <= 12) || (Math.Abs(view) > 29) ? "화면을 돌려 맞추기" : "기둥 더블클릭";
 		}
 		private int m_turn_tick;
+		// 의뢰 창에서 고른 퀘스트: 제목 / 완료 · 발견물 / 경유지 / 목적지(사용자 결정 2027-01-01)
+		private string[] get_quest_lines(ship_state ship) {
+			game_quest q = ship.quest;
+			List<string> r = new List<string>();
+			r.Add(q.name);
+			r.Add("완료  " + QuestDoneText(ship, q.name) + "   ·   발견물  " + q.DiscoveryText);
+			string[] via = q.via_text.Split(new string[] { " → " }, StringSplitOptions.RemoveEmptyEntries);
+			for (int i = 0; i < via.Length; i += 3) {
+				string line = String.Join(" → ", via, i, Math.Min(3, via.Length - i));
+				r.Add((i == 0) ? "경유지  " + line : "      → " + line);
+			}
+			r.Add("목적지  " + ((q.goal_text != "") ? q.goal_text : "모름"));
+			return r.ToArray();
+		}
 		private void update_huds() {
 			GlobalSettings s = m_lib.setting;
 			bool is_new = unchecked(Environment.TickCount - m_hud_tick) >= 250;
@@ -4404,8 +4418,7 @@ namespace gvtrademap_cs {
 				// 의뢰 창이 떠 있는 동안에는 고른 퀘스트를 끝냈는지만 보인다(사용자 요청 2027-01-01)
 				bool is_quest = is_on && (c.reader != null) && c.reader.IsQuestOpen && (ship.quest != null) && !m_is_hud_moving;
 				if (is_quest) {
-					string way = (ship.quest.goal_text == "") ? "목적지  모름" : ((ship.quest.via_text != "") ? "경유  " + ship.quest.via_text + "   →   " : "") + "목적지  " + ship.quest.goal_text;
-					if (is_new || (m_hud_lines[i] == null)) m_hud_lines[i] = new string[] { ship.quest.name, "발견물 " + ((ship.quest.Discovery != "") ? "O" : "X") + "   ·   완료  " + QuestDoneText(ship, ship.quest.name), way };
+					if (is_new || (m_hud_lines[i] == null)) m_hud_lines[i] = get_quest_lines(ship);
 					m_hud_urgent[i] = DateTime.MinValue;
 				}
 				m_huds[i].IsMoving = m_is_hud_moving;

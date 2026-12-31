@@ -28,7 +28,7 @@ namespace gvtrademap_cs
 {
 	public class game_hud : Form
 	{
-		private const int		MAX_LINES		= 3;
+		private const int		MAX_LINES		= 6;	// 의뢰 창의 퀘스트가 가장 길다(제목, 완료·발견물, 경유지 두 줄, 목적지)
 		private const float		BASE_WIDTH		= 1280;		// 글자 크기의 기준이 되는 게임 창의 폭
 		private const float		MIN_SCALE		= 0.8f;		// 창이 작아도 이보다 작은 글자는 읽을 수 없다
 		private const float		MAX_WIDTH		= 0.57f;	// 게임 창 폭에 대한 비율

@@ -48,6 +48,17 @@ namespace gvtrademap_cs
 			foreach(string part in price.Split(new string[]{ " / " }, StringSplitOptions.None))	if(part.StartsWith("발견물: "))	return part.Substring(5).Trim();
 			return "";
 		}}
+		// "비버 (중형생물)". 같은 이름이 여러 분류에 있으면 어느 것인지 몰라 분류를 모두 쓴다. 없으면 "X"
+		private string	m_discovery_text;
+		public string DiscoveryText{	get{
+			if(m_discovery_text == null){
+				string			name	= Discovery;
+				List<string>	kinds	= new List<string>();
+				if(name != "")	foreach(game_details.discovery d in game_details.GetDiscoveries())	if((d.name == name) && !kinds.Contains(d.kind))	kinds.Add(d.kind);
+				m_discovery_text	= (name == "")? "X": name + ((kinds.Count > 0)? " (" + String.Join(", ", kinds.ToArray()) + ")": "");
+			}
+			return m_discovery_text;
+		}}
 		// 상세 글의 [공략] 줄들
 		public string[] Steps()
 		{
