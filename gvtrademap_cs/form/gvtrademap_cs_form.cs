@@ -114,8 +114,15 @@ namespace gvtrademap_cs {
 		public bool IsTwoShips { get { return (m_ships != null) && ((m_ships[1].client != null) || (m_rec == m_ships[1])); } }
 		// 누구의 끝낸 기록을 볼지 고른다(명단의 번호)
 		public void SelectDone(int id) {
-			if (m_db.GameInfo.DoneChar == id) return;
+			if ((m_db.GameInfo.DoneChar == id) && !m_db.GameInfo.IsDoneMany) return;
 			m_db.GameInfo.DoneChar = id;
+			refresh_done();
+		}
+		private void select_done_many(List<int> ids, bool is_all) {
+			m_db.GameInfo.SetDoneChars(ids, is_all);
+			refresh_done();
+		}
+		private void refresh_done() {
 			UpdateGameInfoDone();
 			if (m_item_window != null) m_item_window.RefreshList();
 			m_lib.device.SetMustDrawFlag();
@@ -127,6 +134,13 @@ namespace gvtrademap_cs {
 			m_cur = m_ships[slot];
 			SelectDone(m_ships[slot].Profile.id);		// 끝낸 기록도 고른 캐릭터의 것을 보인다
 			m_lib.device.SetMustDrawFlag();
+		}
+		// 게임이 켜져 있는 캐릭터(1P·2P). 하나도 없으면 고른 쪽
+		public List<char_profile> ActiveChars() {
+			List<char_profile> res = new List<char_profile>();
+			foreach (ship_state s in m_ships) if ((s.client != null) && (s.Profile.name != "") && !res.Contains(s.Profile)) res.Add(s.Profile);
+			if ((res.Count == 0) && (SelectedShip.Profile.name != "")) res.Add(SelectedShip.Profile);
+			return res;
 		}
 		private bool is_active_ship(ship_state s) { return (s == m_rec) || (s.client != null) || (s == SelectedShip); }
 		private void with_ship(ship_state s, Action proc) {
@@ -786,7 +800,11 @@ namespace gvtrademap_cs {
 			check_cross();
 			m_myship_info.IsHeld = m_rec.is_held || m_is_borrow;		// 빌린 화면의 일수로 이 캐릭터의 이자·조선을 세지 않는다
 			apply_char_profile();
-			if (m_db.GameInfo.SelectDone == null) m_db.GameInfo.SelectDone = SelectDone;
+			if (m_db.GameInfo.SelectDone == null) {
+				m_db.GameInfo.SelectDone = SelectDone;
+				m_db.GameInfo.SelectDoneMany = select_done_many;
+				m_db.GameInfo.ActiveChars = ActiveChars;
+			}
 		}
 		/*-------------------------------------------------------------------------
 		 게임 화면의 국기가 명단의 국가와 다르면 묻는다(사용자 결정 2026-12-31).
@@ -3442,7 +3460,7 @@ namespace gvtrademap_cs {
 				ToolStripMenuItem who_menu = add_display_sub(items, "누구의 끝낸 기록 (" + m_db.GameInfo.DoneLabel + ")");
 				foreach (char_profile x in m_db.Chars.List) {
 					int id = x.id;
-					if (x.name != "") add_display_toggle(who_menu.DropDownItems, x.FullName, delegate { return m_db.GameInfo.DoneChar == id; }, delegate { SelectDone(id); });
+					if (x.name != "") add_display_toggle(who_menu.DropDownItems, x.FullName, delegate { return m_db.GameInfo.IsDoneChar(id); }, delegate { SelectDone(id); });
 				}
 			}
 			add_display_toggle(items, "끝낸 것은 숨기기 (" + m_db.GameInfo.DoneCount.ToString() + " 건 표시됨)", delegate { return m_db.GameInfo.HideDone; }, delegate {

@@ -200,7 +200,7 @@ namespace gvtrademap_cs
 			m_who.Width			= (int)(170 * dpi);
 			m_who.Margin		= new Padding(8, 2, 0, 0);
 			fill_who();
-			m_who.SelectedIndexChanged	+= delegate{	if(!m_is_updating && (m_who.SelectedIndex >= 0) && (m_info.SelectDone != null))	m_info.SelectDone(m_who_ids[m_who.SelectedIndex]);	};
+			m_who.SelectedIndexChanged	+= delegate{	if(!m_is_updating && (m_who.SelectedIndex >= 0) && (m_info.SelectDone != null))	select_who(m_who_ids[m_who.SelectedIndex]);	};
 
 			// 분류 하나만 고르기(사용자 요청 2026-12: 모험·상인·해양, 밀칙 등을 하나씩)
 			m_kind				= new ComboBox();
@@ -1366,6 +1366,14 @@ namespace gvtrademap_cs
 
 		// 누구의 끝낸 기록인가. 캐릭터가 여럿일 때만 보인다
 		private List<int>	m_who_ids	= new List<int>();
+		private const int	WHO_ALL	= -1, WHO_ANY	= -2;
+		private void select_who(int id)
+		{
+			if(id >= 0){	m_info.SelectDone(id);	return;	}
+			List<int>	ids	= m_info.ActiveChars().ConvertAll<int>(delegate(char_profile p){	return p.id;	});
+			if(ids.Count > 1)	m_info.SelectDoneMany(ids, id == WHO_ALL);
+			else				BeginInvoke(new MethodInvoker(UpdateDone));		// 그새 하나가 꺼졌다
+		}
 		private void fill_who()
 		{
 			m_who_ids.Clear();
@@ -1375,7 +1383,14 @@ namespace gvtrademap_cs
 				m_who_ids.Add(p.id);
 				m_who.Items.Add(p.FullName);
 			}
-			m_who.SelectedIndex	= m_who_ids.IndexOf(m_info.DoneChar);
+			// 켜져 있는 두 캐릭터를 함께(사용자 요청 2027-01-01)
+			List<char_profile>	two	= (m_info.ActiveChars != null)? m_info.ActiveChars(): null;
+			if(((two != null) && (two.Count > 1)) || m_info.IsDoneMany){
+				string	names	= ((two != null) && (two.Count > 1))? two[0].DisplayName + "+" + two[1].DisplayName: "함께";
+				m_who_ids.Add(WHO_ALL);	m_who.Items.Add(names + " 둘 다 끝낸 것");
+				m_who_ids.Add(WHO_ANY);	m_who.Items.Add(names + " 하나라도 끝낸 것");
+			}
+			m_who.SelectedIndex	= m_who_ids.IndexOf(!m_info.IsDoneMany? m_info.DoneChar: m_info.IsDoneAll? WHO_ALL: WHO_ANY);
 			m_who.Visible		= m_info.HasMany;
 		}
 		// 지도·도시 창에서 끝낸 것으로 표시한 것을 목록에 맞춘다

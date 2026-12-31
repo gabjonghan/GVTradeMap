@@ -1802,9 +1802,26 @@ namespace gvtrademap_cs {
 			}
 			if (is_checkable_tab) {
 				items.Add(new ToolStripSeparator());
-				if (m_db.GameInfo.HasMany) foreach (char_profile x in m_db.Chars.List) {
+				// 지금 켜져 있는 캐릭터만(사용자 요청 2027-01-01). 다른 캐릭터의 것은 메뉴 > 누구의 끝낸 기록에서 고른다
+				List<char_profile> chars = m_form.ActiveChars();
+				if ((chars.Count > 1) || ((chars.Count == 1) && (chars[0].id != m_db.GameInfo.DoneChar))) foreach (char_profile x in chars) {
 					int id = x.id;
-					if (x.name != "") add_filter_check(items, "끝낸 기록: " + x.name, m_db.GameInfo.DoneChar == id, delegate { m_db.GameInfo.SelectDone(id); });
+					add_filter_check(items, "끝낸 기록: " + x.name, m_db.GameInfo.IsDoneChar(id), delegate {
+						// 둘을 함께 고를 수 있다(사용자 요청 2027-01-01). 하나는 늘 남긴다
+						List<int> ids = new List<int>();
+						foreach (char_profile c in chars) if (m_db.GameInfo.IsDoneChar(c.id) != (c.id == id)) ids.Add(c.id);
+						if (ids.Count > 0) m_db.GameInfo.SelectDoneMany(ids, m_db.GameInfo.IsDoneAll);
+					});
+				}
+				if (m_db.GameInfo.IsDoneMany) {
+					foreach (bool is_all in new bool[] { true, false }) {
+						bool all = is_all;
+						add_filter_check(items, all ? "    둘 다 끝냈을 때만 끝냄 (AND)" : "    하나라도 끝냈으면 끝냄 (OR)", m_db.GameInfo.IsDoneAll == all, delegate {
+							List<int> ids = new List<int>();
+							foreach (char_profile c in m_db.Chars.List) if (m_db.GameInfo.IsDoneChar(c.id)) ids.Add(c.id);
+							m_db.GameInfo.SelectDoneMany(ids, all);
+						});
+					}
 				}
 				add_filter_check(items, "끝낸 것 제외", m_filter_hide_done, delegate { m_filter_hide_done = !m_filter_hide_done; });
 			}

@@ -356,15 +356,44 @@ namespace gvtrademap_cs
 		private int				m_done_char;
 		public int DoneChar{
 			get{	return m_done_char;	}
-			set{	if(m_done_char != value){	m_done_char	= value;	m_done_serial++;	}	}
+			set{	if((m_done_char != value) || (m_done_also != 0)){	m_done_char	= value;	m_done_also	= 0;	m_done_serial++;	}	}
 		}
+		// 함께 보는 다른 캐릭터들의 비트(사용자 요청 2027-01-01). 0 이면 m_done_char 하나만 본다.
+		// 함께 볼 때 체크 상자를 바꾸면 고른 캐릭터 모두에게 적용한다. WithChar 안에서는 늘 한 캐릭터만 본다
+		private uint			m_done_also;
+		private bool			m_is_done_all	= true;		// true 둘 다 끝낸 것만(AND), false 하나라도 끝낸 것(OR)
+		private uint done_mask{		get{	return (1u << m_done_char) | m_done_also;	}}
+		public bool IsDoneMany{		get{	return m_done_also != 0;	}}
+		public bool IsDoneAll{		get{	return m_is_done_all;	}}
+		public bool IsDoneChar(int id){	return (done_mask & (1u << id)) != 0;	}
+		public void SetDoneChars(List<int> ids, bool is_all)
+		{
+			if(ids.Count == 0)	return;
+			m_done_char		= ids[0];
+			m_done_also		= 0;
+			for(int i=1; i<ids.Count; i++)	if(ids[i] != ids[0])	m_done_also	|= 1u << ids[i];
+			m_is_done_all	= is_all;
+			m_done_serial++;
+		}
+		public Action<List<int>, bool>	SelectDoneMany;		// 여럿을 함께 본다
+		public Func<List<char_profile>>	ActiveChars;		// 게임이 켜져 있는 캐릭터
 		public Action<int>		SelectDone;		// 누구의 기록을 볼지 고른다(메인 창이 넣는다)
 		public bool HasMany{		get{	return char_list.Instance.Named > 1;	}}		// 누구의 기록인지 화면에 적는다
-		public string DoneLabel{	get{	char_profile p = char_list.Instance.Get(m_done_char);	return (p == null)? "": p.DisplayName;	}}
+		public string DoneLabel{	get{	List<string> names = new List<string>();
+			foreach(char_profile p in char_list.Instance.List)	if(IsDoneChar(p.id))	names.Add(p.DisplayName);
+			return String.Join("+", names.ToArray()) + (IsDoneMany? (m_is_done_all? " 둘 다": " 하나라도"): "");	}}
 		private bool has_done(string key)
 		{
 			uint	v;
-			return m_done.TryGetValue(key, out v) && ((v & (1u << m_done_char)) != 0);
+			if(!m_done.TryGetValue(key, out v))	return false;
+			v	&= done_mask;
+			return m_is_done_all? (v == done_mask): (v != 0);
+		}
+		// 보고 있는 캐릭터(함께 보면 모두)에게 적는다
+		private void put_done(string key, bool is_done)
+		{
+			uint	mask	= done_mask;
+			for(int id=0; id<32; id++)	if((mask & (1u << id)) != 0)	put_done(key, id, is_done);
 		}
 		private void put_done(string key, int id, bool is_done)
 		{
@@ -384,16 +413,19 @@ namespace gvtrademap_cs
 		public void ClearDone(int id)
 		{
 			foreach(string key in new List<string>(m_done.Keys))	put_done(key, id, false);
-			if(m_done_char == id)	m_done_char	= char_list.Instance[0].id;
+			m_done_also	&= ~(1u << id);
+			if(m_done_char == id){	m_done_char	= char_list.Instance[0].id;	m_done_also	= 0;	}
 			m_done_serial++;
 			write_done();
 		}
 		// 고른 캐릭터와 상관없이 id 의 기록으로 처리한다
 		public void WithChar(int id, Action proc)
 		{
-			int	old	= m_done_char;
+			int		old		= m_done_char;
+			uint	also	= m_done_also;
 			m_done_char	= id;
-			try{	proc();	}finally{	m_done_char	= old;	}
+			m_done_also	= 0;
+			try{	proc();	}finally{	m_done_char	= old;	m_done_also	= also;	}
 		}
 		private bool			m_is_hide_done;
 		private int				m_done_serial;
@@ -410,7 +442,7 @@ namespace gvtrademap_cs
 		}
 		public void SetDone(category c, point p, bool is_done)
 		{
-			put_done(done_key(c, p), m_done_char, is_done);
+			put_done(done_key(c, p), is_done);
 			m_done_serial++;
 		}
 		public bool HideDone
@@ -418,7 +450,11 @@ namespace gvtrademap_cs
 			get{	return m_is_hide_done;	}
 			set{	m_is_hide_done	= value;	m_done_serial++;	}
 		}
-		public int DoneCount{	get{	return CountDone(m_done_char);	}}
+		public int DoneCount{	get{
+			int	n	= 0;
+			foreach(string key in m_done.Keys)	if(has_done(key))	n++;
+			return n;
+		}}
 		private void load_done()
 		{
 			try{
@@ -1125,7 +1161,7 @@ namespace gvtrademap_cs
 		}
 		public void SetDoneName(string kind, string name, bool is_done)
 		{
-			put_done(kind + "\t" + name + "\t", m_done_char, is_done);
+			put_done(kind + "\t" + name + "\t", is_done);
 		}
 		// 다른 곳에서 가져온 기록(줄 그대로)을 더하거나 바꾼다. 새로 생긴 줄 수를 돌려준다
 		public int ImportDone(List<string> lines, bool is_merge)
