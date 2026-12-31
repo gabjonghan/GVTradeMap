@@ -248,12 +248,14 @@ namespace gvtrademap_cs {
 			return name + "…";
 		}
 		// 서버와 지금 있는 곳: "헬 마르세이유"(글은 메인 창이 넣는다). 자리를 모르면 서버만 쓴다. 온전한 이름은 툴팁에 나온다
+		private string server_of(int slot) { return (slot == 0) ? WhereServer : WhereServer2; }
 		private string place_of(int slot) {
 			string text = (slot == 0) ? WhereText : WhereText2;
-			string all = (((slot == 0) ? WhereServer : WhereServer2) + " " + text).Trim();
-			if (text_width(all) <= m_place_width) return all;
-			while ((all.Length > 1) && (text_width(all + "…") > m_place_width)) all = all.Substring(0, all.Length - 1);
-			return all + "…";
+			string server = server_of(slot);
+			int room = m_place_width - ((server != "") ? text_width(server + " ") : 0);
+			if (text_width(text) <= room) return text;
+			while ((text.Length > 1) && (text_width(text + "…") > room)) text = text.Substring(0, text.Length - 1);
+			return text + "…";
 		}
 		public delegate bool ship_pos(ship_state ship, out Point pos);
 		public ship_pos ShipPos;		// 배의 자리(도시에 있으면 그 도시). 메인 창이 넣는다
@@ -384,7 +386,9 @@ namespace gvtrademap_cs {
 				pos_y += m_row_height;
 				string my_pos = "--- , ---";
 				if ((ship != null) && m_lib.setting.show_where) {
-					draw_text(place_of(ship.slot), left, pos_y, is_two ? ship_color(ship.slot) : WhereColor);		// 하나면 색으로 종류(바다, 도시, 상륙지)를 나타낸다
+					// 서버는 왼쪽, 있는 곳은 좌표처럼 오른쪽에 맞춘다(사용자 요청 2027-01-01)
+					draw_text(server_of(ship.slot), left, pos_y, is_two ? ship_color(ship.slot) : WhereColor);
+					draw_text_r(place_of(ship.slot), right, pos_y, is_two ? ship_color(ship.slot) : WhereColor);		// 하나면 색으로 종류(바다, 도시, 상륙지)를 나타낸다
 					pos_y += m_row_height;
 				}
 				Point at = m_myship_info.pos;
