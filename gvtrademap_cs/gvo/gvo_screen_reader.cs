@@ -295,7 +295,6 @@ namespace gvtrademap_cs
 				if((m == null) || (last != m.area))	return;		// 펼치는 도중의 그림을 거르게 두 번 이어 같을 때만
 				string		fname	= field_maps.GetSurveyFileName(place);
 				if(m_survey_place != place){
-					field_maps.MoveSurvey(place, gvo_map_reader.TOWN_MAP);
 					m_survey_place		= place;
 					m_survey_map		= pixel_map.Load(fname);
 					m_survey_is_done	= false;
@@ -413,15 +412,20 @@ namespace gvtrademap_cs
 			if((m_town_stack != null) && (m_town_place != place))	close_town_map();
 			try{
 				if(m_town_stack == null){
-					m_town_stack	= new gvo_map_reader.town_stack();
-					m_town_place	= place;
-					m_town_tick		= Environment.TickCount;
-					m_town_is_new	= true;
-					field_maps.MoveSurvey(place, gvo_map_reader.TOWN_MAP);
+					// 있던 그림을 다 읽은 뒤에 모으기 시작한다. 잠겨서 못 읽으면(예외) 다음에 다시 하고, 덮어쓰지 않는다
+					gvo_map_reader.town_stack	stack	= new gvo_map_reader.town_stack();
+					bool	is_new	= true;
 					string	fname	= field_maps.GetMyFileName(place);
 					if(System.IO.File.Exists(fname)){
-						using(Bitmap old = new Bitmap(fname))	m_town_is_new	= !m_town_stack.Load(old);
+						using(Bitmap old = new Bitmap(fname)){
+							if(old.Size != r.Size)	return;		// 아직 이름을 옮기지 못한 측량 지도다(field_maps.MoveSurveys)
+							is_new	= !stack.Load(old);
+						}
 					}
+					m_town_stack	= stack;
+					m_town_place	= place;
+					m_town_tick		= Environment.TickCount;
+					m_town_is_new	= is_new;
 				}
 				using(Bitmap b = full.Clone(r, PixelFormat.Format32bppArgb))	m_town_stack.Add(b);
 				if(m_town_is_new || ((m_town_stack.Gain >= 0.5) && (unchecked(Environment.TickCount - m_town_tick) > 5000)))	save_town_map();

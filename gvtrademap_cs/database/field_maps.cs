@@ -32,13 +32,21 @@ namespace gvtrademap_cs
 		// 필드의 측량 지도(양피지 모양). 같은 장소의 펼친 지도와 크기도 모으는 방법도 달라 파일을 따로 둔다
 		private const string SURVEY = " (측량)";
 		static public string GetSurveyFileName(string place) { return GetMyFileName(place + SURVEY); }
-		// 전에는 두 지도가 한 이름을 썼다. 펼친 지도의 크기가 아니면 측량 지도이므로 이름을 옮긴다
-		static public void MoveSurvey(string place, System.Drawing.Size town)
+		// 전에는 두 지도가 한 이름을 썼다. 펼친 지도의 크기가 아니면 측량 지도이므로 앱을 켤 때 이름을 옮긴다.
+		// 잠겨서 못 옮긴 것은 다음에 켤 때 다시 한다
+		static public void MoveSurveys()
 		{
-			string old = GetMyFileName(place), now = GetSurveyFileName(place);
-			if (!File.Exists(old) || File.Exists(now)) return;
-			using (System.Drawing.Image b = System.Drawing.Image.FromFile(old)) { if (b.Size == town) return; }
-			File.Move(old, now);
+			if (!Directory.Exists(MY_PATH)) return;
+			foreach (string f in Directory.GetFiles(MY_PATH, "*.png")) {
+				try {
+					string place = Path.GetFileNameWithoutExtension(f), now = GetSurveyFileName(place);
+					if (place.EndsWith(SURVEY) || File.Exists(now)) continue;
+					using (System.Drawing.Image b = System.Drawing.Image.FromFile(f)) { if (b.Size == gvo_map_reader.TOWN_MAP) continue; }
+					File.Move(f, now);
+				} catch (Exception ex) {
+					Console.WriteLine(ex.ToString());
+				}
+			}
 		}
 		private readonly List<string> m_my_places = new List<string>();
 		public void ReloadMine()
@@ -58,6 +66,7 @@ namespace gvtrademap_cs
 		public field_maps(string path)
 		{
 			m_path = path;
+			MoveSurveys();
 			ReloadMine();
 			try {
 				string index = Path.Combine(path, "index.xml");

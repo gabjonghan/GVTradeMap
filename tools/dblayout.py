@@ -401,6 +401,9 @@ def add_done_renames(pairs, day=None):
     return n
 
 
+ITEM_EXTRA = ("sub", "src", "at", "text_src", "text_at")
+
+
 def read_items():
     """items.xml 을 [{id,status,type,name,desc(,src,at)}] 로. desc 의 줄바꿈은 쉼표로 돌려준다(옛 item_db.txt 와 같은 값)"""
     import xml.etree.ElementTree as ET
@@ -408,7 +411,7 @@ def read_items():
     for e in ET.parse(ITEMS).getroot().iter("item"):
         rows.append({"id": e.get("id", "0"), "status": e.get("status", ""), "type": e.get("type", ""),
                      "name": e.get("name", ""), "desc": (e.text or "").replace("\r", "").replace("\n", ",")})
-        for k in ("sub", "src", "at"):        # 부기명과 줄에 따로 적힌 출처·수집한 날은 그대로 지닌다
+        for k in ITEM_EXTRA:        # 부기명과 줄에 따로 적힌 출처·수집한 날은 그대로 지닌다
             if e.get(k):
                 rows[-1][k] = e.get(k)
     return rows
@@ -417,7 +420,7 @@ def read_items():
 def write_items(rows):
     out = [HEAD, "<!-- 아이템. 상태 '등록' 은 tools/import_dhosql.py 가 dhoSQL 에서 만든다(손으로 고치지 말 것). '미등록' 은 손으로 고친다. 설명의 줄바꿈이 그대로 줄바꿈이다 -->", "<items>"]
     for r in rows:
-        stamp = "".join(" %s=%s" % (k, attr(r[k])) for k in ("sub", "src", "at") if r.get(k))
+        stamp = "".join(" %s=%s" % (k, attr(r[k])) for k in ITEM_EXTRA if r.get(k))
         out.append("  <item id=%s status=%s type=%s name=%s%s>%s</item>" % (
             attr(r["id"]), attr(r["status"]), attr(r["type"]), attr(r["name"]), stamp, text(r["desc"].replace(",", "\n"))))
     out.append("</items>")
