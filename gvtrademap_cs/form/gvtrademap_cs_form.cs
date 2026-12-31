@@ -1519,7 +1519,7 @@ namespace gvtrademap_cs {
 		}
 		// 게임의 발견물 목록에서 읽은 것을 그 캐릭터의 끝낸 것으로 적는다(이미 적힌 것은 두므로, 사용자가 퀘스트의 체크를 풀면 풀린 채로 있다)
 		private void mark_discoveries(List<game_details.discovery> found) {
-			int count = 0, quests = 0, done = 0, total = 0;
+			int count = 0, quests = 0, done = 0, total = 0, all_done = 0, all = 0;
 			string kind = found[found.Count - 1].kind;
 			game_info info = m_db.GameInfo;
 			info.WithChar(m_cur.Profile.id, delegate {
@@ -1529,15 +1529,26 @@ namespace gvtrademap_cs {
 					count++;
 				}
 				foreach (game_details.discovery d in game_details.GetDiscoveries()) {
+					bool is_done = info.IsDoneName(game_details.KIND_DISCOVERY, d.key);
+					all++;
+					if (is_done) all_done++;
 					if (d.kind != kind) continue;
 					total++;
-					if (info.IsDoneName(game_details.KIND_DISCOVERY, d.key)) done++;
+					if (is_done) done++;
 				}
 			});
-			if (count == 0) return;
+			// 새로 적을 것이 없어도 목록을 열거나 분류를 바꾸면 개수를 한 번 알린다(사용자 요청 2027-01-01). 굴리는 동안에는 되풀이하지 않는다
+			bool is_new_list = (m_cur.found_kind != kind) || ((DateTime.Now - m_cur.found_time).TotalSeconds > 30);
+			m_cur.found_kind = kind;
+			m_cur.found_time = DateTime.Now;
+			string sum = String.Format("{0} {1}/{2} · 전체 {3}/{4}", kind, done, total, all_done, all);
+			if (count == 0) {
+				if (is_new_list) add_toast("발견물 " + sum, TOAST_WHERE);
+				return;
+			}
 			if (!info.SaveDone()) add_toast("끝낸 것을 저장하지 못했습니다. 디스크 공간을 확인해 주세요", TOAST_ALWAYS);
 			m_lib.device.SetMustDrawFlag();
-			add_toast(String.Format("발견물 +{0} ({1} {2}/{3})", count, kind, done, total) + ((quests > 0) ? String.Format(", 퀘스트 완료 +{0}", quests) : ""), TOAST_WHERE);
+			add_toast(String.Format("발견물 +{0} ({1})", count, sum) + ((quests > 0) ? String.Format(", 퀘스트 완료 +{0}", quests) : ""), TOAST_WHERE);
 		}
 		private List<game_quest> m_quests;
 		private game_quest FindGameQuest(gvo_screen_reader.quest_text q) {

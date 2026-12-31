@@ -104,6 +104,8 @@ namespace gvtrademap_cs
 		public string			voyage_from	= "내 배", voyage_key	= "";
 		public List<voyage_plan.stop>	ports	= new List<voyage_plan.stop>();
 		public string			ride_key	= "", ride_from	= "";
+		public string			found_kind	= "";		// 발견물 목록에서 마지막으로 개수를 알린 분류와 목록을 읽은 때
+		public DateTime			found_time;
 		public voyage_rides.order_job	order_job;		// 들르는 순서를 뒤에서 정하는 중
 		public volatile List<voyage_rides.node>	ride_wait, ride_done;	// ride_done 은 뒤에서 계산이 끝나면 넣는다
 		public string			guide	= "";
@@ -159,6 +161,7 @@ namespace gvtrademap_cs
 			ports.Clear();
 			ride_wait	= ride_done	= null;
 			order_job	= null;
+			found_kind	= "";
 			alert_at	= Point.Empty;
 			quest		= null;		// 앞 캐릭터가 고른 퀘스트다
 		}
