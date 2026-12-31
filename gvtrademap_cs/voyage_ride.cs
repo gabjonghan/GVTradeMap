@@ -189,6 +189,148 @@ namespace gvtrademap_cs
 				}
 			}
 		}
+		/*-------------------------------------------------------------------------
+		 들르는 순서 고르기(사용자 요청 2027-01-01: 목적지에 퀘스트 두세 개를 더해도 가장 짧은 차례로)
+		 묶음(퀘스트 하나) 안의 차례는 그대로 두고 묶음끼리만 섞는다. 묶음마다 어디까지 갔는가와 마지막으로 들른 곳이
+		 같으면 가장 짧은 것 하나만 남기므로(동적 계획법) 어림이 아니라 정확한 답이다. 네 묶음에 여섯 곳씩이면 1만 번쯤의 셈이다.
+		 렐릭·레거시 피스처럼 들를 곳의 목록이면 무엇이든 묶음이 될 수 있다.
+		---------------------------------------------------------------------------*/
+		public class order_job
+		{
+			public int					shape;			// 맡길 때의 계획(voyage_plan.Shape). 그동안 바뀌었으면 버린다
+			public node					head, goal;		// 맨 앞에 둘 곳(이미 와 있다)과 맨 뒤에 둘 곳. 없으면 null
+			public List<List<node>>		chains	= new List<List<node>>();
+			public List<voyage_plan.stop>	before	= new List<voyage_plan.stop>(), result;		// 지금 차례와 새 차례. 못 정하면 null
+			public float				saved;			// 줄어든 거리
+			public volatile bool		is_done;
+		}
+		private const int	ORDER_MAX	= 200000;		// 살펴볼 상태의 수. 넘으면 정하지 않는다
+		public void Order(route_planner planner, Point from, string from_name, bool has_from, order_job job, List<ride> usable)
+		{
+			lock(this){
+				List<node>	nodes	= new List<node>();
+				if(job.head != null)	nodes.Add(job.head);
+				foreach(List<node> c in job.chains)	nodes.AddRange(c);
+				if(job.goal != null)	nodes.Add(job.goal);
+				List<spot>	ends	= new List<spot>(), all;
+				foreach(ride r in usable){
+					foreach(string e in new string[]{ r.from, r.to }){
+						GvoWorldInfo.Info	i	= m_db.World.FindInfo(e);
+						if((i != null) && !ends.Exists(delegate(spot s){	return s.name == e;	}))	ends.Add(new spot(e, voyage_plan.GamePos(i)));
+					}
+				}
+				all	= new List<spot>(ends);
+				if(has_from)	all.Add(new spot(from_name, from));
+				foreach(node n in nodes)	for(int i=0; i<n.names.Count; i++)	all.Add(new spot(n.names[i], n.pos[i]));
+
+				// 지름길의 끝끼리 가는 가장 싼 값
+				int			m	= ends.Count;
+				float[,]	hop	= new float[m, m];
+				for(int i=0; i<m; i++)	for(int j=0; j<m; j++){
+					hop[i, j]	= (i == j)? 0: distance(planner, ends[i].pos, ends[j].pos, all);
+					foreach(ride r in usable)
+						if(((r.from == ends[i].name) && (r.to == ends[j].name)) || (!r.is_oneway && (r.to == ends[i].name) && (r.from == ends[j].name)))	hop[i, j]	= Math.Min(hop[i, j], m_cost);
+				}
+				for(int k=0; k<m; k++)	for(int i=0; i<m; i++)	for(int j=0; j<m; j++)	hop[i, j]	= Math.Min(hop[i, j], add(hop[i, k], hop[k, j]));
+				Dictionary<string, float>	memo	= new Dictionary<string, float>();
+				Func<Point, Point, float>	cost	= delegate(Point a, Point b){
+					float	c;
+					if(memo.TryGetValue(key(a, b), out c))	return c;
+					c	= distance(planner, a, b, all);
+					for(int i=0; i<m; i++){
+						float	d	= distance(planner, a, ends[i].pos, all);
+						if(d < c)	for(int j=0; j<m; j++)	c	= Math.Min(c, add(add(d, hop[i, j]), distance(planner, ends[j].pos, b, all)));
+					}
+					memo[key(a, b)]	= c;
+					return c;
+				};
+				List<List<List<Point>>>	chains	= job.chains.ConvertAll<List<List<Point>>>(delegate(List<node> c){	return c.ConvertAll<List<Point>>(delegate(node n){	return n.pos;	});	});
+				List<Point>	start	= (job.head != null)? job.head.pos: has_from? new List<Point>{ from }: null, end = (job.goal != null)? job.goal.pos: null;
+				float		len, old = 0;
+				List<int>	pick	= BestOrder(chains, start, end, cost, out len);
+				if(pick == null)	return;
+				List<voyage_plan.stop>	res	= new List<voyage_plan.stop>();
+				if(job.head != null)	res.Add(job.head.stop);
+				int[]	at	= new int[job.chains.Count];
+				foreach(int c in pick)	res.Add(job.chains[c][at[c]++].stop);
+				if(job.goal != null)	res.Add(job.goal.stop);
+				// 지금 차례의 길이와 견준다. 줄지 않으면 그대로 둔다(같은 길이의 다른 차례로 바뀌어 어지럽지 않게)
+				List<List<Point>>	now	= job.before.ConvertAll<List<Point>>(delegate(voyage_plan.stop s){	return nodes.Find(delegate(node n){	return n.stop == s;	}).pos;	});
+				if(job.head != null)	now.RemoveAt(0);
+				BestOrder(new List<List<List<Point>>>{ now }, start, null, cost, out old);
+				job.saved	= old - len;
+				bool	is_goal_last	= (job.goal == null) || (job.before[job.before.Count - 1] == job.goal.stop);
+				job.result	= (is_goal_last && (job.saved < 1))? new List<voyage_plan.stop>(job.before): res;
+			}
+		}
+		static private float add(float a, float b){	return ((a == float.MaxValue) || (b == float.MaxValue))? float.MaxValue: a + b;	}
+		// 묶음들을 섞는 가장 짧은 차례. 묶음의 번호를 차례대로 돌려준다. 자리는 후보 가운데 하나를 고른다(내륙 도시의 두 항구).
+		// start·end 는 없으면 null. 갈 수 없거나 너무 많으면 null
+		static public List<int> BestOrder(List<List<List<Point>>> chains, List<Point> start, List<Point> end, Func<Point, Point, float> cost, out float len)
+		{
+			len	= 0;
+			int		n	= chains.Count, size = 1, picks = 1;
+			int[]	unit	= new int[n];
+			for(int i=0; i<n; i++){
+				unit[i]	= size;
+				if((long)size * (chains[i].Count + 1) > ORDER_MAX)	return null;
+				size	*= chains[i].Count + 1;
+				foreach(List<Point> p in chains[i])	picks	= Math.Max(picks, p.Count);
+			}
+			if((long)size * n * picks > ORDER_MAX * 10)	return null;
+			// 상태: 묶음마다 들른 수(state) x 마지막 묶음 x 고른 후보. 처음(state 0)은 따로 다룬다
+			float[]	d		= new float[Math.Max(1, size * n * picks)];
+			int[]	back	= new int[d.Length];
+			for(int i=0; i<d.Length; i++){	d[i]	= float.MaxValue;	back[i]	= -1;	}
+			int		w	= n * picks;
+			for(int s=0; s<size; s++){
+				for(int c=0; c<n; c++){
+					int	k	= (s / unit[c]) % (chains[c].Count + 1);
+					if(k == chains[c].Count)	continue;
+					List<Point>	to	= chains[c][k];
+					for(int t=0; t<to.Count; t++){
+						float	best	= float.MaxValue;
+						int		by		= -1;
+						if(s == 0){
+							best	= (start == null)? 0: float.MaxValue;
+							if(start != null)	foreach(Point a in start)	best	= Math.Min(best, cost(a, to[t]));
+						}else for(int l=0; l<w; l++){
+							if(d[s * w + l] == float.MaxValue)	continue;
+							int		lk	= (s / unit[l / picks]) % (chains[l / picks].Count + 1);
+							float	v	= add(d[s * w + l], cost(chains[l / picks][lk - 1][l % picks], to[t]));
+							if(v < best){	best	= v;	by	= s * w + l;	}
+						}
+						int	next	= (s + unit[c]) * w + c * picks + t;
+						if(best < d[next]){	d[next]	= best;	back[next]	= by;	}
+					}
+				}
+			}
+			List<int>	res	= new List<int>();
+			if(size == 1){
+				if((start != null) && (end != null)){
+					len	= float.MaxValue;
+					foreach(Point a in start)	foreach(Point b in end)	len	= Math.Min(len, cost(a, b));
+				}
+				return (len == float.MaxValue)? null: res;
+			}
+			int		at	= -1;
+			len	= float.MaxValue;
+			for(int l=0; l<w; l++){
+				int		i	= (size - 1) * w + l;
+				if(d[i] == float.MaxValue)	continue;
+				float	v	= d[i];
+				if(end != null){
+					float			tail	= float.MaxValue;
+					List<List<Point>>	c	= chains[l / picks];
+					foreach(Point b in end)	tail	= Math.Min(tail, cost(c[c.Count - 1][l % picks], b));
+					v	= add(v, tail);
+				}
+				if(v < len){	len	= v;	at	= i;	}
+			}
+			if(at < 0)	return null;
+			for(; at>=0; at=back[at])	res.Insert(0, (at % w) / picks);
+			return res;
+		}
 		private void step(route_planner planner, spot a, node n, List<spot> ends, List<ride> usable, List<spot> all)
 		{
 			// 마디: 0 출발, 1.. 지름길의 끝, 그 뒤 도착 후보

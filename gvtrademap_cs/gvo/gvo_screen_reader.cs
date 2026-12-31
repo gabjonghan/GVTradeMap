@@ -885,14 +885,53 @@ namespace gvtrademap_cs
 		}
 		private void read_quest(Bitmap full)
 		{
-			if(!m_is_big_window){	m_quest_sum	= 0;	return;	}
+			if(!m_is_big_window){
+				// 창이 닫혔다. 마지막으로 커서가 올라가 있던 단추가 "확인"이면 받은 것이다
+				if(m_is_quest_open && (m_quest_button == 1))	m_is_quest_taken	= true;
+				m_is_quest_open	= false;
+				m_quest_button	= 0;
+				m_quest_sum		= 0;
+				return;
+			}
+			m_quest_size	= full.Size;
 			// 이름 줄의 그림이 그대로면 다시 읽지 않는다
 			int	sum	= 1, cx = full.Width / 2, cy = full.Height / 2;
 			for(int y=cy-224; y<cy-206; y+=2)	for(int x=cx-186; x<cx+60; x+=2)	sum	= unchecked(sum * 31 + ((full.GetPixel(x, y).GetBrightness() > 0.75f)? 1: 0));
 			if(sum == m_quest_sum)	return;
 			m_quest_sum	= sum;
 			quest_text	q	= ReadQuest(full, m_ocr);
+			m_is_quest_open	= q != null;
 			if(q != null)	lock(m_sync){	m_quest	= q;	}
+		}
+		/*-------------------------------------------------------------------------
+		 퀘스트를 받았는가(사용자 요청 2027-01-01: 확인을 눌러 받은 것만 항해 계획에 넣는다)
+		 받을 때 나오는 글을 아직 보지 못해 창이 닫히기 직전에 커서가 "확인"과 "이전" 가운데 어디에 마지막으로 있었는지로 안다.
+		 단추의 자리는 1280x720 의 화면에서 쟀고 창과 함께 가운데에 붙는다. 누른 것을 보는 것은 아니므로
+		 "확인" 위에 커서를 둔 채 Esc 로 닫으면 받은 것으로 안다
+		---------------------------------------------------------------------------*/
+		private volatile bool	m_is_quest_open, m_is_quest_taken;
+		private volatile int	m_quest_button;		// 0 모름, 1 확인, 2 이전
+		private Size			m_quest_size;
+		public bool TakeQuestTaken()
+		{
+			bool	r	= m_is_quest_taken;
+			m_is_quest_taken	= false;
+			return r;
+		}
+		// 메인 루프가 매 프레임 부른다. area 는 화면에 보이는 게임 화면의 자리
+		public bool IsQuestOpen{	get{	return m_is_quest_open;	}}
+		public void WatchQuestButton(Point cursor, Rectangle area)
+		{
+			Size	size	= m_quest_size;
+			if(!m_is_quest_open || !area.Contains(cursor) || (size.Width == 0))	return;
+			int		b		= QuestButtonAt(new Point((cursor.X - area.X) * size.Width / area.Width, (cursor.Y - area.Y) * size.Height / area.Height), size);
+			if(b != 0)	m_quest_button	= b;
+		}
+		static public int QuestButtonAt(Point p, Size size)
+		{
+			int	x	= p.X - size.Width / 2, y	= p.Y - size.Height / 2;
+			if((y < 114) || (y > 142))	return 0;
+			return ((x >= 228) && (x <= 285))? 1: ((x >= 286) && (x <= 342))? 2: 0;
 		}
 		// 그 창이 아니면 null. 창은 화면 가운데에 뜬다
 		static public quest_text ReadQuest(Bitmap full, WinOcr ocr)
@@ -1147,7 +1186,7 @@ namespace gvtrademap_cs
 		---------------------------------------------------------------------------*/
 		private void thread_proc()
 		{
-			while(!m_exit.WaitOne(m_is_discovery_open? 300: INTERVAL)){
+			while(!m_exit.WaitOne((m_is_discovery_open || m_is_quest_open)? 300: INTERVAL)){
 				if(!m_lib.setting.read_game_screen)	continue;
 				try{
 					read_once();

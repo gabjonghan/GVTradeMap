@@ -236,6 +236,8 @@ namespace gvtrademap_cs
 		public int	route_knot{					get;	set;	}	// 지름길을 고를 때의 배의 속도(kt). 0 은 지난 항해의 평균
 		public int	route_ride_sec{				get;	set;	}	= 60;	// 지름길 하나를 갈아타는 데 걸리는 시간(초)
 		public bool	route_poseidon{				get;	set;	}	// 포세이돈의 가호를 쓴다(교역품을 싣고 운하·마차)
+		public bool	route_order{				get;	set;	}	= true;	// 항해 계획에 넣을 때 들르는 순서를 저절로 정한다
+		public bool	route_quest{				get;	set;	}	= true;	// 게임에서 받은 퀘스트를 항해 계획에 넣는다
 		// 화면(왼쪽 창의 세계, 지도의 시세·해역·동맹국)에 보는 서버(사용자 결정 2027-01-01).
 		// 평소에는 1P 의 서버(view_auto. 메인 창이 넣는다)이고, 사용자가 고르면(view_lock) 그것으로 고정된다
 		public GvoWorldInfo.Server	view_lock	= GvoWorldInfo.Server.Unknown, view_auto = GvoWorldInfo.Server.Unknown;
@@ -905,6 +907,8 @@ namespace gvtrademap_cs
 			s.route_cargo				= route_cargo;
 			s.route_timed				= route_timed;
 			s.route_poseidon			= route_poseidon;
+			s.route_order				= route_order;
+			s.route_quest				= route_quest;
 			s.route_knot				= route_knot;
 			s.route_ride_sec			= route_ride_sec;
 			s.nanban_region				= nanban_region;
@@ -1084,6 +1088,8 @@ namespace gvtrademap_cs
 			route_cargo					= s.route_cargo;
 			route_timed					= s.route_timed;
 			route_poseidon				= s.route_poseidon;
+			route_order					= s.route_order;
+			route_quest					= s.route_quest;
 			route_knot					= s.route_knot;
 			route_ride_sec				= s.route_ride_sec;
 			nanban_region				= s.nanban_region;
@@ -1290,6 +1296,8 @@ namespace gvtrademap_cs
 			route_cargo				= Math.Max(0, Math.Min(voyage_rides.CARGOS.Length - 1, p.GetProfile("item_window", "route_cargo",	route_cargo)));
 			route_timed				= p.GetProfile("item_window", "route_timed",		route_timed);
 			route_poseidon			= p.GetProfile("item_window", "route_poseidon",	route_poseidon);
+			route_order				= p.GetProfile("item_window", "route_order",	route_order);
+			route_quest				= p.GetProfile("item_window", "route_quest",	route_quest);
 			route_knot				= Math.Max(0, Math.Min(99, p.GetProfile("item_window", "route_knot",	route_knot)));
 			route_ride_sec			= Math.Max(0, Math.Min(999, p.GetProfile("item_window", "route_ride_sec",	route_ride_sec)));
 			nanban_region			= Math.Max(0, p.GetProfile("item_window", "nanban_region",	nanban_region));
@@ -1483,6 +1491,8 @@ namespace gvtrademap_cs
 			p.SetProfile("item_window", "route_cargo",		route_cargo);
 			p.SetProfile("item_window", "route_timed",		route_timed);
 			p.SetProfile("item_window", "route_poseidon",	route_poseidon);
+			p.SetProfile("item_window", "route_order",		route_order);
+			p.SetProfile("item_window", "route_quest",		route_quest);
 			p.SetProfile("item_window", "route_knot",		route_knot);
 			p.SetProfile("item_window", "route_ride_sec",	route_ride_sec);
 			p.SetProfile("item_window", "nanban_region",	nanban_region);

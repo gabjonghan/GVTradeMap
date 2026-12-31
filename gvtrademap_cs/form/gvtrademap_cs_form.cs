@@ -1232,6 +1232,7 @@ namespace gvtrademap_cs {
 			if ((rare != null) && is_here && m_lib.setting.read_price) read_rare(rare);
 			gvo_screen_reader.quest_text quest = m_screen_reader.TakeQuest();
 			if (quest != null) read_quest(quest);
+			if (m_screen_reader.TakeQuestTaken() && !is_wait) take_quest(m_cur.quest);
 			// 큰 창이 이름을 가려 누구인지 아직 모르면 꺼내지 않고 두었다가 이름이 읽힌 뒤에 적는다
 			List<game_details.discovery> found = (is_wait || (m_cur.read_name == "") || (m_cur.read_name != m_cur.Profile.name)) ? null : m_screen_reader.TakeDiscoveries(m_cur.Profile.name);
 			if (found != null) mark_discoveries(found);
@@ -2165,6 +2166,12 @@ namespace gvtrademap_cs {
 					// 쉼표 뒤의 것은 2P 의 것
 					string[] two = linked.Substring(6).Split(',');
 					for (int k = 0; (k < two.Length) && (k < m_ships.Length); k++) with_ship(m_ships[k], delegate { read_quest(new gvo_screen_reader.quest_text() { name = two[k] }); });
+					m_item_window.SetView(item_window.VIEW_SAIL);
+				} else if (linked.StartsWith("받은퀘스트:")) {
+					// "받은퀘스트:이름,이름@목적지" 는 게임에서 그 퀘스트들을 받은 것처럼(화면 확인용)
+					string[] t = linked.Substring(6).Split('@');
+					if ((t.Length > 1) && (m_db.World.FindInfo(t[1]) != null)) m_voyage.SetGoal(m_voyage.Make(m_db.World.FindInfo(t[1])));
+					foreach (string n in t[0].Split(',')) take_quest(FindGameQuest(new gvo_screen_reader.quest_text() { name = n }));
 					m_item_window.SetView(item_window.VIEW_SAIL);
 				} else if (linked.StartsWith("남만:")) {
 					// "남만:도시,품목" 은 어디서 사서 갈지 고르는 창(화면 확인용)
@@ -3980,6 +3987,7 @@ namespace gvtrademap_cs {
 			bool has_from = get_route_start(out from, out from_name);
 			// 배의 자리를 모를 때는 왼쪽 창의 도시에서 어림한 것이라 그 도시가 바뀌면 다시 고른다
 			bool is_sure = (m_voyage.Start != null) || (town_name != "") || m_cur.HasPos || (m_voyage.LastDone != null);
+			if (update_order(rides, from, from_name, has_from)) return true;
 			string opt = s.route_rides.ToString() + "/" + s.route_cargo.ToString() + "/" + s.route_timed.ToString() + "/" + s.route_poseidon.ToString() + "/" + s.route_knot.ToString() + "/" + s.route_ride_sec.ToString() + "/" + rides.Nation.ToString() + "/" + (is_sure ? "" : from_name) + "/";
 			if (m_ride_key != opt + m_voyage.Shape.ToString()) {
 				m_voyage.DropAuto();
@@ -4013,6 +4021,47 @@ namespace gvtrademap_cs {
 			m_voyage.ApplyRides(m_ride_wait, m_ride_from);
 			m_ride_wait = null;
 			return false;
+		}
+		// 새로 넣은 것이 있으면 들르는 순서를 다시 정한다(사용자 요청 2027-01-01). 뒤에서 계산하는 동안은 true
+		private bool update_order(voyage_rides rides, Point from, string from_name, bool has_from) {
+			voyage_rides.order_job job = m_cur.order_job;
+			if ((job != null) && !job.is_done) return true;
+			if (job != null) {
+				m_cur.order_job = null;
+				if (job.shape != m_voyage.Shape) m_voyage.WantOrder();		// 그동안 계획이 바뀌었다
+				else if (m_voyage.ApplyOrder(job)) add_toast("항해 순서를 바꿈" + ((job.saved >= 1) ? ": " + job.saved.ToString("#,0") + " 짧아짐" : ""));
+			}
+			if (!m_voyage.IsOrderWanted || !m_lib.setting.route_order) return false;
+			m_voyage.DropAuto();
+			List<voyage_rides.ride> usable = rides.Usable(m_lib.setting);
+			rides.SetCost(m_lib.setting);
+			job = m_voyage.MakeOrder(usable);
+			if (job == null) return false;
+			m_cur.order_job = job;
+			ship_state ship = m_cur;		// 뒤에서 도는 동안 m_cur 가 바뀐다
+			System.Threading.ThreadPool.QueueUserWorkItem(delegate {
+				try {
+					rides.Order(ship.planner, from, from_name, has_from, job, usable);
+				} catch {
+					job.result = null;		// 못 정하면 지금 차례를 둔다
+				}
+				job.is_done = true;
+			});
+			return true;
+		}
+		// 게임에서 퀘스트를 받았다(의뢰 창에서 고르기만 한 것은 넣지 않는다. 사용자 결정 2027-01-01)
+		private void take_quest(game_quest q) {
+			if (!m_lib.setting.route_quest || (q == null)) return;
+			if (m_voyage.TakeQuest(q.name)) return;		// 이미 계획에 있다
+			Point from;
+			string from_name;
+			bool has_from = get_route_start(out from, out from_name);
+			List<voyage_plan.stop> stops = m_voyage.FromQuest(q.name, voyage_plan.KIND_QUEST, q.id, q.place, q.price, from, has_from);
+			if (stops == null) { add_toast("「" + q.name + "」의 갈 곳을 찾지 못했습니다", TOAST_WHERE); return; }
+			voyage_plan.DropTake(stops);
+			if (m_voyage.HasQuest(q.name)) m_voyage.RemoveQuest(q.name);		// 전에 끝낸 것
+			m_voyage.AddQuest(stops, false);
+			add_toast("항해 계획에 넣음: 「" + q.name + "」 " + stops.Count.ToString() + "곳", TOAST_WHERE);
 		}
 		// 계획이나 있는 도시가 바뀌었으면 항로를 다시 계산한다
 		private void update_voyage() {
@@ -4248,6 +4297,11 @@ namespace gvtrademap_cs {
 			GlobalSettings s = m_lib.setting;
 			bool is_new = unchecked(Environment.TickCount - m_hud_tick) >= 250;
 			if (is_new) m_hud_tick = Environment.TickCount;
+			// 퀘스트 의뢰 창의 "확인"을 눌러 닫는지 본다
+			foreach (gvo_client c in m_clients.List) {
+				Rectangle area;
+				if ((c.reader != null) && c.reader.IsQuestOpen && game_hud.IsForeground(c.hwnd) && game_hud.GetGameArea(c.hwnd, out area)) c.reader.WatchQuestButton(Cursor.Position, area);
+			}
 			bool is_turn = unchecked(Environment.TickCount - m_turn_tick) >= 80;		// 방향은 좌표를 읽는 대로 따라간다
 			if (is_turn) m_turn_tick = Environment.TickCount;
 			foreach (ship_state ship in m_ships) {

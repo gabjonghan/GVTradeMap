@@ -1157,6 +1157,12 @@ namespace gvtrademap_cs {
 			l.pills.Add(new pill("유해 회피", st.route_avoid, delegate { m_form.SetRouteOption(st.route_mode, !st.route_avoid); rebuild_now(); }));
 			l.pills.Add(new pill("이동 수단…", false, delegate { m_form.ShowVoyageRides(); rebuild_now(); }));
 			l.tip = route_option.TIPS[st.route_mode] + "\n\n유해 회피: 대서양은 해역이 바뀌는 자리 위주로, 무법 해역은 최적 항로에서 조금 비켜서, 희망봉 근처는 크게 돕니다";
+			// 퀘스트를 여럿 받았을 때(사용자 요청 2027-01-01)
+			l = add("", "", "", "", null);
+			l.pills = new List<pill>();
+			l.pills.Add(new pill("순서 자동", st.route_order, delegate { st.route_order = !st.route_order; if (st.route_order) plan.WantOrder(); rebuild_now(); }));
+			l.pills.Add(new pill("받은 퀘스트 넣기", st.route_quest, delegate { st.route_quest = !st.route_quest; rebuild_now(); }));
+			l.tip = "순서 자동: 넣을 때마다 모두 도는 길이 가장 짧은 차례로 바꿉니다. 퀘스트 안의 차례는 그대로 두고 목적지는 맨 뒤에 둡니다. 직접 위·아래로 옮기면 꺼집니다\n\n받은 퀘스트 넣기: 게임의 의뢰 중개인에게서 퀘스트를 받으면 그 캐릭터의 계획에 넣습니다";
 			// 배가 함께 옮겨지는 지름길(사용자 요청 2026-12-31). 뱃길보다 빠를 때만 계획에 들어간다
 			l = add("", "", "", "", null);
 			l.pills = new List<pill>();
@@ -1282,8 +1288,8 @@ namespace gvtrademap_cs {
 				return;
 			}
 			menu.Items.Add(new ToolStripSeparator());
-			menu.Items.Add("위로", null, delegate { plan.Move(s, -1); rebuild_now(); }).Enabled = i > 0;
-			menu.Items.Add("아래로", null, delegate { plan.Move(s, 1); rebuild_now(); }).Enabled = i < plan.Stops.Count - 1;
+			menu.Items.Add("위로", null, delegate { m_lib.setting.route_order = false; plan.Move(s, -1); rebuild_now(); }).Enabled = i > 0;
+			menu.Items.Add("아래로", null, delegate { m_lib.setting.route_order = false; plan.Move(s, 1); rebuild_now(); }).Enabled = i < plan.Stops.Count - 1;
 			menu.Items.Add("빼기", null, delegate { plan.Remove(s); rebuild_now(); });
 			if (s.quest != "") menu.Items.Add("「" + s.quest + "」의 들를 곳 모두 빼기", null, delegate { plan.RemoveQuest(s.quest); rebuild_now(); });
 			menu.Show(Cursor.Position);

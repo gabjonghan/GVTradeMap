@@ -54,6 +54,7 @@ namespace gvtrademap_cs
 		private int				m_version	= 1, m_shape	= 1;
 		private voyage_rides	m_rides;
 		private string			m_fname	= "";
+		public bool IsOrderWanted{	get;	private set;	}		// 들르는 순서를 다시 정할 때가 됐다(새로 넣은 것이 있다)
 
 		public List<stop> Stops{	get{	return m_stops;	}}
 		public stop Start{			get{	return m_start;	}}
@@ -203,6 +204,7 @@ namespace gvtrademap_cs
 			m_stops.RemoveAll(delegate(stop o){	return o.is_goal;	});
 			s.is_goal	= true;
 			m_stops.Add(s);
+			IsOrderWanted	= true;
 			changed();
 		}
 		// 중계지: 목적지 앞의, 가장 덜 돌아가는 자리에 넣는다. 들를 순서는 화면에서 바꿀 수 있다
@@ -222,6 +224,7 @@ namespace gvtrademap_cs
 				if(c < best){	best	= c;	at	= i;	}
 			}
 			m_stops.Insert(at, s);
+			IsOrderWanted	= true;
 			changed();
 		}
 		public void Remove(stop s)
@@ -310,7 +313,7 @@ namespace gvtrademap_cs
 				if(i == null)	continue;
 				if((give == null) || (has_from && (Distance(GamePos(i), from) < Distance(GamePos(give), from))))	give	= i;
 			}
-			string	take	= (kind == KIND_MAP)? "서고에서 지도 얻기": "퀘스트 받기";
+			string	take	= (kind == KIND_MAP)? "서고에서 지도 얻기": TAKE_QUEST;
 			if(give != null)	add_step(res, give, Point.Empty, false, take);
 
 			string	found;
@@ -412,8 +415,75 @@ namespace gvtrademap_cs
 			DropAuto();
 			if(is_replace){	m_stops.Clear();	m_start	= null;	}
 			else			drop_finished();
-			m_stops.AddRange(stops);
+			// 정해 둔 목적지는 맨 뒤에 둔다
+			stop	last	= (m_stops.Count > 0)? m_stops[m_stops.Count - 1]: null;
+			bool	is_before	= (last != null) && last.is_goal && !last.is_done && !stops.Exists(delegate(stop s){	return s.is_goal;	});
+			m_stops.InsertRange(m_stops.Count - (is_before? 1: 0), stops);
+			IsOrderWanted	= true;
 			changed();
+		}
+		// 받은 퀘스트: "퀘스트 받기"는 끝난 일이다. 계획에 없으면 false
+		public bool TakeQuest(string quest)
+		{
+			stop	s	= m_stops.Find(delegate(stop o){	return (o.quest == quest) && !o.is_done;	});
+			if(s == null)	return false;
+			if((s.note != TAKE_QUEST) && !s.note.StartsWith(TAKE_QUEST + "\n"))	return true;
+			if(s.note == TAKE_QUEST)	s.is_done	= true;
+			else						s.note		= s.note.Substring(TAKE_QUEST.Length + 1);
+			changed();
+			return true;
+		}
+		static public void DropTake(List<stop> stops)
+		{
+			if((stops.Count == 0) || !stops[0].note.StartsWith(TAKE_QUEST))	return;
+			if(stops[0].note != TAKE_QUEST)	stops[0].note	= stops[0].note.Substring(TAKE_QUEST.Length + 1);
+			else if(stops.Count > 1)		stops.RemoveAt(0);
+		}
+		private const string	TAKE_QUEST	= "퀘스트 받기";
+
+		/*-------------------------------------------------------------------------
+		 들르는 순서 다시 정하기. 계산은 voyage_rides.Order 가 뒤에서 한다
+		---------------------------------------------------------------------------*/
+		public void WantOrder(){	IsOrderWanted	= true;	}
+		// 남은 곳을 묶음으로 나눈다. 정할 것이 없으면 null
+		public voyage_rides.order_job MakeOrder(List<voyage_rides.ride> usable)
+		{
+			IsOrderWanted	= false;
+			List<stop>	left	= m_stops.FindAll(delegate(stop s){	return !s.is_done;	});
+			voyage_rides.order_job	job	= new voyage_rides.order_job();
+			job.shape	= m_shape;
+			job.before	= new List<stop>(left);
+			if((left.Count > 0) && left[0].is_here){	job.head	= m_rides.Make(left[0], usable);	left.RemoveAt(0);	}
+			stop		goal	= left.FindLast(delegate(stop s){	return s.is_goal;	});
+			if(goal != null){	job.goal	= m_rides.Make(goal, usable);	left.Remove(goal);	}
+			Dictionary<string, List<voyage_rides.node>>	quests	= new Dictionary<string, List<voyage_rides.node>>();
+			List<voyage_rides.node>	loose	= new List<voyage_rides.node>();
+			foreach(stop s in left){
+				voyage_rides.node	n	= m_rides.Make(s, usable);
+				if(s.quest != ""){
+					List<voyage_rides.node>	c;
+					if(!quests.TryGetValue(s.kind + "/" + s.quest, out c)){	quests[s.kind + "/" + s.quest]	= c	= new List<voyage_rides.node>();	job.chains.Add(c);	}
+					c.Add(n);
+					continue;
+				}
+				loose.Add(n);
+				if(s.is_goal){	job.chains.Add(loose);	loose	= new List<voyage_rides.node>();	}		// 앞서 정한 목적지는 그 앞의 곳(살 것)을 돈 뒤에
+			}
+			foreach(voyage_rides.node n in loose)	job.chains.Add(new List<voyage_rides.node>{ n });
+			return ((job.chains.Count >= 2) || ((job.chains.Count == 1) && (goal != null)))? job: null;
+		}
+		// 정한 순서로 바꾼다. 바뀐 것이 없으면 false
+		public bool ApplyOrder(voyage_rides.order_job job)
+		{
+			if((job.result == null) || (job.shape != m_shape))	return false;
+			bool	is_same	= true;
+			for(int i=0; i<job.before.Count; i++)	if(job.before[i] != job.result[i])	is_same	= false;
+			if(is_same)	return false;
+			DropAuto();
+			m_stops.RemoveAll(delegate(stop s){	return !s.is_done;	});
+			m_stops.AddRange(job.result);
+			changed();
+			return true;
 		}
 
 		/*-------------------------------------------------------------------------

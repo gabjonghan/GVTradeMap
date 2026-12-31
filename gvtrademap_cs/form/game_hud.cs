@@ -579,17 +579,19 @@ namespace gvtrademap_cs
 			if(IsHandleCreated)	SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_HIDEWINDOW);
 		}
 		// 게임 화면(클라이언트 영역)의 자리. 화면에 보이는 픽셀이다
-		private bool get_game_area(out Rectangle area)
+		private bool get_game_area(out Rectangle area){	return GetGameArea(m_game, out area);	}
+		static public bool IsForeground(IntPtr game){	return (game != IntPtr.Zero) && (GetForegroundWindow() == game);	}
+		static public bool GetGameArea(IntPtr game, out Rectangle area)
 		{
 			area	= Rectangle.Empty;
-			if((m_game == IntPtr.Zero) || !IsWindow(m_game) || !IsWindowVisible(m_game) || IsIconic(m_game) || is_cloaked(m_game))	return false;
+			if((game == IntPtr.Zero) || !IsWindow(game) || !IsWindowVisible(game) || IsIconic(game) || is_cloaked(game))	return false;
 			RECT	r;
-			if(!GetClientRect(m_game, out r))	return false;
+			if(!GetClientRect(game, out r))	return false;
 			POINT	a	= new POINT(), b	= new POINT();
 			b.x	= r.right;
 			b.y	= r.bottom;
 			// 늘여 보이는 창에서도 화면의 자리가 나오게 두 귀퉁이를 따로 옮긴다
-			if(!ClientToScreen(m_game, ref a) || !ClientToScreen(m_game, ref b))	return false;
+			if(!ClientToScreen(game, ref a) || !ClientToScreen(game, ref b))	return false;
 			area	= Rectangle.FromLTRB(a.x, a.y, b.x, b.y);
 			return (area.Width >= 200) && (area.Height >= 150);
 		}
