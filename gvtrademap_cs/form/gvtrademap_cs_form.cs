@@ -1141,7 +1141,7 @@ namespace gvtrademap_cs {
 			}
 		}
 		private void do_screen_reader() {
-			if (!m_lib.setting.read_game_screen) return;
+			if (!m_lib.setting.read_game_screen) { foreach (ship_state ship in m_ships) ship.battle_time = DateTime.MinValue; return; }
 			foreach (ship_state ship in m_ships) {
 				if ((ship.client == null) || (ship.client.reader == null)) { ship.battle_time = DateTime.MinValue; continue; }
 				with_ship(ship, delegate {
@@ -1217,7 +1217,7 @@ namespace gvtrademap_cs {
 				if (field != m_cur.field) { add_toast("게임 화면: " + field, TOAST_WHERE); m_lib.device.SetMustDrawFlag(); }
 				m_cur.field = field;
 				m_where_sea = "";
-			} else if ((r != null) && (r.city != "") || m_cur.IsAtSea || m_cur.IsSailing) m_cur.field = "";
+			} else if ((r != null) && (r.city != "") || m_cur.IsAtSea) m_cur.field = "";		// 출항한 것만 알 때는 update_ships 가 필드의 해역을 정한 뒤에 비운다
 			List<string> pictures = m_screen_reader.TakeNewPictures();
 			if (pictures.Count > 0) add_toast("그림 저장: " + pictures[0] + ((pictures.Count > 1) ? " 외 " + (pictures.Count - 1).ToString() : ""), TOAST_WHERE);
 			// 교역품 구입 창의 시세
@@ -1228,7 +1228,7 @@ namespace gvtrademap_cs {
 			gvo_screen_reader.quest_text quest = m_screen_reader.TakeQuest();
 			if (quest != null) read_quest(quest);
 			// 큰 창이 이름을 가려 누구인지 아직 모르면 꺼내지 않고 두었다가 이름이 읽힌 뒤에 적는다
-			List<game_details.discovery> found = (is_wait || m_screen_reader.IsNameOld || (m_cur.read_name == "") || (m_cur.read_name != m_cur.Profile.name)) ? null : m_screen_reader.TakeDiscoveries();
+			List<game_details.discovery> found = (is_wait || (m_cur.read_name == "") || (m_cur.read_name != m_cur.Profile.name)) ? null : m_screen_reader.TakeDiscoveries(m_cur.Profile.name);
 			if (found != null) mark_discoveries(found);
 			// 채팅 창의 교역소 주인의 말(대폭락 → 폭락 → 남아돎, 대폭등 → 폭등)
 			foreach (gvo_screen_reader.market_talk t in m_screen_reader.TakeTalks()) { if (is_here && m_lib.setting.read_state) read_market_talk(t); }
@@ -3797,8 +3797,7 @@ namespace gvtrademap_cs {
 			pos = Point.Empty;
 			name = "";
 			if (m_voyage.Start != null) { pos = m_voyage.Start.port_pos; name = m_voyage.Start.port; return true; }
-			GvoWorldInfo.Info info = m_db.World.FindInfo(town_name);
-			if ((info == null) && !m_cur.HasPos) info = m_db.World.FindInfo((m_where_sea == "") ? m_cur.field : "");
+			GvoWorldInfo.Info info = m_db.World.FindInfo(m_cur.LandPlace);		// 필드면 그 필드로 들어가는 항구(측량 좌표는 앞 항해의 것일 수 있다)
 			if ((info == null) && m_cur.HasPos) { pos = m_cur.pos; name = "내 배"; return true; }
 			if ((info == null) && (m_voyage.LastDone != null)) { pos = m_voyage.LastDone.port_pos; name = m_voyage.LastDone.port; return true; }
 			if (info == null) info = m_item_window.info;

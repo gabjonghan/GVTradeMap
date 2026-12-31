@@ -907,9 +907,11 @@ namespace gvtrademap_cs
 		private volatile bool	m_is_discovery_open;
 		private int				m_discovery_sum;
 		private List<game_details.discovery>	m_discovery	= new List<game_details.discovery>();
-		public List<game_details.discovery> TakeDiscoveries()
+		public List<game_details.discovery> TakeDiscoveries(string name)
 		{
 			lock(m_sync){
+				// 적을 캐릭터가 지금 화면의 캐릭터인지 꺼내는 순간에 본다(다시 접속한 직후에 앞 캐릭터에게 적히지 않게)
+				if(m_is_name_old || (m_char_name != name))	return null;
 				if(m_discovery.Count == 0)	return null;
 				List<game_details.discovery>	r	= m_discovery;
 				m_discovery	= new List<game_details.discovery>();
@@ -1170,9 +1172,8 @@ namespace gvtrademap_cs
 		private string		m_char_name	= "", m_char_last	= "";
 		private int			m_char_sum, m_char_wait	= Environment.TickCount;
 		public volatile string[]	KnownNames	= new string[0];		// 먼저 맞춰 볼 이름
-		private volatile bool	m_is_name_old;
 		// 로그인 화면을 지나온 뒤 아직 이름을 다시 읽지 못했다. CharName 은 앞에 접속한 캐릭터의 것일 수 있다
-		public bool IsNameOld{	get{	return m_is_name_old;	}}
+		private volatile bool	m_is_name_old;
 		private volatile int	m_char_new;			// 이름 자리의 글자가 바뀐 때(0 이면 그대로)
 		// 이름이 바뀌었는데 아직 확정하지 못했다. 큰 창에 가려진 것일 수도 있어 5초만 기다린다
 		public bool IsNamePending{	get{	int t = m_char_new;	return (t != 0) && (unchecked(Environment.TickCount - t) < 5000);	}}
