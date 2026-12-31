@@ -473,6 +473,8 @@ namespace gvtrademap_cs {
 		private MethodInvoker open_url(string url) {
 			return delegate { try { System.Diagnostics.Process.Start(url); } catch { } };
 		}
+		// 긴 캐릭터 이름은 네 글자까지만. 온전한 이름은 툴팁에 쓴다
+		static private string short_name(string s) { return (s.Length > 5) ? s.Substring(0, 4) + "…" : s; }
 		static private string day_text(DateTime d) {
 			double n = (d.Date - DateTime.Now.Date).TotalDays;
 			return (n == 0) ? "오늘" : (n == 1) ? "내일" : d.ToString("M'/'d(ddd)", System.Globalization.CultureInfo.GetCultureInfo("ko-KR"));
@@ -1136,7 +1138,7 @@ namespace gvtrademap_cs {
 					s.req_centering_gpos.Request();
 				});
 				string who = v.Who + ((v.With != "") ? "·" + v.With : "");		// 함께 간 캐릭터(함대)
-				if (who != "") l.a = who + "  " + name;
+				if (who != "") l.a = short_name(v.Who) + ((v.With != "") ? "·" + short_name(v.With) : "") + "  " + name;
 				l.tip = ((who != "") ? who + "\n" : "") + name + "  " + v.DateTimeString + "\n평균 속도는 항로 길이 / 항해 일수입니다. \"?\" 가 붙은 이름은 읽지 못해 가까운 장소로 어림한 것입니다\n\n누르면 항로가 끝난 자리로 지도를 옮깁니다";
 			}
 			if (list.Count == 0) add_dim("기록한 항해가 없습니다");

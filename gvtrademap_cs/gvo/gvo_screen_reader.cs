@@ -426,7 +426,7 @@ namespace gvtrademap_cs
 					m_town_is_new	= is_new;
 				}
 				using(Bitmap b = full.Clone(r, PixelFormat.Format32bppArgb))	m_town_stack.Add(b);
-				if(m_town_is_new || ((m_town_stack.Gain >= 0.5) && (unchecked(Environment.TickCount - m_town_tick) > 5000)))	save_town_map();
+				if(m_town_is_new || ((m_town_stack.Fresh >= 3) && (unchecked(Environment.TickCount - m_town_tick) > 5000)))	save_town_map();
 			}catch(Exception ex){
 				Console.WriteLine(ex.ToString());
 			}
@@ -435,7 +435,7 @@ namespace gvtrademap_cs
 		{
 			if(m_town_stack == null)	return;
 			try{
-				if(m_town_stack.Gain >= 0.05)	save_town_map();
+				if(m_town_stack.Fresh > 0)	save_town_map();
 			}catch(Exception ex){
 				Console.WriteLine(ex.ToString());
 			}

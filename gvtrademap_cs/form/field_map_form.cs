@@ -27,7 +27,7 @@ namespace gvtrademap_cs
 			m_maps = maps;
 
 			float dpi = Useful.GetSystemDpiRatio();
-			this.Text = "필드·던전 지도";
+			this.Text = "지도";
 			this.StartPosition = FormStartPosition.Manual;
 			this.ShowInTaskbar = false;
 			this.MinimizeBox = false;
@@ -68,7 +68,7 @@ namespace gvtrademap_cs
 		public void SetPlace(string place)
 		{
 			m_list = m_maps.Get(place);
-			this.Text = "필드·던전 지도 - " + place;
+			this.Text = "지도 - " + place;
 			m_list_box.BeginUpdate();
 			m_list_box.Items.Clear();
 			foreach (field_maps.map m in m_list) m_list_box.Items.Add(m.title);

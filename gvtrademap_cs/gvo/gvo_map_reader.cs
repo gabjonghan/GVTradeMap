@@ -61,21 +61,23 @@ namespace gvtrademap_cs
 		 도시 지도를 여러 장면에서 모은다(사용자 요청 2026-12-31: 화살표를 빼고 비치는 배경을 걷어 낸다)
 		   화면 = 지도 x MAP + 뒤의 장면 x (1 - MAP)
 		 MAP 은 지도 뒤로 비친 이름 글자(흰 글자와 초록 테두리)의 색 차이로 쟀다: 세 색 모두 0.691~0.694.
-		 걷거나 시점을 돌리면 뒤의 장면만 바뀌므로, 점마다 가장 어두웠던 값이 뒤가 가장 어두웠을 때의 것이다.
-		 화살표가 있던 점은 다른 장면에서 채운다. 저장한 그림에서 이어서 모을 수 있게 알파에 점의 종류를 적는다
+		 장면을 30장까지 그대로 두고 점마다 밝기순으로 세워 아래에서 1/3 쯤의 값을 쓴다(사용자 지적 2027-01-01:
+		 가장 어두웠던 값을 쓰면 잠깐 뜬 도시 이름 풍선이나 표시가 모두 남는다. 여러 장면에 공통된 것만 남아야 한다).
+		 화살표가 있던 점은 다른 장면에서 채운다. 저장한 그림은 다음에 6장의 무게로 이어서 쓴다. 알파에 점의 종류를 적는다
+		 (255·254·253 은 앞의 방식으로 만든 것이라 3장의 무게로만 이어 쓴다)
 		---------------------------------------------------------------------------*/
 		public class town_stack
 		{
-			private const double	MAP		= 0.693, DARK = 20;		// DARK: 가장 어두웠을 때의 뒤 장면(어림)
-			private const byte		SEEN	= 255, FILLED = 254, SOLID = 253;
+			private const double	MAP		= 0.693, DARK = 35, RANK = 0.33;		// DARK: 그 값일 때의 뒤 장면(어림)
+			private const byte		SEEN	= 252, FILLED = 251, SOLID = 250;
+			private const int		MAX		= 30;
+			private int				m_weight	= 6;		// 저장해 둔 그림을 장면 몇 장으로 치나
 			private int				m_w, m_h;
-			private byte[]			m_min, m_max;		// 점마다 BGR
-			private bool[]			m_seen;				// 화살표에 덮이지 않은 적이 있다
-			private bool[]			m_solid;			// 저장한 그림에서 비치지 않는 점(기호)이었다
-			private byte[]			m_last;				// 앞에서 쓴 장면
-			private double			m_gain;				// 저장한 뒤로 좋아진 정도(점마다의 평균)
-			public double Gain{		get{	return m_gain;	}}
-			public int Count{		get;	private set;	}
+			private List<byte[]>	m_shots	= new List<byte[]>();		// 장면(BGRA). 알파 0 은 화살표에 덮인 점
+			private byte[]			m_saved;	// 저장해 둔 그림(화면에 보일 때의 값으로 되돌린 것)
+			private byte[]			m_last;		// 앞에서 쓴 장면
+			private int				m_next;		// 가득 찼을 때 바꿀 자리
+			public int Fresh{		get;	private set;	}		// 저장한 뒤로 더한 장면
 
 			static private byte[] get_pixels(Bitmap b)
 			{
@@ -88,88 +90,79 @@ namespace gvtrademap_cs
 				}
 				return px;
 			}
-			private void init(int w, int h)
-			{
-				m_w		= w;	m_h	= h;
-				m_min	= new byte[w * h * 4];
-				m_max	= new byte[w * h * 4];
-				m_seen	= new bool[w * h];
-				m_solid	= new bool[w * h];
-			}
-			// 저장해 둔 그림에서 이어서 모은다. 예전 방식(알파가 없는 그림)이면 false
+			// 저장해 둔 그림에서 이어서 모은다. 알파가 없는 예전 그림이면 false
 			public bool Load(Bitmap b)
 			{
 				if(b.PixelFormat != System.Drawing.Imaging.PixelFormat.Format32bppArgb)	return false;
 				byte[]	px	= get_pixels(b);
-				init(b.Width, b.Height);
-				for(int i=0; i<m_seen.Length; i++){
-					byte	kind	= px[i * 4 + 3];
-					m_seen[i]	= kind != FILLED;
-					m_solid[i]	= kind == SOLID;
-					for(int c=0; c<3; c++){
-						double	v	= px[i * 4 + c];
-						m_min[i * 4 + c]	= m_max[i * 4 + c]	= (byte)Math.Min(255, Math.Round(m_solid[i]? v: v * MAP + DARK * (1 - MAP)));
+				bool	is_old	= px[3] > SEEN;		// 가장 어두웠던 값으로 만든 그림
+				double	dark	= is_old? 20: DARK;
+				m_weight	= is_old? 3: 6;
+				m_w		= b.Width;	m_h	= b.Height;
+				for(int k=0; k<px.Length; k+=4){
+					byte	kind	= (byte)(px[k + 3] - (is_old? 3: 0));
+					if(kind != SOLID){
+						for(int c=0; c<3; c++)	px[k + c]	= (byte)Math.Min(255, Math.Round(px[k + c] * MAP + dark * (1 - MAP)));
 					}
+					px[k + 3]	= (byte)((kind == FILLED)? 0: kind);
 				}
-				Count	= 2;
+				m_saved	= px;
 				return true;
 			}
-			// 장면을 더한다. 앞의 것과 거의 같거나 지도가 가려진 장면이면 false
+			// 장면을 더한다. 앞의 것과 거의 같으면 false(가만히 서 있는 동안의 것이 많아지지 않게)
 			public bool Add(Bitmap b)
 			{
-				if((m_seen != null) && ((b.Width != m_w) || (b.Height != m_h)))	return false;
+				if((m_w != 0) && ((b.Width != m_w) || (b.Height != m_h)))	return false;
 				byte[]	px	= get_pixels(b);
 				if(m_last != null){
 					long	diff	= 0;
 					for(int i=0; i<px.Length; i+=28)	diff	+= Math.Abs(px[i + 1] - m_last[i + 1]);
-					if(diff < px.Length / 28)	return false;
+					if(diff < px.Length / 28 * 2)	return false;
 				}
-				if(m_seen == null)	init(b.Width, b.Height);
-				bool[]	hidden	= new bool[m_seen.Length];
-				foreach(int i in find_arrow(px, m_w, m_h))	hidden[i]	= true;
-				// 뒤의 장면이 아무리 달라도 이보다 달라질 수는 없다. 많이 다르면 다른 창이 덮은 것이다
-				int		limit	= (int)(255 * (1 - MAP)) + 10, bad = 0;
-				for(int i=0; i<m_seen.Length; i++){
-					if(!m_seen[i] || hidden[i])	continue;
-					for(int c=0; c<3; c++){
-						int	v	= px[i * 4 + c];
-						if((v < m_max[i * 4 + c] - limit) || (v > m_min[i * 4 + c] + limit)){	bad++;	break;	}
-					}
-				}
-				if(bad > m_seen.Length / 50)	return false;
-				long	gain	= 0;
-				for(int i=0; i<m_seen.Length; i++){
-					if(hidden[i])	continue;
-					for(int c=0; c<3; c++){
-						int		k	= i * 4 + c;
-						byte	v	= px[k];
-						if(!m_seen[i]){	m_min[k]	= m_max[k]	= v;	gain	+= 255;	continue;	}
-						if(v < m_min[k]){	gain	+= m_min[k] - v;	m_min[k]	= v;	}
-						if(v > m_max[k])	m_max[k]	= v;
-					}
-					m_seen[i]	= true;
-				}
+				m_w		= b.Width;	m_h	= b.Height;
 				m_last	= px;
-				m_gain	+= gain / (double)(m_seen.Length * 3);
-				Count++;
+				for(int k=3; k<px.Length; k+=4)	px[k]	= 255;
+				foreach(int i in find_arrow(px, m_w, m_h))	px[i * 4 + 3]	= 0;
+				if(m_shots.Count < MAX)	m_shots.Add(px);
+				else{
+					m_shots[m_next]	= px;
+					m_next	= (m_next + 1) % MAX;
+				}
+				Fresh++;
 				return true;
 			}
 			// 배경을 걷어 낸 그림
 			public Bitmap Make()
 			{
+				int			size	= m_w * m_h, n_shot = m_shots.Count;
+				int[]		c4		= new int[size], pick = new int[size], spread = new int[size];
+				byte[]		kept	= new byte[size * 3];
+				int[]		key		= new int[n_shot + m_weight], at = new int[n_shot + m_weight];
+				long		sum		= 0;
+				for(int i=0; i<size; i++){
+					int		k	= i * 4, n = 0;
+					for(int s=0; s<n_shot + m_weight; s++){
+						byte[]	b0	= (s < n_shot)? m_shots[s]: m_saved;
+						if((b0 == null) || (b0[k + 3] == 0))	continue;
+						key[n]	= b0[k] + b0[k + 1] + b0[k + 2];
+						at[n++]	= s;
+					}
+					pick[i]	= n;
+					if(n == 0)	continue;
+					Array.Sort(key, at, 0, n);
+					byte[]	best	= (at[(int)((n - 1) * RANK)] < n_shot)? m_shots[at[(int)((n - 1) * RANK)]]: m_saved;
+					for(int c=0; c<3; c++)	kept[i * 3 + c]	= best[k + c];
+					spread[i]	= key[(int)((n - 1) * 0.7)] - key[(int)((n - 1) * 0.2)];
+					sum			+= spread[i];
+				}
 				// 뒤의 장면이 바뀌어도 그대로인 점은 비치지 않는 기호다. 장면이 충분히 바뀐 뒤에만 가릴 수 있다
-				long	sum	= 0;
-				for(int k=1; k<m_min.Length; k+=4)	sum	+= m_max[k] - m_min[k];
-				bool	is_moved	= sum > m_seen.Length * 12L;
-				int[]	c4	= new int[m_seen.Length];
+				bool	is_moved	= sum > size * 18L;
 				Dictionary<int, bool>	unknown	= new Dictionary<int, bool>();
-				for(int i=0; i<m_seen.Length; i++){
-					if(!m_seen[i]){	unknown[i]	= true;	continue;	}
-					int		k		= i * 4;
-					bool	is_same	= (m_max[k] - m_min[k] <= 2) && (m_max[k + 1] - m_min[k + 1] <= 2) && (m_max[k + 2] - m_min[k + 2] <= 2);
-					bool	is_solid	= is_same && (is_moved || m_solid[i]);
+				for(int i=0; i<size; i++){
+					if(pick[i] == 0){	unknown[i]	= true;	continue;	}
+					bool	is_solid	= is_moved? (spread[i] <= 4): ((m_saved != null) && (m_saved[i * 4 + 3] == SOLID));
 					int[]	v	= new int[3];
-					for(int c=0; c<3; c++)	v[c]	= is_solid? m_min[k + c]: (int)Math.Max(0, Math.Min(255, Math.Round((m_min[k + c] - DARK * (1 - MAP)) / MAP)));
+					for(int c=0; c<3; c++)	v[c]	= is_solid? kept[i * 3 + c]: (int)Math.Max(0, Math.Min(255, Math.Round((kept[i * 3 + c] - DARK * (1 - MAP)) / MAP)));
 					c4[i]	= Color.FromArgb(is_solid? SOLID: SEEN, v[2], v[1], v[0]).ToArgb();
 				}
 				// 늘 화살표에 덮여 있던 점은 가장자리부터 이미 아는 이웃의 평균으로 메워 들어간다
@@ -189,12 +182,12 @@ namespace gvtrademap_cs
 					if(fill.Count == 0)	break;
 					foreach(KeyValuePair<int, int> kv in fill){	c4[kv.Key]	= kv.Value;	unknown.Remove(kv.Key);	}
 				}
-				foreach(int i in unknown.Keys)	c4[i]	= Color.FromArgb(FILLED, m_min[i * 4 + 2], m_min[i * 4 + 1], m_min[i * 4]).ToArgb();
+				foreach(int i in unknown.Keys)	c4[i]	= Color.FromArgb(FILLED, 60, 60, 60).ToArgb();
 				Bitmap	b	= new Bitmap(m_w, m_h, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
 				System.Drawing.Imaging.BitmapData	d	= b.LockBits(new Rectangle(0, 0, m_w, m_h), System.Drawing.Imaging.ImageLockMode.WriteOnly, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
 				for(int y=0; y<m_h; y++)	System.Runtime.InteropServices.Marshal.Copy(c4, y * m_w, new IntPtr(d.Scan0.ToInt64() + y * d.Stride), m_w);
 				b.UnlockBits(d);
-				m_gain	= 0;
+				Fresh	= 0;
 				return b;
 			}
 		}
