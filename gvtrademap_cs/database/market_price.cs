@@ -142,7 +142,7 @@ namespace gvtrademap_cs
 			else if(p.EndsWith("-"))	{	tr	= trend.flat;	p	= p.Substring(0, p.Length - 1);	}
 			else if(p.EndsWith("%"))	{	p	= p.Substring(0, p.Length - 1);	}
 			if(!int.TryParse(s[1], out price) || (price < 0))	return false;
-			if(System.Text.RegularExpressions.Regex.IsMatch(p, "^[가-힣]{1,4}가$") && (price > 0)){
+			if(System.Text.RegularExpressions.Regex.IsMatch(p, "^([가-힣]{1,4}가|희귀)$") && (price > 0)){
 				grade	= p;		// "염가 20300 에스파니아"
 			}else if(!int.TryParse(p, out percent) || (percent <= 0) || (percent > 1000))	return false;
 			if(s.Length > 2)	country	= s[2];

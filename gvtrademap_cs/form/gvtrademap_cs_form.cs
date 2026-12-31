@@ -1082,6 +1082,7 @@ namespace gvtrademap_cs {
 		private void update_ships() {
 			GlobalSettings s = m_lib.setting;
 			m_myship_info.Track = m_rec.track;
+			m_myship_info.IsFrozen = m_rec.IsInBattle;
 			foreach (ship_state ship in m_ships) {
 				ship.captured = false;
 				if (ship == m_rec) {
@@ -1125,7 +1126,7 @@ namespace gvtrademap_cs {
 				if ((ship == m_rec) && (m_myship_info.DaysTime > ship.days_time)) ship.days_time = m_myship_info.DaysTime;
 				if ((DateTime.Now - ship.days_time).TotalSeconds > 2.5) ship.days_from = DateTime.MinValue;
 				else if (ship.days_from == DateTime.MinValue) ship.days_from = DateTime.Now;
-				else if ((ship.sea == "") && !ship.IsInTown && ((DateTime.Now - ship.days_from).TotalSeconds >= 3)) {
+				else if ((ship.sea == "") && !ship.IsInTown && ship.IsDaysOn) {
 					GvoWorldInfo.Info port = m_db.World.FindInfo((ship.field != "") ? ship.field : ship.city);
 					if (port != null) { ship.sea = m_db.GameInfo.GetSeaRegionName(ship.voyage.Make(port).port_pos) ?? ""; ship.field = ""; m_lib.device.SetMustDrawFlag(); }
 				}
@@ -1142,7 +1143,7 @@ namespace gvtrademap_cs {
 		private void do_screen_reader() {
 			if (!m_lib.setting.read_game_screen) return;
 			foreach (ship_state ship in m_ships) {
-				if ((ship.client == null) || (ship.client.reader == null)) continue;
+				if ((ship.client == null) || (ship.client.reader == null)) { ship.battle_time = DateTime.MinValue; continue; }
 				with_ship(ship, delegate {
 					m_toast_tag = IsTwoShips ? ship.Label + " " : "";
 					try { read_client(); } finally { m_toast_tag = ""; }
@@ -1168,19 +1169,19 @@ namespace gvtrademap_cs {
 			} else {
 				if (!string.IsNullOrEmpty(text)) ship.battle_name = text;		// 지도로 먼저 알고 글은 뒤에 읽었다
 				double sec = (now - ship.battle_time).TotalSeconds;
-				bool is_back = (sec > 5) && ((now - ship.own_time).TotalSeconds < 1);
+				// 측량을 끈 배는 끊겼던 항해 일수가 다시 이어지는 것으로 안다(전투 중에도 일수가 보이면 끊기지 않으므로 끝으로 보지 않는다)
+				bool is_back = (sec > 5) && (((now - ship.own_time).TotalSeconds < 1) || (ship.IsDaysOn && (ship.days_from > ship.battle_time) && !m_screen_reader.IsBattleMap));
 				if ((text != "") && !is_back && !ship.IsInTown) return;
 				ship.battle_time = DateTime.MinValue;
 				ship.battle_end = now;
 				ship.battle_name = "";
 				add_toast("전투 끝 (" + time_text((float)sec) + ")", TOAST_BATTLE);
 			}
-			if (ship == m_rec) m_myship_info.IsFrozen = ship.IsInBattle;
 			m_lib.device.SetMustDrawFlag();
 		}
 		private void read_client() {
 			update_battle();
-			m_screen_reader.AtSea = m_cur.IsAtSea || m_cur.IsInBattle;
+			m_screen_reader.AtSea = m_cur.IsAtSea || m_cur.IsSailing || m_cur.IsInBattle;
 			// 다른 서버에 있는 캐릭터가 본 시세·폭락·해역은 지금 서버의 자료에 섞지 않는다
 			// 머리 위의 별이 명단의 서버와 맞지 않으면(방금 서버를 옮겼다) 정해질 때까지 받지 않는다
 			GvoWorldInfo.Server seen = m_cur.Profile.server;
@@ -1211,12 +1212,12 @@ namespace gvtrademap_cs {
 				if (r.has_country) report_domain(r.city, r.country, false, seen);
 			}
 			// 상륙지·교외·2차 필드. 도시와 따로 둔다(시세·동맹국은 앞의 도시 것이 아니다)
-			string field = is_wait ? "" : m_screen_reader.FieldName;
+			string field = (is_wait || m_cur.IsSailing) ? "" : m_screen_reader.FieldName;
 			if (field != "") {
 				if (field != m_cur.field) { add_toast("게임 화면: " + field, TOAST_WHERE); m_lib.device.SetMustDrawFlag(); }
 				m_cur.field = field;
 				m_where_sea = "";
-			} else if ((r != null) && (r.city != "") || m_cur.IsAtSea) m_cur.field = "";
+			} else if ((r != null) && (r.city != "") || m_cur.IsAtSea || m_cur.IsSailing) m_cur.field = "";
 			List<string> pictures = m_screen_reader.TakeNewPictures();
 			if (pictures.Count > 0) add_toast("그림 저장: " + pictures[0] + ((pictures.Count > 1) ? " 외 " + (pictures.Count - 1).ToString() : ""), TOAST_WHERE);
 			// 교역품 구입 창의 시세
@@ -1227,7 +1228,7 @@ namespace gvtrademap_cs {
 			gvo_screen_reader.quest_text quest = m_screen_reader.TakeQuest();
 			if (quest != null) read_quest(quest);
 			// 큰 창이 이름을 가려 누구인지 아직 모르면 꺼내지 않고 두었다가 이름이 읽힌 뒤에 적는다
-			List<game_details.discovery> found = (is_wait || (m_cur.read_name == "") || (m_cur.read_name != m_cur.Profile.name)) ? null : m_screen_reader.TakeDiscoveries();
+			List<game_details.discovery> found = (is_wait || m_screen_reader.IsNameOld || (m_cur.read_name == "") || (m_cur.read_name != m_cur.Profile.name)) ? null : m_screen_reader.TakeDiscoveries();
 			if (found != null) mark_discoveries(found);
 			// 채팅 창의 교역소 주인의 말(대폭락 → 폭락 → 남아돎, 대폭등 → 폭등)
 			foreach (gvo_screen_reader.market_talk t in m_screen_reader.TakeTalks()) { if (is_here && m_lib.setting.read_state) read_market_talk(t); }
@@ -1539,7 +1540,7 @@ namespace gvtrademap_cs {
 				}
 			});
 			if (count == 0) return;
-			info.SaveDone();
+			if (!info.SaveDone()) add_toast("끝낸 것을 저장하지 못했습니다. 디스크 공간을 확인해 주세요", TOAST_ALWAYS);
 			m_lib.device.SetMustDrawFlag();
 			add_toast(String.Format("발견물 +{0} ({1} {2}/{3})", count, kind, done, total) + ((quests > 0) ? String.Format(", 퀘스트 완료 +{0}", quests) : ""), TOAST_WHERE);
 		}
@@ -3789,14 +3790,15 @@ namespace gvtrademap_cs {
 		private List<voyage_plan.stop> m_voyage_ports { get { return m_cur.ports; } set { m_cur.ports = value; } }
 		private DateTime m_route_replan_time { get { return m_cur.replan_time; } set { m_cur.replan_time = value; } }
 		private GvoWorldInfo.Info m_voyage_place;		// 지도 메뉴를 띄운 자리의 장소
-		// 바다가 아니라 도시에 있으면 그 이름
-		private string town_name { get { return (m_where_sea == "") ? m_game_city : ""; } }
+		// 바다나 필드가 아니라 도시에 있으면 그 이름(필드에 있는 동안 m_game_city 는 떠나온 도시다)
+		private string town_name { get { return ((m_where_sea == "") && (m_cur.field == "")) ? m_game_city : ""; } }
 
 		private bool get_route_start(out Point pos, out string name) {
 			pos = Point.Empty;
 			name = "";
 			if (m_voyage.Start != null) { pos = m_voyage.Start.port_pos; name = m_voyage.Start.port; return true; }
 			GvoWorldInfo.Info info = m_db.World.FindInfo(town_name);
+			if ((info == null) && !m_cur.HasPos) info = m_db.World.FindInfo((m_where_sea == "") ? m_cur.field : "");
 			if ((info == null) && m_cur.HasPos) { pos = m_cur.pos; name = "내 배"; return true; }
 			if ((info == null) && (m_voyage.LastDone != null)) { pos = m_voyage.LastDone.port_pos; name = m_voyage.LastDone.port; return true; }
 			if (info == null) info = m_item_window.info;
@@ -4018,7 +4020,7 @@ namespace gvtrademap_cs {
 		// 계획이나 있는 도시가 바뀌었으면 항로를 다시 계산한다
 		private void update_voyage() {
 			string town = town_name;
-			string msg = m_voyage.Update(((town != "") && (m_cur.field != "")) ? m_cur.field : town, m_where_sea, m_cur.pos, m_cur.captured, m_lib.setting.read_game_screen);
+			string msg = m_voyage.Update(m_cur.LandPlace, m_where_sea, m_cur.pos, m_cur.captured, m_lib.setting.read_game_screen);
 			if (msg != null) add_toast(msg, TOAST_ALWAYS);
 			// 모두 돌았으면 안내를 끝내고 계획을 비운다(사용자 요청 2026-12-31). 끝낸 것으로 표시할 퀘스트가 남았으면 그 줄을 누를 때까지 둔다
 			if ((m_voyage.Stops.Count > 0) && (m_voyage.Next == null)) {
@@ -4099,8 +4101,8 @@ namespace gvtrademap_cs {
 				m_route_guide = next_stop.name + ": " + ((next_stop.note != "") ? next_stop.FirstNote : "도착") + ((after != null) ? "   (다음 " + after.name + ")" : "");
 				return;
 			}
-			// 도시에 있으면 배 자리로 안내하지 않는다
-			if (town_name != "") return;
+			// 도시나 필드에 있으면 배 자리로 안내하지 않는다
+			if (m_cur.LandPlace != "") return;
 			// 전투 중이거나, 입항하는 동안처럼 좌표가 끊겼거나, 목적지 항구 앞에 서 있으면 안내를 멈춘다(사용자 지적 2026-12-31)
 			if (m_cur.IsInBattle) { m_route_guide = m_cur.BattleText; return; }
 			if (is_at_goal(m_cur)) { m_route_guide = m_route_planner.Destination + ": 항구 앞"; return; }
@@ -4446,8 +4448,8 @@ namespace gvtrademap_cs {
 		public bool GetShipPos(ship_state ship, out Point pos) {
 			ship = GetPlaceShip(ship);
 			pos = ship.pos;
-			if ((ship.sea == "") && (ship.city != "")) {
-				GvoWorldInfo.Info info = m_db.World.FindInfo(ship.city);
+			if (ship.LandPlace != "") {
+				GvoWorldInfo.Info info = m_db.World.FindInfo(ship.LandPlace);
 				if (info != null) { pos = voyage_plan.GamePos(info); return true; }
 			}
 			return ship.HasPos;
@@ -4470,7 +4472,7 @@ namespace gvtrademap_cs {
 			}
 			string text = m_is_fleet ? "1P·2P" : m_draw_ship.FullLabel;
 			// 자리: 바다에서는 측량 좌표, 도시에서는 도시 이름(사용자 요청 2026-12-31)
-			string place = GetPlaceShip(m_draw_ship).city;
+			string place = GetPlaceShip(m_draw_ship).LandPlace;
 			if ((m_draw_ship.sea != "") || (place == "")) text += "  " + gpos.X.ToString() + "," + gpos.Y.ToString();
 			else text += "  " + place;
 			Rectangle size = m_lib.device.MeasureText(font_type.ui, text, Color.White);

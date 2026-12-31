@@ -342,9 +342,9 @@ namespace gvtrademap_cs
 		{
 			if(AllItemNames == null)	return;
 			List<Rectangle>	boxes	= gvo_icon_reader.FindBoxes(full);
-			if(boxes.Count == 0){	m_tip_key	= "";	return;	}
-			List<trade_row>	rows	= m_picture_rows;
+			List<trade_row>	rows	= m_picture_rows;		// 이번 화면의 것만 쓴다. 남기면 다음 화면의 다른 칸이 이 이름으로 저장된다
 			m_picture_rows	= null;
+			if(boxes.Count == 0){	m_tip_key	= "";	return;	}
 			if(rows != null) foreach(KeyValuePair<string, Rectangle> kv in FindRowBoxes(boxes, rows))	SavePicture(kv.Key, gvo_icon_reader.Cut(full, kv.Value));
 			if(m_item_keys == null){
 				Dictionary<string, string>	keys	= new Dictionary<string, string>();
@@ -1170,6 +1170,9 @@ namespace gvtrademap_cs
 		private string		m_char_name	= "", m_char_last	= "";
 		private int			m_char_sum, m_char_wait	= Environment.TickCount;
 		public volatile string[]	KnownNames	= new string[0];		// 먼저 맞춰 볼 이름
+		private volatile bool	m_is_name_old;
+		// 로그인 화면을 지나온 뒤 아직 이름을 다시 읽지 못했다. CharName 은 앞에 접속한 캐릭터의 것일 수 있다
+		public bool IsNameOld{	get{	return m_is_name_old;	}}
 		private volatile int	m_char_new;			// 이름 자리의 글자가 바뀐 때(0 이면 그대로)
 		// 이름이 바뀌었는데 아직 확정하지 못했다. 큰 창에 가려진 것일 수도 있어 5초만 기다린다
 		public bool IsNamePending{	get{	int t = m_char_new;	return (t != 0) && (unchecked(Environment.TickCount - t) < 5000);	}}
@@ -1205,6 +1208,7 @@ namespace gvtrademap_cs
 		private void reset_cross()
 		{
 			m_login_tick	= Environment.TickCount | 1;
+			m_is_name_old	= true;
 			m_cross_last	= -1;
 			m_cross_count	= 0;
 			m_cross_tick	= Environment.TickCount - 60000;
@@ -1237,7 +1241,7 @@ namespace gvtrademap_cs
 					sum	= unchecked(sum * 31 + ((Math.Min(c.R, Math.Min(c.G, c.B)) > 200)? 1: 0));
 				}
 			}
-			if(sum == m_char_sum){	m_char_new	= 0;	return;	}		// 글자가 그대로다
+			if(sum == m_char_sum){	m_char_new	= 0;	m_is_name_old	= false;	return;	}		// 글자가 그대로다
 			if(m_char_new == 0)	m_char_new	= Environment.TickCount | 1;
 			// 창에 가려졌거나 뒤의 그림이 움직이는 동안에는 글자 인식을 되풀이하지 않는다
 			if(unchecked(Environment.TickCount - m_char_wait) < 0)	return;
@@ -1252,6 +1256,7 @@ namespace gvtrademap_cs
 				m_char_name	= name;
 			}
 			m_char_new	= 0;
+			m_is_name_old	= false;
 		}
 		// 읽지 못하면 null. known 에 없는 이름은 글자 인식으로 읽고, 같은 글꼴로 그려 맞는지 확인한다
 		static public string ReadName(Bitmap full, WinOcr ocr, string[] known){	return ReadName(full, NAME_AREA, ocr, known);	}
@@ -1438,7 +1443,7 @@ namespace gvtrademap_cs
 				if(read_login(full)){	set_status("로그인 화면");	return;	}
 				if(AtSea && !m_is_big_window){
 					int	y	= FindHorizon(full);		// 땅이나 날씨로 못 찾는 동안에는 마지막 값
-					if(y > 0)	Horizon	= y * 720 / full.Height;
+					if(y > 0)	Horizon	= 360 - (full.Height / 2 - y) * 1280 / full.Width;		// HUD 는 폭에 맞춰 그린다(16:9 가 아닌 창)
 				}
 				read_world(full);
 				read_name(full);

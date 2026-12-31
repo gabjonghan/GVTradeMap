@@ -85,6 +85,11 @@ namespace gvtrademap_cs
 		public string BattleText{	get{	return "전투 중" + ((battle_name != "")? " · " + battle_name: "");	}}
 		// 바다에 있었는데 5초 넘게 좌표를 못 읽었다(전투, 입항하는 중, 큰 창). 옛 자리로 항해를 안내하지 않는다
 		public bool IsLost{		get{	return (sea != "") && ((DateTime.Now - captured_time).TotalSeconds >= 5);	}}
+		// 자기 창에서 바다에 있는 것을 확인했다: 측량 좌표를 읽었거나 항해 일수가 3초 넘게 이어졌다.
+		// 필드 이름은 화면에서 사라져도 마지막 것이 남으므로 이것이 먼저다(출항한 뒤 바다와 필드를 오갔다, 2026-12-31 리뷰)
+		public bool IsSailing{	get{	return ((DateTime.Now - own_time).TotalSeconds < 5) || IsDaysOn;	}}
+		public bool IsDaysOn{	get{	return (days_from != DateTime.MinValue) && ((DateTime.Now - days_from).TotalSeconds >= 3);	}}
+		public string LandPlace{	get{	return (sea != "")? "": (field != "")? field: city;	}}		// 도시나 필드. 바다면 ""
 		public bool				is_merged;				// 함대라 항로를 따로 적지 않는 중
 		public bool IsInTown{	get{	return (client != null) && (client.reader != null) && client.reader.IsTownLine;	}}	// 지금 도시 이름 줄이 보인다
 		public string			city	= "";			// 마지막으로 읽은 도시
@@ -154,6 +159,7 @@ namespace gvtrademap_cs
 			ports.Clear();
 			ride_wait	= ride_done	= null;
 			alert_at	= Point.Empty;
+			quest		= null;		// 앞 캐릭터가 고른 퀘스트다
 		}
 		// 다른 캐릭터가 되었거나 창이 바뀌었다. 앞 창에서 읽은 자리를 버린다
 		public void ForgetPlace()
@@ -164,6 +170,9 @@ namespace gvtrademap_cs
 			set_to		= -1;
 			captured	= false;
 			city		= field	= "";
+			battle_time	= DateTime.MinValue;
+			battle_name	= "";
+			own_time	= days_time	= days_from	= DateTime.MinValue;
 			sea			= "";
 			speed		= new speed_calculator(def.GAME_WIDTH);
 		}

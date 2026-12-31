@@ -554,7 +554,11 @@ namespace gvtrademap_cs
 				if(m_is_hide_done)	lines.Add(HIDE_DONE_LINE);
 				foreach(char_profile p in char_list.Instance.List)	lines.Add("#char\t" + p.id.ToString() + "\t" + p.name);
 				foreach(KeyValuePair<string, uint> kv in m_done)	lines.Add("=" + kv.Value.ToString("X") + "\t" + kv.Key);
-				File.WriteAllLines(done_fname, lines.ToArray(), Encoding.UTF8);
+				// 쓰다가 실패해도 앞의 기록이 남게 다른 이름으로 다 쓴 뒤에 바꾼다
+				string	tmp	= done_fname + ".new";
+				File.WriteAllLines(tmp, lines.ToArray(), Encoding.UTF8);
+				if(File.Exists(done_fname))	File.Replace(tmp, done_fname, null);
+				else						File.Move(tmp, done_fname);
 				return true;
 			}catch(Exception ex){
 				Console.WriteLine(ex.ToString());
