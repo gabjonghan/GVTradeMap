@@ -1062,7 +1062,7 @@ namespace gvtrademap_cs {
 			int right = rect.Right - scaled(2);
 			int left = rect.X + m_facility_x[FACILITY_NAMES.Length] + scaled(6);
 			// 개척도시의 중심도시 표시(공식 홈페이지)
-			if (nation_rank.Instance.IsCentral(GvoWorldInfo.GetServerString(m_lib.setting.server), info.Name)) {
+			if (nation_rank.Instance.IsCentral(GvoWorldInfo.GetServerString(m_lib.setting.ViewServer), info.Name)) {
 				int cw = text_width("중심도시") + scaled(8);
 				if (right - cw >= left) {
 					base.device.DrawFillRect(new Vector3(right - cw, rect.Y + 1, base.z), new Vector2(cw, rect.Height - 2), Color.FromArgb(255, 232, 80, 32).ToArgb());

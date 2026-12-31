@@ -61,7 +61,7 @@ namespace gvtrademap_cs
 		public bool IsWind{		get{	return (mode == FORE) || (mode == SQUARE);	}}
 		public float Min{		get{	return m_min;	}}	// 가장 싼 칸의 값(A* 의 어림값에 곱한다)
 
-		public route_option(GvoDatabase db, int _mode, bool _is_avoid)
+		public route_option(GvoDatabase db, int _mode, bool _is_avoid, GvoWorldInfo.Server server)
 		{
 			mode		= ((_mode < 0) || (_mode >= NAMES.Length))? TURN: _mode;
 			is_avoid	= _is_avoid;
@@ -74,7 +74,7 @@ namespace gvtrademap_cs
 					m_is_cape[i]		= Array.IndexOf(CAPE, names[i]) >= 0;
 					m_is_atlantic[i]	= Array.IndexOf(ATLANTIC, names[i]) >= 0;
 					m_is_africa[i]		= Array.IndexOf(AFRICA, names[i]) >= 0;
-					m_is_lawless[i]		= is_avoid && db.SeaArea.IsLawless(names[i]);
+					m_is_lawless[i]		= is_avoid && db.SeaArea.IsLawless(names[i], server);
 					if(m_is_lawless[i])	key.Append("," + i.ToString());
 				}
 			}

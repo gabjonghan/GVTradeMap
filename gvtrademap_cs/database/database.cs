@@ -28,14 +28,16 @@ namespace gvtrademap_cs {
 		private GvoWorldInfo m_world_info;	  // 세계 정보
 		private gvo_capture m_capture;		  // 캡처
 		private learned_price m_learned_price = new learned_price();	// 시세로 구한 100% 가격
-		private market_price m_market_price = new market_price();	// 교역품 시세
+		// 서버마다 다른 것(사용자 결정 2027-01-01)은 서버의 수만큼 둔다. 번호는 GvoWorldInfo.Server
+		private market_price[] m_market_prices = new market_price[def.SERVERS.Length];	// 교역품 시세
+		private market_state[] m_market_states = new market_state[def.SERVERS.Length];	// 도시의 폭락·폭등
+		private nanban_trade[] m_nanbans = new nanban_trade[def.SERVERS.Length];		// 남만무역
 		private user_timers m_timers = new user_timers();		// 사용자 타이머(타로, 기간제 아이템)
 		public user_timers Timers { get { return m_timers; } }
 		private game_events m_events = new game_events();		// 게임 이벤트의 일정
 		public game_events Events { get { return m_events; } }
 		private inven_events m_inven_events = new inven_events();	// 인벤 글에서 얻는 이벤트(철도, 아틀란티스, 호경기)
 		public inven_events InvenEvents { get { return m_inven_events; } }
-		private market_state m_market_state = new market_state();	// 도시의 폭락·폭등
 		private SeaRoutes m_searoute;		   // 항로도
 		private speed_calculator m_speed;		   // 속도
 		private ShareRoutes m_share_routes;	 // 항로공유
@@ -57,11 +59,14 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		public GvoWorldInfo World { get { return m_world_info; } }
 		public gvo_capture Capture { get { return m_capture; } }
-		public market_state MarketState { get { return m_market_state; } }
+		// 이름만 부르면 화면에 보는 서버의 것이다. 게임에서 읽은 것을 적을 때는 그 캐릭터의 서버를 넘긴다
+		public market_state MarketState { get { return MarketStateOf(m_lib.setting.ViewServer); } }
+		public market_price MarketPrice { get { return MarketPriceOf(m_lib.setting.ViewServer); } }
+		public nanban_trade Nanban { get { return NanbanOf(m_lib.setting.ViewServer); } }
+		public market_state MarketStateOf(GvoWorldInfo.Server server) { return m_market_states[(int)server]; }
+		public market_price MarketPriceOf(GvoWorldInfo.Server server) { return m_market_prices[(int)server]; }
+		public nanban_trade NanbanOf(GvoWorldInfo.Server server) { return m_nanbans[(int)server]; }
 		public learned_price LearnedPrice { get { return m_learned_price; } }
-		public market_price MarketPrice { get { return m_market_price; } }
-		private nanban_trade m_nanban = new nanban_trade();		// 남만무역
-		public nanban_trade Nanban { get { return m_nanban; } }
 		private trade_recommend m_recommend;		// 처음 쓸 때 읽는다
 		public trade_recommend Recommend {
 			get {
@@ -124,7 +129,18 @@ namespace gvtrademap_cs {
 			m_share_routes = new ShareRoutes(lib);
 			// 화면캡처
 			m_capture = new gvo_capture(lib);
-			m_market_state.Load(def.MARKET_STATE_FULLFNAME);
+			put_away_old();
+			foreach (GvoWorldInfo.Server v in def.SERVERS) {
+				string path = def.ServerPath(v);
+				try {
+					Directory.CreateDirectory(path);
+				} catch (Exception ex) {
+					Console.WriteLine(ex.ToString());
+				}
+				(m_market_states[(int)v] = new market_state()).Load(path + def.MARKET_STATE_FNAME);
+				(m_market_prices[(int)v] = new market_price()).Load(path + def.MARKET_PRICE_FNAME);
+				(m_nanbans[(int)v] = new nanban_trade()).Load(def.NANBAN_FULLNAME, path + def.NANBAN_FNAME);
+			}
 			m_timers.Load(def.TIMERS_FULLFNAME);
 			m_chars.Removed = delegate(char_profile p) {		// 지울 캐릭터의 비트와 타이머를 치운다
 				// 가득 차서 저절로 지울 때도 되돌릴 수 있게 먼저 백업한다. 백업하지 못했으면 지우지 않는다
@@ -142,13 +158,11 @@ namespace gvtrademap_cs {
 			};
 			m_events.Load(def.EVENTS_FULLFNAME);
 			m_inven_events.Load(def.EVENTS_FULLNAME, def.INVEN_EVENTS_FULLFNAME);
-			m_nanban.Load(def.NANBAN_FULLNAME, def.NANBAN_FULLFNAME);
-			m_market_price.Load(def.MARKET_PRICE_FULLFNAME);
 			m_learned_price.Load(def.LEARNED_PRICE_FULLFNAME);
 			nation_rank.Instance.Load(def.NATION_RANK_FULLFNAME);
 
 			// 위험해역변동시스템
-			m_sea_area = new sea_area(lib, def.SEAAREA_FULLFNAME);
+			m_sea_area = new sea_area(lib);
 
 			// 로그분석
 			m_gvochat = new gvo_chat(m_sea_area);
@@ -158,6 +172,21 @@ namespace gvtrademap_cs {
 			m_gvochat.ResetAll();
 		}
 
+		// 전에는 네 가지를 서버를 가리지 않고 한 파일에 적어 나눌 수 없다. 비우고 새로 시작한다(사용자 결정 2027-01-01). 지우지는 않고 옮겨 둔다
+		static private void put_away_old() {
+			foreach (string name in new string[] { def.MARKET_PRICE_FNAME, def.MARKET_STATE_FNAME, def.NANBAN_FNAME, def.NANBAN_STOCK_FNAME, def.SEAAREA_FNAME }) {
+				try {
+					string old = def.SEAROUTE_PATH + name, dir = def.SEAROUTE_PATH + "backup\\before_servers\\";
+					if (!File.Exists(old)) continue;
+					Directory.CreateDirectory(dir);
+					string to = dir + name;
+					for (int i = 2; File.Exists(to); i++) to = dir + i.ToString() + "_" + name;
+					File.Move(old, to);
+				} catch (Exception ex) {
+					Console.WriteLine(ex.ToString());
+				}
+			}
+		}
 		/*-------------------------------------------------------------------------
 
 		---------------------------------------------------------------------------*/
@@ -235,10 +264,12 @@ namespace gvtrademap_cs {
 
 			// 상세 정보 기록
 			m_world_info.WriteDomains(def.LOCAL_NEW_DOMAINS_INDEX_FULLFNAME);
-			m_market_state.Save(def.MARKET_STATE_FULLFNAME);
+			foreach (GvoWorldInfo.Server v in def.SERVERS) {
+				m_market_states[(int)v].Save(def.ServerPath(v) + def.MARKET_STATE_FNAME);
+				m_market_prices[(int)v].Save(def.ServerPath(v) + def.MARKET_PRICE_FNAME);
+			}
 			m_chars.Save();
 			m_timers.Save();
-			m_market_price.Save(def.MARKET_PRICE_FULLFNAME);
 			m_learned_price.Save(def.LEARNED_PRICE_FULLFNAME);
 
 			// 메모 기록
@@ -249,7 +280,7 @@ namespace gvtrademap_cs {
 			m_game_info.WriteSetting();
 
 			// 위험해역 변동 시스템 정보 기록
-			m_sea_area.WriteSetting(def.SEAAREA_FULLFNAME);
+			m_sea_area.WriteSetting();
 		}
 
 		/*-------------------------------------------------------------------------

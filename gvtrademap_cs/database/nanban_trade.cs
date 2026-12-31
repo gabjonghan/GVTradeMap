@@ -80,7 +80,7 @@ namespace gvtrademap_cs
 		}
 		private Dictionary<string, stock>	m_stocks	= new Dictionary<string, stock>();
 		private const string	TIME_FORMAT	= "yyyy-MM-dd HH:mm";
-		private string stock_file{	get{	return Path.Combine(Path.GetDirectoryName(Path.GetFullPath(m_fname)), "nanban_stock.txt");	}}
+		private string stock_file{	get{	return Path.Combine(Path.GetDirectoryName(Path.GetFullPath(m_fname)), def.NANBAN_STOCK_FNAME);	}}
 		public stock GetStock(string city, string type)
 		{
 			stock	s;

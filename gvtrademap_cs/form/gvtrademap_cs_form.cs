@@ -930,15 +930,20 @@ namespace gvtrademap_cs {
 			return (p.IsCross ? GvoWorldInfo.GetServerShortString(p.home) + "→" : "") + GvoWorldInfo.GetServerShortString(p.server);
 		}
 		// 지금 쓰는(기록하는) 캐릭터의 서버·국가를 전체 설정으로 삼는다
+		private GvoWorldInfo.Server m_view_server = GvoWorldInfo.Server.Unknown;		// 지금 화면에 반영한 서버
 		private void apply_char_profile() {
 			GlobalSettings s = m_lib.setting;
 			char_profile p = m_rec.Profile;
 			GvoWorldInfo.Country country = (p.country != GvoWorldInfo.Country.Unknown) ? p.country : s.country;
-			if ((s.server == p.server) && (s.country == country)) return;
+			// 화면에 보는 서버는 기록하는 배가 아니라 1P 를 따라간다(사용자 결정 2027-01-01. 사용자가 고정할 수 있다)
+			s.view_auto = m_ships[0].Profile.server;
+			if ((s.server == p.server) && (s.country == country) && (m_view_server == s.ViewServer)) return;
 			s.server = p.server;
 			s.country = country;
+			m_view_server = s.ViewServer;
 			apply_tax_rate();
-			m_db.World.SetServerAndCountry(s.server, s.country);
+			m_db.World.SetServerAndCountry(m_view_server, s.country);
+			m_db.SeaArea.SetView(m_view_server);
 			if (m_item_window != null) m_item_window.RefreshList();
 			m_lib.device.SetMustDrawFlag();
 		}
@@ -1182,13 +1187,13 @@ namespace gvtrademap_cs {
 		private void read_client() {
 			update_battle();
 			m_screen_reader.AtSea = m_cur.IsAtSea || m_cur.IsSailing || m_cur.IsInBattle;
-			// 다른 서버에 있는 캐릭터가 본 시세·폭락·해역은 지금 서버의 자료에 섞지 않는다
+			// 시세·폭락·남만무역·해역은 읽은 캐릭터가 있는 서버의 것으로 적는다(화면에 보는 서버와 다를 수 있다)
 			// 머리 위의 별이 명단의 서버와 맞지 않으면(방금 서버를 옮겼다) 정해질 때까지 받지 않는다
 			GvoWorldInfo.Server seen = m_cur.Profile.server;
 			int cross = m_screen_reader.Cross;
 			bool is_wait = m_screen_reader.IsNamePending || m_screen_reader.IsCrossPending;		// 누구인지, 어느 서버인지 아직 확인하는 중
 			bool is_sure = !m_screen_reader.IsCrossPending && ((cross < 0) || ((cross == 1) == m_cur.Profile.IsCross));
-			bool is_here = is_sure && m_cur.server_is(m_lib.setting);
+			bool is_here = is_sure && (seen != GvoWorldInfo.Server.Unknown);
 			// 캐릭터 이름이 바뀌었는데 아직 확정되지 않았으면 도시를 넘기지 않는다(앞 캐릭터의 도착항이 된다)
 			gvo_screen_reader.result r = is_wait ? null : m_screen_reader.TakeResult();
 			if (r != null) {
@@ -1251,10 +1256,10 @@ namespace gvtrademap_cs {
 				string text = "";
 				foreach (KeyValuePair<string, string> kv in nanban) {
 					DateTime time;
-					nanban_trade.state old = m_db.Nanban.GetState(kv.Key, out time);
+					nanban_trade.state old = m_db.NanbanOf(seen).GetState(kv.Key, out time);
 					string old_name = (old != null) ? old.name : (time != DateTime.MinValue) ? gvo_nanban_reader.NORMAL : "";
 					if (old_name != kv.Value) text += ((text != "") ? ", " : "") + kv.Key + " " + kv.Value;
-					m_db.Nanban.SetState(kv.Key, kv.Value);
+					m_db.NanbanOf(seen).SetState(kv.Key, kv.Value);
 				}
 				if (text != "") add_toast("남만무역: " + text, TOAST_STATE);
 				m_lib.device.SetMustDrawFlag();
@@ -1262,7 +1267,7 @@ namespace gvtrademap_cs {
 			// 고른 분류의 재고(그래프). 앞서 본 것보다 많이 줄었으면 알린다
 			gvo_nanban_reader.stock nanban_stock = m_screen_reader.TakeNanbanStock();
 			if ((nanban_stock != null) && is_here && m_lib.setting.read_state) {
-				nanban_trade.stock st = m_db.Nanban.SetStock(nanban_stock.city, nanban_stock.type, nanban_stock.points);
+				nanban_trade.stock st = m_db.NanbanOf(seen).SetStock(nanban_stock.city, nanban_stock.type, nanban_stock.points);
 				if ((st.Change <= -5) && (st.ChangeHours < 24)) add_toast("남만무역: " + st.city + " " + st.type + " 재고 " + (st.Percent - st.Change).ToString() + "% → " + st.Percent.ToString() + "%", TOAST_STATE);
 				m_lib.device.SetMustDrawFlag();
 			}
@@ -1313,16 +1318,17 @@ namespace gvtrademap_cs {
 				if (!is_here || !m_lib.setting.read_sea) continue;
 				sea_area.sea_area_once area = m_db.SeaArea.groups.Find(delegate(sea_area.sea_area_once s) { return s.name == c.sea; });
 				if (area == null) continue;
-				if ((int)area.type == c.type) {
+				sea_area.sea_area_once.state now = area.Of(seen);
+				if ((int)now.type == c.type) {
 					// 이미 그 상태로 적혀 있어도(앞의 변동을 못 본 때) 지금 바뀐 것은 알리고 시각을 적는다(사용자 지적 2026-12-31).
 					// 켤 때 이미 떠 있던 글은 적힌 시각이 없을 때만, 다른 게임 창이 방금 읽은 같은 글은 받지 않는다
-					bool is_known = area.changed != DateTime.MinValue;
-					if (is_known && (c.is_first || ((DateTime.Now - area.changed).TotalMinutes < 10))) continue;
-					area.changed = DateTime.Now;
-					area.source = "인식";
+					bool is_known = now.changed != DateTime.MinValue;
+					if (is_known && (c.is_first || ((DateTime.Now - now.changed).TotalMinutes < 10))) continue;
+					now.changed = DateTime.Now;
+					now.source = "인식";
 				}
-				m_db.SeaArea.SetType(c.sea, (sea_area.sea_area_once.sea_type)c.type, "인식");
-				add_toast("해역 변동: " + c.sea + " → " + area.type_str, TOAST_SEA);
+				m_db.SeaArea.SetType(c.sea, (sea_area.sea_area_once.sea_type)c.type, "인식", seen);
+				add_toast("해역 변동: " + c.sea + " → " + now.type_str, TOAST_SEA);
 				m_lib.device.SetMustDrawFlag();
 			}
 			// 조선: 주문하면 카운터를 시작하고, 배를 받으면 끝낸다
@@ -1344,15 +1350,12 @@ namespace gvtrademap_cs {
 			}
 			// 해역 정보 툴팁에서 읽은 다른 도시의 동맹국
 			foreach (gvo_screen_reader.tip t in m_screen_reader.TakeTips()) {
-				if (!m_lib.setting.read_domain) continue;
-				GvoWorldInfo.Info info = m_db.World.FindInfo(t.city);
-				if ((info != null) && (info.MyCountry != t.country)) {
-					if (m_db.World.SetDomain(t.city, t.country)) {
-						m_lib.device.SetMustDrawFlag();
-						add_toast(t.city + " 동맹국: " + GvoWorldInfo.GetCountryString(t.country), TOAST_DOMAIN);
-					}
+				if (!m_lib.setting.read_domain || !is_here) continue;
+				if (m_db.World.SetDomain(seen, t.city, t.country)) {
+					m_lib.device.SetMustDrawFlag();
+					add_toast(t.city + " 동맹국: " + GvoWorldInfo.GetCountryString(t.country), TOAST_DOMAIN);
 				}
-				report_domain(t.city, t.country);
+				report_domain(t.city, t.country, false, seen);
 			}
 			gvo_screen_reader.unknown_flag f = m_screen_reader.TakeUnknownFlag();
 			// 모르는 국기를 그림으로 띄워 묻지 않는다(사용자 결정 2026-12-26). 국기는 게임 지도의 툴팁
@@ -1363,12 +1366,6 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 디스코드 공유
 		---------------------------------------------------------------------------*/
-		private void report_domain(string city, GvoWorldInfo.Country country) {
-			report_domain(city, country, false, m_lib.setting.server);
-		}
-		private void report_domain(string city, GvoWorldInfo.Country country, bool is_manual) {
-			report_domain(city, country, is_manual, m_lib.setting.server);
-		}
 		private void report_domain(string city, GvoWorldInfo.Country country, bool is_manual, GvoWorldInfo.Server server) {
 			if (m_discord == null) return;
 			if ((int)country >= GvoWorldInfo.PLAYER_COUNTRY_COUNT) return;
@@ -1389,14 +1386,13 @@ namespace gvtrademap_cs {
 				GvoWorldInfo.Server server = GvoWorldInfo.GetServerFromString((server_fix != "") ? server_fix : e.server);
 				if (server == GvoWorldInfo.Server.Unknown) continue;
 				if (e.kind == discord_share.KIND_SEA) {
-					// 해역 변동(안전·무법). 서버마다 다르므로 내 서버의 것만 쓴다
-					if (server != m_lib.setting.server) continue;
+					// 해역 변동(안전·무법)
 					for (int t = 0; t <= (int)sea_area.sea_area_once.sea_type.lawless; t++) {
 						if (sea_area.sea_area_once.ToString((sea_area.sea_area_once.sea_type)t) != e.value) continue;
-						if (m_db.SeaArea.SetType(e.city, (sea_area.sea_area_once.sea_type)t, "공유")) {
-							if (m_sea_shared != null) m_sea_shared[e.city] = e.value;
+						if (m_db.SeaArea.SetType(e.city, (sea_area.sea_area_once.sea_type)t, "공유", server)) {
+							if (m_sea_shared != null) m_sea_shared[server.ToString() + "/" + e.city] = e.value;
 							is_changed = true;
-							add_toast("공유받음: " + e.city + " " + e.value, TOAST_SHARED);
+							if (server == m_lib.setting.ViewServer) add_toast("공유받음: " + e.city + " " + e.value, TOAST_SHARED, server);
 						}
 					}
 					continue;
@@ -1408,11 +1404,10 @@ namespace gvtrademap_cs {
 					if ((int)country >= GvoWorldInfo.PLAYER_COUNTRY_COUNT) continue;
 					if (m_db.World.SetDomain(server, e.city, country)) {
 						is_changed = true;
-						if (server == m_lib.setting.server) add_toast("공유받음: " + e.city + " 동맹국 " + e.value, TOAST_SHARED);
+						if (server == m_lib.setting.ViewServer) add_toast("공유받음: " + e.city + " 동맹국 " + e.value, TOAST_SHARED, server);
 					}
 				} else if (e.kind == discord_share.KIND_PRICE) {
 					// 시세. 값에 가격을 본 사람의 나라가 함께 온다(가격은 같은 나라일 때만 그대로 쓴다)
-					if (server != m_lib.setting.server) continue;
 					if (m_db.World.FindInfo(e.city) == null) continue;
 					int bar = e.key.LastIndexOf('|');
 					if (bar <= 0) continue;
@@ -1422,14 +1417,13 @@ namespace gvtrademap_cs {
 					market_price.trend tr;
 					string country, grade;
 					if (!market_price.TryParseShareValue(e.value, out price, out percent, out tr, out country, out grade)) continue;
-					m_db.MarketPrice.Set(e.city, e.key.Substring(0, bar), kind == "매각", price, percent, tr, e.time.ToLocalTime(), (e.who != "") ? e.who : "공유", country, grade);
+					m_db.MarketPriceOf(server).Set(e.city, e.key.Substring(0, bar), kind == "매각", price, percent, tr, e.time.ToLocalTime(), (e.who != "") ? e.who : "공유", country, grade);
 					is_changed = true;
 				} else if (e.kind == discord_share.KIND_MARKET) {
 					market_state.state st;
-					if (server != m_lib.setting.server) continue;
 					if (m_db.World.FindInfo(e.city) == null) continue;
 					if (!market_state.TryParseState(e.value, out st)) continue;
-					m_db.MarketState.Set(e.city, e.key, st, e.time.ToLocalTime());
+					m_db.MarketStateOf(server).Set(e.city, e.key, st, e.time.ToLocalTime());
 					is_changed = true;
 				}
 			}
@@ -1440,17 +1434,17 @@ namespace gvtrademap_cs {
 			report_sea_area();
 		}
 		// 해역 변동을 바꿨으면 공유에 넣는다. 손으로 바꾸는 값이므로 "지금 보내기"를 눌러야 나간다
-		private Dictionary<string, string> m_sea_shared = null;		// 마지막으로 알고 있는 상태(해역 이름 → 상태)
+		private Dictionary<string, string> m_sea_shared = null;		// 마지막으로 알고 있는 상태(서버/해역 이름 → 상태)
 		private void report_sea_area() {
 			bool is_first = (m_sea_shared == null);
 			if (is_first) m_sea_shared = new Dictionary<string, string>();
-			foreach (sea_area.sea_area_once g in m_db.SeaArea.groups) {
+			foreach (GvoWorldInfo.Server v in def.SERVERS) foreach (sea_area.sea_area_once g in m_db.SeaArea.groups) {
 				if (String.IsNullOrEmpty(g.name)) continue;
-				string now = g.type_str, old;
-				if (m_sea_shared.TryGetValue(g.name, out old) && (old == now)) continue;
-				m_sea_shared[g.name] = now;
+				string now = g.Of(v).type_str, old, key = v.ToString() + "/" + g.name;
+				if (m_sea_shared.TryGetValue(key, out old) && (old == now)) continue;
+				m_sea_shared[key] = now;
 				if (is_first) continue;
-				m_discord.Report(discord_share.KIND_SEA, GvoWorldInfo.GetServerString(m_lib.setting.server), g.name, "", now, true);
+				m_discord.Report(discord_share.KIND_SEA, GvoWorldInfo.GetServerString(v), g.name, "", now, true);
 			}
 		}
 		// 폴더를 연다. 없으면 오류 창 대신 알려 준다(한국판 게임은 로그·메일 폴더를 만들지 않는다)
@@ -1496,14 +1490,14 @@ namespace gvtrademap_cs {
 				}
 			}
 			apply_tax_rate();
-			m_db.World.SetServerAndCountry(m_lib.setting.server, m_lib.setting.country);
+			m_db.World.SetServerAndCountry(m_lib.setting.ViewServer, m_lib.setting.country);
 			m_item_window.RefreshList();
 			m_lib.device.SetMustDrawFlag();
 		}
 		private void set_tax_rate(int rate) {
 			m_lib.setting.tax_rate = rate;
 			apply_tax_rate();
-			m_db.World.SetServerAndCountry(m_lib.setting.server, m_lib.setting.country);
+			m_db.World.SetServerAndCountry(m_lib.setting.ViewServer, m_lib.setting.country);
 			m_item_window.RefreshList();		// 목록을 다시 만든다
 			m_lib.device.SetMustDrawFlag();
 		}
@@ -1687,11 +1681,11 @@ namespace gvtrademap_cs {
 			string category = gvo_screen_reader.MatchName(t.category, m_trade_types);
 			market_state.state st;
 			if ((category == null) || !market_state.TryParseState(t.word, out st)) return;
-			m_db.MarketState.Set(info.Name, category, st);
+			m_db.MarketStateOf(m_cur.Profile.server).Set(info.Name, category, st);
 			add_toast(info.Name + " " + category + " " + market_state.GetName(st), TOAST_STATE);
 			m_lib.device.SetMustDrawFlag();
 			if (m_lib.setting.discord_enable && (m_discord != null)) {
-				m_discord.Report(discord_share.KIND_MARKET, GvoWorldInfo.GetServerString(m_lib.setting.server), info.Name, category, market_state.GetName(st));
+				m_discord.Report(discord_share.KIND_MARKET, GvoWorldInfo.GetServerString(m_cur.Profile.server), info.Name, category, market_state.GetName(st));
 			}
 		}
 		// 매각 창의 줄. 이름이 교역품 이름으로 읽힌 줄만 기록한다(가격으로는 어느 품목인지 알 수 없다).
@@ -1755,12 +1749,12 @@ namespace gvtrademap_cs {
 		private const int TOAST_WHERE = 1, TOAST_DOMAIN = 2, TOAST_PRICE = 4, TOAST_STATE = 8, TOAST_BUILD = 16, TOAST_SHARED = 32, TOAST_SEA = 64, TOAST_BATTLE = 128;
 		private const int TOAST_ALWAYS = -1;		// 알림을 꺼 두어도 띄운다(사용자가 맞춰 둔 타이머)
 		private string m_toast_tag = "";		// 두 캐릭터를 함께 할 때 누구의 일인지("2P ")
-		private void add_toast(string text, int kind = 0) {
+		private void add_toast(string text, int kind = 0, GvoWorldInfo.Server server = GvoWorldInfo.Server.Unknown) {
 			if ((kind > 0) && ((m_lib.setting.toast_mask & kind) == 0)) return;
 			string news = text;
 			// 어느 서버의 일인지 함께 적는다(서버 설정이 틀렸으면 여기서 알아챈다. 사용자 요청 2026-12-25)
 			text = m_toast_tag + text;
-			text = "[" + GvoWorldInfo.GetServerString((m_toast_tag != "") ? m_cur.Profile.server : m_lib.setting.server) + "] " + text;
+			text = "[" + GvoWorldInfo.GetServerString((server != GvoWorldInfo.Server.Unknown) ? server : (m_toast_tag != "") ? m_cur.Profile.server : m_lib.setting.server) + "] " + text;
 			DateTime last;
 			if (m_toast_last.TryGetValue(text, out last) && ((DateTime.Now - last).TotalSeconds < 60)) return;
 			m_toast_last[text] = DateTime.Now;
@@ -1821,7 +1815,7 @@ namespace gvtrademap_cs {
 				foreach (KeyValuePair<string, string> f in dlg.Fixes) {
 					if (m_lib.setting.GetServerFix(f.Key) == (f.Value ?? "")) continue;
 					m_lib.setting.SetServerFix(f.Key, f.Value);
-					m_db.MarketPrice.RemoveSource(f.Key);		// 잘못 들어온 시세는 지우고 아래에서 다시 받는다
+					foreach (GvoWorldInfo.Server v in def.SERVERS) m_db.MarketPriceOf(v).RemoveSource(f.Key);		// 잘못 들어온 시세는 지우고 아래에서 다시 받는다
 					is_changed = true;
 				}
 				if (!is_changed) return;
@@ -1941,7 +1935,7 @@ namespace gvtrademap_cs {
 				if (seen != m_lib.setting.tax_rate_seen) {
 					m_lib.setting.tax_rate_seen = seen;
 					apply_tax_rate();
-					m_db.World.SetServerAndCountry(m_lib.setting.server, m_lib.setting.country);
+					m_db.World.SetServerAndCountry(m_lib.setting.ViewServer, m_lib.setting.country);
 				}
 			}
 			// 가격 자료가 없는 품목: 이름이 읽혔으면 시세를 기록하고, 본 값에서 100% 가격을 구해 채운다
@@ -1964,9 +1958,9 @@ namespace gvtrademap_cs {
 		// 내가 읽은 시세를 기록하고 공유에 넣는다(화면 읽기가 부른다)
 		private void report_price(string city, string item, bool is_sell, int price, int percent, market_price.trend tr, string grade = "") {
 			string country = GvoWorldInfo.GetCountryString((m_cur.Profile.country != GvoWorldInfo.Country.Unknown) ? m_cur.Profile.country : m_lib.setting.country);
-			m_db.MarketPrice.Set(city, item, is_sell, price, percent, tr, DateTime.Now, "", country, grade);
+			m_db.MarketPriceOf(m_cur.Profile.server).Set(city, item, is_sell, price, percent, tr, DateTime.Now, "", country, grade);
 			if (!m_lib.setting.discord_enable || (m_discord == null)) return;
-			m_discord.Report(discord_share.KIND_PRICE, GvoWorldInfo.GetServerString(m_lib.setting.server), city, item + "|" + (is_sell ? "매각" : "매입"),
+			m_discord.Report(discord_share.KIND_PRICE, GvoWorldInfo.GetServerString(m_cur.Profile.server), city, item + "|" + (is_sell ? "매각" : "매입"),
 								market_price.ToShareValue(price, percent, tr, country, grade));
 		}
 		private void show_discord_form() {
@@ -2225,8 +2219,10 @@ namespace gvtrademap_cs {
 					// "보기:항해", "보기:세계" 는 왼쪽 창의 화면. 뒤에 "+" 를 붙이면 묶음을 모두 펼치고 "-" 는 모두 접는다(화면 확인용)
 					m_item_window.SetView(linked.Contains("항해") ? item_window.VIEW_SAIL : linked.Contains("세계") ? item_window.VIEW_WORLD : item_window.VIEW_CITY);
 					// "보기:세계1" 은 세계 화면의 1번 탭(0 시세, 1 정세, 2 이벤트, 3 남만무역), "보기:이벤트적기" 는 그 창
+					// 뒤에 "@헬레네" 를 붙이면 그 서버로 고정한다
+					if (linked.Contains("@")) { m_lib.setting.view_lock = GvoWorldInfo.GetServerFromString(linked.Substring(linked.IndexOf('@') + 1)); linked = linked.Substring(0, linked.IndexOf('@')); }
 					if (linked.StartsWith("보기:세계")) m_lib.setting.world_tab = linked.Contains("1") ? 1 : linked.Contains("2") ? 2 : linked.Contains("3") ? 3 : 0;
-					if (linked == "보기:이벤트적기") event_edit_form.Edit(this, m_db.Events, null);
+					if (linked == "보기:이벤트적기") event_edit_form.Edit(this, m_db.Events, null, m_lib.setting.ViewServer);
 					m_lib.setting.board_open = linked.EndsWith("+") ? 0xFFFF : 0;
 					m_lib.setting.board_fold = linked.EndsWith("+") ? 0 : linked.EndsWith("-") ? 0xFFFF : 1 << 4;
 				} else if (linked.StartsWith("호칭:")) {
@@ -2305,7 +2301,7 @@ namespace gvtrademap_cs {
 
 			// 서버와 베이스 국가 설정
 			apply_tax_rate();
-			m_db.World.SetServerAndCountry(m_lib.setting.server, m_lib.setting.country);
+			m_db.World.SetServerAndCountry(m_lib.setting.ViewServer, m_lib.setting.country);
 			// 최적화 갱신
 			// 설정 대화상자에서 내용이 변경된 경우 그리기 목록을 다시 만든다
 			m_db.WebIcons.Update();
@@ -2317,7 +2313,9 @@ namespace gvtrademap_cs {
 			{
 				List<string> alerts = m_db.Timers.TakeAlerts();
 				if (alerts != null) foreach (string a in alerts) add_toast(a, TOAST_ALWAYS);
-				alerts = m_db.Events.TakeAlerts();
+				alerts = m_db.Events.TakeAlerts(delegate(game_events.entry e) {
+					return e.IsFor(m_lib.setting.ViewServer) || Array.Exists(m_ships, delegate(ship_state x) { return is_active_ship(x) && e.IsFor(x.Profile.server); });
+				});
 				if (alerts != null) foreach (string a in alerts) add_toast(a, TOAST_ALWAYS);
 			}
 			foreach (ship_state ship in m_ships) {
@@ -3702,7 +3700,7 @@ namespace gvtrademap_cs {
 
 			// 업데이트
 			if (!m_db.World.SetDomain(m_item_window.info.Name, country)) return;
-			report_domain(m_item_window.info.Name, country, true);
+			report_domain(m_item_window.info.Name, country, true, m_db.World.MyServer);		// 화면에 보는 서버의 것을 바꾼다
 
 			// 갱신되었다
 			string str = m_db.World.GetNetUpdateString(m_item_window.info.Name);
@@ -4058,7 +4056,7 @@ namespace gvtrademap_cs {
 			m_cur.alert_at = Point.Empty;
 			m_lib.device.SetMustDrawFlag();
 			if (ports.Count == 0) return;
-			route_option opt = new route_option(m_db, m_lib.setting.route_mode, m_lib.setting.route_avoid);
+			route_option opt = new route_option(m_db, m_lib.setting.route_mode, m_lib.setting.route_avoid, m_cur.Profile.server);
 			bool is_first_ride = has_from && is_ride(0);
 			if (has_from && !is_first_ride) m_route_planner.Plan(from, from_name, ports[0].port_pos, ports[0].port, !is_same_plan, opt);
 			m_route_replan_time = DateTime.Now;
@@ -4148,7 +4146,7 @@ namespace gvtrademap_cs {
 			m_route_replan_time = DateTime.Now;
 			if (is_off) m_cur.alert_at = Point.Empty;
 			m_route_planner.Plan(m_cur.pos, "내 배", m_route_planner.Goal, m_route_planner.Destination, false,
-				new route_option(m_db, m_lib.setting.route_mode, m_lib.setting.route_avoid));
+				new route_option(m_db, m_lib.setting.route_mode, m_lib.setting.route_avoid, m_cur.Profile.server));
 		}
 		// 목적지 바로 앞에서 배가 섰다. 도시 이름이 읽히기 전이라도 다 온 것이다
 		private const float GOAL_NEAR = 24;		// 측량 좌표
@@ -4339,7 +4337,7 @@ namespace gvtrademap_cs {
 				}
 				if (todo != "") pages.Add(new KeyValuePair<string, string>("할 일", todo));
 				string state_text = "";
-				if (!is_field && ship.server_is(m_lib.setting)) foreach (market_state.entry e in m_db.MarketState.Get(ship.city)) state_text += ((state_text != "") ? " · " : "") + e.Text;
+				if (!is_field) foreach (market_state.entry e in m_db.MarketStateOf(ship.Profile.server).Get(ship.city)) state_text += ((state_text != "") ? " · " : "") + e.Text;
 				if (state_text != "") pages.Add(new KeyValuePair<string, string>("시장", state_text));
 				// 입항, 할 일, 폭락·폭등이 바뀌면 다시 띄운다
 				ship.hud_key = ship.Where;
@@ -4369,7 +4367,7 @@ namespace gvtrademap_cs {
 			if (ship.IsLost) return r;
 			// 바다
 			float speed = speed_of(ship), knot = speed_calculator.MapToKnotSpeed(speed);
-			string state = m_db.SeaArea.GetStateString(ship.sea);
+			string state = m_db.SeaArea.GetStateString(ship.sea, ship.Profile.server);
 			string sea = ((ship.Course >= 0) && !m_lib.setting.hud_sky ? "방향 " + ship.Course.ToString("0") + "° · " : "") + ship.sea + ((state != "") ? " · " + state : "") + ((knot > 0) ? " · " + knot.ToString("0.0") + "kt" : "");
 			// 해역·해역의 안전, 다음 갈 곳과 할 일이 바뀌면 다시 띄운다
 			ship.hud_pages = 1;
@@ -5448,6 +5446,7 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		private void edit_sea_area_dlg() {
 			using (setting_sea_area_form dlg = new setting_sea_area_form(m_db.SeaArea)) {
+				dlg.Text += " - " + GvoWorldInfo.GetServerString(m_lib.setting.ViewServer);		// 보고 있는 서버의 것을 고친다
 				if (dlg.ShowDialog(this) == DialogResult.OK) {
 					// 갱신한다
 					dlg.Update(m_db.SeaArea);
@@ -5506,7 +5505,7 @@ namespace gvtrademap_cs {
 			m_lib.device.SetMustDrawFlag();
 			// 관세율·나라가 바뀌었을 수 있다
 			apply_tax_rate();
-			m_db.World.SetServerAndCountry(m_lib.setting.server, m_lib.setting.country);
+			m_db.World.SetServerAndCountry(m_lib.setting.ViewServer, m_lib.setting.country);
 			if (m_item_window != null) m_item_window.RefreshList();
 		}
 

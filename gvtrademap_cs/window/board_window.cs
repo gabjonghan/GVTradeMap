@@ -116,7 +116,7 @@ namespace gvtrademap_cs {
 				rebuild();
 			}
 			m_top = (m_view == item_window.VIEW_WORLD) ? m_text_h + scaled(5) : 0;		// 도시 창의 칩 줄과 같은 높이
-			int soon = m_db.Events.CountSoon();
+			int soon = m_db.Events.CountSoon(m_lib.setting.ViewServer);
 			if (soon != m_soon) {
 				m_soon = soon;
 				m_lib.device.SetMustDrawFlag();
@@ -471,7 +471,7 @@ namespace gvtrademap_cs {
 		}
 		private void build_inven_events() {
 			inven_events ev = m_db.InvenEvents;
-			string server = GvoWorldInfo.GetServerString(m_lib.setting.server);
+			string server = GvoWorldInfo.GetServerString(m_lib.setting.ViewServer);
 			DateTime now = DateTime.Now, today = now.Date;
 			line l;
 			// 아틀란티스
@@ -519,7 +519,7 @@ namespace gvtrademap_cs {
 		}
 		private void show_rail_menu() {
 			inven_events ev = m_db.InvenEvents;
-			string server = GvoWorldInfo.GetServerString(m_lib.setting.server);
+			string server = GvoWorldInfo.GetServerString(m_lib.setting.ViewServer);
 			int now = ev.GetRailStep(server, DateTime.Now), same = 0;
 			ContextMenuStrip menu = new ContextMenuStrip();
 			menu.Items.Add(new ToolStripMenuItem(server + ": 오늘의 철도 이벤트를 고르세요") { Enabled = false });
@@ -560,9 +560,9 @@ namespace gvtrademap_cs {
 			build_inven_events();
 			build_bonus();
 			DateTime now = DateTime.Now, from;
-			foreach (game_events.entry item in m_db.Events.GetSorted()) {
+			foreach (game_events.entry item in m_db.Events.GetSorted(m_lib.setting.ViewServer)) {
 				game_events.entry e = item;
-				MethodInvoker edit = delegate { if (event_edit_form.Edit(m_form, m_db.Events, e)) rebuild_now(); };
+				MethodInvoker edit = delegate { if (event_edit_form.Edit(m_form, m_db.Events, e, e.server)) rebuild_now(); };
 				line l;
 				if (!e.Next(now, out from)) {
 					l = add(e.Title, "끝남", "", "", edit);
@@ -575,13 +575,13 @@ namespace gvtrademap_cs {
 					if ((from - now).TotalHours < 24) l.ink = NOW;
 				}
 				l.is_note_dim = true;
-				l.tip = e.kind + ((e.name != "") ? "  " + e.name : "") + "\n" + e.RepeatText + "  (" + game_events.SpanText(TimeSpan.FromMinutes(e.minutes)) + " 동안)"
+				l.tip = e.kind + ((e.name != "") ? "  " + e.name : "") + "\n" + e.RepeatText + "  (" + game_events.SpanText(TimeSpan.FromMinutes(e.minutes)) + " 동안)\n" + ((e.server == GvoWorldInfo.Server.Unknown) ? "모든 서버" : GvoWorldInfo.GetServerString(e.server))
 					+ ((e.memo != "") ? "\n" + e.memo : "") + "\n\n누르면 고치거나 지웁니다";
 			}
 			int count = m_rows.Count;
 			if (count == 0) add_dim("적어 둔 일정이 없습니다");
 			end_group(group.events, "적어 둔 일정", (count > 0) ? "가까운 것부터" : "", int.MaxValue, false,
-				link("이벤트 적기…", delegate { if (event_edit_form.Edit(m_form, m_db.Events, null)) rebuild_now(); }));
+				link("이벤트 적기…", delegate { if (event_edit_form.Edit(m_form, m_db.Events, null, m_lib.setting.ViewServer)) rebuild_now(); }));
 		}
 		private void build_prices() {
 			m_types_seen.Clear();
@@ -677,7 +677,7 @@ namespace gvtrademap_cs {
 		private bool get_era(out int century, out int period, out DateTime time, out DateTime next) {
 			century = period = 0;
 			time = next = DateTime.MinValue;
-			string server = GvoWorldInfo.GetServerString(m_lib.setting.server) + "=";
+			string server = GvoWorldInfo.GetServerString(m_lib.setting.ViewServer) + "=";
 			foreach (string s in m_lib.setting.world_era.Split(';')) {
 				if (!s.StartsWith(server)) continue;
 				string[] p = s.Substring(server.Length).Split('-', '@');
@@ -690,7 +690,7 @@ namespace gvtrademap_cs {
 			}
 			return false;
 		}
-		private void set_era(int century, int period) { SetEra(m_lib.setting.server, century, period, DateTime.MinValue); }
+		private void set_era(int century, int period) { SetEra(m_lib.setting.ViewServer, century, period, DateTime.MinValue); }
 		// 달라졌으면 true. next 는 다음에 바뀌는 때(모르면 MinValue)
 		public bool SetEra(GvoWorldInfo.Server sv, int century, int period, DateTime next) {
 			string server = GvoWorldInfo.GetServerString(sv) + "=";
@@ -809,7 +809,7 @@ namespace gvtrademap_cs {
 			build_clock();
 
 			// 국가 순위와 중심도시(공식 홈페이지)
-			string server = GvoWorldInfo.GetServerString(m_lib.setting.server);
+			string server = GvoWorldInfo.GetServerString(m_lib.setting.ViewServer);
 			foreach (string s in nation_rank.Instance.GetRankText(server).Split(new string[] { " · " }, StringSplitOptions.RemoveEmptyEntries)) {
 				int at = s.IndexOf(' ');
 				if (at > 0) add(s.Substring(0, at) + "위", s.Substring(at + 1), "", "", null);
@@ -1327,6 +1327,7 @@ namespace gvtrademap_cs {
 					text(tab_text(k), edges[k] + scaled(6), (m_top - m_row_h) / 2, Color.Black);
 				}
 			}
+			if (m_top > 0) draw_server();
 			fill(0, m_top, width, (int)base.client_size.Y - m_top, Color.White);
 			for (int n = 0; n < m_shown; n++) {
 				line l = m_lines[m_scroll + n];
@@ -1426,6 +1427,62 @@ namespace gvtrademap_cs {
 			for (int k = 0; k < TABS.Length; k++) if (x < edges[k + 1]) return TAB_ORDER[k];
 			return -1;
 		}
+		/*-------------------------------------------------------------------------
+		 보는 서버의 단추(탭 줄의 오른쪽. 사용자 결정 2027-01-01). 네 탭과 지도의 시세·해역·동맹국에 함께 쓴다
+		 평소에는 1P 의 서버를 따라가고, 고르면 자물쇠가 붙어 고정된다. 1P 의 서버와 다르면 노랗게 보인다
+		---------------------------------------------------------------------------*/
+		private bool is_locked { get { return m_lib.setting.view_lock != GvoWorldInfo.Server.Unknown; } }
+		private Rectangle server_rect(out string name) {
+			int room = (int)base.client_size.X - tab_edges()[TABS.Length] - scaled(4), lock_w = is_locked ? scaled(11) : 0;
+			string s = GvoWorldInfo.GetServerString(m_lib.setting.ViewServer);
+			name = s;
+			foreach (string t in new string[] { s + (is_locked ? "" : " 자동") + " ▾", s + " ▾", s, GvoWorldInfo.GetServerShortString(m_lib.setting.ViewServer) }) {
+				name = t;
+				if (text_width(t) + lock_w + scaled(8) <= room) break;
+			}
+			int w = text_width(name) + lock_w + scaled(8);
+			return new Rectangle((int)base.client_size.X - w, 0, w, m_top - 1);
+		}
+		private bool hit_server(Point pos) {
+			if (m_top <= 0) return false;
+			string name;
+			return server_rect(out name).Contains(pos.X - (int)base.client_pos.X, pos.Y - (int)base.client_pos.Y);
+		}
+		private void draw_server() {
+			string name;
+			Rectangle r = server_rect(out name);
+			bool is_other = is_locked && (m_lib.setting.view_lock != m_lib.setting.view_auto);
+			Vector3 pos = new Vector3(base.client_pos.X + r.X, base.client_pos.Y, base.z);
+			Vector2 size = new Vector2(r.Width, r.Height);
+			fill(r.X, 0, r.Width, r.Height, is_other ? Color.FromArgb(255, 255, 225, 110) : Color.FromArgb(200, 255, 255, 255));
+			base.device.DrawLineRect(pos, size, Color.Gray.ToArgb());
+			if (hit_server(base.device.GetClientMousePosition())) base.DrawCurrentButtonBack(pos, size);
+			int x = r.X + scaled(4);
+			if (is_locked) {
+				// 자물쇠
+				Color c = Color.FromArgb(255, 110, 80, 0);
+				int w = scaled(7), h = scaled(5), y = r.Height / 2, t = Math.Max(1, scaled(1));
+				fill(x, y, w, h, c);
+				fill(x + t, y - scaled(4), t, scaled(4), c);
+				fill(x + w - t * 2, y - scaled(4), t, scaled(4), c);
+				fill(x + t, y - scaled(4), w - t * 2, t, c);
+				x += scaled(11);
+			}
+			text(name, x, (m_top - m_row_h) / 2, Color.Black);
+		}
+		private void show_server_menu() {
+			GlobalSettings s = m_lib.setting;
+			ContextMenuStrip menu = new ContextMenuStrip();
+			filter_item(menu.Items, "1P 의 서버 따라가기 (" + GvoWorldInfo.GetServerString(s.view_auto) + ")", !is_locked, delegate { s.view_lock = GvoWorldInfo.Server.Unknown; });
+			menu.Items.Add(new ToolStripSeparator());
+			foreach (GvoWorldInfo.Server v in def.SERVERS) {
+				GvoWorldInfo.Server server = v;
+				string who = "";
+				foreach (ship_state ship in m_form.Ships) if (((ship.slot == 0) || m_form.IsTwoShips) && (ship.Profile.server == v)) who += ((who != "") ? ", " : "") + ship.Label;
+				filter_item(menu.Items, GvoWorldInfo.GetServerString(v) + " 로 고정" + ((who != "") ? "  (" + who + ")" : ""), s.view_lock == v, delegate { s.view_lock = server; });
+			}
+			menu.Show(Cursor.Position);
+		}
 		private int hit(Point pos) {
 			int x = pos.X - (int)base.client_pos.X, y = pos.Y - (int)base.client_pos.Y - m_top;
 			if ((x < 0) || (x >= base.client_size.X) || (y < 0) || (m_row_h <= 0) || (y / m_row_h >= m_shown)) return -1;
@@ -1438,6 +1495,7 @@ namespace gvtrademap_cs {
 				return;
 			}
 			if ((button & MouseButtons.Left) == 0) return;
+			if (hit_server(pos)) { show_server_menu(); return; }
 			int t = hit_tab(pos);
 			if (t >= 0) {
 				m_lib.setting.world_tab = t;
@@ -1457,6 +1515,7 @@ namespace gvtrademap_cs {
 		}
 		override protected string OnToolTipStringClient(Point pos) {
 			int i = hit(pos);
+			if (hit_server(pos)) return (is_locked ? GvoWorldInfo.GetServerString(m_lib.setting.view_lock) + " 로 고정했습니다" : "1P 의 서버를 따라갑니다") + "\n시세, 남만무역, 정세, 이벤트와 지도의 시세·해역·동맹국에 쓰입니다\n게임에서 읽은 것은 고정과 상관없이 그 캐릭터의 서버에 적습니다\n\n누르면 바꿉니다";
 			if ((hit_tab(pos) == 2) && (m_soon > 0)) return "진행 중이거나 하루 안에 시작하는 이벤트 " + m_soon.ToString() + "건";
 			return (i >= 0) ? m_lines[i].tip : null;
 		}

@@ -700,7 +700,7 @@ namespace gvtrademap_cs
 						for(int i=0; i<8; i++){
 							if((leg == legs[legs.Length - 1]) && (i != 0) && (i != 3))	continue;		// 가장 먼 구간은 오래 걸려 둘만 잰다
 							int				mode	= i % 4;
-							route_option	opt		= new route_option(db, mode, i >= 4);
+							route_option	opt		= new route_option(db, mode, i >= 4, GvoWorldInfo.Server.Helene);
 							string			msg, how;
 							int				start	= Environment.TickCount;
 							List<PointF>	r		= compute(voyage_plan.GamePos(a), voyage_plan.GamePos(b), n[1], opt, false, out msg, out how);

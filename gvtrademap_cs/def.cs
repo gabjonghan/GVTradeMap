@@ -75,13 +75,20 @@ namespace gvtrademap_cs {
 		public const string NEW_DOMAINS_INDEX_FULLFNAME = DB_PATH + "world\\domaininfo.xml";
 		public const string LOCAL_NEW_DOMAINS_INDEX_FULLFNAME = SEAROUTE_PATH + "domaininfo.xml";
 		public const string LEARNED_PRICE_FULLFNAME = SEAROUTE_PATH + "learned_price.txt";	// 시세로 구한 100% 가격(자료가 없는 품목)
-		public const string MARKET_PRICE_FULLFNAME = SEAROUTE_PATH + "market_price.txt";	// 교역품 시세
+		// 서버마다 따로 두는 것(사용자 결정 2027-01-01): temp\servers\서버\파일
+		public const string MARKET_PRICE_FNAME = "market_price.txt", MARKET_STATE_FNAME = "market_state.txt", NANBAN_FNAME = "nanban.txt", NANBAN_STOCK_FNAME = "nanban_stock.txt", SEAAREA_FNAME = "seaarea.txt";
+		static public readonly GvoWorldInfo.Server[] SERVERS = new GvoWorldInfo.Server[] { GvoWorldInfo.Server.Helene, GvoWorldInfo.Server.Polaris, GvoWorldInfo.Server.Eirene };
+		static public string ServerPath(GvoWorldInfo.Server server) { return SEAROUTE_PATH + "servers\\" + server.ToString() + "\\"; }
+		static public string[] ServerFiles(params string[] names) {
+			System.Collections.Generic.List<string> list = new System.Collections.Generic.List<string>();
+			foreach (GvoWorldInfo.Server v in SERVERS) foreach (string n in names) list.Add(ServerPath(v) + n);
+			return list.ToArray();
+		}
 		public const string NATION_RANK_FULLFNAME = SEAROUTE_PATH + "nation_rank.txt";	// 국가 순위·개척도시(공식 홈페이지에서 받은 것)
 		public const string OFFICIAL_URL = "https://dho.papayaplay.co.kr/";			// 공식 홈페이지(국가 순위, 중심도시)
 		public const string TIMERS_FULLFNAME = SEAROUTE_PATH + "timers.txt";	// 사용자 타이머
 		public const string INVEN_EVENTS_FULLFNAME = SEAROUTE_PATH + "inven_events.txt";	// 인벤 글에서 얻은 이벤트, 철도의 차례를 맞춘 것
 		public const string FOUND_LOG_FULLFNAME = SEAROUTE_PATH + "found_log.txt";	// 발견·조사 때의 글과 자리(좌표를 고치는 데 쓴다)
-		public const string NANBAN_FULLFNAME = SEAROUTE_PATH + "nanban.txt";	// 동아시아 도시의 상태(사용자가 고른 것)
 		public const string EVENTS_FULLFNAME = SEAROUTE_PATH + "events.txt";	// 게임 이벤트의 일정
 		public const string VOYAGE_PLAN_FULLFNAME = SEAROUTE_PATH + "voyage_plan.txt";	// 항해 계획(출발지, 중계지, 목적지)
 		public const string VOYAGE_PLAN2_FULLFNAME = SEAROUTE_PATH + "voyage_plan_2p.txt";	// 두 번째 캐릭터의 항해 계획
@@ -89,13 +96,11 @@ namespace gvtrademap_cs {
 		public const string CHARACTERS_FULLFNAME = SEAROUTE_PATH + "characters.txt";	// 캐릭터 명단과 캐릭터마다의 카운터
 		public const string WATCH_ITEMS_FULLFNAME = SEAROUTE_PATH + "watch_items.txt";	// 문화권별 관심 품목(watch_prices)
 		public const string SAIL_LOG_FULLFNAME = SEAROUTE_PATH + "sail_log.txt";		// 항해 중의 자리·방향 기록(변침 손실을 재는 데 쓴다. tools/analyze_sail_log.py)
-		public const string MARKET_STATE_FULLFNAME = SEAROUTE_PATH + "market_state.txt";	// 도시의 폭락·폭등
 		public const string SEAROUTE_FULLFNAME = SEAROUTE_PATH + "searoute.txt";
 		public const string FAVORITE_SEAROUTE_FULLFNAME = SEAROUTE_PATH + "favorite_searoute.txt";
 		public const string TRASH_SEAROUTE_FULLFNAME = SEAROUTE_PATH + "trash_searoute.txt";
 		public const string SEAROUTE_FULLFNAME1 = SEAROUTE_PATH + "searoute_temp.txt";
 		public const string SEAROUTE_FULLFNAME2 = SEAROUTE_PATH + "searoute_temp2.txt";
-		public const string SEAAREA_FULLFNAME = SEAROUTE_PATH + "seaarea.txt";
 		public const string MEMO_ICONS_FULLFNAME = MAP_PATH + "mapmark.txt";
 
 		/*

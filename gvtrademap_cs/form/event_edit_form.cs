@@ -5,6 +5,7 @@
 
 ---------------------------------------------------------------------------*/
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using Utility;
@@ -19,12 +20,13 @@ namespace gvtrademap_cs
 		private DateTimePicker	m_start;
 		private NumericUpDown	m_len_day, m_len_hour, m_len_minute;
 		private CheckBox		m_alert;
+		private ComboBox		m_server;
 		private bool			m_is_days_touched;
 
 		// e 가 null 이면 새로 적는다. 바뀌었으면 true
-		static public bool Edit(IWin32Window owner, game_events events, game_events.entry e)
+		static public bool Edit(IWin32Window owner, game_events events, game_events.entry e, GvoWorldInfo.Server server)
 		{
-			using(event_edit_form dlg = new event_edit_form(e)){
+			using(event_edit_form dlg = new event_edit_form(e, server)){
 				DialogResult	res	= dlg.ShowDialog(owner);
 				if(res == DialogResult.Abort){
 					events.List.Remove(e);		// 지우기 단추
@@ -42,11 +44,13 @@ namespace gvtrademap_cs
 			}
 		}
 
-		private event_edit_form(game_events.entry e)
+		// server: 새로 적을 때 골라 둘 서버(보고 있는 서버)
+		private event_edit_form(game_events.entry e, GvoWorldInfo.Server server)
 		{
 			bool	is_new	= e == null;
 			if(is_new){
 				e	= new game_events.entry();
+				e.server	= server;
 				DateTime	now	= DateTime.Now;
 				e.start	= now.Date.AddHours(now.Hour + 1);
 				e.days	= 1 << (int)e.start.DayOfWeek;
@@ -70,6 +74,13 @@ namespace gvtrademap_cs
 			m_name	= combo(left, y, w, game_events.GetNames(e.kind));
 			m_name.DropDownStyle	= ComboBoxStyle.DropDown;
 			m_name.Text				= e.name;
+			y	+= row;
+			label("서버", pad, y);
+			List<string>	servers	= new List<string>();
+			foreach(GvoWorldInfo.Server v in def.SERVERS)	servers.Add(GvoWorldInfo.GetServerString(v));
+			servers.Add("모든 서버");
+			m_server	= combo(left, y, (int)(160 * dpi), servers.ToArray());
+			m_server.SelectedIndex	= (e.server == GvoWorldInfo.Server.Unknown)? def.SERVERS.Length: (int)e.server;
 			y	+= row;
 			label("시작", pad, y);
 			m_start	= new DateTimePicker();
@@ -177,6 +188,7 @@ namespace gvtrademap_cs
 			e.days		= days();
 			e.minutes	= minutes();
 			e.memo		= m_memo.Text.Trim();
+			e.server	= (m_server.SelectedIndex < def.SERVERS.Length)? def.SERVERS[m_server.SelectedIndex]: GvoWorldInfo.Server.Unknown;
 			e.is_alert	= m_alert.Checked;
 			e.noted		= "";
 		}

@@ -130,7 +130,17 @@ namespace gvtrademap_cs {
 
 			private List<data> m_list;
 			private string m_name;
-			private sea_type m_type;
+			// 서버마다의 상태. 보통은 지도에 보는 서버(View)의 것을 쓴다
+			public class state {
+				public sea_type type = sea_type.normal;
+				public DateTime changed = DateTime.MinValue;	// 언제 무엇으로 바뀌었는지(왼쪽 창의 세계 > 정세). 모르면 MinValue
+				public string source = "";		// 인식(게임 화면), 직접, 공유, 로그
+				public string type_str { get { return sea_area_once.ToString(type); } }
+			}
+			private state[] m_states = new state[def.SERVERS.Length];
+			public int View;
+			public state Of(GvoWorldInfo.Server server) { return m_states[(int)server]; }
+			private sea_type m_type { get { return m_states[View].type; } }
 
 			/*-------------------------------------------------------------------------
 			 
@@ -138,12 +148,10 @@ namespace gvtrademap_cs {
 			public string name { get { return m_name; } }
 			public sea_type type {
 				get { return m_type; }
-				set { m_type = value; }
 			}
 			public string type_str { get { return ToString(m_type); } }
-			// 언제 무엇으로 바뀌었는지(왼쪽 창의 세계 > 정세). 모르면 MinValue
-			public DateTime changed = DateTime.MinValue;
-			public string source = "";		// 인식(게임 화면), 직접, 공유, 로그
+			public DateTime changed { get { return m_states[View].changed; } }
+			public string source { get { return m_states[View].source; } }
 			// 하루 넘게 새로 확인하지 못한 안전·무법. 그새 바뀌었을 수 있어 흐리게 보인다(사용자 결정 2026-12-31. 하루는 어림값이다)
 			public bool IsOld { get { return (m_type != sea_type.normal) && ((DateTime.Now - changed).TotalHours >= 24); } }
 
@@ -152,7 +160,7 @@ namespace gvtrademap_cs {
 			---------------------------------------------------------------------------*/
 			public sea_area_once(string name) {
 				m_name = name;
-				m_type = sea_type.normal;
+				for (int i = 0; i < m_states.Length; i++) m_states[i] = new state();
 				m_list = new List<data>();
 			}
 
@@ -326,7 +334,7 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 
 		---------------------------------------------------------------------------*/
-		public sea_area(gvt_lib lib, string fname) {
+		public sea_area(gvt_lib lib) {
 			m_lib = lib;
 
 			m_angle = 0;
@@ -343,7 +351,7 @@ namespace gvtrademap_cs {
 
 			// 늘 안전한 해역. 유럽이 지도 이음매에 걸쳐 있어 서쪽과 동쪽으로 나눈다(make_safe_mask.py 가 알려 주는 범위)
 			m_always_safe = new sea_area_once("유럽 근해");
-			m_always_safe.type = sea_area_once.sea_type.safty;
+			foreach (GvoWorldInfo.Server v in def.SERVERS) m_always_safe.Of(v).type = sea_area_once.sea_type.safty;
 			m_always_safe.Add("", new Vector2(4418, 446), new Vector2(374, 604), true);
 			m_always_safe.Add("", new Vector2(0, 446), new Vector2(480, 604), true);
 
@@ -541,7 +549,7 @@ namespace gvtrademap_cs {
 			// 그린란드 앞바다 2개가 빠진 상태
 
 			// 읽기
-			load(fname);
+			foreach (GvoWorldInfo.Server v in def.SERVERS) load(v);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -560,7 +568,8 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 읽기
 		---------------------------------------------------------------------------*/
-		private void load(string fname) {
+		private void load(GvoWorldInfo.Server server) {
+			string fname = def.ServerPath(server) + def.SEAAREA_FNAME;
 			if (!File.Exists(fname)) return;		// 파일을 찾을 수 없습니다
 
 			string line = "";
@@ -574,10 +583,11 @@ namespace gvtrademap_cs {
 						string[] split = line.Split(new char[] { ',' });
 						if (split.Length < 2) continue;
 
-						SetType(split[0], sea_area_once.sea_type.normal + Useful.ToInt32(split[1], 0));
+						SetType(split[0], sea_area_once.sea_type.normal + Useful.ToInt32(split[1], 0), "", server);
 						// 바뀐 때와 출처는 뒤에 더한 칸이라 옛 파일에는 없다
-						sea_area_once once = find(split[0]);
-						if (once == null) continue;
+						sea_area_once area = find(split[0]);
+						if (area == null) continue;
+						sea_area_once.state once = area.Of(server);
 						long ticks;
 						once.changed = ((split.Length > 2) && long.TryParse(split[2], out ticks) && (ticks > 0) && (ticks < DateTime.MaxValue.Ticks)) ? new DateTime(ticks) : DateTime.MinValue;
 						once.source = (split.Length > 3) ? split[3] : "";
@@ -591,7 +601,10 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 기록
 		---------------------------------------------------------------------------*/
-		public void WriteSetting(string fname) {
+		public void WriteSetting() {
+			foreach (GvoWorldInfo.Server v in def.SERVERS) write(def.ServerPath(v) + def.SEAAREA_FNAME, v);
+		}
+		private void write(string fname, GvoWorldInfo.Server server) {
 			try {
 				using (StreamWriter sw = new StreamWriter(
 					fname, false, Encoding.GetEncoding("UTF-8"))) {
@@ -599,8 +612,9 @@ namespace gvtrademap_cs {
 					string str;
 					foreach (sea_area_once d in m_groups) {
 						str = d.name + ",";
-						str += (int)d.type;
-						str += "," + d.changed.Ticks.ToString() + "," + d.source;
+						sea_area_once.state st = d.Of(server);
+						str += (int)st.type;
+						str += "," + st.changed.Ticks.ToString() + "," + st.source;
 						sw.WriteLine(str);
 					}
 				}
@@ -742,7 +756,20 @@ namespace gvtrademap_cs {
 		 상태를 설정한다
 		---------------------------------------------------------------------------*/
 		// source: 인식, 직접, 공유, 로그
+		// server 를 넘기지 않으면 지도에 보는 서버의 것을 바꾼다
+		private GvoWorldInfo.Server m_view = GvoWorldInfo.Server.Helene;
+		public GvoWorldInfo.Server RecordServer { get { return m_lib.setting.server; } }		// 기록하는 배의 서버(로그 분석이 쓴다)
+		public void SetView(GvoWorldInfo.Server server) {
+			if (m_view == server) return;
+			m_view = server;
+			foreach (sea_area_once d in m_groups) d.View = (int)server;
+			m_lib.setting.req_update_map.Request();
+		}
 		public bool SetType(string name, sea_area.sea_area_once.sea_type type, string source = "직접") {
+			return SetType(name, type, source, m_view);
+		}
+		public bool SetType(string name, sea_area.sea_area_once.sea_type type, string source, GvoWorldInfo.Server server) {
+			if (server == GvoWorldInfo.Server.Unknown) return false;
 			sea_area.sea_area_once d = find(name);
 			if (d == null) return false;
 			if (d.name == null) return false;
@@ -751,11 +778,12 @@ namespace gvtrademap_cs {
 			if ((int)type > (int)sea_area_once.sea_type.lawless) type = sea_area_once.sea_type.normal;
 
 			// 이전과 다른 경우 지도 합성을 리퀘스트한다
-			if (d.type != type) {
-				d.type = type;
-				d.changed = DateTime.Now;
-				d.source = source;
-				m_lib.setting.req_update_map.Request();
+			sea_area_once.state st = d.Of(server);
+			if (st.type != type) {
+				st.type = type;
+				st.changed = DateTime.Now;
+				st.source = source;
+				if (server == m_view) m_lib.setting.req_update_map.Request();
 			}
 			return true;
 		}
@@ -765,7 +793,8 @@ namespace gvtrademap_cs {
 		 전체 해역군을 통상 상태로 만든다
 		---------------------------------------------------------------------------*/
 		public void ResetSeaType() {
-			foreach (sea_area.sea_area_once d in m_groups) {
+			foreach (sea_area.sea_area_once a in m_groups) {
+				sea_area_once.state d = a.Of(m_view);
 				if (d.type != sea_area_once.sea_type.normal) {
 					d.changed = DateTime.Now;
 					d.source = "직접";
@@ -796,14 +825,14 @@ namespace gvtrademap_cs {
 		 검색
 		---------------------------------------------------------------------------*/
 		// 해역의 지금 상태. 변동하지 않는 해역이면 ""
-		public string GetStateString(string sea) {
+		public string GetStateString(string sea, GvoWorldInfo.Server server) {
 			if (Array.IndexOf(ALWAYS_SAFE_SEAS, sea) >= 0) return "안전해역";
 			sea_area.sea_area_once area = m_groups.Find(delegate(sea_area.sea_area_once d) { return d.HasSea(sea); });
-			return (area != null) ? area.type_str : "";
+			return (area != null) ? area.Of(server).type_str : "";
 		}
-		public bool IsLawless(string sea) {
+		public bool IsLawless(string sea, GvoWorldInfo.Server server) {
 			foreach (sea_area.sea_area_once d in m_groups) {
-				if ((d.type == sea_area_once.sea_type.lawless) && d.HasSea(sea)) return true;
+				if ((d.Of(server).type == sea_area_once.sea_type.lawless) && d.HasSea(sea)) return true;
 			}
 			return false;
 		}

@@ -3,7 +3,7 @@
  게임 이벤트의 일정(사용자 요청 2026-12-30)
  황제 투표, 대해전, 배틀 캠페인, 아카데미 논전처럼 정해진 때에 열리는 것을 사용자가 직접 적어 둔다.
  왼쪽 창의 세계 > 이벤트 탭(window/board_window.cs)에 가까운 것부터 보이고, 10분 전과 시작할 때 알린다.
- temp\events.txt 에 "종류<탭>이름<탭>반복<탭>요일<탭>첫 시작<탭>길이(분)<탭>알림<탭>알린 것<탭>메모" 로 저장한다.
+ temp\events.txt 에 "종류<탭>이름<탭>반복<탭>요일<탭>첫 시작<탭>길이(분)<탭>알림<탭>알린 것<탭>메모<탭>서버(비었으면 모든 서버)" 로 저장한다.
  종류를 더하려면 KINDS 에 넣는다(이름으로 저장하므로 순서는 바꿔도 된다)
 
 ---------------------------------------------------------------------------*/
@@ -41,6 +41,8 @@ namespace gvtrademap_cs
 			public bool		is_alert	= true;
 			public string	noted	= "";		// 알린 것: "시작 시각틱:1(10분 전) 또는 2(시작)"
 			public string	memo	= "";
+			public GvoWorldInfo.Server	server	= GvoWorldInfo.Server.Unknown;		// Unknown 이면 모든 서버
+			public bool IsFor(GvoWorldInfo.Server s){	return (server == GvoWorldInfo.Server.Unknown) || (server == s);	}
 
 			public string Title{	get{	return (name != "")? name: kind;	}}
 
@@ -97,33 +99,34 @@ namespace gvtrademap_cs
 		public List<entry> List{	get{	return m_list;	}}
 
 		// 진행 중인 것, 가까운 것 순서. 지나간 것은 맨 뒤
-		public List<entry> GetSorted()
+		public List<entry> GetSorted(GvoWorldInfo.Server server)
 		{
 			DateTime	now	= DateTime.Now;
 			Dictionary<entry, DateTime>	key	= new Dictionary<entry, DateTime>();
-			foreach(entry e in m_list){
+			List<entry>	res	= m_list.FindAll(delegate(entry e){	return e.IsFor(server);	});
+			foreach(entry e in res){
 				DateTime	from;
 				key[e]	= e.Next(now, out from)? from: DateTime.MaxValue;
 			}
-			List<entry>	res	= new List<entry>(m_list);
 			res.Sort(delegate(entry a, entry b){	return (key[a] != key[b])? key[a].CompareTo(key[b]): String.Compare(a.Title, b.Title);	});
 			return res;
 		}
 		// 진행 중이거나 하루 안에 시작하는 것의 수(탭 이름 옆)
-		public int CountSoon()
+		public int CountSoon(GvoWorldInfo.Server server)
 		{
 			DateTime	now	= DateTime.Now, from;
 			int	n	= 0;
-			foreach(entry e in m_list)	if(e.Next(now, out from) && ((from - now).TotalHours < 24))	n++;
+			foreach(entry e in m_list)	if(e.IsFor(server) && e.Next(now, out from) && ((from - now).TotalHours < 24))	n++;
 			return n;
 		}
 		// 알릴 것(한 번씩만). 앱을 켰을 때 이미 진행 중인 것도 한 번 알린다
-		public List<string> TakeAlerts()
+		// is_mine: 알릴 서버인가(1P·2P 가 있는 서버와 보고 있는 서버)
+		public List<string> TakeAlerts(Predicate<entry> is_mine)
 		{
 			List<string>	res	= null;
 			DateTime	now	= DateTime.Now, from;
 			foreach(entry e in m_list){
-				if(!e.is_alert || !e.Next(now, out from) || ((from - now).TotalMinutes > SOON_MINUTES))	continue;
+				if(!e.is_alert || !is_mine(e) || !e.Next(now, out from) || ((from - now).TotalMinutes > SOON_MINUTES))	continue;
 				bool	is_on	= from <= now;
 				string	key		= from.Ticks.ToString() + ":";
 				if((e.noted == key + "2") || (!is_on && (e.noted == key + "1")))	continue;
@@ -156,6 +159,7 @@ namespace gvtrademap_cs
 					e.is_alert	= a[6] != "0";
 					e.noted		= a[7];
 					e.memo		= a[8];
+					if(a.Length > 9)	e.server	= GvoWorldInfo.GetServerFromString(a[9]);
 					m_list.Add(e);
 				}
 			}catch{
@@ -168,7 +172,7 @@ namespace gvtrademap_cs
 				StringBuilder	sb	= new StringBuilder();
 				foreach(entry e in m_list){
 					string[]	a	= new string[]{ e.kind, e.name, ((int)e.rep).ToString(), e.days.ToString(), e.start.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
-						e.minutes.ToString(), e.is_alert? "1": "0", e.noted, e.memo };
+						e.minutes.ToString(), e.is_alert? "1": "0", e.noted, e.memo, (e.server == GvoWorldInfo.Server.Unknown)? "": e.server.ToString() };
 					for(int i=0; i<a.Length; i++)	a[i]	= a[i].Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' ');
 					sb.Append(String.Join("\t", a)).Append("\r\n");
 				}

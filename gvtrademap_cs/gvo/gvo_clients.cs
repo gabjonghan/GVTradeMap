@@ -137,7 +137,6 @@ namespace gvtrademap_cs
 		private readonly GvoDatabase	m_db;
 		public char_profile Profile{	get{	return m_db.Chars[slot];	}}		// 이 자리의 캐릭터
 		public string name{			get{	return Profile.name;	}}
-		public bool server_is(GlobalSettings s){	return Profile.server == s.server;	}
 		public string Label{	get{	return (slot + 1).ToString() + "P";	}}
 		public string FullLabel{	get{	return Label + ((name != "")? " " + name: "");	}}
 		public string Where{	get{	return (sea != "")? sea: (field != "")? field: city;	}}

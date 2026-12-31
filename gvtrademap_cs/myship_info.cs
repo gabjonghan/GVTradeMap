@@ -317,13 +317,13 @@ namespace gvtrademap_cs {
 				foreach (gvo_map_cs_chat_base.sea_area_type i in sea_info) {
 					switch (i.type) {
 						case gvo_map_cs_chat_base.sea_type.safty:
-							m_db.SeaArea.SetType(i.name, sea_area.sea_area_once.sea_type.safty);
+							m_db.SeaArea.SetType(i.name, sea_area.sea_area_once.sea_type.safty, "로그", m_db.SeaArea.RecordServer);
 							break;
 						case gvo_map_cs_chat_base.sea_type.lawless:
-							m_db.SeaArea.SetType(i.name, sea_area.sea_area_once.sea_type.lawless);
+							m_db.SeaArea.SetType(i.name, sea_area.sea_area_once.sea_type.lawless, "로그", m_db.SeaArea.RecordServer);
 							break;
 						default:
-							m_db.SeaArea.SetType(i.name, sea_area.sea_area_once.sea_type.normal);
+							m_db.SeaArea.SetType(i.name, sea_area.sea_area_once.sea_type.normal, "로그", m_db.SeaArea.RecordServer);
 							break;
 					}
 				}

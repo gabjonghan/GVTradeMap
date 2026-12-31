@@ -236,6 +236,10 @@ namespace gvtrademap_cs
 		public int	route_knot{					get;	set;	}	// 지름길을 고를 때의 배의 속도(kt). 0 은 지난 항해의 평균
 		public int	route_ride_sec{				get;	set;	}	= 60;	// 지름길 하나를 갈아타는 데 걸리는 시간(초)
 		public bool	route_poseidon{				get;	set;	}	// 포세이돈의 가호를 쓴다(교역품을 싣고 운하·마차)
+		// 화면(왼쪽 창의 세계, 지도의 시세·해역·동맹국)에 보는 서버(사용자 결정 2027-01-01).
+		// 평소에는 1P 의 서버(view_auto. 메인 창이 넣는다)이고, 사용자가 고르면(view_lock) 그것으로 고정된다
+		public GvoWorldInfo.Server	view_lock	= GvoWorldInfo.Server.Unknown, view_auto = GvoWorldInfo.Server.Unknown;
+		public GvoWorldInfo.Server ViewServer{	get{	return (view_lock != GvoWorldInfo.Server.Unknown)? view_lock: (view_auto != GvoWorldInfo.Server.Unknown)? view_auto: (server != GvoWorldInfo.Server.Unknown)? server: GvoWorldInfo.Server.Helene;	}}
 		public int	world_tab{					get;	set;	}	// 세계 화면의 탭(board_window.TABS)
 		public int	world_top{				get;	set;	}	= 3;	// 세계 화면: 품목마다 보일 도시 수
 		public int	world_state_rows{				get;	set;	}	= 5;	// 세계 화면: 폭락·폭등을 접어 보일 줄 수
@@ -892,6 +896,8 @@ namespace gvtrademap_cs
 			s.board_fold_culture		= board_fold_culture;
 			s.world_sort				= world_sort;
 			s.world_tab					= world_tab;
+			s.view_lock					= view_lock;
+			s.view_auto					= view_auto;
 			s.route_mode				= route_mode;
 			s.world_era					= world_era;
 			s.route_avoid				= route_avoid;
@@ -1069,6 +1075,8 @@ namespace gvtrademap_cs
 			board_fold_culture			= s.board_fold_culture;
 			world_sort					= s.world_sort;
 			world_tab					= s.world_tab;
+			view_lock					= s.view_lock;
+			view_auto					= s.view_auto;
 			route_mode					= s.route_mode;
 			world_era					= s.world_era;
 			route_avoid					= s.route_avoid;
@@ -1273,6 +1281,7 @@ namespace gvtrademap_cs
 			board_fold_culture		= p.GetProfile("item_window", "board_fold_culture",	board_fold_culture);
 			world_sort				= Math.Max(0, Math.Min(11, p.GetProfile("item_window", "world_sort",	world_sort)));
 			world_tab				= Math.Max(0, p.GetProfile("item_window", "world_tab",	world_tab));
+			view_lock				= GvoWorldInfo.GetServerFromString(p.GetProfile("item_window", "view_server", ""));
 			route_mode				= p.GetProfile("item_window", "route_mode", route_mode);
 			if((route_mode < 0) || (route_mode >= route_option.NAMES.Length))	route_mode	= route_option.TURN;		// 없앤 기준
 			world_era				= p.GetProfile("item_window", "world_era",		world_era);
@@ -1466,6 +1475,7 @@ namespace gvtrademap_cs
 			p.SetProfile("item_window", "board_fold_culture",	board_fold_culture);
 			p.SetProfile("item_window", "world_sort",		world_sort);
 			p.SetProfile("item_window", "world_tab",		world_tab);
+			p.SetProfile("item_window", "view_server",		(view_lock == GvoWorldInfo.Server.Unknown)? "": view_lock.ToString());
 			p.SetProfile("item_window", "world_era",		world_era);
 			p.SetProfile("item_window", "route_mode",		route_mode);
 			p.SetProfile("item_window", "route_avoid",		route_avoid);
