@@ -41,7 +41,13 @@ namespace gvtrademap_cs
 	public class game_quest
 	{
 		public string	name = "", place = "", price = "", via = "";
+		public string	via_text = "", goal_text = "";		// 공략의 들르는 곳("런던 → 리스본")과 마지막 곳
 		public int		id;
+		// 이 퀘스트로 얻는 발견물. 없으면 ""
+		public string Discovery{	get{
+			foreach(string part in price.Split(new string[]{ " / " }, StringSplitOptions.None))	if(part.StartsWith("발견물: "))	return part.Substring(5).Trim();
+			return "";
+		}}
 		// 상세 글의 [공략] 줄들
 		public string[] Steps()
 		{

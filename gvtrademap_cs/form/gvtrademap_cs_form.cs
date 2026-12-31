@@ -1546,9 +1546,27 @@ namespace gvtrademap_cs {
 			game_quest found = FindGameQuest(q);
 			if ((found != null) && (m_cur.quest != null) && (m_cur.quest.name == found.name) && (m_cur.quest.id == found.id)) return;
 			m_cur.quest = found;
+			if (found != null) set_quest_way(found);
 			m_lib.device.SetMustDrawFlag();
 			if (found == null) { add_toast("퀘스트: " + q.name + " (자료에서 찾지 못함)", TOAST_WHERE); return; }
 			add_toast("퀘스트: " + found.name + ((found.via != "") ? " · " + found.via : ""), TOAST_WHERE);
+		}
+		// 퀘스트의 들르는 곳과 목적지(사용자 요청 2027-01-01). 항해 계획과 같은 방법으로 공략의 단계에서 찾는다
+		private void set_quest_way(game_quest q) {
+			Point from;
+			string name;
+			bool has_from = get_route_start(out from, out name);
+			List<voyage_plan.stop> stops = m_voyage.FromQuest(q.name, voyage_plan.KIND_QUEST, q.id, q.place, q.price, from, has_from);
+			List<string> names = new List<string>();
+			if (stops != null) foreach (voyage_plan.stop s in stops) {
+				if (s.note == voyage_plan.TAKE_QUEST) continue;		// 지금 받으려는 곳
+				if ((names.Count == 0) || (names[names.Count - 1] != s.name)) names.Add(s.name);
+			}
+			if (names.Count == 0) return;
+			q.goal_text = names[names.Count - 1];
+			names.RemoveAt(names.Count - 1);
+			if (names.Count > 4) names.RemoveRange(3, names.Count - 4);		// 앞의 셋과 마지막 하나
+			q.via_text = String.Join(" → ", names.ToArray());
 		}
 		// 게임의 발견물 목록에서 읽은 것을 그 캐릭터의 끝낸 것으로 적는다(이미 적힌 것은 두므로, 사용자가 퀘스트의 체크를 풀면 풀린 채로 있다)
 		private void mark_discoveries(List<game_details.discovery> found) {
@@ -3991,6 +4009,13 @@ namespace gvtrademap_cs {
 			m_db.GameInfo.WithChar(ship.Profile.id, delegate { r = is_quest_done(voyage_plan.KIND_QUEST, name); });
 			return r;
 		}
+		// 게임에서 고른 퀘스트를 끝냈는가. 배가 둘이면 둘 다("1P O · 2P X". 사용자 결정: 같은 모양의 O·X 로)
+		public string QuestDoneText(ship_state ship, string name) {
+			if (!IsTwoShips) return IsQuestDone(ship, name) ? "O" : "X";
+			string r = "";
+			foreach (ship_state x in m_ships) if (x.client != null) r += ((r != "") ? "  " : "") + x.Label + (IsQuestDone(x, name) ? " O" : " X");
+			return r;
+		}
 		private bool is_quest_done(string kind, string name) {
 			if (kind == voyage_plan.KIND_SURVEY) return !survey_points(survey_sea(name)).Exists(delegate(KeyValuePair<game_info.category, game_info.point> p) { return !m_db.GameInfo.IsDone(p.Key, p.Value); });
 			return m_db.GameInfo.IsDoneName(voyage_done_kind(kind), name);
@@ -4376,23 +4401,30 @@ namespace gvtrademap_cs {
 				}
 				if (is_on && is_turn) with_ship(ship, delegate { update_turn(ship); });
 				if (is_on && (is_new || (m_hud_lines[i] == null))) with_ship(ship, delegate { m_hud_lines[i] = get_hud_lines(ship).ToArray(); });
+				// 의뢰 창이 떠 있는 동안에는 고른 퀘스트를 끝냈는지만 보인다(사용자 요청 2027-01-01)
+				bool is_quest = is_on && (c.reader != null) && c.reader.IsQuestOpen && (ship.quest != null) && !m_is_hud_moving;
+				if (is_quest) {
+					string way = (ship.quest.goal_text == "") ? "목적지  모름" : ((ship.quest.via_text != "") ? "경유  " + ship.quest.via_text + "   →   " : "") + "목적지  " + ship.quest.goal_text;
+					if (is_new || (m_hud_lines[i] == null)) m_hud_lines[i] = new string[] { ship.quest.name, "발견물 " + ((ship.quest.Discovery != "") ? "O" : "X") + "   ·   완료  " + QuestDoneText(ship, ship.quest.name), way };
+					m_hud_urgent[i] = DateTime.MinValue;
+				}
 				m_huds[i].IsMoving = m_is_hud_moving;
-				bool is_big = (c != null) && (c.reader != null) && c.reader.IsBigWindow;
+				bool is_big = (c != null) && (c.reader != null) && c.reader.IsBigWindow, is_big_hud = is_big && !is_quest;
 				// 게임 화면을 1초쯤마다 읽으므로 보일 까닭이 잠깐 들락거린다. 그대로 따르면 창이 깜빡인다(사용자 지적 2026-12-31).
 				// 감추는 것은 바로 하고, 다시 보이는 것은 2초 동안 그대로일 때만 한다
 				// 알릴 것이 바뀌면 띄우고, 다 보이면 서서히 감춘다. 볼 수 없는 동안(큰 창, 다른 프로그램)에는 시간을 세지 않는다
 				if (ship.hud_key != ship.hud_old) { ship.hud_old = ship.hud_key; ship.hud_since = DateTime.Now; }
-				bool is_ok = is_on && ((!is_big && (m_hud_lines[i] != null) && (m_hud_lines[i].Length > 0)) || m_is_hud_moving);
+				bool is_ok = is_on && ((!is_big_hud && (m_hud_lines[i] != null) && (m_hud_lines[i].Length > 0)) || m_is_hud_moving);
 				if (!is_ok) m_hud_ok_time[i] = DateTime.MaxValue;
 				else if (m_hud_ok_time[i] == DateTime.MaxValue) m_hud_ok_time[i] = DateTime.Now;
 				bool is_ready = is_ok && ((DateTime.Now - m_hud_ok_time[i]).TotalSeconds >= 2) && m_huds[i].IsSeen;
-				string[] news = is_ok ? get_hud_news(i, is_ready) : null;
+				string[] news = (is_ok && !is_quest) ? get_hud_news(i, is_ready) : null;
 				if ((!is_ready || (news != null)) && ((DateTime.Now - ship.hud_since).TotalMilliseconds < ship.hud_pages * HUD_PAGE_MS)) ship.hud_since = DateTime.Now;
 				if (ship.hud_urgent) m_hud_urgent[i] = DateTime.Now;
-				bool is_idle = !m_is_hud_moving && (news == null) && ((DateTime.Now - ship.hud_since).TotalMilliseconds >= ship.hud_pages * HUD_PAGE_MS) && ((DateTime.Now - m_hud_urgent[i]).TotalSeconds >= 3);
+				bool is_idle = !is_quest && !m_is_hud_moving && (news == null) && ((DateTime.Now - ship.hud_since).TotalMilliseconds >= ship.hud_pages * HUD_PAGE_MS) && ((DateTime.Now - m_hud_urgent[i]).TotalSeconds >= 3);
 				m_huds[i].IsIdle = is_idle;
 				if (!is_idle || (m_hud_shown[i] == null)) m_hud_shown[i] = news ?? m_hud_lines[i];		// 흐려지는 동안에는 글을 바꾸지 않는다
-				m_huds[i].SetState((c != null) ? c.hwnd : IntPtr.Zero, ship.Label, m_hud_shown[i] ?? new string[0], is_ok && (m_is_hud_moving || ((DateTime.Now - m_hud_ok_time[i]).TotalSeconds >= 2)));
+				m_huds[i].SetState((c != null) ? c.hwnd : IntPtr.Zero, ship.Label, m_hud_shown[i] ?? new string[0], is_ok && (m_is_hud_moving || is_quest || ((DateTime.Now - m_hud_ok_time[i]).TotalSeconds >= 2)));
 				// 게임 화면의 가운데는 나침반이 가리키는, 바라보는 방향이다. 못 읽으면 진행 방향으로 본다
 				int view = (int)Math.Round((ship.angle >= 0) ? ship.angle : Math.Max(0, ship.Course)) % 360;
 				// 바다에 있는 동안 늘 보이는 방위각. 잠깐 못 읽어도 2초는 그대로 둔다

@@ -1249,9 +1249,12 @@ namespace gvtrademap_cs {
 		}
 		private void add_quest(ship_state ship) {
 			game_quest q = ship.quest;
-			line l = add((m_form.IsTwoShips ? ship.Label + " " : "") + q.name, "", "", m_form.IsQuestDone(ship, q.name) ? "✓ 끝냄" : "", delegate { m_form.ShowLinked(q.name); });
+			line l = add((m_form.IsTwoShips ? ship.Label + " " : "") + q.name, "", "", "", delegate { m_form.ShowLinked(q.name); });
 			l.ink = NOW;
 			l.tip = "누르면 백과사전에서 의뢰 내용과 진행을 봅니다";
+			l = add("완료", m_form.QuestDoneText(ship, q.name), "", "", null);
+			l.tip = "캐릭터마다 적힌 끝낸 기록입니다. 게임의 발견물 목록을 열어 읽으면 그 발견물을 주는 퀘스트도 완료로 적힙니다.\n발견물이 없는 퀘스트는 백과사전에서 직접 체크한 것만 압니다";
+			if (q.Discovery == "") add("발견물", "X", "", "", null);
 			if (q.via != "") add("목적지", q.via, "", "", null).tip = q.via;
 			foreach (string part in q.price.Split(new string[] { " / " }, StringSplitOptions.RemoveEmptyEntries)) {
 				int at = part.IndexOf(": ", StringComparison.Ordinal);

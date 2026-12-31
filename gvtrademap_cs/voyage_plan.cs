@@ -539,7 +539,7 @@ namespace gvtrademap_cs
 			if(stops[0].note != TAKE_QUEST)	stops[0].note	= stops[0].note.Substring(TAKE_QUEST.Length + 1);
 			else if(stops.Count > 1)		stops.RemoveAt(0);
 		}
-		private const string	TAKE_QUEST	= "퀘스트 받기";
+		public const string	TAKE_QUEST	= "퀘스트 받기";
 
 		/*-------------------------------------------------------------------------
 		 들르는 순서 다시 정하기. 계산은 voyage_rides.Order 가 뒤에서 한다
