@@ -665,6 +665,12 @@ namespace gvtrademap_cs
 				string	f	= ParseFollow(l);
 				if(f != null)	lock(m_sync){	m_follow	= f;	}
 			}
+			foreach(string l in m_quest_reader.ReadNew(lines)){
+				if(m_quest_reader.WasFirst || !IsQuestTaken(l))	continue;
+				if((m_quest_seen == 0) || (unchecked(Environment.TickCount - m_quest_seen) > QUEST_CHAT_WAIT))	continue;
+				m_quest_guess		= 0;
+				m_is_quest_taken	= true;
+			}
 			foreach(string l in m_interest_reader.ReadNew(lines)){
 				if(!m_interest_reader.WasFirst && IsInterest(l))	lock(m_sync){	m_is_interest	= true;	}
 			}
@@ -873,6 +879,7 @@ namespace gvtrademap_cs
 			public string	name = "", office = "", body = "";		// 빈칸 없이 이어 붙인 글
 		}
 		private quest_text	m_quest;
+		public string[]		QuestNames{	get;	set;	}		// 자료의 퀘스트 이름. 메인 창이 넣는다
 		private int			m_quest_sum;
 		public quest_text TakeQuest()
 		{
@@ -886,30 +893,47 @@ namespace gvtrademap_cs
 		{
 			if(!m_is_big_window){
 				// 창이 닫혔다. 마지막으로 커서가 올라가 있던 단추가 "확인"이면 받은 것이다
-				if(m_is_quest_open && (m_quest_button == 1))	m_is_quest_taken	= true;
+				if(m_is_quest_open && (m_quest_button == 1))	m_quest_guess	= Environment.TickCount | 1;
+				if((m_quest_guess != 0) && (unchecked(Environment.TickCount - m_quest_guess) > QUEST_GUESS_WAIT)){
+					m_quest_guess		= 0;
+					m_is_quest_taken	= true;
+				}
 				m_is_quest_open	= false;
 				m_quest_button	= 0;
 				m_quest_sum		= 0;
 				return;
 			}
 			m_quest_size	= full.Size;
+			if(m_is_quest_open)	m_quest_seen	= Environment.TickCount | 1;
 			// 이름 줄의 그림이 그대로면 다시 읽지 않는다
 			int	sum	= 1, cx = full.Width / 2, cy = full.Height / 2;
 			for(int y=cy-224; y<cy-206; y+=2)	for(int x=cx-186; x<cx+60; x+=2)	sum	= unchecked(sum * 31 + ((full.GetPixel(x, y).GetBrightness() > 0.75f)? 1: 0));
 			if(sum == m_quest_sum)	return;
 			m_quest_sum	= sum;
-			quest_text	q	= ReadQuest(full, m_ocr);
+			quest_text	q	= ReadQuest(full, m_ocr, QuestNames);
 			m_is_quest_open	= q != null;
+			if(m_is_quest_open)	m_quest_guess	= 0;		// 다시 골랐다
 			if(q != null)	lock(m_sync){	m_quest	= q;	}
 		}
 		/*-------------------------------------------------------------------------
 		 퀘스트를 받았는가(사용자 요청 2027-01-01: 확인을 눌러 받은 것만 항해 계획에 넣는다)
-		 받을 때 나오는 글을 아직 보지 못해 창이 닫히기 직전에 커서가 "확인"과 "이전" 가운데 어디에 마지막으로 있었는지로 안다.
+		 의뢰 창을 닫은 뒤 채팅에 나오는 글로 안다(실제 화면으로 확인 2027-01-01): "의뢰 중개인 : 그럼 부탁하네", "크로노 퀘스트를 받았습니다."
+		 함께 다니는 사람이 받으면 "홍이는 퀘스트를 의뢰 받았습니다."가 나오므로 이것은 뺀다.
+		 다른 글이 나오는 퀘스트가 있을 수 있어, 4초 안에 글을 못 보면 창이 닫히기 직전에 커서가 "확인"과 "이전" 가운데 어디에 마지막으로 있었는지로 안다.
 		 단추의 자리는 1280x720 의 화면에서 쟀고 창과 함께 가운데에 붙는다. 누른 것을 보는 것은 아니므로
 		 "확인" 위에 커서를 둔 채 Esc 로 닫으면 받은 것으로 안다
 		---------------------------------------------------------------------------*/
 		private volatile bool	m_is_quest_open, m_is_quest_taken;
 		private volatile int	m_quest_button;		// 0 모름, 1 확인, 2 이전
+		private int				m_quest_seen, m_quest_guess;		// 의뢰 창을 마지막으로 본 때, 커서로 받았다고 짐작한 때(0 없음)
+		private const int		QUEST_GUESS_WAIT = 4000, QUEST_CHAT_WAIT = 20000;
+		private readonly gvo_sea_reader	m_quest_reader	= new gvo_sea_reader();
+		static public bool IsQuestTaken(string line)
+		{
+			line	= line.Replace(" ", "");
+			if(System.Text.RegularExpressions.Regex.IsMatch(line, "중개인.{0,2}그럼부탁하네"))	return true;
+			return (line.IndexOf(':') < 0) && (line.IndexOf("의뢰", StringComparison.Ordinal) < 0) && System.Text.RegularExpressions.Regex.IsMatch(line, "퀘스트를.?받았습니다");
+		}
 		private Size			m_quest_size;
 		public bool TakeQuestTaken()
 		{
@@ -933,12 +957,13 @@ namespace gvtrademap_cs
 			return ((x >= 228) && (x <= 285))? 1: ((x >= 286) && (x <= 342))? 2: 0;
 		}
 		// 그 창이 아니면 null. 창은 화면 가운데에 뜬다
-		static public quest_text ReadQuest(Bitmap full, WinOcr ocr)
+		static public quest_text ReadQuest(Bitmap full, WinOcr ocr, string[] names = null)
 		{
 			int	cx	= full.Width / 2, cy = full.Height / 2;
-			if(read_text(full, new Rectangle(cx - 178, cy - 168, 116, 24), ocr).IndexOf("의뢰", StringComparison.Ordinal) < 0)	return null;
+			// 글자 인식은 뒤에 비치는 그림에 따라 "의회소"로 읽어 2P 의 창을 놓쳤다(2027-01-01). 게임 글꼴의 그림으로 견준다
+			if(!gvo_text_match.FindDarkText(full, new Rectangle(cx - 200, cy - 172, 150, 32), "퀘스트 의뢰소"))	return null;
 			quest_text	q	= new quest_text();
-			q.name		= read_text(full, new Rectangle(cx - 188, cy - 228, 330, 26), ocr);
+			q.name		= ((names != null)? gvo_text_match.MatchAt(full, new Point(cx + (-184), cy + (-221)), names): null) ?? read_text(full, new Rectangle(cx - 188, cy - 228, 330, 26), ocr);
 			q.office	= read_text(full, new Rectangle(cx - 184, cy - 146, 260, 24), ocr);
 			q.body		= read_text(full, new Rectangle(cx - 180, cy - 86, 264, 160), ocr);
 			return ((q.name.Length >= 2) || (q.body.Length >= 8))? q: null;
@@ -1328,6 +1353,9 @@ namespace gvtrademap_cs
 			m_sea_reader.Reset();
 			m_found_reader.Reset();
 			m_follow_reader.Reset();
+			m_quest_reader.Reset();
+			m_quest_guess		= m_quest_seen	= 0;
+			m_is_quest_taken	= false;
 			m_battle_reader.Reset();
 			m_interest_reader.Reset();
 		}

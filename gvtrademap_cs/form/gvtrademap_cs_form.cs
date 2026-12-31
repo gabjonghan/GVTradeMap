@@ -1263,9 +1263,18 @@ namespace gvtrademap_cs {
 			if ((rows != null) && is_here && m_lib.setting.read_price) read_buy_rows(rows);
 			gvo_screen_reader.rare_goods rare = m_screen_reader.TakeRare();
 			if ((rare != null) && is_here && m_lib.setting.read_price) read_rare(rare);
+			if (m_screen_reader.QuestNames == null) {
+				load_quests();
+				Dictionary<string, bool> names = new Dictionary<string, bool>();
+				foreach (game_quest x in m_quests) names[x.name] = true;
+				string[] all = new string[names.Count];
+				names.Keys.CopyTo(all, 0);
+				m_screen_reader.QuestNames = all;
+			}
 			gvo_screen_reader.quest_text quest = m_screen_reader.TakeQuest();
 			if (quest != null) read_quest(quest);
-			if (m_screen_reader.TakeQuestTaken() && !is_wait) take_quest(m_cur.quest);
+			// 큰 창이 이름을 가렸던 동안에는 누구인지 다시 확인한다. 그때 꺼내면 버려지므로 두었다가 받는다(2P 의 것을 놓쳤다, 2027-01-01)
+			if (!is_wait && m_screen_reader.TakeQuestTaken()) take_quest(m_cur.quest);
 			// 큰 창이 이름을 가려 누구인지 아직 모르면 꺼내지 않고 두었다가 이름이 읽힌 뒤에 적는다
 			List<game_details.discovery> found = (is_wait || (m_cur.read_name == "") || (m_cur.read_name != m_cur.Profile.name)) ? null : m_screen_reader.TakeDiscoveries(m_cur.Profile.name);
 			if (found != null) mark_discoveries(found);
@@ -1602,7 +1611,7 @@ namespace gvtrademap_cs {
 			add_toast(String.Format("발견물 +{0} ({1})", count, sum) + ((quests > 0) ? String.Format(", 퀘스트 완료 +{0}", quests) : ""), TOAST_WHERE);
 		}
 		private List<game_quest> m_quests;
-		private game_quest FindGameQuest(gvo_screen_reader.quest_text q) {
+		private void load_quests() {
 			if (m_quests == null) {
 				m_quests = new List<game_quest>();
 				foreach (GvoWorldInfo.Info i in m_db.World.World) {
@@ -1613,6 +1622,9 @@ namespace gvtrademap_cs {
 					}
 				}
 			}
+		}
+		private game_quest FindGameQuest(gvo_screen_reader.quest_text q) {
+			load_quests();
 			// 이름이 같은 것이 먼저. 글자를 잘못 읽었으면 의뢰 내용이 비슷한 것
 			List<game_quest> list = m_quests.FindAll(delegate(game_quest x) { return quest_key(x.name) == quest_key(q.name); });
 			if (list.Count == 0) list = m_quests;
