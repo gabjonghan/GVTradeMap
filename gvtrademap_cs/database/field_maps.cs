@@ -69,6 +69,67 @@ namespace gvtrademap_cs
 			}
 		}
 
+		/// <summary>게임 화면에서 저장한 지도를 지운다(사용자 요청 2027-01-01). 되살릴 수 있게 temp\\backup\\townmaps 로 옮긴다</summary>
+		public void Delete(map m)
+		{
+			if (m.source != MY_SOURCE) return;
+			string fname = GetFullName(m), dir = Path.GetFullPath(def.SEAROUTE_PATH + "backup\\townmaps\\");
+			Directory.CreateDirectory(dir);
+			string head = dir + Path.GetFileNameWithoutExtension(fname) + " " + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+			File.Move(fname, head + ".png");
+			ReloadMine();
+			string table = Path.ChangeExtension(fname, ".txt");		// 건물의 표는 지도에서 다시 만든다
+			if (File.Exists(table)) File.Move(table, head + ".txt");
+		}
+		/// <summary>지도 그림 위의 이름. 그림의 픽셀</summary>
+		public class mark
+		{
+			public string name;
+			public System.Drawing.Point at;
+			public bool is_label;		// 늘 글로 보인다. 아니면 마우스를 올렸을 때만
+		}
+		public Func<string, List<gvo_field_spots.spot>, List<mark>> TargetsOf;		// 항해 계획에서 그 필드에 찾으러 가는 자리
+		private gvo_town_spots m_spots;
+		/*-------------------------------------------------------------------------
+		 저장한 지도에 있는 것의 이름(사용자 요청 2027-01-01). 도시는 건물의 표, 측량 지도는 깃발이다.
+		 깃발의 이름은 필드 지도와 놓인 모양을 견줘 알고(gvo_field_spots), 모르면 "조사 지점"이라고만 한다
+		---------------------------------------------------------------------------*/
+		public List<mark> GetMarks(map m)
+		{
+			List<mark> res = new List<mark>();
+			if (m.source != MY_SOURCE) return res;
+			string fname = GetFullName(m), name = Path.GetFileNameWithoutExtension(fname);
+			try {
+				if (name.Contains(SURVEY)) {
+					pixel_map b = pixel_map.Load(fname);
+					if (b == null) return res;
+					string field = name.Replace(SURVEY, "").Trim();
+					List<System.Drawing.Point> flags = survey_map.FindFlags(b);
+					List<gvo_field_spots.spot> spots = gvo_field_spots.Match(field, flags);
+					foreach (System.Drawing.Point p in flags) {
+						gvo_field_spots.spot s = spots.Find(delegate(gvo_field_spots.spot o) { return o.at == p; });
+						res.Add(new mark() { name = (s == null) ? "조사 지점" : (s.item.is_exit && (s.item.name != "입구") && (s.item.name != gvo_field_spots.RUIN)) ? "→ " + s.item.name : s.item.name, at = p, is_label = s != null });
+					}
+					if (TargetsOf != null) res.AddRange(TargetsOf(field, spots));
+					return res;
+				}
+				if (m_spots == null) m_spots = new gvo_town_spots();
+				string table = Path.ChangeExtension(fname, ".txt");
+				// 건물 찾기는 1초쯤 걸린다. 표가 없거나 지도보다 오래됐을 때만 새로 만든다
+				if (!File.Exists(table) || (File.GetLastWriteTimeUtc(table) < File.GetLastWriteTimeUtc(fname))) m_spots.Find(name);
+				if (!File.Exists(table)) return res;
+				foreach (string l in File.ReadAllLines(table, Encoding.UTF8)) {
+					string[] a = l.Split('\t');
+					int x, y;
+					if ((a.Length < 4) || !int.TryParse(a[2], out x) || !int.TryParse(a[3], out y)) continue;
+					res.Add(new mark() { name = (a[1] != "") ? a[1] : a[0], at = new System.Drawing.Point(x, y), is_label = true });
+				}
+			} catch (Exception ex) {
+				Console.WriteLine(ex.ToString());		// 이름이 없어도 지도는 보인다
+			}
+			return res;
+		}
+
 		/*-------------------------------------------------------------------------
 		 path 는 그림 폴더
 		---------------------------------------------------------------------------*/

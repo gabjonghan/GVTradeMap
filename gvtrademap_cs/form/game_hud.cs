@@ -28,7 +28,7 @@ namespace gvtrademap_cs
 {
 	public class game_hud : Form
 	{
-		private const int		MAX_LINES		= 6;	// 의뢰 창의 퀘스트가 가장 길다(제목, 완료·발견물, 경유지 두 줄, 목적지)
+		private const int		MAX_LINES		= 5;	// 사용자 결정 2027-01-01. 나침반이 있으면 두 줄, 퀘스트 창 위에는 네 줄까지라야 들어간다
 		private const float		BASE_WIDTH		= 1280;		// 글자 크기의 기준이 되는 게임 창의 폭
 		private const float		MIN_SCALE		= 0.8f;		// 창이 작아도 이보다 작은 글자는 읽을 수 없다
 		private const float		MAX_WIDTH		= 0.57f;	// 게임 창 폭에 대한 비율
@@ -40,7 +40,7 @@ namespace gvtrademap_cs
 		private const float		STEP			= 16;		// 폭은 이 단위로 올린다(숫자가 바뀔 때마다 떨리지 않게)
 
 		private static readonly Color[]	COLORS	= { Color.FromArgb(0xFF, 0xB0, 0x2E), Color.FromArgb(0x5C, 0xC6, 0xE8) };
-		private static readonly PointF	DEFAULT_PLACE	= new PointF(0.14f, 0.02f);
+		public static readonly PointF	DEFAULT_PLACE	= new PointF(0.145f, 0);		// 게임의 제목 명패("퀘스트정보") 바로 오른쪽
 
 		private readonly int	m_slot;
 		private readonly Color	m_color;
@@ -79,7 +79,7 @@ namespace gvtrademap_cs
 		/// <summary>0 이 1P, 1 이 2P</summary>
 		public int Slot{	get{	return m_slot;	}}
 
-		/// <summary>왼쪽 위의 자리. 게임 화면의 폭·높이에 대한 비율(0~1)</summary>
+		/// <summary>왼쪽 위의 자리. 왼쪽을 맞추므로 글의 길이가 달라도 같은 자리에 뜬다(사용자 결정 2027-01-01. 가운데에 두면 펼친 도시 지도와 겹친다). 게임 화면의 폭·높이에 대한 비율(0~1)</summary>
 		[Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public PointF Place
 		{
@@ -91,6 +91,32 @@ namespace gvtrademap_cs
 				refresh_state(true);
 			}
 		}
+		/// <summary>퀘스트 창이 떠 있는 동안: 늘 맨 위에 둔다(퀘스트 창의 제목을 가리지 않게)</summary>
+		[Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+		public bool IsOverQuest
+		{
+			get{	return m_is_over_quest;	}
+			set{
+				if(value == m_is_over_quest)	return;
+				m_is_over_quest	= value;
+				m_dirty			= true;
+			}
+		}
+		private bool			m_is_over_quest;
+		/// <summary>위쪽 나침반이 떠 있다. 그 위에 두 줄까지 들어간다</summary>
+		[Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+		public bool IsUnderSky
+		{
+			get{	return m_is_under_sky;	}
+			set{
+				if(value == m_is_under_sky)	return;
+				m_is_under_sky	= value;
+				m_dirty			= true;
+			}
+		}
+		private bool			m_is_under_sky;
+		private const float		TOP_EDGE	= -3, BOX_RIGHT	= 800;		// 맨 위(그림자만큼 올린다), 제목 줄의 설명 글은 가려도 된다: 사용자 결정 2027-01-01. 퀘스트 창은 122 부터라 다섯 줄까지 들어간다), 오른쪽 끝(펼친 도시 지도는 806 부터다). 1280 폭 기준
+
 		/// <summary>true 이면 마우스를 받아 끌어서 옮길 수 있다. 보일 글이 없어도 자리를 알 수 있게 띄운다</summary>
 		[Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public bool IsMoving
@@ -114,7 +140,7 @@ namespace gvtrademap_cs
 		private readonly bool	m_is_dial;
 		public const int		NO_TURN	= 999;		// 그 방향이 없다
 		private int				m_turn	= NO_TURN, m_go = NO_TURN;
-		private const float		DIAL_W	= 620, DIAL_H = 320, DIAL_C = 170, RING_X = 150, RING_Y = 88;		// 1280 폭에서의 크기와, 위에서 게임 화면의 가운데까지
+		private const float		DIAL_W	= 620, DIAL_H = 320, DIAL_C = 170, RING_X = 150, RING_Y = 110;		// 1280 폭에서의 크기와, 위에서 내 배의 자리(SHIP_DOWN)까지
 		/*-------------------------------------------------------------------------
 		 게임 화면의 원근(사용자 지적 2026-12-31: 화살표를 더블클릭해도 그만큼 돌지 않는다. 위에서 내려다본 각도로 그렸었다).
 		 바라보는 방향에서 d 도인 곳은 수평선에서 가운데로부터 FOCAL x tan(d) 떨어져 있다.
@@ -128,6 +154,26 @@ namespace gvtrademap_cs
 			if((y <= 0) || (Math.Abs(360 - y - m_horizon) < 2))	return;
 			m_horizon	= 360 - y;
 			m_dirty		= true;
+		}
+		// 가까운 곳은 수평선이 아니라 내 배 둘레의 바다 위에 찍는다(사용자 요청 2027-01-01). 배까지 거리 CAMERA 인 눈에서 본 자리다.
+		// CAMERA 는 어림값(측량 좌표). 멀면 저절로 수평선에 붙는다
+		private const float		CAMERA	= 6;
+		// 내 배가 바다에 떠 있는 자리는 화면의 가운데보다 아래다(시점을 바꿔 가며 네 화면에서 400~410. 720 높이). 가운데에서 그리면
+		// 화살촉을 더블클릭했을 때 몇 도씩 모자라게 돈다(사용자 지적 2027-01-01. 17도를 가리킨 곳이 12도였다)
+		private const float		SHIP_DOWN	= 45;
+		private float			m_near	= 9999;			// 다음 목표까지의 거리(측량 좌표)
+		public void SetNear(float dist)
+		{
+			dist	= (dist < 60)? (float)Math.Round(dist): 9999;
+			if(dist == m_near)	return;
+			m_near	= dist;
+			m_dirty	= true;
+		}
+		// 가운데에서 오른쪽으로, 수평선에서 아래로(720 높이에서의 픽셀). 배의 앞이 아니면 배 바로 앞까지만 내린다
+		private PointF sea_point(float degree, float dist)
+		{
+			double	a	= degree * Math.PI / 180, deep = Math.Max(CAMERA * 0.5, CAMERA + dist * Math.Cos(a));
+			return new PointF((float)(FOCAL * Math.Sin(a) * dist / deep), (float)Math.Max(0, Math.Min(m_horizon + SHIP_DOWN - 44, (m_horizon + SHIP_DOWN) * CAMERA / deep)));
 		}
 		static private float screen_x(float degree){	return FOCAL * (float)Math.Tan(degree * Math.PI / 180);	}
 		/// <summary>바라보는 방향에서 가야 할 방향까지(turn), 나아가는 방향까지(go)의 각도. 오른쪽이 +</summary>
@@ -147,7 +193,7 @@ namespace gvtrademap_cs
 		private float seen_angle(float degree)
 		{
 			double	a	= degree * Math.PI / 180;
-			return (float)(Math.Atan2(FOCAL * Math.Sin(a), m_horizon * Math.Cos(a)) * 180 / Math.PI);
+			return (float)(Math.Atan2(FOCAL * Math.Sin(a), Math.Max(40, m_horizon + SHIP_DOWN) * Math.Cos(a)) * 180 / Math.PI);
 		}
 		static private PointF ring_point(PointF c, float seen, float add, float s)
 		{
@@ -224,6 +270,66 @@ namespace gvtrademap_cs
 		private bool			m_is_sky;
 		private int				m_heading, m_sky_to	= -1, m_sky_go	= -1, m_goal_to, m_city_to = -1;
 		private string			m_goal	= "", m_point	= "";
+		/*-------------------------------------------------------------------------
+		 게임의 도시 지도 위에 갈 건물을 찍는다. area 는 지도의 자리(게임 화면에 대한 비율), 표시의 자리는 지도에 대한 비율
+		---------------------------------------------------------------------------*/
+		private bool			m_is_map, m_is_mini;
+		private RectangleF		m_map_area;
+		private List<KeyValuePair<PointF, string>>	m_marks	= new List<KeyValuePair<PointF, string>>();
+		private const float		MAP_MARGIN	= 40;
+		static public game_hud CreateMap(int slot, bool is_mini)
+		{
+			game_hud	h	= new game_hud(slot, true);
+			h.m_is_map	= true;
+			h.m_is_mini	= is_mini;
+			return h;
+		}
+		public void SetMarks(RectangleF area, List<KeyValuePair<PointF, string>> marks)
+		{
+			bool	is_same	= (area == m_map_area) && (marks.Count == m_marks.Count);
+			for(int i=0; is_same && (i<marks.Count); i++)	is_same	= (marks[i].Key == m_marks[i].Key) && (marks[i].Value == m_marks[i].Value);
+			if(is_same)	return;
+			m_map_area	= area;
+			m_marks		= marks;
+			m_dirty		= true;
+		}
+		private Point get_map_location()
+		{
+			float	s	= Math.Max(MIN_SCALE, m_area.Width / BASE_WIDTH);
+			return new Point(m_area.X + (int)(m_map_area.X * m_area.Width - MAP_MARGIN * s), m_area.Y + (int)(m_map_area.Y * m_area.Height - MAP_MARGIN * s));
+		}
+		private Bitmap draw_map()
+		{
+			float	s	= Math.Max(MIN_SCALE, m_area.Width / BASE_WIDTH), m = MAP_MARGIN * s, r = (m_is_mini? 8: 14) * s;
+			make_fonts(s);
+			float	w	= m_map_area.Width * m_area.Width, h = m_map_area.Height * m_area.Height;
+			Bitmap	bmp	= new Bitmap(Math.Max(1, (int)(w + m * 2)), Math.Max(1, (int)(h + m * 2)), PixelFormat.Format32bppPArgb);
+			using(Graphics g = Graphics.FromImage(bmp))
+			using(StringFormat fmt = new StringFormat(StringFormat.GenericTypographic))
+			using(Pen dark = new Pen(Color.FromArgb(170, 4, 12, 28), (m_is_mini? 4: 6) * s))
+			using(Pen color = new Pen(m_color, (m_is_mini? 2: 3) * s))
+			using(SolidBrush fill = new SolidBrush(m_color))
+			using(Pen edge = new Pen(Color.FromArgb(200, 4, 12, 28), 1.5f * s)){
+				g.SmoothingMode		= SmoothingMode.AntiAlias;
+				g.TextRenderingHint	= TextRenderingHint.AntiAlias;
+				g.Clear(Color.Transparent);
+				fmt.Alignment		= StringAlignment.Center;
+				foreach(KeyValuePair<PointF, string> k in m_marks){
+					float	x	= m + k.Key.X * w, y = m + k.Key.Y * h, t = 9 * s;
+					g.DrawEllipse(dark, x - r, y - r, r * 2, r * 2);
+					g.DrawEllipse(color, x - r, y - r, r * 2, r * 2);
+					// 고리 위의 세모와 이름
+					PointF[]	tip	= new PointF[]{ new PointF(x, y - r - 2 * s), new PointF(x - t * 0.8f, y - r - 2 * s - t), new PointF(x + t * 0.8f, y - r - 2 * s - t) };
+					g.FillPolygon(fill, tip);
+					g.DrawPolygon(edge, tip);
+					Font	f	= m_is_mini? m_font_label: m_font_name;
+					// 지도 끝에서 이름이 잘리지 않게 안으로 들인다
+					float	half	= g.MeasureString(k.Value, f).Width / 2 + 4 * s;
+					draw_outlined(g, k.Value, f, Math.Max(half, Math.Min(bmp.Width - half, x)), y - r - 3 * s - t - f.GetHeight(g), s, fmt, Color.White);
+				}
+			}
+			return bmp;
+		}
 		static public game_hud CreateSky(int slot)
 		{
 			game_hud	h	= new game_hud(slot, true);
@@ -242,6 +348,14 @@ namespace gvtrademap_cs
 			m_sky_to	= to;
 			m_dirty		= true;
 		}
+		/// <summary>지금 속도(사용자 요청 2027-01-01). 진행 방향 숫자의 곁에 쓴다. 모르면 ""</summary>
+		public void SetSpeed(string speed)
+		{
+			if(speed == m_speed)	return;
+			m_speed	= speed;
+			m_dirty	= true;
+		}
+		private string			m_speed	= "";
 		static public string GetDirectionName(float degree)
 		{
 			string[]	names	= new string[]{ "북", "북동", "동", "남동", "남", "남서", "서", "북서" };
@@ -254,7 +368,7 @@ namespace gvtrademap_cs
 		 바다: 배 앞에서 체크포인트까지의 항로
 		 좌우의 자리는 게임 화면의 원근과 같다(screen_x): 나침반의 눈금 바로 아래 수평선이 그 방향이다
 		---------------------------------------------------------------------------*/
-		private const float		SKY_W	= 740, SKY_TOP = 18, ARC_R = 900, ARC_Y = 54;		// SKY_TOP: 게임 화면 위에서 그림의 위까지, ARC_Y: 그림의 위에서 나침반 꼭대기까지
+		private const float		SKY_W	= 740, SKY_TOP = 46, ARC_R = 900, ARC_Y = 54;		// SKY_TOP: 게임 화면 위에서 그림의 위까지, ARC_Y: 그림의 위에서 나침반 꼭대기까지
 		private const float		EDGE	= 345;		// 가운데에서 이보다 멀면 게임의 단추와 겹친다
 		static private float arc_y(float x){	return ARC_R - (float)Math.Sqrt(ARC_R * ARC_R - x * x);	}
 		static private float to_side(float degree){	return ((degree % 360) + 540) % 360 - 180;	}
@@ -265,7 +379,7 @@ namespace gvtrademap_cs
 			make_fonts(s);
 			int		w	= (int)(SKY_W * s);
 			float	cx	= w / 2f, ship_y = m_area.Height / 2f - SKY_TOP * s, sea_y = ship_y - m_horizon * s, top = ARC_Y * s;
-			Bitmap	bmp	= new Bitmap(w, Math.Max(1, (int)(ship_y - 30 * s)), PixelFormat.Format32bppPArgb);
+			Bitmap	bmp	= new Bitmap(w, Math.Max(1, (int)Math.Max(ship_y - 30 * s, sea_y + 50 * s)), PixelFormat.Format32bppPArgb);
 			using(Graphics g = Graphics.FromImage(bmp))
 			using(StringFormat fmt = new StringFormat(StringFormat.GenericTypographic)){
 				g.SmoothingMode		= SmoothingMode.AntiAlias;
@@ -274,10 +388,13 @@ namespace gvtrademap_cs
 				float	go	= to_side(m_sky_go - m_heading), to = to_side(m_sky_to - m_heading), goal = to_side(m_goal_to - m_heading), city = to_side(m_city_to - m_heading);
 
 				if(m_sky_to >= 0){
-					draw_route(g, cx, ship_y, sea_y, go, to, s);
+					PointF	at	= sea_point(goal, m_near);
+					bool	is_near	= (m_near < 9999) && (Math.Abs(at.X) <= EDGE);
+					if(is_near)	draw_route(g, cx, ship_y, sea_y, go, to, s, sea_point(to, m_near));
+					else		draw_route(g, cx, ship_y, sea_y, go, to, s, new PointF(screen_x(to), 0));
 					if((m_city_to >= 0) && (m_goal != ""))		// 화면 밖이면 끝의 흰 화살표. 변침점도 같은 쪽 밖이면 그 아래에
-						draw_pillar(g, cx, sea_y, city, 74, Color.White, m_goal, city >= goal, (Math.Abs(city) > RANGE)? (Math.Abs(goal) > RANGE) && ((city > 0) == (goal > 0)): Math.Abs(city - goal) < 13, s, fmt);
-					draw_pillar(g, cx, sea_y, goal, 112, m_color, m_point, goal > city, false, s, fmt);
+						draw_pillar(g, cx, sea_y, city, 74, Color.White, m_goal, city >= goal, (Math.Abs(city) > RANGE) && (Math.Abs(goal) > RANGE) && ((city > 0) == (goal > 0)), s, fmt, null, true);
+					draw_pillar(g, cx, sea_y, goal, 112, m_color, m_point, goal > city, false, s, fmt, is_near? at: (PointF?)null);
 				}
 
 				// 휜 나침반
@@ -309,10 +426,11 @@ namespace gvtrademap_cs
 				}
 				PointF	v0	= arc(0, 3);
 				using(SolidBrush b = new SolidBrush(Color.White))	g.FillPolygon(b, new PointF[]{ v0, new PointF(v0.X - 4.5f * s, v0.Y - 8 * s), new PointF(v0.X + 4.5f * s, v0.Y - 8 * s) });
+				if((m_sky_to >= 0) && (m_city_to >= 0) && (Math.Abs(city) <= RANGE))	draw_dot(g, arc(city, 5), 4, Color.White, s);		// 목적지의 방향
 				draw_dot(g, arc(gc, 5), 4, SKY_COLOR, s);
 				if(m_sky_to >= 0)	draw_dot(g, arc(tc, 5), 4.6f, m_color, s);
 				// 숫자는 점의 위에: 진행 방향, 갈 방향. 가까우면 서로 바깥쪽으로
-				string	t0	= m_sky_go.ToString() + "°", t1 = m_sky_to.ToString() + "°";
+				string	t0	= m_sky_go.ToString() + "°" + ((m_speed != "")? " · " + m_speed: ""), t1 = m_sky_to.ToString() + "°";
 				float	w0	= measure(g, t0, m_font_label, fmt), w1 = measure(g, t1, m_font_label, fmt), x0 = arc(gc, 0).X - w0 / 2, x1 = arc(tc, 0).X - w1 / 2;
 				if((m_sky_to >= 0) && (Math.Abs(x1 + w1 / 2 - x0 - w0 / 2) < (w0 + w1) / 2 + 8 * s)){
 					float	mid	= (x0 + w0 / 2 + x1 + w1 / 2) / 2;
@@ -329,10 +447,11 @@ namespace gvtrademap_cs
 		}
 		static private float clamp(float v, float min, float max){	return Math.Max(min, Math.Min(max, v));	}
 		// 수평선의 그 방향에 선 빛기둥과 이름. 화면 밖이면 끝에 화살표
-		private void draw_pillar(Graphics g, float cx, float sea_y, float d, float h, Color color, string name, bool is_right, bool is_low, float s, StringFormat fmt)
+		private void draw_pillar(Graphics g, float cx, float sea_y, float d, float h, Color color, string name, bool is_right, bool is_low, float s, StringFormat fmt, PointF? near = null, bool is_city = false)
 		{
+			if(near != null)	sea_y	+= near.Value.Y * s;
 			float	th	= m_font_label.GetHeight(96), tw = measure(g, name, m_font_label, fmt);
-			if(Math.Abs(d) > RANGE){
+			if((near == null) && (Math.Abs(d) > RANGE)){
 				float		side	= Math.Sign(d), ex = cx + side * EDGE * s, ey = Math.Max(sea_y - 6 * s, (ARC_Y + arc_y(EDGE) + 26) * s) + (is_low? 24 * s: 0);
 				PointF[]	mark	= new PointF[]{ new PointF(ex + side * 12 * s, ey), new PointF(ex, ey - 9 * s), new PointF(ex + side * 3 * s, ey), new PointF(ex, ey + 9 * s) };
 				using(Pen dark = new Pen(Color.FromArgb(80, 4, 12, 28), 4 * s))	g.DrawPolygon(dark, mark);
@@ -340,7 +459,7 @@ namespace gvtrademap_cs
 				draw_outlined(g, name, m_font_label, (side > 0)? ex - tw - 8 * s: ex + 8 * s, ey - th / 2, s, fmt, color);
 				return;
 			}
-			float	x	= cx + screen_x(d) * s, under = (ARC_Y + arc_y(screen_x(d))) * s;		// under: 나침반의 선
+			float	px	= (near != null)? near.Value.X: screen_x(d), x = cx + px * s, under = (ARC_Y + arc_y(px)) * s;		// under: 나침반의 선
 			h	= Math.Max(14, Math.Min(h, (sea_y - under) / s - 26));
 			foreach(float[] p in new float[][]{ new float[]{ 13, 26 }, new float[]{ 7, 55 }, new float[]{ 2.4f, 235 } }){
 				RectangleF	r	= new RectangleF(x - p[0] / 2 * s, sea_y - h * s, p[0] * s, h * s);
@@ -348,22 +467,37 @@ namespace gvtrademap_cs
 			}
 			// 수평선의 높이는 시점에 따라 조금 다르다. 바다에 비친 빛으로 이어 어긋나 보이지 않게 한다
 			using(LinearGradientBrush b = new LinearGradientBrush(new RectangleF(x - 4 * s, sea_y - 1, 8 * s, 26 * s + 2), Color.FromArgb(90, color), Color.FromArgb(0, color), 90f))	g.FillRectangle(b, x - 4 * s, sea_y, 8 * s, 26 * s);
+			if(is_city){		// 도시는 고리를 둘러 변침점과 구분한다(사용자 요청 2027-01-01)
+				using(Pen dark = new Pen(Color.FromArgb(110, 4, 12, 28), 4.5f * s))	g.DrawEllipse(dark, x - 7.5f * s, sea_y - 7.5f * s, 15 * s, 15 * s);
+				using(Pen ring = new Pen(color, 2.2f * s))	g.DrawEllipse(ring, x - 7.5f * s, sea_y - 7.5f * s, 15 * s, 15 * s);
+			}
 			draw_dot(g, new PointF(x, sea_y), 3.4f, Color.White, s);
-			float	tx	= is_right? x + 10 * s: x - tw - 10 * s;
-			if(tx + tw > cx + EDGE * s)	tx	= x - tw - 10 * s;
-			if(tx < cx - EDGE * s)		tx	= x + 10 * s;
-			// 이름은 기둥 옆. 나침반의 숫자와 겹칠 만큼 수평선이 높으면 수평선 아래에
-			float	ny	= is_low? sea_y - th - 2 * s: sea_y - th * 2 - 6 * s;
-			if(ny < under + 27 * s)	ny	= sea_y + (is_low? 6 * s + th: 5 * s);
-			draw_outlined(g, name, m_font_label, tx, ny, s, fmt, color);
+			// 이름과 거리·시간을 두 줄로 쓴다. 한 줄이면 길어서 반대쪽으로 넘어가 다른 기둥과 겹쳤다(사용자 지적 2027-01-01)
+			int		cut	= name.IndexOf(" · ");
+			string	sub	= (cut < 0)? "": name.Substring(cut + 3);
+			if(cut >= 0)	name	= name.Substring(0, cut);
+			float	nh	= m_font_label.GetHeight(96), w0 = measure(g, name, m_font_label, fmt), w1 = (sub == "")? 0: measure(g, sub, m_font_name, fmt), gap = 13 * s;
+			float	sh	= m_font_name.GetHeight(96);
+			tw	= Math.Max(w0, w1);
+			bool	is_out	= is_right? (x + gap + tw > cx + (SKY_W / 2 - 4) * s): (x - gap - tw < cx - (SKY_W / 2 - 4) * s);
+			bool	is_r	= is_right != is_out;
+			float	ny	= sea_y - nh - sh - 6 * s;
+			// 반대쪽으로 넘어갔거나 나침반의 숫자와 겹칠 만큼 수평선이 높으면 수평선 아래에
+			if(is_out || (ny < under + 27 * s))	ny	= sea_y + 9 * s;
+			float	tx	= is_r? x + gap: x - gap - tw;
+			draw_outlined(g, name, m_font_label, is_r? tx: tx + tw - w0, ny, s, fmt, color);
+			if(sub != "")	draw_outlined(g, sub, m_font_name, is_r? tx: tx + tw - w1, ny + nh, s, fmt, color);
 		}
 		// 배 앞에서 진행 방향으로 나가 갈 방향의 수평선으로 휘는 항로. 멀수록 가늘다
-		private void draw_route(Graphics g, float cx, float ship_y, float sea_y, float go, float to, float s)
+		private void draw_route(Graphics g, float cx, float ship_y, float sea_y, float go, float to, float s, PointF at)
 		{
-			if((Math.Abs(to) > 60) || (Math.Abs(go) > 80))	return;
-			float		depth	= ship_y - sea_y, y0 = ship_y - 34 * s, reach = (ship_y - y0) / depth;
-			PointF		p0	= new PointF(cx + screen_x(go) * s * reach, y0);		// 배 위에는 그리지 않는다
-			PointF		p2	= new PointF(cx + screen_x(to) * s, sea_y);
+			sea_y	+= at.Y * s;
+			if((ship_y - sea_y < 60 * s) || (Math.Abs(to) > 60) || (Math.Abs(go) > 80))	return;
+			float		y0		= ship_y - 34 * s;		// 배 위에는 그리지 않는다
+			ship_y	+= SHIP_DOWN * s;
+			float		depth	= ship_y - sea_y, reach = (ship_y - y0) / depth;
+			PointF		p0	= new PointF(cx + screen_x(go) * s * reach, y0);
+			PointF		p2	= new PointF(cx + at.X * s, sea_y);
 			PointF		p1	= new PointF(cx + screen_x(go) * s * 0.55f + (p2.X - cx) * 0.12f, ship_y - depth * 0.6f);
 			const int	N	= 30;
 			PointF[]	road	= new PointF[N * 2 + 2];
@@ -493,12 +627,13 @@ namespace gvtrademap_cs
 				Bitmap	bmp	= null;
 				try{
 					if(m_dirty){
-						bmp			= m_is_sky? draw_sky(): m_is_dial? draw_dial(): draw();
+						bmp			= m_is_map? draw_map(): m_is_sky? draw_sky(): m_is_dial? draw_dial(): draw();
 						m_bounds.Size	= bmp.Size;
 						is_moved	= true;
 					}
-					if(is_moved && m_is_sky)	m_bounds.Location	= new Point(m_area.X + (m_area.Width - m_bounds.Width) / 2, m_area.Y + (int)(SKY_TOP * Math.Max(MIN_SCALE, m_area.Width / BASE_WIDTH)));
-					else if(is_moved)	m_bounds.Location	= m_is_dial? new Point(m_area.X + (m_area.Width - m_bounds.Width) / 2, m_area.Y + m_area.Height / 2 - (int)(DIAL_C * Math.Max(MIN_SCALE, m_area.Width / BASE_WIDTH))): get_location();
+					if(is_moved && m_is_map)	m_bounds.Location	= get_map_location();
+					else if(is_moved && m_is_sky)	m_bounds.Location	= new Point(m_area.X + (m_area.Width - m_bounds.Width) / 2, m_area.Y + (int)(SKY_TOP * Math.Max(MIN_SCALE, m_area.Width / BASE_WIDTH)));
+					else if(is_moved)	m_bounds.Location	= m_is_dial? new Point(m_area.X + (m_area.Width - m_bounds.Width) / 2, m_area.Y + m_area.Height / 2 - (int)((DIAL_C - SHIP_DOWN) * Math.Max(MIN_SCALE, m_area.Width / BASE_WIDTH))): get_location();
 					if(!m_drag && (is_moved || !m_shown || (unchecked(Environment.TickCount - m_check_tick) >= CHECK_MS))){
 						m_check_tick	= Environment.TickCount;
 						m_is_covered	= is_covered();
@@ -597,11 +732,13 @@ namespace gvtrademap_cs
 		}
 		private Point get_location()
 		{
+			float	s	= m_area.Width / BASE_WIDTH;
+			bool	is_default	= m_place == DEFAULT_PLACE;
 			int	x	= m_area.X + (int)Math.Round(m_area.Width * m_place.X);
-			int	y	= m_area.Y + (int)Math.Round(m_area.Height * m_place.Y);
+			int	y	= m_area.Y + (int)Math.Round((is_default || (m_is_over_quest && !m_moving))? TOP_EDGE * s: m_area.Height * m_place.Y);
 			// 게임 화면 밖으로 나가지 않게
 			x	= Math.Max(m_area.X, Math.Min(m_area.Right - m_bounds.Width, x));
-			y	= Math.Max(m_area.Y, Math.Min(m_area.Bottom - m_bounds.Height, y));
+			y	= Math.Max(m_area.Y + (int)Math.Floor(Math.Min(0, TOP_EDGE * s)), Math.Min(m_area.Bottom - m_bounds.Height, y));
 			return new Point(x, y);
 		}
 		// 게임 창(둘 가운데 어느 것이든)이나 이 프로그램이 앞에 있는가
@@ -690,7 +827,7 @@ namespace gvtrademap_cs
 					g.TextRenderingHint	= TextRenderingHint.AntiAlias;
 					left_w	= (m_name != "")? Math.Min(NAME_MAX * s, measure(g, m_name, m_font_name, fmt)): 0;
 					for(int i=0; i<lines.Count; i++){
-						Font	f	= (i == 0)? m_font_first: m_font_rest;
+						Font	f	= is_title(lines, i)? m_font_first: m_font_rest;
 						text_w		= Math.Max(text_w, measure(g, lines[i], f, fmt));
 						heights[i]	= f.GetHeight(96);
 						text_h		+= heights[i];
@@ -701,7 +838,7 @@ namespace gvtrademap_cs
 				float	text_x	= edge + PAD_X * s + badge + PAD_X * s + name_w + PAD_X * s;
 				float	step	= STEP * s;
 				int		w		= (int)Math.Ceiling(Math.Ceiling((text_x + text_w + (PAD_X + 6) * s + edge) / step) * step);
-				w	= Math.Min(w, (int)(m_area.Width * MAX_WIDTH));
+				w	= Math.Min(w, (int)(m_area.Width * (m_is_over_quest? 0.84f: (m_place == DEFAULT_PLACE)? (m_is_under_sky? 920: BOX_RIGHT) / BASE_WIDTH - DEFAULT_PLACE.X: MAX_WIDTH)));
 				int		h		= (int)Math.Ceiling(Math.Max(badge, text_h) + PAD_Y * 2 * s + edge * 2);
 
 				Bitmap	bmp	= new Bitmap(w, h, PixelFormat.Format32bppPArgb);
@@ -729,6 +866,7 @@ namespace gvtrademap_cs
 					using(SolidBrush dark = new SolidBrush(Color.FromArgb(255, 14, 24, 44)))
 					using(SolidBrush first = new SolidBrush(Color.White))
 					using(SolidBrush rest = new SolidBrush(DIM_COLOR))
+					using(SolidBrush now = new SolidBrush(Color.FromArgb(255, 255, 226, 110)))
 					using(Pen split = new Pen(Color.FromArgb(60, 255, 255, 255), Math.Max(1, (int)s))){
 						float	mid	= h / 2f, bx = edge + PAD_X * s, x = bx + badge + PAD_X * s;
 						g.FillEllipse(color, bx, mid - badge / 2, badge, badge);
@@ -740,7 +878,7 @@ namespace gvtrademap_cs
 						}
 						float	y	= (h - text_h) / 2;
 						for(int i=0; i<lines.Count; i++){
-							g.DrawString(lines[i], (i == 0)? m_font_first: m_font_rest, (i == 0)? first: rest,
+							g.DrawString(lines[i], is_title(lines, i)? m_font_first: m_font_rest, is_now(lines[i])? now: (i == 0)? first: rest,
 										new RectangleF(text_x, y, Math.Max(1, w - text_x - PAD_X * s / 2 - edge), heights[i] + 1), fmt);
 							y	+= heights[i];
 						}
@@ -749,6 +887,10 @@ namespace gvtrademap_cs
 				return bmp;
 			}
 		}
+		// 큰 글씨로 쓸 줄
+		static private bool is_title(List<string> lines, int i){	return (i == 0) && !is_now(lines[i]);	}
+		public const string	GOOD_BUY	= "살 만한  ", GOOD_SELL	= "팔 만한  ";		// 교역 창이 떠 있을 때의 노란 줄
+		static private bool is_now(string s){	return s.StartsWith(voyage_plan.NOW, StringComparison.Ordinal) || s.StartsWith(GOOD_BUY, StringComparison.Ordinal) || s.StartsWith(GOOD_SELL, StringComparison.Ordinal);	}
 		static private GraphicsPath round_rect(RectangleF r, float round)
 		{
 			GraphicsPath	p	= new GraphicsPath();

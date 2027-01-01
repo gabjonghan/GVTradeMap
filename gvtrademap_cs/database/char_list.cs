@@ -14,6 +14,7 @@
 ---------------------------------------------------------------------------*/
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -28,6 +29,10 @@ namespace gvtrademap_cs
 		public GvoWorldInfo.Server	server	= GvoWorldInfo.Server.Helene;	// 지금 있는 서버(크로스 서버)
 		public GvoWorldInfo.Country	country	= GvoWorldInfo.Country.Unknown;	// 아직 모르면 Unknown
 		public DateTime				seen	= DateTime.MinValue;
+		// 마지막으로 있던 곳. 앱을 다시 켠 뒤 화면을 읽기 전까지 출발지로 쓴다. 바다였으면 last_place 가 ""
+		public string				last_place	= "";
+		public Point				last_pos	= new Point(-1, -1);
+		public DateTime				last_save;
 		// 카운터가 적어 두는 값
 		public int					interest_days, build_days;
 		public bool					is_build;
@@ -78,6 +83,12 @@ namespace gvtrademap_cs
 			}
 			m_slot[slot]	= p;
 			return true;
+		}
+		// 1P 와 2P 를 맞바꾼다
+		public void Swap()
+		{
+			Array.Reverse(m_slot);
+			Array.Reverse(IsRead);
 		}
 		public int SlotOf(char_profile p){	return Array.IndexOf(m_slot, p);	}
 
@@ -153,7 +164,8 @@ namespace gvtrademap_cs
 			Instance	= this;
 			int	s0	= 0, s1	= 1;
 			try{
-				if(File.Exists(fname)) foreach(string line in File.ReadAllLines(fname, Encoding.UTF8)){
+				string[]	all	= safe_file.ReadLines(fname);
+				foreach(string line in all){
 					string[]	a	= line.Split('\t');
 					if((a[0] == "#slot") && (a.Length >= 3)){	int.TryParse(a[1], out s0);	int.TryParse(a[2], out s1);	continue;	}
 					int	id;
@@ -168,9 +180,14 @@ namespace gvtrademap_cs
 					p.build_name	= a[7];
 					int.TryParse(a[8], out p.build_days);
 					if(a.Length > 9)	DateTime.TryParseExact(a[9], "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out p.seen);
+					int	x, y;
+					if(a.Length > 10)	p.last_place	= a[10];
+					if((a.Length > 12) && int.TryParse(a[11], out x) && int.TryParse(a[12], out y))	p.last_pos	= new Point(x, y);
 					m_list.Add(p);
 				}
+				if((m_list.Count == 0) && (all.Length > 0))	safe_file.MarkUnread(fname);		// 알아볼 수 없는 파일이다. 덮기 전에 남긴다
 			}catch(Exception ex){
+				safe_file.MarkUnread(fname);
 				Console.WriteLine(ex.ToString());
 			}
 			// 명단이 없던 판의 기록은 1P 의 것이다. 명단이 있으면 0번이 비어 있어도(지운 것이다) 되살리지 않는다
@@ -215,10 +232,10 @@ namespace gvtrademap_cs
 					p.Build.Store();
 					sb.Append(p.id).Append('\t').Append(p.name.Replace('\t', ' ')).Append('\t').Append(p.home).Append('\t').Append(p.server).Append('\t').Append(p.country).Append('\t');
 					sb.Append(p.interest_days).Append('\t').Append(p.is_build? "1": "0").Append('\t').Append(p.build_name.Replace('\t', ' ')).Append('\t').Append(p.build_days).Append('\t');
-					sb.Append(p.seen.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)).Append("\r\n");
+					sb.Append(p.seen.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)).Append('\t');
+					sb.Append(p.last_place.Replace('\t', ' ')).Append('\t').Append(p.last_pos.X).Append('\t').Append(p.last_pos.Y).Append("\r\n");
 				}
-				Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(m_fname)));
-				File.WriteAllText(m_fname, sb.ToString(), Encoding.UTF8);
+				safe_file.WriteText(m_fname, sb.ToString());
 				return true;
 			}catch(Exception ex){
 				Console.WriteLine(ex.ToString());

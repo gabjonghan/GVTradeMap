@@ -198,8 +198,70 @@ namespace gvtrademap_cs {
 		// info 에 같은 값을 넣는 것으로는 다시 만들어지지 않는다
 		public void RefreshList() {
 			if (m_info == null) return;
-			update_item_list();
+			if (!patch_item_list()) update_item_list();
 			base.device.SetMustDrawFlag();
+		}
+		// 목록을 비우고 다시 채우면 시세를 읽을 때마다 깜빡이고 굴린 자리도 풀린다(사용자 지적 2027-01-01).
+		// 보이지 않는 목록에 새로 만들어 견주고, 달라진 칸만 고친다. 칸의 구성이 다르면 false(종전처럼 다시 만든다)
+		private ListView m_shadow_list;
+		private bool patch_item_list() {
+			if (m_list_view.Columns.Count == 0) return false;
+			ListView real = m_list_view;
+			if (m_shadow_list == null) {
+				m_shadow_list = new ListView();
+				m_shadow_list.View = System.Windows.Forms.View.Details;
+			}
+			m_shadow_list.Font = real.Font;
+			m_list_view = m_shadow_list;
+			try {
+				update_item_list();
+			} finally {
+				m_list_view = real;
+				m_is_updating_list = false;
+			}
+			if ((m_shadow_list.CheckBoxes != real.CheckBoxes) || (m_shadow_list.Columns.Count != real.Columns.Count)) return false;
+			for (int i = 0; i < real.Columns.Count; i++) if (m_shadow_list.Columns[i].Text != real.Columns[i].Text) return false;
+			List<ListViewItem> rows = new List<ListViewItem>();
+			foreach (ListViewItem item in m_shadow_list.Items) rows.Add(item);
+			if (m_tab_index == TAB_PRICE) rows = keep_order(real, rows);
+
+			bool is_changed = false;
+			m_is_updating_list = true;
+			real.BeginUpdate();
+			try {
+				while (real.Items.Count > rows.Count) { real.Items.RemoveAt(real.Items.Count - 1); is_changed = true; }
+				for (int i = 0; i < rows.Count; i++) {
+					ListViewItem src = rows[i];
+					if (i >= real.Items.Count) { real.Items.Add((ListViewItem)src.Clone()); is_changed = true; continue; }
+					ListViewItem dst = real.Items[i];
+					if (dst.SubItems.Count != src.SubItems.Count) { real.Items[i] = (ListViewItem)src.Clone(); is_changed = true; continue; }
+					dst.Tag = src.Tag;
+					if (dst.Checked != src.Checked) dst.Checked = src.Checked;
+					if (dst.ToolTipText != src.ToolTipText) dst.ToolTipText = src.ToolTipText;
+					for (int k = 0; k < src.SubItems.Count; k++) {
+						ListViewItem.ListViewSubItem a = dst.SubItems[k], b = src.SubItems[k];
+						if (a.Text != b.Text) { a.Text = b.Text; is_changed = true; }
+						if (a.ForeColor != b.ForeColor) a.ForeColor = b.ForeColor;
+						if (a.BackColor != b.BackColor) a.BackColor = b.BackColor;
+					}
+				}
+			} finally {
+				real.EndUpdate();
+				m_is_updating_list = false;
+			}
+			m_shadow_list.Clear();
+			if (is_changed) ajust_item_columns_width();
+			return true;
+		}
+		// 시세는 새로 읽은 것이 앞이라 읽을 때마다 줄이 뒤바뀐다. 이미 보이는 줄은 그 차례를 지키고 새 줄만 끼운다
+		static private List<ListViewItem> keep_order(ListView real, List<ListViewItem> rows) {
+			Dictionary<string, int> old = new Dictionary<string, int>();
+			for (int i = 0; i < real.Items.Count; i++) old[real.Items[i].Text + "\t" + real.Items[i].SubItems[1].Text] = i;
+			List<ListViewItem> res = new List<ListViewItem>();
+			foreach (ListViewItem item in rows) if (old.ContainsKey(item.Text + "\t" + item.SubItems[1].Text)) res.Add(item);
+			res.Sort(delegate(ListViewItem a, ListViewItem b) { return old[a.Text + "\t" + a.SubItems[1].Text] - old[b.Text + "\t" + b.SubItems[1].Text]; });
+			for (int i = 0; i < rows.Count; i++) if (!old.ContainsKey(rows[i].Text + "\t" + rows[i].SubItems[1].Text)) res.Insert(Math.Min(i, res.Count), rows[i]);
+			return res;
 		}
 		private void set_info(GvoWorldInfo.Info _info, bool with_spot_reset) {
 			if (_info == null) return;
@@ -2197,7 +2259,7 @@ namespace gvtrademap_cs {
 			m_list_view.EndUpdate();
 
 			// 컬럼 크기 조정
-			ajust_item_columns_width();
+			if (m_list_view != m_shadow_list) ajust_item_columns_width();
 		}
 
 		/*-------------------------------------------------------------------------
@@ -2218,7 +2280,8 @@ namespace gvtrademap_cs {
 					foreach (ListViewItem item in m_list_view.Items) {
 						if ((i < item.SubItems.Count) && (item.SubItems[i].Text != "")) w = Math.Max(w, list_text_width(item.SubItems[i].Text));
 					}
-					m_list_view.Columns[i].Width = w + 12 + (int)(2 * Useful.GetDpiRatio());		// 목록은 글의 양쪽에 6 픽셀씩 비운다. 모자라면 "…"로 잘린다
+					w += 12 + (int)(2 * Useful.GetDpiRatio());
+					if (m_list_view.Columns[i].Width != w) m_list_view.Columns[i].Width = w;		// 목록은 글의 양쪽에 6 픽셀씩 비운다. 모자라면 "…"로 잘린다
 				}
 			}
 			Size size = m_list_view.ClientSize;
@@ -2230,7 +2293,7 @@ namespace gvtrademap_cs {
 			// 나머지를 첫 컬럼의 폭으로 삼는다
 			width = size.Width - width;
 			if (width <= 0) width = 20;
-			m_list_view.Columns[0].Width = width;
+			if (m_list_view.Columns[0].Width != width) m_list_view.Columns[0].Width = width;
 		}
 
 		/*-------------------------------------------------------------------------

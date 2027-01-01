@@ -81,7 +81,7 @@ namespace gvtrademap_cs
 		private string[]		m_city_names;
 		private string			m_flag_path;
 		private WinOcr			m_ocr;
-		private Thread			m_thread;
+		private Thread			m_thread, m_horizon_thread;
 		private ManualResetEvent	m_exit	= new ManualResetEvent(false);
 		private object			m_sync	= new object();
 		private result			m_result;				// 아직 가져가지 않은 새 결과
@@ -119,6 +119,10 @@ namespace gvtrademap_cs
 			m_thread.IsBackground	= true;
 			m_thread.Name			= "screen reader";
 			m_thread.Start();
+			m_horizon_thread				= new Thread(new ThreadStart(horizon_proc));
+			m_horizon_thread.IsBackground	= true;
+			m_horizon_thread.Name			= "horizon";
+			m_horizon_thread.Start();
 		}
 
 		public IntPtr	Window;			// 읽을 게임 창. 만든 뒤 한 번만 넣는다
@@ -137,12 +141,18 @@ namespace gvtrademap_cs
 			m_exit.Set();
 			if(m_thread != null)	m_thread.Join(3000);
 			m_thread	= null;
+			if(m_horizon_thread != null)	m_horizon_thread.Join(1000);
+			m_horizon_thread	= null;
 			if(m_trade_thread != null)	m_trade_thread.Join(3000);
 			m_trade_thread	= null;
 		}
 
 		private volatile bool	m_is_town_line;
 		public bool IsTownLine{	get{	return m_is_town_line;	}}		// 마지막으로 읽은 화면에 도시 이름 줄이 있었다
+		// 이름 줄이 건물 이름뿐이다("서고"). 도시의 건물 안이지만 어느 도시인지는 화면에 없다
+		private volatile bool	m_is_building;
+		public bool IsBuilding{	get{	return m_is_building;	}}
+		static private readonly Point	BUILDING_AT	= new Point(8, 9);		// 국기가 없어 도시 이름(CITY_AT)보다 왼쪽이다
 		// 새 결과가 있으면 가져간다(없으면 null)
 		public result TakeResult()
 		{
@@ -264,15 +274,29 @@ namespace gvtrademap_cs
 		private void read_field_name(Bitmap full, string city)
 		{
 			string[]	names	= FieldNames;
+			m_field_seen	= "";
 			if(AtSea || (city != "")){	m_field_name	= "";	return;	}
 			if((names == null) || m_is_big_window)	return;
 			string	now	= ReadFieldName(full, m_ocr, names);
-			if(now != "")	m_field_name	= now;
+			if(now != "")	m_field_name	= m_field_seen	= now;
+		}
+		private string	m_field_seen	= "";		// 이번 화면에서 읽은 필드. 못 읽었으면 ""(m_field_name 은 앞의 것이 남는다)
+		// "조사 완료한 육지가 있어"는 필드에 들어설 때 나와 새 이름보다 먼저 읽히기도 한다(앞의 필드가 완료로 적혔다, 2027-01-01).
+		// 1초 지난 뒤의 화면에서 읽은 이름과 함께 넘긴다. 10초 안에 이름을 못 읽으면 버린다
+		private int		m_survey_wait;
+		private void pair_surveyed()
+		{
+			if(m_survey_wait == 0)	return;
+			int		ms	= unchecked(Environment.TickCount - m_survey_wait);
+			if(ms > 10000){	m_survey_wait	= 0;	return;	}
+			if((ms < 1000) || (m_field_seen == ""))	return;
+			m_survey_wait	= 0;
+			lock(m_sync){	m_surveyed	= m_field_seen;	}
 		}
 		static public string ReadFieldName(Bitmap full, WinOcr ocr, string[] names)
 		{
 			// 글자 칸은 (8,7) 에서 시작한다(실제 화면에서 잰 값)
-			string	hit	= gvo_text_match.MatchAt(full, new Point(8, 7), names);
+			string	hit	= gvo_text_match.MatchAt(full, FIELD_AT, names);
 			if(hit != null)	return hit;
 			Rectangle	area	= new Rectangle(0, 0, Math.Min(260, full.Width), 28);
 			using(Bitmap line = full.Clone(area, PixelFormat.Format32bppArgb)){
@@ -286,14 +310,39 @@ namespace gvtrademap_cs
 		private Rectangle	m_survey_area;
 		private int			m_survey_tick;
 		private bool		m_survey_is_done;
+		public volatile gvo_field_spots.view	SurveyView;		// 떠 있는 측량 지도. 없으면 null
+		private pixel_map	m_survey_from;			// SurveyView 의 깃발을 찾은 그림
+		private void set_survey_view(Bitmap full, string place, survey_map m)
+		{
+			// 깃발이 화살표에 덮이기도 하므로 크기가 같으면 저장해 둔 그림에서 찾는다
+			pixel_map	from	= ((m_survey_map != null) && (m_survey_map.w == m.map.w) && (m_survey_map.h == m.map.h))? m_survey_map: m.map;
+			gvo_field_spots.view	last = SurveyView, v = new gvo_field_spots.view();
+			v.field	= place;
+			v.size	= new Size(m.map.w, m.map.h);
+			v.me	= m.me;
+			v.star	= survey_map.FindStar(full, m.area);
+			v.corners	= ((last != null) && (last.field == place) && (from == m_survey_from))? last.corners: survey_map.GetCorners(from);
+			v.area	= new RectangleF((float)m.area.X / full.Width, (float)m.area.Y / full.Height, (float)m.area.Width / full.Width, (float)m.area.Height / full.Height);
+			v.spots	= ((last != null) && (last.field == place) && (from == m_survey_from))? last.spots: gvo_field_spots.Match(place, survey_map.FindFlags(from));
+			m_survey_from	= from;
+			SurveyView		= v;
+		}
 		private void read_survey_map(Bitmap full, string place)
 		{
-			if(AtSea || m_is_big_window || (place == "")){	m_survey_area	= Rectangle.Empty;	return;	}
-			if((m_survey_place == place) && (unchecked(Environment.TickCount - m_survey_tick) < 3000))	return;
+			if(AtSea || m_is_big_window || (place == "")){	m_survey_area	= Rectangle.Empty;	SurveyView	= null;	return;	}
+			if((m_survey_place == place) && (unchecked(Environment.TickCount - m_survey_tick) < 1000))	return;
 			try{
 				survey_map	m	= gvo_map_reader.FindTownMap(full).IsEmpty? survey_map.Find(full): null;
 				Rectangle	last	= m_survey_area;
+				// 뒤에 비치는 바위·모래가 양피지와 비슷하면 지도를 놓친다. 지도의 선이 그 자리에 그대로 있으면 떠 있는 것이다
+				gvo_field_spots.view	shown	= SurveyView;
+				Point		me;
+				if((m == null) && (shown != null) && (shown.field == place) && (m_survey_place == place) && survey_map.IsStillAt(full, last, m_survey_map, out me)){
+					if(!me.IsEmpty)	SurveyView	= new gvo_field_spots.view(){	field = shown.field, size = shown.size, area = shown.area, spots = shown.spots, corners = shown.corners, me = me, star = survey_map.FindStar(full, last) };
+					return;
+				}
 				m_survey_area	= (m == null)? Rectangle.Empty: m.area;
+				if(m == null)	SurveyView	= null;
 				if((m == null) || (last != m.area))	return;		// 펼치는 도중의 그림을 거르게 두 번 이어 같을 때만
 				string		fname	= field_maps.GetSurveyFileName(place);
 				if(m_survey_place != place){
@@ -302,6 +351,7 @@ namespace gvtrademap_cs
 					m_survey_is_done	= false;
 				}
 				bool		is_new	= m_survey_map == null;
+				set_survey_view(full, place, m);
 				if(!is_new && (survey_map.CountSolid(m.map) < survey_map.CountSolid(m_survey_map) - 40))	return;		// 무엇에 가려졌다
 				bool		is_full	= m_survey_is_done;
 				if(!is_full && !is_new && (m_survey_map.w == m.map.w) && (m_survey_map.h == m.map.h)){
@@ -393,10 +443,29 @@ namespace gvtrademap_cs
 			foreach(KeyValuePair<string, string> kv in keys)	if((kv.Key.Length == name.Length) && (distance(kv.Key, name) <= 1))	list.Add(kv.Value);
 			return ((list.Count == 0)? null: gvo_text_match.MatchText(full, area, list.ToArray())) ?? "";
 		}
+		// 도시 지도의 건물(사용자 요청 2027-01-01: 갈 건물을 게임의 지도 위에 찍는다)
+		private gvo_town_spots		m_town_spots;
+		private Rectangle			m_town_rect;		// 이번 화면에 펼쳐져 있는 지도
+		public volatile gvo_town_spots.view	TownView;		// 도시가 아니거나 지도를 모르면 null
+		private void read_town_spots(Bitmap full, string city)
+		{
+			if(AtSea || m_is_big_window || (city == "")){	TownView	= null;	return;	}
+			try{
+				if(m_town_spots == null)	m_town_spots	= new gvo_town_spots();
+				if(!m_town_rect.IsEmpty)	m_town_spots.Learn(full, city, m_town_rect, m_ocr);
+				TownView	= m_town_spots.Read(full, city, m_town_rect);
+			}catch(Exception ex){
+				Console.WriteLine(ex.ToString());
+				TownView	= null;
+			}
+		}
 		private void read_town_map(Bitmap full, string place)
 		{
+			m_town_rect	= Rectangle.Empty;
+			drop_deleted_map();
 			if(AtSea){	close_town_map();	return;	}
 			Rectangle	r	= m_is_big_window? Rectangle.Empty: gvo_map_reader.FindTownMap(full);
+			m_town_rect	= r;
 			if(r.IsEmpty){
 				m_town_last	= "";
 				close_town_map();
@@ -415,10 +484,12 @@ namespace gvtrademap_cs
 					bool	is_new	= true;
 					string	fname	= field_maps.GetMyFileName(place);
 					if(System.IO.File.Exists(fname)){
-						using(Bitmap old = new Bitmap(fname)){
-							if(old.Size != r.Size)	return;		// 아직 이름을 옮기지 못한 측량 지도다(field_maps.MoveSurveys)
-							is_new	= !stack.Load(old);
+						using(Bitmap old = safe_file.LoadImage(fname)){
+							if((old != null) && (old.Size != r.Size))	return;		// 아직 이름을 옮기지 못한 측량 지도다(field_maps.MoveSurveys)
+							// 다른 장면이 섞여 망가진 그림이면 버리고 처음부터 모은다
+							is_new	= (old == null) || (gvo_map_reader.MiniScore(full, old, new Rectangle(Point.Empty, old.Size)) < gvo_map_reader.MINI_SAME) || !stack.Load(old);
 						}
+						if(is_new)	safe_file.SetAside(fname);		// 장소를 잘못 알았을 수도 있으니 덮지 않고 옮겨 둔다
 					}
 					m_town_stack	= stack;
 					m_town_place	= place;
@@ -429,6 +500,15 @@ namespace gvtrademap_cs
 				if(m_town_is_new || ((m_town_stack.Fresh >= 3) && (unchecked(Environment.TickCount - m_town_tick) > 5000)))	save_town_map();
 			}catch(Exception ex){
 				Console.WriteLine(ex.ToString());
+			}
+		}
+		// 사용자가 지도를 지웠으면(field_maps.Delete) 모아 둔 장면도 버린다. 그대로 두면 지운 지도가 되살아난다
+		private void drop_deleted_map()
+		{
+			if((m_town_stack != null) && !m_town_is_new && !System.IO.File.Exists(field_maps.GetMyFileName(m_town_place)))	m_town_stack	= null;
+			if((m_survey_map != null) && !System.IO.File.Exists(field_maps.GetSurveyFileName(m_survey_place))){
+				m_survey_map	= null;
+				m_survey_place	= "";
 			}
 		}
 		private void close_town_map()
@@ -445,10 +525,9 @@ namespace gvtrademap_cs
 		{
 			string	fname	= field_maps.GetMyFileName(m_town_place);
 			m_town_tick	= Environment.TickCount;
-			System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(fname));
 			using(System.IO.MemoryStream ms = new System.IO.MemoryStream()){
 				using(Bitmap b = m_town_stack.Make())	b.Save(ms, ImageFormat.Png);
-				System.IO.File.WriteAllBytes(fname, ms.ToArray());
+				safe_file.WriteBytes(fname, ms.ToArray());
 			}
 			if(m_town_is_new)	lock(m_sync){	m_town_saved	= m_town_place;	}
 			m_town_is_new	= false;
@@ -566,7 +645,7 @@ namespace gvtrademap_cs
 		static private readonly System.Text.RegularExpressions.Regex	FOLLOW_RE	= new System.Text.RegularExpressions.Regex("^\\W*(.{1,16}?)[을를]?(?:따라가기|뒤.{0,2}아가기)를?시작");
 		static private readonly System.Text.RegularExpressions.Regex	FOLLOW_END_RE	= new System.Text.RegularExpressions.Regex("(?:따라가기|뒤.{0,2}아가기)를?해제|함대.*(해산|탈퇴|이탈|해체|떠났)");
 		private readonly gvo_sea_reader	m_follow_reader	= new gvo_sea_reader();
-		private string					m_follow;
+		private string					m_follow, m_followed;
 		public string TakeFollow()
 		{
 			lock(m_sync){
@@ -574,6 +653,24 @@ namespace gvtrademap_cs
 				m_follow	= null;
 				return r;
 			}
+		}
+		// 이끄는 쪽의 창에 나오는 글(사용자의 게임 화면으로 확인 2027-01-01): "치이가 뒤쫓아오기 시작했습니다."
+		// 돌려주는 것은 "+치이"(따라오기 시작), "-치이"(끝). 끝나는 글은 아직 보지 못했다. 새 글이 없으면 null
+		static private readonly System.Text.RegularExpressions.Regex	FOLLOWED_RE	= new System.Text.RegularExpressions.Regex("^\\W*(.{1,16}?)[이가은는]?(?:따라오기|뒤.{0,2}아오기)[를을]?(시작|해제)");
+		public string TakeFollowed()
+		{
+			lock(m_sync){
+				string	r	= m_followed;
+				m_followed	= null;
+				return r;
+			}
+		}
+		static public string ParseFollowed(string line)
+		{
+			line	= line.Replace(" ", "");
+			if(line.IndexOf(':') >= 0)	return null;
+			System.Text.RegularExpressions.Match	m	= FOLLOWED_RE.Match(line);
+			return m.Success? ((m.Groups[2].Value == "시작")? "+": "-") + m.Groups[1].Value: null;
 		}
 		static public string ParseFollow(string line)
 		{
@@ -664,12 +761,41 @@ namespace gvtrademap_cs
 			foreach(string l in m_follow_reader.ReadNew(lines)){
 				string	f	= ParseFollow(l);
 				if(f != null)	lock(m_sync){	m_follow	= f;	}
+				string	by	= ParseFollowed(l);
+				if(by != null)	lock(m_sync){	m_followed	= by;	}
 			}
-			foreach(string l in m_quest_reader.ReadNew(lines)){
-				if(m_quest_reader.WasFirst || !IsQuestTaken(l))	continue;
+			List<string>	talkers	= new List<string>(), news = read_new_chat(full);
+			foreach(string l in news){
+				if(l.IndexOf("다음목표", StringComparison.Ordinal) >= 0)	talkers.Add(QUEST_TARGET + l);		// 켤 때 떠 있던 글이어도 된다. 거기까지는 이미 끝냈다
+				if(m_chat_rows.WasFirst){
+					// 켤 때 이미 떠 있던 글. 대화를 마친 뒤에 켰으면 이 글만 남아 있다(사용자 지적 2027-01-01)
+					if(IsQuestInfoAll(l) && !talkers.Contains(QUEST_INFO_OLD))	talkers.Add(QUEST_INFO_OLD);
+					continue;
+				}
+				if(IsQuestDone(l))	m_is_quest_done	= true;
+				if(IsQuestInfo(l))	talkers.Add(QUEST_INFO);
+				if(IsQuestInfoAll(l))	talkers.Add(QUEST_INFO_ALL);
+				// "학자 : …". 한 번 말을 걸어 여러 줄이 나와도 한 번으로 센다
+				int	at	= l.IndexOf(':');
+				if((at >= 2) && (at <= 14) && !talkers.Contains(l.Substring(0, at)))	talkers.Add(l.Substring(0, at));
+			}
+			if(talkers.Count > 0)	lock(m_sync){	m_talkers.AddRange(talkers);	}
+			Point	told;
+			if(!m_chat_rows.WasFirst && gvo_field_spots.ParseTold(String.Join("", news.ToArray()), out told))	lock(m_sync){	m_told = told;	m_has_told = true;	}
+			if(!m_chat_rows.WasFirst && news.Exists(IsSurveyed))	m_survey_wait	= Environment.TickCount | 1;
+			if(!m_chat_rows.WasFirst)	foreach(string l in news){
+				if(IsSurveyMark(l))			m_mark_tick	= Environment.TickCount | 1;
+				else if(IsSurveyOk(l))		m_mark_tick	= 0;
+			}
+			foreach(string l in news){
+				if(m_chat_rows.WasFirst)	break;
+				// 내 퀘스트 창을 본 뒤에 나온 "포기" 글이면 포기한 것이다
+				if(IsQuestGivenUp(l) && (m_own_quest != "") && (unchecked(Environment.TickCount - m_own_seen) < QUEST_CHAT_WAIT))	give_up();
+				if(!IsQuestTaken(l))	continue;
 				if((m_quest_seen == 0) || (unchecked(Environment.TickCount - m_quest_seen) > QUEST_CHAT_WAIT))	continue;
 				m_quest_guess		= 0;
-				m_is_quest_taken	= true;
+				// 받은 뒤에 연 다른 의뢰 창이 같은 화면에 찍혔으면 그 앞에 보던 것을 받은 것이다
+				add_taken(m_is_office_new? m_office_before: m_office);
 			}
 			foreach(string l in m_interest_reader.ReadNew(lines)){
 				if(!m_interest_reader.WasFirst && IsInterest(l))	lock(m_sync){	m_is_interest	= true;	}
@@ -877,8 +1003,18 @@ namespace gvtrademap_cs
 		public class quest_text
 		{
 			public string	name = "", office = "", body = "";		// 빈칸 없이 이어 붙인 글
+			public bool		is_own;								// 받은 퀘스트를 보는 창에서 읽었다
 		}
 		private quest_text	m_quest;
+		private readonly List<string>	m_own_seen_list	= new List<string>();		// 내 퀘스트 창에서 본 것들. 쪽을 빨리 넘겨도 빠뜨리지 않게 모은다
+		public List<string> TakeOwnQuests()
+		{
+			lock(m_sync){
+				List<string>	r	= new List<string>(m_own_seen_list);
+				m_own_seen_list.Clear();
+				return r;
+			}
+		}
 		public string[]		QuestNames{	get;	set;	}		// 자료의 퀘스트 이름. 메인 창이 넣는다
 		private int			m_quest_sum;
 		public quest_text TakeQuest()
@@ -889,29 +1025,64 @@ namespace gvtrademap_cs
 				return r;
 			}
 		}
+		// 중개인의 의뢰 창에서 마지막으로 본 퀘스트와 그 앞의 것. 수주는 이 이름과 함께 넘긴다: 메인 창이 마지막에 본 퀘스트로 알면
+		// 받자마자 다른 퀘스트나 내 퀘스트 창을 열었을 때 그것이 받은 것으로 적힌다(2027-01-01)
+		private quest_text	m_office, m_office_before, m_office_guess;
+		private bool		m_is_office_new;		// 이번 화면에서 새로 읽었다
+		private readonly List<quest_text>	m_taken	= new List<quest_text>();
+		private void add_taken(quest_text q)
+		{
+			if(q == null)	return;
+			lock(m_sync){	if(!m_taken.Contains(q))	m_taken.Add(q);	}
+		}
 		private void read_quest(Bitmap full)
 		{
+			m_is_office_new	= false;
 			if(!m_is_big_window){
 				// 창이 닫혔다. 마지막으로 커서가 올라가 있던 단추가 "확인"이면 받은 것이다
-				if(m_is_quest_open && (m_quest_button == 1))	m_quest_guess	= Environment.TickCount | 1;
+				if(m_is_quest_open && !m_is_own_quest && (m_quest_button == 1)){	m_quest_guess	= Environment.TickCount | 1;	m_office_guess	= m_office;	}
+				if(m_is_quest_open && (m_quest_button == 3))	m_give_up_guess	= Environment.TickCount | 1;
+				if((m_give_up_guess != 0) && (unchecked(Environment.TickCount - m_give_up_guess) > QUEST_GUESS_WAIT)){	m_give_up_guess	= 0;	lock(m_sync){	m_give_up_hint	= m_own_quest;	}	}
 				if((m_quest_guess != 0) && (unchecked(Environment.TickCount - m_quest_guess) > QUEST_GUESS_WAIT)){
 					m_quest_guess		= 0;
-					m_is_quest_taken	= true;
+					add_taken(m_office_guess);
 				}
-				m_is_quest_open	= false;
+				m_is_quest_open	= m_is_own_quest	= false;
 				m_quest_button	= 0;
 				m_quest_sum		= 0;
 				return;
 			}
+			// 이름 목록이 준비되기 전에 본 화면을 기억하면, 켤 때 떠 있던 창을 다시 읽지 않는다
+			if(QuestNames == null)	return;
 			m_quest_size	= full.Size;
-			if(m_is_quest_open)	m_quest_seen	= Environment.TickCount | 1;
+			if(m_is_own_quest)			m_own_seen		= Environment.TickCount;
+			else if(m_is_quest_open)	m_quest_seen	= Environment.TickCount | 1;
 			// 이름 줄의 그림이 그대로면 다시 읽지 않는다
 			int	sum	= 1, cx = full.Width / 2, cy = full.Height / 2;
-			for(int y=cy-224; y<cy-206; y+=2)	for(int x=cx-186; x<cx+60; x+=2)	sum	= unchecked(sum * 31 + ((full.GetPixel(x, y).GetBrightness() > 0.75f)? 1: 0));
-			if(sum == m_quest_sum)	return;
+			for(int y=cy-224; y<cy-206; y+=2)	for(int x=cx-186-OWN_SHIFT; x<cx+60; x+=2)	sum	= unchecked(sum * 31 + ((full.GetPixel(x, y).GetBrightness() > 0.75f)? 1: 0));
+			if(sum == m_quest_sum){
+				if(m_is_own_quest)	read_progress(full);
+				return;
+			}
 			m_quest_sum	= sum;
 			quest_text	q	= ReadQuest(full, m_ocr, QuestNames);
+			string		own	= (q == null)? ReadOwnQuest(full, QuestNames): null;
+			if(own != null){
+				q			= new quest_text();
+				q.name		= own;
+				q.is_own	= true;
+				m_own_quest	= own;
+				m_progress_key	= "";
+				read_progress(full);
+				if(!IsAchieved(full))	lock(m_sync){	if(!m_own_seen_list.Contains(own))	m_own_seen_list.Add(own);	}
+				m_own_seen	= Environment.TickCount;
+				m_give_up_guess	= 0;		// 다시 열었다. 포기하지 않았다
+			}
+			else if(m_is_own_quest && (m_quest_button == 3))	m_give_up_guess	= Environment.TickCount | 1;		// 확인을 묻는 창이 그 위에 떴을 수 있다
+			if((q != null) && !q.is_own){	m_office_before	= m_office;	m_office	= q;	m_is_office_new	= true;	}
+			m_is_own_quest	= own != null;
 			m_is_quest_open	= q != null;
+			m_quest_button	= 0;		// 다른 퀘스트로 넘겼다. 커서는 다시 움직일 때 본다
 			if(m_is_quest_open)	m_quest_guess	= 0;		// 다시 골랐다
 			if(q != null)	lock(m_sync){	m_quest	= q;	}
 		}
@@ -923,23 +1094,310 @@ namespace gvtrademap_cs
 		 단추의 자리는 1280x720 의 화면에서 쟀고 창과 함께 가운데에 붙는다. 누른 것을 보는 것은 아니므로
 		 "확인" 위에 커서를 둔 채 Esc 로 닫으면 받은 것으로 안다
 		---------------------------------------------------------------------------*/
-		private volatile bool	m_is_quest_open, m_is_quest_taken;
+		private volatile bool	m_is_quest_open;
 		private volatile int	m_quest_button;		// 0 모름, 1 확인, 2 이전
 		private int				m_quest_seen, m_quest_guess;		// 의뢰 창을 마지막으로 본 때, 커서로 받았다고 짐작한 때(0 없음)
 		private const int		QUEST_GUESS_WAIT = 4000, QUEST_CHAT_WAIT = 20000;
-		private readonly gvo_sea_reader	m_quest_reader	= new gvo_sea_reader();
+		// 퀘스트를 달성했다(사용자의 화면으로 확인 2027-01-01): "퀘스트를 달성했습니다."
+		static public bool IsQuestDone(string line)
+		{
+			return (line.IndexOf(':') < 0) && System.Text.RegularExpressions.Regex.IsMatch(line.Replace(" ", ""), "^.{0,4}를.?달성했습니다") && (line.IndexOf("스트", StringComparison.Ordinal) >= 0);
+		}
+		// 퀘스트의 정보를 얻었다(실제 화면으로 확인 2027-01-01): "퀘스트 정보를 입수했습니다.", "필요한 정보가 갖추어졌습니다. 퀘스트 화면을 확인해 주십시오."
+		// 함께 다니는 사람의 것은 "치이는 퀘스트 정보를 …"이므로 뺀다. 말한 사람의 목록(TakeTalkers)에 나온 순서대로 함께 넣는다
+		public const string		QUEST_INFO = "!정보", QUEST_INFO_ALL = "!모두", QUEST_INFO_OLD = "!전에모두", QUEST_TARGET = "!목표";
+		static public bool IsQuestInfo(string line){	return System.Text.RegularExpressions.Regex.IsMatch(line.Replace(" ", ""), "^.{0,2}스트정보를.{1,8}니다");	}		// "입수했"은 "입수들졌"으로도 읽힌다(2027-01-01)
+		static public bool IsQuestInfoAll(string line){	return System.Text.RegularExpressions.Regex.IsMatch(line.Replace(" ", ""), "^.{0,2}한정보가갖");	}
+		private readonly gvo_chat_rows	m_chat_rows	= new gvo_chat_rows();
+		private const string	INFO_TEXT	= "퀘스트 정보를 입수했습니다.";
+		// 채팅에 새로 나온 줄(빈칸은 뺀다). 새 줄인지는 그림으로 가리고, 정보를 입수한 글도 그림으로 센다(글자 인식은 나머지에만 쓴다)
+		private List<string> read_new_chat(Bitmap full){	return ReadNewChat(full, m_chat_rows, m_ocr);	}
+		static public List<string> ReadNewChat(Bitmap full, gvo_chat_rows rows, WinOcr ocr)
+		{
+			List<string>	res	= new List<string>();
+			int				n	= rows.Read(full);
+			if(n == 0)	return res;
+			using(Bitmap crop = full.Clone(gvo_chat_rows.Area(full, n), PixelFormat.Format32bppArgb))
+			using(Bitmap big = WinOcr.Enlarge(crop, 3, 40)){
+				foreach(WinOcr.Line l in ocr.Read(big))	if(l.text.Trim() != "")	res.Add(l.text.Replace(" ", ""));
+			}
+			int		left	= gvo_chat_rows.Count(full, n, INFO_TEXT);
+			foreach(string l in res)	if(IsQuestInfo(l))	left--;
+			for(; left>0; left--)	res.Add(INFO_TEXT.Replace(" ", ""));
+			return res;
+		}
+		// 표식에서 목표까지의 거리(미터. 동·남이 +)를 알리는 글을 새로 보았다
+		private Point			m_told;
+		private bool			m_has_told;
+		public bool TakeTold(out Point move)
+		{
+			lock(m_sync){
+				move	= m_told;
+				bool	r	= m_has_told;
+				m_has_told	= false;
+				return r;
+			}
+		}
+		/*-------------------------------------------------------------------------
+		 육지조사(사용자 요청 2027-01-01)
+		 입항허가 창의 "조사"를 누르면 나오는 "육지 조사" 창에서 필드, 조사 항목, 고른 항목의 필수 여부와 진행도, 지도 완성도를 읽는다.
+		 완성도는 "지금/상한"이고 필수 행동을 하면 상한이 오른다(게임의 안내문). 창을 닫을 때 한꺼번에 낸다.
+		 마친 필드에 들어가면 채팅에 "조사 완료한 육지가 있어 측량 지도에서 오브젝트를 선택하면 자동으로 이동…"이 나온다
+		---------------------------------------------------------------------------*/
+		public class land_survey
+		{
+			public string		field	= "";
+			public int			now = -1, cap = -1;		// 지도 완성도와 그 상한(%)
+			public List<string>	items	= new List<string>();
+			public Dictionary<string, string>	progress	= new Dictionary<string, string>();		// 항목(빈칸 없이) → "필수 0/1"
+			public bool IsDone{	get{	return now >= 100;	}}
+		}
+		public volatile string[]	SurveyNames;		// 육지조사의 필드 이름
+		private land_survey		m_land, m_land_done;
+		private int				m_land_sum;
+		private string			m_surveyed	= "";
+		static public bool IsSurveyed(string line){	return System.Text.RegularExpressions.Regex.IsMatch(line.Replace(" ", ""), "^조사완료한.{0,3}지가있어");	}
+		// 면적의 조사(사용자의 화면으로 확인 2027-01-01): "육지 조사를 위해 육지에 표시했습니다!", "함대 대원의 조사로 육지에 표시가 생겼습니다!",
+		// "약 197ac 정도 면적이 모자라 조사에 실패했습니다!", 조사 항목 하나를 마치면 "지도 작성 조사 행동을 달성했습니다!"
+		static public bool IsSurveyOk(string line){	return System.Text.RegularExpressions.Regex.IsMatch(line.Replace(" ", ""), "조사행동을달성");	}
+		static public bool IsSurveyMark(string line){	return System.Text.RegularExpressions.Regex.IsMatch(line.Replace(" ", ""), "지에표시[했가]|면적이모자라");	}
+		private volatile int	m_mark_tick;
+		public bool IsMarking{	get{	return (m_mark_tick != 0) && (unchecked(Environment.TickCount - m_mark_tick) < 300000);	}}
+		/// <summary>조사를 마친 필드의 이름. 없으면 ""</summary>
+		public string TakeSurveyed(){	lock(m_sync){	string	r	= m_surveyed;	m_surveyed	= "";	return r;	}}
+		public land_survey TakeLandSurvey()
+		{
+			lock(m_sync){
+				land_survey	r	= m_land_done;
+				m_land_done	= null;
+				return r;
+			}
+		}
+		private void read_land_survey(Bitmap full)
+		{
+			if(!m_is_big_window || (SurveyNames == null)){
+				if((m_land != null) && !m_is_big_window){
+					lock(m_sync)	m_land_done	= m_land;
+					m_land		= null;
+					m_land_sum	= 0;
+				}
+				return;
+			}
+			int	sum	= 1, cx = full.Width / 2, cy = full.Height / 2;
+			for(int y=cy-240; y<cy+96; y+=3)	for(int x=cx-240; x<cx+304; x+=3)	sum	= unchecked(sum * 31 + ((full.GetPixel(x, y).GetBrightness() > 0.8f)? 1: 0));
+			if(sum == m_land_sum)	return;
+			m_land_sum	= sum;
+			land_survey	r	= ReadLandSurvey(full, m_ocr, SurveyNames);
+			if(r == null)	return;
+			if((m_land != null) && (m_land.field == r.field))	foreach(KeyValuePair<string, string> p in m_land.progress)	if(!r.progress.ContainsKey(p.Key))	r.progress[p.Key]	= p.Value;
+			if((m_land != null) && (m_land.field == r.field) && (r.now < 0)){	r.now	= m_land.now;	r.cap	= m_land.cap;	}
+			m_land	= r;
+		}
+		// 그 창이 아니면 null
+		static public land_survey ReadLandSurvey(Bitmap full, WinOcr ocr, string[] names)
+		{
+			int	cx	= full.Width / 2, cy = full.Height / 2;
+			if((cx < 320) || (cy < 250) || !gvo_text_match.FindDarkText(full, new Rectangle(cx + 80, cy - 240, 110, 32), "조사 항목"))	return null;
+			land_survey	r	= new land_survey();
+			int		best	= 0;		// "베이루트"가 아니라 "베이루트 북쪽"을
+			foreach(string n in names){
+				int	w	= gvo_text_match.RenderGame(n).width;
+				if((w > best) && gvo_text_match.FindDarkText(full, new Rectangle(cx - 185 - w / 2 - 8, cy - 240, w + 16, 32), n)){	best	= w;	r.field	= n;	}
+			}
+			if(r.field == "")	return null;
+			foreach(string l in read_lines(full, ocr, new Rectangle(cx - 42, cy - 197, 340, 145)))	if(l.Length >= 5)	r.items.Add(l);
+			// 숫자는 그림으로 읽는다(글자 인식은 "0/1"을 놓친다). 고른 항목은 청록 줄이고 줄의 간격은 28 픽셀이다
+			int		x, y;
+			string	p	= read_ratio(full, new Rectangle(cx - 42, cy - 2, 350, 74), "진행도"), m = read_ratio(full, new Rectangle(cx - 42, cy + 50, 350, 50), "지도 완성도");
+			if(m != ""){
+				string[]	t	= m.Split('/');
+				int.TryParse(t[0], out r.now);
+				int.TryParse(t[1], out r.cap);
+			}
+			for(int k=0; (k < r.items.Count) && (p != ""); k++){
+				x	= cx + 220;
+				y	= cy - 182 + k * 28;
+				Color	c	= full.GetPixel(x, y);
+				if((c.G - c.R < 60) || (c.B - c.R < 50))	continue;
+				Point	at;
+				r.progress[r.items[k]]	= (gvo_text_match.FindText(full, new Rectangle(cx - 42, cy, 110, 60), "필수 행동", out at)? "필수 ": "") + p;
+			}
+			return r;
+		}
+		// 이름표와 같은 줄의 오른쪽 끝에 붙은 "0/1", "0/10%". 못 읽으면 ""
+		static private string read_ratio(Bitmap full, Rectangle area, string label)
+		{
+			Point	at;
+			if(!gvo_text_match.FindText(full, area, label, out at))	return "";
+			for(int dx=0; dx<8; dx++){
+				string	t	= "";
+				for(int x=at.X+gvo_text_match.RenderGame(label).width+20+dx; x+8<=area.Right; x+=8){
+					string	c	= gvo_text_match.ReadCells(full, new Point(x, at.Y), 1, "0123456789/% ");
+					t	+= (c == "")? " ": c;
+				}
+				t	= t.Trim();
+				System.Text.RegularExpressions.Match	m	= System.Text.RegularExpressions.Regex.Match(t, "(?<![0-9?/])\\d+/\\d+");		// 뒤에는 "%"나 창의 테두리가 온다
+				if(m.Success)	return m.Value;
+			}
+			return "";
+		}
+		static private List<string> read_lines(Bitmap full, WinOcr ocr, Rectangle area)
+		{
+			List<string>	r	= new List<string>();
+			using(Bitmap crop = full.Clone(area, PixelFormat.Format32bppArgb))
+			using(Bitmap big = WinOcr.Enlarge(crop, 3, 40))
+				foreach(WinOcr.Line l in ocr.Read(big))	if(l.text.Trim() != "")	r.Add(l.text.Replace(" ", ""));
+			return r;
+		}
+		private volatile bool	m_is_quest_done;
+		private readonly List<string>	m_talkers	= new List<string>();		// 채팅에 말을 남긴 사람. 말을 건 횟수를 센다
+		public bool TakeQuestDone()
+		{
+			bool	r	= m_is_quest_done;
+			m_is_quest_done	= false;
+			return r;
+		}
+		public List<string> TakeTalkers()
+		{
+			lock(m_sync){
+				List<string>	r	= new List<string>(m_talkers);
+				m_talkers.Clear();
+				return r;
+			}
+		}
 		static public bool IsQuestTaken(string line)
 		{
 			line	= line.Replace(" ", "");
 			if(System.Text.RegularExpressions.Regex.IsMatch(line, "중개인.{0,2}그럼부탁하네"))	return true;
 			return (line.IndexOf(':') < 0) && (line.IndexOf("의뢰", StringComparison.Ordinal) < 0) && System.Text.RegularExpressions.Regex.IsMatch(line, "퀘스트를.?받았습니다");
 		}
-		private Size			m_quest_size;
-		public bool TakeQuestTaken()
+		/*-------------------------------------------------------------------------
+		 내 퀘스트 창(받은 퀘스트를 보는 창. 사용자 요청 2027-01-01: 의뢰 포기도 인식)
+		 의뢰 중개인의 창과 거의 같지만 왼쪽에 그림 칸이 있어 글자가 52 픽셀 왼쪽이고, 단추가 "의뢰포기"와 "이전"이다.
+		 단추의 글자는 가장자리가 부드러워 그림으로 맞지 않으므로 단추의 너비로 가린다("확인"보다 27 픽셀 왼쪽까지 뻗는다).
+		 포기한 것은 채팅의 글로 알고(글 전체는 아직 보지 못해 "퀘스트"나 "의뢰"와 "포기"가 함께 있는 줄로 본다),
+		 글을 못 보면 포기로 적지 않는다. 창이 닫히기 직전에 커서가 "의뢰포기" 위에 마지막으로 있었으면 직접 표시하는 법만 알린다
+		 (커서가 지나가기만 해도 계획에서 빠졌다, 2027-01-01). 잘못 읽었어도 내 퀘스트 창에서 그 퀘스트가 다시 보이면 메인 창이 계획에 되돌린다
+		---------------------------------------------------------------------------*/
+		private volatile bool	m_is_own_quest;
+		private string			m_own_quest	= "", m_given_up, m_give_up_hint;		// 내 퀘스트 창에서 마지막으로 본 것, 포기한 것
+		private int				m_own_seen, m_give_up_guess;
+		private const int		OWN_SHIFT	= 52;
+		private void give_up()
 		{
-			bool	r	= m_is_quest_taken;
-			m_is_quest_taken	= false;
-			return r;
+			m_give_up_guess	= 0;
+			lock(m_sync){	m_given_up	= m_own_quest;	}
+			m_own_quest		= "";
+		}
+		public string TakeGivenUp()
+		{
+			lock(m_sync){
+				string	r	= m_given_up;
+				m_given_up	= null;
+				return r;
+			}
+		}
+		/// <summary>포기했을지도 모르는 퀘스트. 글을 보지 못해 알 수 없다</summary>
+		public string TakeGiveUpHint(){	lock(m_sync){	string	r	= m_give_up_hint;	m_give_up_hint	= null;	return r;	}}
+		static public bool IsQuestGivenUp(string line)
+		{
+			if(System.Text.RegularExpressions.Regex.IsMatch(line.Replace(" ", ""), "^[^「」]{1,14}[은는이가](「|퀘스트|의[뢰회])"))	return false;		// 함께 다니는 사람의 것
+			return (line.IndexOf(':') < 0) && System.Text.RegularExpressions.Regex.IsMatch(line.Replace(" ", ""), "(스트|의[뢰회]).{0,4}포기(했|하였)");
+		}
+		// 내 퀘스트 창에 보이는 퀘스트의 이름. 그 창이 아니거나 자료에 없는 이름이면 null
+		static public string ReadOwnQuest(Bitmap full, string[] names)
+		{
+			int	cx	= full.Width / 2, cy = full.Height / 2, count = 0;
+			if((names == null) || (cx < 290) || (cy < 224))	return null;
+			for(int y=cy+119; y<cy+133; y++)	for(int x=cx+208; x<cx+226; x++)	if(full.GetPixel(x, y).G > 130)	count++;
+			if(count < 60)	return null;		// 중개인의 창은 0 이다
+			// 실제 게임 창 둘에서 재니(2027-01-01) 이름의 첫 점이 (405, 138)이었다. 견주는 쪽은 준 자리에서 오른쪽·아래로 2 픽셀까지만
+			// 찾으므로 한 점씩 왼쪽·위에서 시작한다. 앞서 사용자의 화면 그림으로 잰 자리(4 픽셀 오른쪽)로는 하나도 읽지 못했다
+			foreach(int x in new int[]{ cx - 237, cx - 233 }){
+				string	n	= gvo_text_match.MatchAt(full, new Point(x, cy - 223), names);
+				if(n != null)	return n;
+			}
+			return null;
+		}
+		/*-------------------------------------------------------------------------
+		 내 퀘스트 창의 진행(사용자 요청 2027-01-01). "진행" 탭의 "입수 정보"에 얻은 정보마다 48x48 의 칸이 하나씩 있고
+		 (말풍선은 대화, 책은 열람), 모두 얻으면 화살표 끝에 느낌표 쪽지가 나온다. 달성하면 오른쪽 위에 "퀘스트달성!!"이 뜬다.
+		 실제 게임 창 둘(대화 4번)과 사용자의 화면(대화 1번 + 열람 3번, 달성)에서 쟀다. 덜 모은 화면은 아직 보지 못해, 밝은 그림이 든 칸만 센다
+		---------------------------------------------------------------------------*/
+		public class quest_progress
+		{
+			public string	name	= "";
+			public int		count;					// 얻은 정보의 수
+			public bool		is_all, is_done;		// 모두 얻었다, 달성했다
+		}
+		private readonly List<quest_progress>	m_progress	= new List<quest_progress>();		// 쪽을 빨리 넘겨도 빠뜨리지 않게 퀘스트마다 마지막 것
+		private string			m_progress_key	= "";
+		/// <summary>is_known 은 화면의 캐릭터가 누구인지 아는가. 달성은 끝낸 것으로 적으므로 알 때까지 남겨 둔다</summary>
+		public List<quest_progress> TakeProgress(bool is_known)
+		{
+			lock(m_sync){
+				List<quest_progress>	r	= m_progress.FindAll(delegate(quest_progress p){	return is_known || !p.is_done;	});
+				m_progress.RemoveAll(delegate(quest_progress p){	return r.Contains(p);	});
+				return r;
+			}
+		}
+		private void read_progress(Bitmap full)
+		{
+			quest_progress	p	= ReadProgress(full);
+			if(p == null)	return;
+			p.name	= m_own_quest;
+			string	key	= p.name + "/" + p.count.ToString() + p.is_all.ToString() + p.is_done.ToString();
+			if((p.name == "") || (key == m_progress_key))	return;
+			m_progress_key	= key;
+			lock(m_sync){
+				m_progress.RemoveAll(delegate(quest_progress o){	return o.name == p.name;	});
+				m_progress.Add(p);
+			}
+		}
+		static public bool IsAchieved(Bitmap full)
+		{
+			int	cx	= full.Width / 2, cy = full.Height / 2, count = 0;
+			for(int y=cy-220; y<cy-198; y++)	for(int x=cx+228; x<cx+332; x++){
+				Color	c	= full.GetPixel(x, y);
+				if((c.B > 220) && (c.B - c.R > 70) && (c.G > 130))	count++;
+			}
+			return count > 150;
+		}
+		// 내 퀘스트 창인 것을 알고 부른다. 진행 탭도 달성한 것도 아니면 null
+		static public quest_progress ReadProgress(Bitmap full)
+		{
+			int				cx	= full.Width / 2, cy = full.Height / 2;
+			quest_progress	p	= new quest_progress();
+			p.is_done	= IsAchieved(full);
+			if(!gvo_text_match.FindDarkText(full, new Rectangle(cx - 236, cy - 170, 90, 28), "입수 정보"))	return p.is_done? p: null;
+			for(int i=0; i<9; i++){
+				int	x0	= cx - 224 + i % 3 * 56, y0 = cy - 135 + i / 3 * 56, edge = 0, light = 0;
+				for(int x=x0; x<x0+48; x++)	{
+					// 고른 칸은 흰 테두리가 굵은 청록으로 바뀐다. 그것을 빼고 세어 두 번 들은 것을 한 번으로 알았다(2027-01-01)
+					Color	c	= full.GetPixel(x, y0);
+					if(is_light(c, 140) || ((c.G > 130) && (c.B > 110) && (c.G - c.R > 30)))	edge++;
+				}
+				for(int y=y0+3; y<y0+45; y++)	for(int x=x0+3; x<x0+45; x++)	if(is_light(full.GetPixel(x, y), 130))	light++;
+				if((edge < 36) || (light < 250))	break;
+				p.count++;
+			}
+			int		red	= 0;
+			for(int y=cy-135; y<cy+28; y++)	for(int x=cx-6; x<cx+42; x++){
+				Color	c	= full.GetPixel(x, y);
+				if((c.R > 190) && (c.G < 100) && (c.B < 80))	red++;
+			}
+			p.is_all	= (p.count > 0) && (red > 40);
+			return p;
+		}
+		static private bool is_light(Color c, int over){	return Math.Min(c.R, Math.Min(c.G, c.B)) > over;	}
+		private Size			m_quest_size;
+		public List<quest_text> TakeQuestTaken()
+		{
+			lock(m_sync){
+				List<quest_text>	r	= new List<quest_text>(m_taken);
+				m_taken.Clear();
+				return r;
+			}
 		}
 		// 메인 루프가 매 프레임 부른다. area 는 화면에 보이는 게임 화면의 자리
 		public bool IsQuestOpen{	get{	return m_is_quest_open;	}}
@@ -947,13 +1405,15 @@ namespace gvtrademap_cs
 		{
 			Size	size	= m_quest_size;
 			if(!m_is_quest_open || !area.Contains(cursor) || (size.Width == 0))	return;
-			int		b		= QuestButtonAt(new Point((cursor.X - area.X) * size.Width / area.Width, (cursor.Y - area.Y) * size.Height / area.Height), size);
+			int		b		= QuestButtonAt(new Point((cursor.X - area.X) * size.Width / area.Width, (cursor.Y - area.Y) * size.Height / area.Height), size, m_is_own_quest);
 			if(b != 0)	m_quest_button	= b;
 		}
-		static public int QuestButtonAt(Point p, Size size)
+		// 1 확인, 2 이전, 3 의뢰포기(내 퀘스트 창)
+		static public int QuestButtonAt(Point p, Size size, bool is_own = false)
 		{
 			int	x	= p.X - size.Width / 2, y	= p.Y - size.Height / 2;
 			if((y < 114) || (y > 142))	return 0;
+			if(is_own)	return ((x >= 200) && (x <= 285))? 3: ((x >= 286) && (x <= 342))? 2: 0;
 			return ((x >= 228) && (x <= 285))? 1: ((x >= 286) && (x <= 342))? 2: 0;
 		}
 		// 그 창이 아니면 null. 창은 화면 가운데에 뜬다
@@ -1093,6 +1553,8 @@ namespace gvtrademap_cs
 		}
 
 		private volatile bool	m_is_trade_open;		// 교역 창의 줄을 읽었다(그동안 자주 본다)
+		/// <summary>교역소의 창(구입·매각·시세)이 떠 있고 줄을 읽었다</summary>
+		public bool IsTradeOpen{	get{	return m_is_trade_open && m_is_big_window;	}}
 		// 한 화면을 읽는 데 1초쯤 걸려 굴리는 동안의 화면을 놓친다. 달라진 화면을 모아 두고 뒤에서 차례로 읽는다
 		private const int				TRADE_SHOTS		= 5;
 		private readonly List<Bitmap>	m_trade_shots	= new List<Bitmap>();
@@ -1311,8 +1773,57 @@ namespace gvtrademap_cs
 		// 로그인 화면을 지나온 뒤 아직 이름을 다시 읽지 못했다. CharName 은 앞에 접속한 캐릭터의 것일 수 있다
 		private volatile bool	m_is_name_old;
 		private volatile int	m_char_new;			// 이름 자리의 글자가 바뀐 때(0 이면 그대로)
-		// 이름이 바뀌었는데 아직 확정하지 못했다. 큰 창에 가려진 것일 수도 있어 5초만 기다린다
-		public bool IsNamePending{	get{	int t = m_char_new;	return (t != 0) && (unchecked(Environment.TickCount - t) < 5000);	}}
+		// 캐릭터를 바꾸는 동안에는 이름·국기·도시가 따로 바뀐다. 셋을 같은 동안 확인해 모두 확실해지면 한꺼번에 반영한다(사용자 요청 2027-01-01)
+		private const int	SURE_WAIT	= 3000;		// 이만큼 이어서 같아야 받는다
+		private const int	SURE_MAX	= 8000;		// 국기를 모르거나 가려졌으면 이만큼만 기다리고 이름과 도시만 받는다
+		private int			m_char_last_tick, m_char_last_count;		// m_char_last 를 처음 읽은 때와 읽은 횟수
+		private GvoWorldInfo.Country	m_country_last	= GvoWorldInfo.Country.Unknown;
+		private string		m_city_last	= "";
+		private int			m_country_tick, m_city_tick;
+		// 누구인지 아직 확정하지 못했다. 이름이 큰 창에 가려진 것일 수도 있어 못 읽는 동안은 5초만 기다린다
+		public bool IsNamePending{	get{
+			int		t	= m_char_new, l = m_login_tick, now = Environment.TickCount;
+			if((t != 0) && (unchecked(now - t) < (m_is_char_found? 15000: 5000)))	return true;
+			return m_is_name_old && (l != 0) && (unchecked(now - l) < 60000);		// 로그인 화면을 지나온 뒤 이름을 다시 읽기 전
+		}}
+		private volatile bool	m_is_char_found;		// 새 이름을 읽어 확인하는 중
+		private bool		m_is_char_ready;		// 새 이름이 충분히 이어졌다
+		private bool is_same_for(int tick, int ms){	return unchecked(Environment.TickCount - tick) >= ms;	}
+		// 이번에 읽은 도시와 국가가 얼마나 이어졌는지 본다. 확실하지 않은 국가는 넘기지 않는다
+		private void settle(result r)
+		{
+			int	now	= Environment.TickCount;
+			if(r.city != m_city_last){	m_city_last	= r.city;	m_city_tick	= now;	}
+			if(r.has_my_country && (r.my_country != m_country_last)){	m_country_last	= r.my_country;	m_country_tick	= now;	}
+			bool	is_country	= r.has_my_country && is_same_for(m_country_tick, SURE_WAIT);
+			if(r.has_my_country && !is_country){	r.has_my_country	= false;	r.my_country	= GvoWorldInfo.Country.Unknown;	}
+			if(!m_is_char_ready)	return;
+			if(!(is_country && is_same_for(m_city_tick, SURE_WAIT)) && !is_same_for(m_char_last_tick, SURE_MAX))	return;
+			// 모두 확실하다
+			m_char_sum	= m_char_ready_sum;
+			lock(m_sync){
+				if(m_char_last != m_char_name){
+					m_cross	= -1;
+					m_cross_last	= -1;
+					m_cross_count	= 0;
+				}
+				m_char_name	= m_char_last;
+				m_last_key	= "";		// 이번 도시·국가를 새 캐릭터의 것으로 다시 알린다
+				m_result	= null;
+			}
+			m_is_char_ready	= false;
+			m_is_settled	= true;		// 결과를 넣은 뒤에 기다림을 푼다
+		}
+		private bool		m_is_settled;
+		private int			m_char_ready_sum;
+		private void end_settle()
+		{
+			if(!m_is_settled)	return;
+			m_is_settled	= false;
+			m_is_char_found	= false;
+			m_is_name_old	= false;
+			m_char_new		= 0;
+		}
 		public string CharName{		get{	lock(m_sync){	return m_char_name;	}}}
 		/*-------------------------------------------------------------------------
 		 크로스 서버: 머리 위 국기의 왼쪽 위에 하늘색 별이 있다(사용자 설명·실제 화면으로 확인 2026-12-31)
@@ -1342,10 +1853,29 @@ namespace gvtrademap_cs
 		---------------------------------------------------------------------------*/
 		private volatile int	m_login_tick;
 		public bool IsCrossPending{	get{	int t = m_login_tick;	return (t != 0) && (Cross < 0) && (unchecked(Environment.TickCount - t) < 60000);	}}
+		/// <summary>앞 캐릭터의 것이거나 누구의 것인지 모르는 퀘스트·조사의 일을 버린다. 남기면 다음 캐릭터에게 적힌다(2027-01-01)</summary>
+		public void DropPersonal()
+		{
+			m_is_quest_done	= false;
+			lock(m_sync){
+				m_given_up	= m_give_up_hint	= null;
+				m_surveyed	= "";
+				m_land_done	= null;
+				m_has_told	= false;
+				m_taken.Clear();
+				m_talkers.Clear();
+				m_own_seen_list.Clear();
+				m_progress.Clear();
+				m_discovery.Clear();
+			}
+		}
 		private void reset_cross()
 		{
 			m_login_tick	= Environment.TickCount | 1;
 			m_is_name_old	= true;
+			m_char_last		= "";
+			m_is_char_found	= m_is_char_ready	= false;
+			m_char_sum		= 0;		// 같은 글자라도 다시 확인한다
 			m_cross_last	= -1;
 			m_cross_count	= 0;
 			m_cross_tick	= Environment.TickCount - 60000;
@@ -1353,9 +1883,13 @@ namespace gvtrademap_cs
 			m_sea_reader.Reset();
 			m_found_reader.Reset();
 			m_follow_reader.Reset();
-			m_quest_reader.Reset();
-			m_quest_guess		= m_quest_seen	= 0;
-			m_is_quest_taken	= false;
+			m_chat_rows.Reset();
+			m_quest_guess		= m_quest_seen	= m_give_up_guess = 0;
+			m_own_quest			= "";
+			m_office			= m_office_before	= m_office_guess	= null;
+			m_survey_wait		= m_mark_tick	= 0;
+			m_land				= null;
+			DropPersonal();
 			m_battle_reader.Reset();
 			m_interest_reader.Reset();
 		}
@@ -1378,28 +1912,76 @@ namespace gvtrademap_cs
 			for(int y=a.Top; y<a.Bottom; y++){
 				for(int x=a.Left; x<a.Right; x++){
 					Color	c	= full.GetPixel(x, y);
-					sum	= unchecked(sum * 31 + ((Math.Min(c.R, Math.Min(c.G, c.B)) > 200)? 1: 0));
+					sum	= unchecked(sum * 31 + ((Math.Min(c.R, Math.Min(c.G, c.B)) >= PURE_WHITE)? 1: 0));
 				}
 			}
-			if(sum == m_char_sum){	m_char_new	= 0;	m_is_name_old	= false;	return;	}		// 글자가 그대로다
+			if(sum == m_char_sum){	m_char_new	= 0;	m_is_char_found	= m_is_char_ready	= false;	return;	}		// 글자가 그대로다
 			if(m_char_new == 0)	m_char_new	= Environment.TickCount | 1;
 			// 창에 가려졌거나 뒤의 그림이 움직이는 동안에는 글자 인식을 되풀이하지 않는다
 			if(unchecked(Environment.TickCount - m_char_wait) < 0)	return;
 			string	name	= ReadName(full, m_ocr, KnownNames);
-			if(name == null){	m_char_last	= "";	m_char_wait	= Environment.TickCount + 1500;	return;	}
-			// 두 번 이어서 같게 읽힌 것만 쓴다
-			if(name != m_char_last){	m_char_last	= name;	return;	}
-			m_char_sum	= sum;
-			if(name != CharName){	m_cross_last	= -1;	m_cross_count	= 0;	}
-			lock(m_sync){
-				if(name != m_char_name)	m_cross	= -1;
-				m_char_name	= name;
+			m_is_char_ready	= false;
+			if(name == null){	m_char_last	= "";	m_is_char_found	= false;	m_char_wait	= Environment.TickCount + 1500;	return;	}
+			// 아는 이름 그대로면 바로 받는다(걸으면 뒤의 그림이 바뀌어 자주 다시 읽는다)
+			if((name == CharName) && !m_is_name_old){	m_char_last	= name;	m_is_char_found	= false;	m_char_sum	= sum;	m_char_new	= 0;	return;	}
+			// 다른 이름이 되었거나 막 들어왔다. 국가와 도시도 이때부터 함께 센다(settle)
+			if((name != m_char_last) || !m_is_char_found){
+				m_char_last			= name;
+				m_char_last_tick	= m_country_tick	= m_city_tick	= Environment.TickCount;
+				m_char_last_count	= 1;
+				m_is_char_found		= true;
+				return;
 			}
-			m_char_new	= 0;
-			m_is_name_old	= false;
+			m_char_last_count++;
+			m_is_char_ready		= (m_char_last_count >= 3) && is_same_for(m_char_last_tick, SURE_WAIT);
+			m_char_ready_sum	= sum;
 		}
 		// 읽지 못하면 null. known 에 없는 이름은 글자 인식으로 읽고, 같은 글꼴로 그려 맞는지 확인한다
-		static public string ReadName(Bitmap full, WinOcr ocr, string[] known){	return ReadName(full, NAME_AREA, ocr, known);	}
+		static public string ReadName(Bitmap full, WinOcr ocr, string[] known)
+		{
+			// 밝은 벽 앞에서는 벽도 글자로 보인다(리스본, 2027-01-01). 새하얀 점만 남긴 그림으로 먼저 읽는다
+			using(Bitmap b = get_pure(full, new Rectangle(NAME_AREA.X, NAME_AREA.Y, NAME_AREA.Width + 16, NAME_AREA.Height))){
+				string	n	= ReadName(b, new Rectangle(0, 0, NAME_AREA.Width, NAME_AREA.Height), ocr, known);
+				if(n != null)	return n;
+			}
+			return ReadName(full, NAME_AREA, ocr, known);
+		}
+		private const int	PURE_WHITE	= 245;		// 게임의 흰 글자는 255 다
+		static private Bitmap get_pure(Bitmap full, Rectangle r)
+		{
+			Bitmap	b	= new Bitmap(r.Width, r.Height, PixelFormat.Format32bppArgb);
+			for(int y=0; y<r.Height; y++)	for(int x=0; x<r.Width; x++){
+				if((r.X + x >= full.Width) || (r.Y + y >= full.Height)){	b.SetPixel(x, y, Color.Black);	continue;	}
+				Color	c	= full.GetPixel(r.X + x, r.Y + y);
+				b.SetPixel(x, y, (Math.Min(c.R, Math.Min(c.G, c.B)) >= PURE_WHITE)? Color.White: Color.Black);
+			}
+			return b;
+		}
+		/*-------------------------------------------------------------------------
+		 글자 인식이 도시 이름 줄을 못 읽었을 때("알렉산드리아 항구") 게임 글꼴의 그림으로 맞춘다. 줄은 늘 같은 자리에 있다.
+		 뒤에 글자가 더 있으면("나폴리 근교", "리스본 (동맹국") 받지 않는다
+		---------------------------------------------------------------------------*/
+		static public result MatchCityLine(Bitmap full, string[] city_names)
+		{
+			foreach(string tail in new string[]{ " 항구", "" }){
+				string[]	names	= Array.ConvertAll<string, string>(city_names, delegate(string s){	return s + tail;	});
+				string		n		= gvo_text_match.MatchAt(full, CITY_AT, names);
+				if(n == null)	continue;
+				int	x0	= CITY_AT.X, count = 0;
+				foreach(char c in n)	x0	+= (c < 0x100)? 8: 16;
+				for(int x=x0+2; (x<x0+24) && (x<full.Width); x++)	for(int y=CITY_AT.Y; y<CITY_AT.Y+16; y++){
+					Color	c	= full.GetPixel(x, y);
+					if(Math.Min(c.R, Math.Min(c.G, c.B)) >= PURE_WHITE)	count++;
+				}
+				if(count >= 6)	continue;
+				result	r		= new result();
+				r.city			= n.Substring(0, n.Length - tail.Length);
+				r.is_in_town	= r.is_plain	= tail == "";
+				return r;
+			}
+			return null;
+		}
+		static private readonly Point	CITY_AT	= new Point(34, 9), FIELD_AT = new Point(8, 7);
 		static public string ReadName(Bitmap full, Rectangle NAME_AREA, WinOcr ocr, string[] known)
 		{
 			string	n	= gvo_text_match.MatchText(full, NAME_AREA, known);
@@ -1510,48 +2092,106 @@ namespace gvtrademap_cs
 		public bool IsBigWindow{	get{	return m_is_big_window;	}}
 		/*-------------------------------------------------------------------------
 		 바다의 수평선 높이(화면 위에서의 픽셀. 못 찾았으면 0). 시점의 높낮이에 따라 달라 HUD 의 기둥을 세울 자리로 쓴다.
-		 세로줄 31개에서 위아래의 밝기가 가장 크게 바뀌는 곳을 찾아, 절반 가까이가 같은 높이일 때만 믿는다(넓은 바다 18, 땅이나 창이 있는 화면 9 이하)
+		 세로줄 31개에서 위아래 6줄씩의 밝기를 견줘, 열에 일곱이 같은 쪽으로 바뀌는 높이 가운데 가장 뚜렷한 곳이다.
+		 줄마다 가장 크게 바뀌는 곳을 찾던 방법은 노을처럼 하늘과 바다의 밝기가 비슷하면 물결에 밀려 못 찾았고,
+		 높이 270 까지만 봐서 시점을 낮추면 옛 자리에 머물렀다(사용자 지적 2027-01-01)
 		---------------------------------------------------------------------------*/
 		public volatile int	Horizon;
-		static public int FindHorizon(Bitmap bmp)
+		/*-------------------------------------------------------------------------
+		 수평선은 한두 픽셀 사이에서 밝기가 뚝 바뀌는 가로줄이다. 둘레의 완만한 변화(안개의 밝은 띠)를 빼고 줄마다 그 차이를 잰다.
+		 밤·비에는 한 장으로는 물결과 가리기 어려워 여러 장을 겹쳐 본다: 수평선은 그 자리에 있고 물결과 비는 움직인다
+		 (사용자 지적 2027-01-01: 표시가 위아래로 흔들린다. 전에는 안개의 띠를 잡아 156~213 을 오갔다. 진짜는 180)
+		---------------------------------------------------------------------------*/
+		public class horizon_finder
 		{
-			int		w	= bmp.Width, h = bmp.Height, y0 = h * 96 / 720, y1 = h * 270 / 720;
-			if((w < 600) || (y1 - y0 < 20))	return 0;
-			BitmapData	d	= bmp.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
-			List<int>	found	= new List<int>();
-			try{
-				byte[]	row	= new byte[w * 4];
-				int		n	= y1 - y0;
+			private const int	TOP = 44, BOTTOM = 470, SPAN = 9;		// 720 높이에서 찾는 범위. 시점을 낮추면 화면 가운데보다 아래로 온다
+			private const float	KEEP = 0.88f, KEEP_CLEAR = 0.3f;		// 앞의 것을 남기는 비율. 뚜렷한 화면이면 바로 따라간다
+			private float[]	m_sum;
+			private int		m_value, m_new, m_new_count;
+			/// <summary>720 높이가 아니라 그림의 픽셀. 아직 모르면 0</summary>
+			public int Add(Bitmap bmp)
+			{
+				int		w	= bmp.Width, h = bmp.Height, y0 = h * TOP / 720, n = h * BOTTOM / 720 - y0;
+				if((w < 600) || (n < SPAN * 4))	return m_value;
 				List<int>	xs	= new List<int>();
-				for(int x=100; x<1180; x+=30)	if((x <= 560) || (x >= 720))	xs.Add(x * w / 1280);
-				float[,]	v	= new float[xs.Count, n];
+				for(int x=100; x<1180; x+=4)	if((x <= 560) || (x >= 720))	xs.Add(x * w / 1280);		// 내 배가 있는 가운데는 뺀다
+				int			c	= xs.Count;
+				int[]		v	= new int[n * c];
+				BitmapData	d	= bmp.LockBits(new Rectangle(0, y0, w, n), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+				try{
+					byte[]	row	= new byte[w * 4];
+					for(int y=0; y<n; y++){
+						System.Runtime.InteropServices.Marshal.Copy(new IntPtr(d.Scan0.ToInt64() + (long)d.Stride * y), row, 0, row.Length);
+						for(int i=0; i<c; i++){	int	k	= xs[i] * 4;	v[y * c + i]	= row[k] + row[k + 1] + row[k + 2];	}
+					}
+				}finally{
+					bmp.UnlockBits(d);
+				}
+				float[]	now	= new float[n];
+				bool	is_clear	= false;
+				for(int y=SPAN; y<n-SPAN; y++){
+					float	sum	= 0;
+					int		pos = 0, neg = 0;
+					for(int i=0; i<c; i++){
+						int		k	= y * c + i;
+						float	s	= v[k + c] - v[k - c] - (v[k - c] - v[k - 7 * c] + v[k + 7 * c] - v[k + c]) / 6f;
+						if(s > 1.5f)	pos++;
+						if(s < -1.5f)	neg++;
+						sum	+= Math.Max(-9f, Math.Min(9f, s));
+					}
+					now[y]	= sum / c;
+					if((Math.Abs(now[y]) > 5) && (Math.Max(pos, neg) > c * 8 / 10))	is_clear	= true;
+				}
+				float	keep	= is_clear? KEEP_CLEAR: KEEP;
+				if((m_sum == null) || (m_sum.Length != n)){	m_sum	= new float[n];	m_value	= m_new	= m_new_count	= 0;	}
+				int		best	= 0;
 				for(int y=0; y<n; y++){
-					System.Runtime.InteropServices.Marshal.Copy(new IntPtr(d.Scan0.ToInt64() + (long)d.Stride * (y + y0)), row, 0, row.Length);
-					for(int i=0; i<xs.Count; i++){
-						int	sum	= 0;
-						for(int dx=-4; dx<=4; dx+=4){	int	p	= (xs[i] + dx) * 4;	sum	+= row[p] + row[p + 1] + row[p + 2];	}
-						v[i, y]	= sum / 9f;
-					}
+					m_sum[y]	= m_sum[y] * keep + now[y] * (1 - keep);
+					if(Math.Abs(m_sum[y]) > Math.Abs(m_sum[best]))	best	= y;
 				}
-				for(int i=0; i<xs.Count; i++){
-					float	best	= 5;
-					int		at		= -1;
-					for(int y=4; y<n-4; y++){
-						float	c	= Math.Abs(v[i, y] + v[i, y + 1] + v[i, y + 2] + v[i, y + 3] - v[i, y - 1] - v[i, y - 2] - v[i, y - 3] - v[i, y - 4]) / 4;
-						if(c > best){	best	= c;	at	= y;	}
+				int		at	= best + y0;
+				if(Math.Abs(at - m_value) <= 4){	m_new_count	= 0;	return m_value;	}		// 조금 다른 것은 그대로 둔다
+				// 지금 자리보다 뚜렷하게 나은 자리가 잇달아 나올 때만 옮긴다
+				float	old	= 0;
+				for(int y=Math.Max(0, m_value-y0-4); (m_value > 0) && (y<=Math.Min(n-1, m_value-y0+4)); y++)	old	= Math.Max(old, Math.Abs(m_sum[y]));
+				if(Math.Abs(m_sum[best]) < old * 1.3f){	m_new_count	= 0;	return m_value;	}
+				m_new_count	= (Math.Abs(at - m_new) <= 2)? m_new_count + 1: 1;
+				m_new		= at;
+				if(m_new_count >= (is_clear? 2: 6))	m_value	= at;
+				return m_value;
+			}
+		}
+		// 시점을 돌리면 수평선이 바로 움직이므로 다른 것을 읽는 것과 상관없이 따로 자주 찾는다(사용자 요청 2027-01-01). 못 찾는 동안에는 마지막 값
+		private const int	HORIZON_INTERVAL	= 100;
+		public volatile gvo_city_finder.ask	CityAsk;		// 둘레에 있는 도시. 없거나 도는 중이면 null(메인 창이 넣는다)
+		private List<gvo_city_finder.seen>	m_cities;
+		public List<gvo_city_finder.seen> TakeCities()
+		{
+			lock(m_sync){
+				List<gvo_city_finder.seen>	r	= m_cities;
+				m_cities	= null;
+				return r;
+			}
+		}
+		private void horizon_proc()
+		{
+			horizon_finder	finder	= new horizon_finder();
+			int				look	= 0;
+			while(!m_exit.WaitOne(HORIZON_INTERVAL)){
+				if(!m_lib.setting.read_game_screen || !m_lib.setting.show_hud || !AtSea || m_is_big_window)	continue;
+				try{
+					using(Bitmap full = capture_window()){
+						int	y	= (full == null)? 0: finder.Add(full);
+						if(y > 0)	Horizon	= 360 - (full.Height / 2 - y) * 1280 / full.Width;		// HUD 는 폭에 맞춰 그린다(16:9 가 아닌 창)
+						gvo_city_finder.ask	ask	= CityAsk;
+						if((ask != null) && (y > 0) && (++look % 4 == 0)){		// 0.4초마다
+							List<gvo_city_finder.seen>	seen	= gvo_city_finder.Look(full, y, ask);
+							if(seen.Count > 0)	lock(m_sync){	m_cities	= seen;	}
+						}
 					}
-					if(at >= 0)	found.Add(at + y0);
+				}catch{
 				}
-			}finally{
-				bmp.UnlockBits(d);
 			}
-			int	max	= 0, res = 0;
-			foreach(int y in found){
-				int	n	= 0;
-				foreach(int o in found)	if(Math.Abs(o - y) <= 2)	n++;
-				if(n > max){	max	= n;	res	= y;	}
-			}
-			return (max >= 14)? res: 0;
 		}
 		static private bool is_near(Color c, int r, int g, int b)
 		{
@@ -1581,10 +2221,6 @@ namespace gvtrademap_cs
 				// 게임에서 큰 창을 열면 맨 위에 하늘색 제목 줄이 생긴다(캡처 7장에서 같은 색). 그동안 HUD 를 감춘다
 				m_is_big_window	= (full.Width >= 1000) && is_near(full.GetPixel(full.Width / 2, 12), 139, 176, 215) && is_near(full.GetPixel(300, 12), 155, 184, 222) && is_near(full.GetPixel(full.Width - 380, 12), 140, 176, 219);
 				if(read_login(full)){	set_status("로그인 화면");	return;	}
-				if(AtSea && !m_is_big_window){
-					int	y	= FindHorizon(full);		// 땅이나 날씨로 못 찾는 동안에는 마지막 값
-					if(y > 0)	Horizon	= 360 - (full.Height / 2 - y) * 1280 / full.Width;		// HUD 는 폭에 맞춰 그린다(16:9 가 아닌 창)
-				}
 				read_world(full);
 				read_name(full);
 				read_cross(full);
@@ -1592,6 +2228,7 @@ namespace gvtrademap_cs
 				read_trade(full);
 				read_rare(full);
 				read_quest(full);
+				read_land_survey(full);
 				read_discoveries(full);
 				read_chat(full);
 				read_battle_map(full);
@@ -1608,7 +2245,12 @@ namespace gvtrademap_cs
 					if(m_line_has && (sum == m_line_sum)){
 						r	= (m_line_result == null)? null: copy_result(m_line_result);
 					}else{
-						r	= Analyze(line, m_ocr, m_city_names);
+						// 필드의 이름이면 도시가 아니다. 글자 인식은 "카이로 건너편"의 앞만 읽어 도시 카이로로 알기도 한다
+						// (그때마다 필드를 떠난 것이 되어 HUD 와 지도의 고리가 깜빡였다. 사용자 지적 2027-01-01)
+						string[]	fields	= FieldNames;
+						bool		is_field	= (fields != null) && (gvo_text_match.MatchAt(full, FIELD_AT, fields) != null);
+						r	= is_field? null: Analyze(line, m_ocr, m_city_names) ?? MatchCityLine(full, m_city_names);
+						m_is_building	= (r == null) && (gvo_text_match.MatchAt(full, BUILDING_AT, BUILDINGS) != null);
 						m_line_has		= true;
 						m_line_sum		= sum;
 						m_line_result	= (r == null)? null: copy_result(r);
@@ -1620,21 +2262,26 @@ namespace gvtrademap_cs
 				if(r == null)	r	= new result();
 				m_is_town_line	= r.city != "";
 				read_field_name(full, r.city);
+				pair_surveyed();
 				string	place	= (r.city != "")? r.city: m_field_name;
 				read_town_map(full, place);
+				read_town_spots(full, r.city);
 				if(r.city == "")	read_survey_map(full, m_field_name);
 				read_pictures(full);
 				set_status((r.city == "")? "도시 이름 줄 없음": r.city + (r.is_in_town? " (도시 안)": " 항구"));
 				if(r.is_in_town && !r.is_plain)	read_flag(strip, r, false);		// 본거지·영지의 국기는 동맹국이 아니다
 				read_flag(strip, r, true);
+				settle(r);
 
 				string	key	= r.city + "/" + r.is_in_town.ToString() + "/" + r.country.ToString() + "/" + r.has_country.ToString()
 								+ "/" + r.my_country.ToString() + "/" + r.has_my_country.ToString();
 				lock(m_sync){
-					if(key == m_last_key)	return;
-					m_last_key	= key;
-					m_result	= r;
+					if(key != m_last_key){
+						m_last_key	= key;
+						m_result	= r;
+					}
 				}
+				end_settle();
 			}
 		}
 

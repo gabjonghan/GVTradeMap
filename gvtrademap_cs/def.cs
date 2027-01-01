@@ -46,6 +46,7 @@ namespace gvtrademap_cs {
 
 		// 파일명(경로 포함)
 		public const string WEB_ICONS_FULLFNAME = DB_PATH + "world\\webicons.txt";
+		public const string MAPICONS_PATH = DB_PATH + "world\\mapicons";	// 도시 지도의 건물 그림(게임 화면에서 뗀 14x15. 건물 이름.png)
 		public const string FLAGS_PATH = DB_PATH + "world\\flags";		// 일곱 나라의 기본 국기(게임 화면에서 배운 24x16 그림. 나라 이름.png)
 		// 게임 자료(지도의 점, 글 자료). 뿌리가 <gameinfo> 인 xml 을 읽는다. 마지막은 옛 형식(.txt)을 넣는 폴더
 		public static readonly string[] GAME_INFO_PATHS = new string[] { DB_PATH + "discovery", DB_PATH + "guide", DB_PATH + "gameinfo" };
@@ -67,10 +68,12 @@ namespace gvtrademap_cs {
 		public const string FIELD_MAPS_PATH = DB_PATH + "place\\fieldmaps";		// 필드·던전 지도 그림. tools/make_field_maps.py 가 만든다
 		public const string JOY_PAGES_FULLNAME = DB_PATH + "world\\joy_pages.xml";	// 장소의 조이 페이지 번호. tools/make_joy_pages.py 가 만든다
 		public const string STEP_SPOTS_FULLNAME = DB_PATH + "world\\step_spots.xml";	// 공략의 글("나일강을 따라 올라가다가 첫번째 코너")이 가리키는 자리. 손으로 적는다
+		public const string PORTS_FULLNAME = DB_PATH + "world\\ports.xml";	// 배가 입항하는 자리. tools/make_ports.py 가 만든다
 		public const string SHORTCUTS_FULLNAME = DB_PATH + "world\\shortcuts.xml";	// 배가 함께 옮겨지는 지름길(마차, 철도, 운하, 캐러밴). 손으로 적는다
 		public const string EVENTS_FULLNAME = DB_PATH + "world\\events.xml";	// 철도 이벤트의 차례. 손으로 적는다
 		public const string NANBAN_FULLNAME = DB_PATH + "world\\nanban.xml";	// 남만무역. tools/make_nanban.py 가 만든다
 		public const string RECOMMEND_FULLNAME = DB_PATH + "world\\recommend.xml";	// 문화권마다 팔기 좋은 교역품. tools/make_recommend.py 가 만든다
+		public const string FIELD_OBJECTS_FULLNAME = DB_PATH + "world\\field_objects.xml";	// 필드의 조사 지점과 드나드는 곳(손으로 적는다)
 		public const string PLACE_LINKS_FULLNAME = DB_PATH + "world\\links.xml";		// 장소 사이의 육로 연결. tools/make_links.py 가 만든다
 		public const string SHIP_PARTS_FULLNAME = DB_PATH + "ship\\shipparts.xml";
 		public const string NEW_DOMAINS_INDEX_FULLFNAME = DB_PATH + "world\\domaininfo.xml";
@@ -87,6 +90,9 @@ namespace gvtrademap_cs {
 		}
 		public const string NATION_RANK_FULLFNAME = SEAROUTE_PATH + "nation_rank.txt";	// 국가 순위·개척도시(공식 홈페이지에서 받은 것)
 		public const string OFFICIAL_URL = "https://dho.papayaplay.co.kr/";			// 공식 홈페이지(국가 순위, 중심도시)
+		public const string CITY_MODELS_FULLFNAME = SEAROUTE_PATH + "city_models.txt";	// 바다에서 보이는 도시의 자리(화면에서 배운 것)
+		public const string CITY_RAYS_FULLFNAME = SEAROUTE_PATH + "city_rays.txt";
+		public const string QUESTS_FULLFNAME = SEAROUTE_PATH + "quests.txt";	// 받은 퀘스트의 기록
 		public const string TIMERS_FULLFNAME = SEAROUTE_PATH + "timers.txt";	// 사용자 타이머
 		public const string INVEN_EVENTS_FULLFNAME = SEAROUTE_PATH + "inven_events.txt";	// 인벤 글에서 얻은 이벤트, 철도의 차례를 맞춘 것
 		public const string FOUND_LOG_FULLFNAME = SEAROUTE_PATH + "found_log.txt";	// 발견·조사 때의 글과 자리(좌표를 고치는 데 쓴다)

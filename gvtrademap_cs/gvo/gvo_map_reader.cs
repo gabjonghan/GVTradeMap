@@ -24,13 +24,41 @@ namespace gvtrademap_cs
 		{
 			Rectangle	r	= new Rectangle(new Point(full.Width - 474, 40), TOWN_MAP);
 			if((r.X < 8) || (r.Bottom + 8 > full.Height))	return Rectangle.Empty;
-			double	sum	= 0;
+			double	sum	= 0, least = 1;
 			for(int side=0; side<4; side++){
-				double	rate	= edge_rate(full, r, side);
-				if(rate < 0.65)	return Rectangle.Empty;
+				double	rate	= edge_rate(full, r, side, 1, 36);
+				least	= Math.Min(least, rate);
 				sum	+= rate;
 			}
-			return (sum >= 3.3)? r: Rectangle.Empty;
+			if((least >= 0.65) && (sum >= 3.3))	return (MiniScore(full, full, r) >= MINI_SAME)? r: Rectangle.Empty;
+			// 뒤의 장면이 어두우면 띠가 덜 뚜렷하다(알렉산드리아). 녹화한 장면에서 지도는 2.59 이상, 아닌 것은 2.09 이하
+			sum	= 0;
+			for(int side=0; side<4; side++)	sum	+= edge_rate(full, r, side, 0.9, 6);
+			return ((sum >= 2.4) && (MiniScore(full, full, r) >= MINI_SAME))? r: Rectangle.Empty;
+		}
+		/*-------------------------------------------------------------------------
+		 펼친 지도는 오른쪽 아래의 작은 지도와 같은 그림이다. 밝기를 견준다(1 이 같음)
+		 띠만 보면 숲도 지도로 알아 세비야의 지도에 나무가 섞였다(사용자 지적 2027-01-01).
+		 녹화한 장면 1495장에서 지도는 0.73 이상, 지도가 아닌 것은 모두 0.35 아래
+		---------------------------------------------------------------------------*/
+		public const double	MINI_SAME	= 0.55;
+		static public double MiniScore(Bitmap full, Bitmap map, Rectangle r)
+		{
+			Rectangle	m	= gvo_town_spots.MINI;
+			if((full.Width < 800) || (full.Height < 600))	return 0;
+			int		n	= 0;
+			double	sx = 0, sy = 0, xx = 0, yy = 0, xy = 0;
+			for(int y=6; y<m.Height-6; y+=4)	for(int x=6; x<m.Width-6; x+=4){
+				Color	c	= full.GetPixel(full.Width + m.X + x, full.Height + m.Y + y);
+				double	p	= c.R + c.G + c.B, q = 0;
+				for(int k=0; k<4; k++){
+					Color	d	= map.GetPixel(r.X + x * r.Width / m.Width + k % 2, r.Y + y * r.Height / m.Height + k / 2);
+					q	+= d.R + d.G + d.B;
+				}
+				n++;	sx	+= p;	sy	+= q;	xx	+= p * p;	yy	+= q * q;	xy	+= p * q;
+			}
+			double	a	= (xx - sx * sx / n) * (yy - sy * sy / n);
+			return (a <= 0)? 0: (xy - sx * sy / n) / Math.Sqrt(a);
 		}
 		/*-------------------------------------------------------------------------
 		 도시 지도에서 내 자리를 나타내는 초록 화살표가 덮은 점들. 없으면 빈 목록
@@ -191,7 +219,7 @@ namespace gvtrademap_cs
 				return b;
 			}
 		}
-		static private double edge_rate(Bitmap b, Rectangle r, int side)
+		static private double edge_rate(Bitmap b, Rectangle r, int side, double inner_rate, int less)
 		{
 			int	n	= (side < 2)? r.Height: r.Width, count = 0, dark = 0;
 			for(int i=8; i<n-8; i+=2){
@@ -205,7 +233,7 @@ namespace gvtrademap_cs
 					else if(d > 4)		inner	+= v;
 				}
 				count++;
-				if(line * 3 < inner - 36)	dark++;
+				if(line * 3 < inner * inner_rate - less)	dark++;
 			}
 			return (double)dark / count;
 		}

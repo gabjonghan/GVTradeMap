@@ -56,7 +56,7 @@ namespace gvtrademap_cs {
 		static private readonly Color GRID = Color.FromArgb(255, 240, 240, 240), HOT = Color.FromArgb(255, 213, 232, 250);
 		static private readonly Color INK = Color.Black, DIM = Color.FromArgb(120, 120, 120);
 		static private readonly Color NOW = Color.FromArgb(190, 75, 0), LINK = Color.FromArgb(0, 70, 160);
-		private enum group { state, sell, buy, sea, rank_old, ship, route, days, voyage, rank, events, nanban_state, nanban_bring, nanban_gain, clock, rail, atlantis, boom, nanban_stock, wreck, bonus, quest }		// 저장하므로 끝에만 더한다
+		private enum group { state, sell, buy, sea, rank_old, ship, route, days, voyage, rank, events, nanban_state, nanban_bring, nanban_gain, clock, rail, atlantis, boom, nanban_stock, wreck, bonus, quest, advice, taken }		// 저장하므로 끝에만 더한다
 
 		private List<line> m_lines = new List<line>();
 		private List<line> m_rows = new List<line>();		// 지금 만드는 묶음의 줄
@@ -1081,7 +1081,7 @@ namespace gvtrademap_cs {
 					string place = (ship.Where != "") ? ship.Where : m_form.GetPlaceShip(ship).Where;
 					l = add(ship.FullLabel, (place != "") ? place : is_known ? "" : "아직 읽지 못함", (ship.sea != "") ? at.X.ToString() + "," + at.Y.ToString() : "", (ship.client == null) ? "게임 꺼짐" : is_known ? "지도로" : "", null);
 					if (is_known) l.click = delegate { m_form.CenterMap(at); };
-					l.tip = ((ship.slot == 0) ? "주 캐릭터" : "부 캐릭터") + "\n게임을 켠 순서대로 1P, 2P 입니다";
+					l.tip = ((ship.slot == 0) ? "주 캐릭터" : "부 캐릭터") + "\n게임을 켠 순서대로 1P, 2P 입니다. 항해 계획의 \"1P·2P 바꾸기\"로 바꿉니다";
 				}
 			} else {
 				bool has_pos = m_myship_info.is_analized_pos;
@@ -1157,6 +1157,7 @@ namespace gvtrademap_cs {
 					int slot = x.slot;
 					l.pills.Add(new pill(x.FullLabel, m_form.SelectedShip == x, delegate { m_form.SelectShip(slot); rebuild_now(); }));
 				}
+				l.pills.Add(new pill("1P·2P 바꾸기", false, delegate { m_form.SwapClients(); rebuild_now(); }) { is_link = true });
 				l.tip = "끝낸 기록과 항해 계획, 추천 항로는 캐릭터마다 따로입니다. 고른 쪽의 계획을 아래에서 고치고, 지도 우클릭의 출발지·목적지도 고른 쪽에 넣습니다";
 			}
 			// 추천 항로의 기준(사용자 제안 2026-12-27). 하나를 고르고 유해 회피는 따로 켠다
@@ -1184,9 +1185,11 @@ namespace gvtrademap_cs {
 			l.tip = "배가 함께 옮겨지는 길입니다. 켜 둔 것 가운데 지금 조건에 맞고 뱃길보다 빠른 것만 씁니다. 교역품이 없으면 넷 다 쓸 수 있습니다\n";
 			foreach (voyage_rides.ride r in plan.Rides.Rides)
 				l.tip += "\n" + (plan.Rides.IsUsable(r, st) ? "○ " : "× ") + r.name + ": " + r.from + (r.is_oneway ? " → " : " ↔ ") + r.to + ((r.via.Length > 0) ? " (" + String.Join(", ", r.via) + ")" : "") + "\n      " + r.CargoText + (r.is_timed ? "" : ", 기한 있는 퀘스트 중에는 못 씀") + "\n      " + r.need;
+			// 모든 퀘스트를 통틀어 계획의 차례대로(사용자 요청 2027-01-01). 퀘스트마다의 것은 "수행 중인 퀘스트"에 있다
+			add_todo(voyage_plan.GetQuestView(plan.Stops, ""), "", true);
 			if (!plan.IsEmpty) {
 				l = add("출발", (plan.Start != null) ? plan.Start.name : m_form.VoyageFrom, "", (plan.Start != null) ? "내 배로" : "", null);
-				l.tip = (plan.Start != null) ? "누르면 정해 둔 출발지를 지우고 내 배(또는 지금 있는 도시)에서 출발합니다.\n배가 이 항로에 들어오면 저절로 내 배의 위치로 바뀝니다" : "내 배의 자리, 지금 있는 도시, 마지막에 들른 곳, 왼쪽 창의 도시 순으로 정합니다.\n지도를 우클릭해 \"출발지로 설정\"으로 바꿀 수 있습니다";
+				l.tip = (plan.Start != null) ? "누르면 정해 둔 출발지를 지우고 내 배(또는 지금 있는 도시)에서 출발합니다.\n배가 이 항로에 들어오면 저절로 내 배의 위치로 바뀝니다" : "지금 있는 도시, 내 배의 자리, 계획에서 도착해 있는 곳, 마지막으로 읽은 자리, 마지막에 들른 곳 순으로 정합니다. 아무것도 모르면 왼쪽 창의 도시입니다.\n지도를 우클릭해 \"출발지로 설정\"으로 바꿀 수 있습니다";
 				if (plan.Start != null) l.click = delegate { plan.SetStart(null); rebuild_now(); };
 				else l.b += " (자동)";
 			}
@@ -1199,6 +1202,12 @@ namespace gvtrademap_cs {
 					l = add("「" + q + "」", "", "", "", delegate { m_form.ShowLinked((s.kind == voyage_plan.KIND_SURVEY) ? s.name : q); });
 					l.ink = DIM;
 					l.tip = "누르면 백과사전에서 이 " + ((s.kind == voyage_plan.KIND_MAP) ? "지도를" : (s.kind == voyage_plan.KIND_SURVEY) ? "해역의 조사를" : "퀘스트를") + " 봅니다";
+					if (s.got != "") {
+						string got = s.got;
+						l = add("    받은 곳", got, "", "", delegate { m_form.CenterMapTo(got); });
+						l.ink = DIM;
+						l.tip = "이 퀘스트를 받은 도시입니다. 누르면 지도로 갑니다";
+					}
 				}
 				if (!s.is_auto) quest = s.quest;
 				float leg = s.is_done ? -1 : m_form.GetVoyageLeg(s);
@@ -1206,19 +1215,34 @@ namespace gvtrademap_cs {
 				bool is_last = i == plan.Stops.Count - 1;
 				string head = s.is_done ? "✓ " : (s == next) ? "▶ " : (i + 1).ToString() + ". ";
 				bool is_ride = !s.is_done && (s.ride != null);
-				l = add(head + (is_last ? "목적지" : s.is_auto ? (is_ride ? "내림" : "갈아탐") : "중계지"), voyage_plan.IsRough(s.name) ? s.name.Substring(0, s.name.Length - voyage_plan.ROUGH.Length) : s.name, (!s.is_done && (leg > 0)) ? leg.ToString("#,0") : "", (!s.is_done && s.is_here) ? "도착" : (is_ride && (leg < 0)) ? s.ride.kind : (!s.is_done && voyage_plan.IsRough(s.name)) ? "어림" : "", delegate { m_form.CenterMap(s.pos); });
+				l = add(head + (is_last ? "목적지" : s.is_auto ? (is_ride ? "내림" : "갈아탐") : "중계지"), voyage_plan.IsRough(s.name) ? s.name.Substring(0, s.name.Length - voyage_plan.ROUGH.Length) : s.name, (!s.is_done && (leg > 0)) ? leg.ToString("#,0") : "", (!s.is_done && s.is_here) ? ((s.IsWalk && (m_form.LandPlace != s.name)) ? "걸어서" : "도착") : (is_ride && (leg < 0)) ? s.ride.kind : (!s.is_done && voyage_plan.IsRough(s.name)) ? "어림" : "", delegate { m_form.CenterMap(s.pos); });
 				l.right_click = delegate { show_stop_menu(plan, s); };
 				l.ink = s.is_done ? DIM : (s == next) ? NOW : INK;
 				l.is_note_dim = is_ride && !s.is_here;
-				l.tip = (is_ride ? s.ride_from + "에서 " + s.ride.By + " 옴: " + s.ride.CargoText + "\n" + s.ride.need + "\n\n" : "") + s.name + (s.IsWalk ? "  (" + s.port + "에 배를 대고 걸어서)" : "") + ((s.note != "") ? "\n" + s.note : "") + ((leg > 0) ? "\n앞의 곳에서 뱃길 " + leg.ToString("#,0") + " (측량 좌표)" : "")
+				l.tip = (is_ride ? s.ride_from + "에서 " + s.ride.By + " 옴: " + s.ride.CargoText + "\n" + s.ride.need + "\n\n" : "") + s.name + (s.IsWalk ? "  (" + s.port + "에 배를 대고 걸어서)\n" + voyage_plan.WalkText(s, "") : "") + ((s.note != "") ? "\n" + s.note : "") + ((leg > 0) ? "\n앞의 곳에서 뱃길 " + leg.ToString("#,0") + " (측량 좌표)" : "")
 					+ "\n\n누르면 지도로 갑니다. 우클릭하면 끝냄·순서·빼기 메뉴가 나옵니다";
 				if (voyage_plan.IsRough(s.name)) l.tip = voyage_plan.ROUGH_TIP + "\n\n" + l.tip;
+				// 걸어가는 곳은 거치는 길을 한 줄씩(사용자 요청 2027-01-01)
+				if (s.IsWalk && !s.is_done) {
+					List<KeyValuePair<string, string>> w = voyage_plan.GetWalk(s);
+					for (int k = 0; k + 1 < w.Count; k++) {
+						bool is_now = (s == next) && (w[k].Key == m_form.LandPlace);
+						line step = add((is_now ? "    ▶ " : "    · ") + ((w[k].Value != "") ? w[k].Value : w[k].Key) + " → " + w[k + 1].Key, "", "", "", null);
+						step.ink = is_now ? NOW : DIM;
+						step.tip = w[k].Key + ((w[k].Value != "") ? "의 " + w[k].Value : "") + "에서 " + w[k + 1].Key + "(으)로 갑니다\n\n" + voyage_plan.WalkText(s, "") + "\n방향은 필드 지도에서 본 것입니다(위가 북쪽)";
+					}
+					if (w.Count == 0) add("    " + s.port + "에 배를 대고 걸어서", "", "", "", null).ink = DIM;
+				}
 				if (s != next) continue;
 				if (voyage_plan.IsRough(s.name)) add("    글로 어림한 자리 · 방향만 참고", "", "", "", null).ink = DIM;
-				if (s.IsWalk) add("    " + s.port + "에 배를 대고 걸어서", "", "", "", null).ink = DIM;
-				if (s.note != "") foreach (string n in s.note.Split('\n')) {
-					l = add("    · " + n, "", "", "", null);
-					l.tip = n;
+				string[] steps = s.Steps;
+				for (int k = 0; k < steps.Length; k++) {
+					int at = k, need = voyage_plan.TalkCount(steps[k]);
+					bool is_past = k < s.step;
+					l = add((is_past ? "    ✓ " : (k == s.step) ? "    ▶ " : "    · ") + steps[k], "", "", ((k == s.step) && (need > 1) && (s.talked > 0)) ? s.talked.ToString() + "/" + need.ToString() : "", delegate { plan.SetStep(s, is_past ? at : at + 1); rebuild_now(); });
+					l.ink = is_past ? DIM : INK;
+					l.is_note_dim = true;
+					l.tip = steps[k] + (is_past ? "\n\n누르면 아직 하지 않은 것으로 되돌립니다" : "\n\n대화는 게임의 채팅으로 저절로 세어 다음으로 넘어갑니다. 누르면 여기까지 끝낸 것으로 합니다");
 				}
 				l = link("    여기 일을 끝냄" + (is_last ? "" : " → 다음으로"), delegate { plan.SetDone(s, true); rebuild_now(); });
 				l.tip = "게임 화면 자동 인식을 쓰면 들른 뒤 바다에 나올 때 저절로 끝냄이 됩니다";
@@ -1240,14 +1264,122 @@ namespace gvtrademap_cs {
 			foot.Add(link("퀘스트에서 고르기…", delegate { m_form.ShowVoyageQuests(); }));
 			if (!plan.IsEmpty) foot.Add(link("계획 지우기", delegate { plan.Clear(); rebuild_now(); }));
 			string note = (next == null) ? "" : plan.PendingCount.ToString() + "곳" + (m_form.IsRouteBusy ? " · 항로 계산 중…" : (total > 0) ? " · 거리 " + total.ToString("#,0") : "");
+			if ((next != null) && m_form.IsSamePlan) note = "1P·2P 같음 · " + note;
 			end_group(group.route, "항해 계획", note, 100, false, foot.ToArray());
+			build_taken();
+			build_advice();
 			build_quest();
+		}
+		// 그 캐릭터가 받아 둔 퀘스트와 지난 것(사용자 요청 2027-01-01). 계획을 지우거나 앱을 다시 켜도 남는다
+		private void build_taken() {
+			// 배가 둘이면 둘의 것을 나눠 모두 보인다(사용자 지적 2027-01-01: 고른 캐릭터의 것만 나와 빠진 것으로 보였다)
+			int count = 0;
+			// 둘이 같은 퀘스트들을 받았고 남은 계획도 완전히 같으면 하나로 보인다(사용자 결정 2027-01-01)
+			if (m_form.IsSamePlan && is_same_quests(m_form.Ships[0], m_form.Ships[1])) count = add_taken(m_form.SelectedShip, true);
+			else foreach (ship_state x in m_form.Ships) if (m_form.IsTwoShips || (x == m_form.SelectedShip)) count += add_taken(x, false);
+			end_group(group.taken, "수행 중인 퀘스트", count.ToString() + "건", 30);
+		}
+		private bool is_same_quests(ship_state a, ship_state b) {
+			List<quest_log.entry> x = m_db.QuestLog.GetActive(a.Profile.id), y = m_db.QuestLog.GetActive(b.Profile.id);
+			return (x.Count == y.Count) && x.TrueForAll(delegate(quest_log.entry e) { return y.Exists(delegate(quest_log.entry o) { return o.name == e.name; }); });
+		}
+		// is_both 는 두 캐릭터의 것을 하나로. 메뉴에서 고치는 것도 둘 모두에게 한다
+		// "현재"와 "다음" 작업 두 줄
+		private void add_todo(voyage_plan.quest_view v, string indent, bool is_all) {
+			for (int i = 0; (i < 2) && (i < v.todo.Count); i++) {
+				line l = add(indent + ((i == 0) ? "현재  " : "다음  ") + v.todo[i], "", "", "", null);
+				l.ink = (i > 0) ? DIM : is_all ? NOW : INK;
+				l.tip = ((i == 0) ? "현재 작업" : "다음 작업") + (is_all ? " (항해 계획 전체의 차례)" : " (이 퀘스트 안의 차례)") + "\n" + v.todo[i] + ((is_all && (v.quests[i] != "")) ? "\n「" + v.quests[i] + "」" : "") + ((v.todo.Count > i + 1) ? "\n\n그 뒤로 " + (v.todo.Count - i - 1).ToString() + "가지" : "");
+			}
+		}
+		private int add_taken(ship_state ship, bool is_both) {
+			bool is_two = m_form.IsTwoShips;
+			quest_log log = m_db.QuestLog;
+			List<quest_log.entry> now = log.GetActive(ship.Profile.id), old = log.GetEnded(ship.Profile.id);
+			if (is_two) {
+				line l = add(is_both ? m_form.Ships[0].FullLabel + " · " + m_form.Ships[1].FullLabel : ship.FullLabel, "", "", (now.Count == 0) ? "없음" : now.Count.ToString() + "건", delegate { m_form.SelectShip(ship.slot); rebuild_now(); });
+				l.is_sub = true;
+				l.is_note_dim = true;
+				l.tip = is_both ? "두 캐릭터의 퀘스트와 남은 항해 계획이 같아 하나로 보입니다" : "누르면 이 캐릭터의 항해 계획을 봅니다";
+				if (is_both) l.click = null;
+			}
+			foreach (quest_log.entry x in now) {
+				quest_log.entry e = x;
+				bool is_in = ship.voyage.HasQuest(e.name);
+				line l = add(e.name, "", "", is_in ? "계획에 있음" : "계획에 넣기", delegate { if (is_in) m_form.ShowLinked(e.name); else { m_form.SelectShip(ship.slot); m_form.PlanTakenQuest(e.name); rebuild_now(); } });
+				l.is_note_dim = is_in;
+				l.tip = "「" + e.name + "」\n" + ((e.city != "") ? e.city + "에서 " : "") + e.taken.ToString("M월 d일 HH:mm") + "에 받음\n\n누르면 " + (is_in ? "백과사전에서 봅니다" : "항해 계획에 넣습니다") + ". 우클릭하면 달성·포기로 고치거나 지울 수 있습니다";
+				l.right_click = delegate { show_taken_menu(e, is_both); };
+				if (is_in) {
+					voyage_plan.quest_view v = voyage_plan.GetQuestView(ship.voyage.Stops.FindAll(delegate(voyage_plan.stop s) { return s.quest == e.name; }), "", ship.LandPlace);
+					if (v.all > 0) l.note = v.done.ToString() + "/" + v.all.ToString();
+					add_todo(v, "    ", false);
+				}
+			}
+			if (!is_two && (now.Count == 0)) add_dim("수행 중인 퀘스트가 없습니다");
+			for (int i = 0; (i < old.Count) && (i < (is_two ? 2 : 5)); i++) {
+				quest_log.entry e = old[i];
+				line l = add(e.name, "", "", e.state, delegate { m_form.ShowLinked(e.name); });
+				l.ink = DIM;
+				l.is_note_dim = true;
+				l.tip = "「" + e.name + "」\n" + ((e.city != "") ? e.city + "에서 " : "") + e.taken.ToString("M월 d일 HH:mm") + "에 받음\n" + e.ended.ToString("M월 d일 HH:mm") + "에 " + e.state;
+				l.right_click = delegate { show_taken_menu(e, false); };
+			}
+			return now.Count;
+		}
+		private void show_taken_menu(quest_log.entry e, bool is_both) {
+			ContextMenuStrip menu = new ContextMenuStrip();
+			List<quest_log.entry> all = new List<quest_log.entry>();
+			all.Add(e);
+			if (is_both) foreach (ship_state x in m_form.Ships) if (x.Profile.id != e.chr) all.AddRange(m_db.QuestLog.GetActive(x.Profile.id).FindAll(delegate(quest_log.entry o) { return o.name == e.name; }));
+			string who = is_both ? "둘 다 " : "";
+			menu.Items.Add("백과사전에서 보기", null, delegate { m_form.ShowLinked(e.name); });
+			menu.Items.Add(new ToolStripSeparator());
+			if (e.state == quest_log.ACTIVE) {
+				menu.Items.Add(who + "달성함 (끝낸 것으로 표시)", null, delegate {
+					foreach (quest_log.entry o in all) m_db.GameInfo.WithChar(o.chr, delegate { m_db.GameInfo.SetDoneName("퀘스트", e.name, true); });		// 이 기록의 캐릭터에게. 목록과 계획은 따라간다
+					m_db.GameInfo.SaveDone();
+					rebuild_now();
+				});
+				menu.Items.Add(who + "포기함", null, delegate { foreach (quest_log.entry o in all) m_form.GiveUpQuest(o.chr, o.name); rebuild_now(); });
+			}
+			menu.Items.Add(who + "이 기록 지우기", null, delegate { all.ForEach(m_db.QuestLog.Remove); rebuild_now(); });
+			menu.Show(Cursor.Position);
 		}
 		// 게임의 퀘스트 의뢰 창에서 고른 퀘스트: 목적지, 조건, 공략(사용자 요청 2026-12-31)
 		private void build_quest() {
 			// 배가 둘이면 둘 다 보인다(사용자 요청 2026-12-31). 읽기는 게임 창마다 따로 한다
 			foreach (ship_state x in m_form.Ships) if ((x.quest != null) && (m_form.IsTwoShips || (x == m_form.SelectedShip))) add_quest(x);
 			if (m_rows.Count > 0) end_group(group.quest, "게임에서 본 퀘스트", "", 100);
+		}
+		// 지금 도시에서 함께 받기 좋은 퀘스트(사용자 요청 2027-01-01)
+		private void build_advice() {
+			ship_state ship = m_form.SelectedShip;
+			quest_advice.work w = ship.advice;
+			line l;
+			// 늘 보인다(사용자 요청 2027-01-01). 셈할 것이 없으면 까닭을 적는다
+			if ((w == null) || (w.quests.Count == 0)) {
+				add_dim((ship.advice_city == "") ? "도시에 있거나 갈 도시를 정하면 나옵니다" : (w == null) ? "찾는 중…" : ship.advice_city + "에서 새로 받을 발견 퀘스트가 없습니다");
+				end_group(group.advice, "함께 받기 좋은 퀘스트", ship.advice_city, 12);
+				return;
+			}
+			List<quest_advice.item> list = w.result;
+			if (list == null) add_dim("뱃길을 견주는 중…");
+			else if (list.Count == 0) add_dim("경로가 비슷한 것이 없습니다");
+			else foreach (quest_advice.item t in list) {
+				game_quest q = t.quest, p = t.pair;
+				l = add(q.name, "", "", "+" + t.extra.ToString("#,0"), delegate { m_form.ShowLinked(q.name); });
+				l.is_note_dim = true;
+				l.tip = quest_tip(q) + ((p != null) ? "\n\n" + quest_tip(p) : "") + "\n\n따로 가면 " + t.alone.ToString("#,0") + ", 함께 가면 " + t.extra.ToString("#,0") + " 더 갑니다(측량 좌표). 누르면 백과사전에서 봅니다";
+				if (p == null) continue;
+				string tip = l.tip;
+				l = add("   + " + p.name, "", "", "", delegate { m_form.ShowLinked(p.name); });
+				l.tip = tip;
+			}
+			end_group(group.advice, "함께 받기 좋은 퀘스트", ship.advice_city + " " + w.quests.Count.ToString() + "건 중", 12);
+		}
+		static private string quest_tip(game_quest q) {
+			return "「" + q.name + "」\n" + q.price.Replace(" / ", "\n");
 		}
 		private void add_quest(ship_state ship) {
 			game_quest q = ship.quest;

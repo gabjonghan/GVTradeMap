@@ -238,6 +238,41 @@ namespace gvtrademap_cs
 			}
 			return res;
 		}
+		/// <summary>사용자가 살 품목이나 어느 문화권의 팔 품목으로 골랐다</summary>
+		public bool IsPicked(string item)
+		{
+			if(m_buys.Contains(item))	return true;
+			foreach(List<string> x in m_items.Values)	if(x.Contains(item))	return true;
+			return false;
+		}
+		/// <summary>그 도시의 교역소에서 파는 품목인가</summary>
+		public bool IsSoldAt(string city, string item)
+		{
+			GvoWorldInfo.Info	info	= m_db.World.FindInfo(city);
+			if(info == null)	return false;
+			int	count	= info.GetCount(GvoWorldInfo.Info.GroupIndex._0);
+			for(int n=0; n<count; n++){
+				GvoWorldInfo.Info.Group.Data	d	= info.GetData(GvoWorldInfo.Info.GroupIndex._0, n);
+				if((d != null) && (d.Name == item))	return true;
+			}
+			return false;
+		}
+		/// <summary>지금 교역 창에서 본 값이 살 만한가(팔 만한가). 기준은 설정 창의 "세계 화면·시세"와 같다(사용자 요청 2027-01-01).
+		/// 팔 것은 sell_min 이상이면서 그 도시에서 팔지 않는 것(사용자 지적 2027-01-01: 거기서 사는 물건은 %가 높아도 반값이다). 살 것은 buy_max 이하이면서, 고른 품목·값진 품목이거나 다른 도시에서 sell_min 이상에 팔리는 것</summary>
+		public bool IsGood(market_price prices, string city, string item, bool is_sell, int percent, out string where)
+		{
+			where	= "";
+			if(percent <= 0)	return false;
+			if(is_sell)			return (percent >= Opt.sell_min) && !IsSoldAt(city, item);
+			if(percent > Opt.buy_max)	return false;
+			market_price.entry	best	= null;
+			foreach(market_price.entry e in prices.GetItem(item)){
+				if(!e.is_sell || (e.city == city) || IsSoldAt(e.city, item) || (e.percent < Opt.sell_min) || (e.IsOld && (Opt.show_old == 0)))	continue;
+				if((best == null) || (e.percent > best.percent))	best	= e;
+			}
+			if(best != null)	where	= best.city + " " + best.percent.ToString() + "%";
+			return (best != null) || IsPicked(item) || is_buy_item(item);
+		}
 		private bool is_buy_item(string item)
 		{
 			if(Opt.buy_on == 0)	return false;

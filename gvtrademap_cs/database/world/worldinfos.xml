@@ -3383,7 +3383,7 @@
 		<position x="15788" y="3230" />
 		<name_offset1 x="4" y="-7" />
 		<name_offset2 x="4" y="-7" />
-		<city_detail index="231" city_type="City" alliance_type="Territory" cultural_sphere="Iberian" has_name_image="True" default_country="Portugal" lang1="포르투갈어" lang2="스페인어" bar_flags="1" src="joy" at="2026-12-25" />
+		<city_detail index="231" city_type="City" alliance_type="Unknown" cultural_sphere="Iberian" has_name_image="True" lang1="포르투갈어" lang2="스페인어" bar_flags="1" src="joy" at="2027-01-01" />
 	</info>
 	<!-- 가상 도시. 자리가 주마다 바뀌어 지도 그림에는 없다. 좌표·내용은 dhoSQL -->
 	<info name="아크로폴리스" url_index="-1" info_type="VirtualCity" angle="0">

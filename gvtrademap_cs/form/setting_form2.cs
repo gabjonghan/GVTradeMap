@@ -768,7 +768,27 @@ namespace gvtrademap_cs {
 			open.Location = new Point(left, y);
 			open.Parent = groupBox3;
 			open.Click += delegate { if (Chars != null) { Chars(); fill(); } };
+			// 1P·2P 바꾸기(사용자 요청 2027-01-01). 누르는 즉시 바뀐다
+			m_swap_button = new Button();
+			m_swap_button.Text = "1P·2P 바꾸기";
+			m_swap_button.AutoSize = true;
+			m_swap_button.Location = new Point(left + open.PreferredSize.Width + row / 2, y);
+			m_swap_button.Parent = groupBox3;
+			toolTip1.SetToolTip(m_swap_button, "두 번째로 켠 게임 창을 1P 로 합니다. 누르면 바로 바뀌고, 다시 누르면 되돌아갑니다");
+			m_swap_button.Click += delegate {
+				if (m_swap == null) return;
+				m_swap();
+				for (int i = 0; i < 2; i++) PickedChars[i] = char_list.Instance[i].id;
+				fill();
+			};
 			groupBox3.Height = y + open.PreferredSize.Height + row / 2;
+		}
+		private Button m_swap_button;
+		private MethodInvoker m_swap;
+		public void SetSwap(bool can_swap, MethodInvoker swap) {
+			m_swap = swap;
+			m_swap_button.Enabled = can_swap;
+			if (!can_swap) m_swap_button.Text += " (게임 창이 둘일 때)";
 		}
 		private void split_basic_page() {
 			Point left = groupBox3.Location, right = groupBox7.Location;

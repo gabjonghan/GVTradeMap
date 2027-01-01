@@ -147,7 +147,7 @@ namespace gvtrademap_cs
 				GvoWorldInfo.Info	i	= m_db.World.FindInfo(name);
 				if((i == null) || n.names.Contains(name))	continue;
 				n.names.Add(name);
-				n.pos.Add(voyage_plan.GamePos(i));
+				n.pos.Add(voyage_plan.PortPos(i));
 			}
 			if(n.names.Count == 0){	n.names.Add(s.port);	n.pos.Add(s.port_pos);	}
 			return n;
@@ -176,7 +176,7 @@ namespace gvtrademap_cs
 				foreach(ride r in usable){
 					foreach(string e in new string[]{ r.from, r.to }){
 						GvoWorldInfo.Info	i	= m_db.World.FindInfo(e);
-						if((i != null) && !ends.Exists(delegate(spot s){	return s.name == e;	}))	ends.Add(new spot(e, voyage_plan.GamePos(i)));
+						if((i != null) && !ends.Exists(delegate(spot s){	return s.name == e;	}))	ends.Add(new spot(e, voyage_plan.PortPos(i)));
 					}
 				}
 				List<spot>	all	= new List<spot>(ends), prev	= null;
@@ -204,6 +204,9 @@ namespace gvtrademap_cs
 			public float				saved;			// 줄어든 거리
 			public volatile bool		is_done;
 		}
+		// 다른 곳으로 옮기는 값(측량 좌표). 뱃길이 같으면 같은 곳의 일을 이어서 하고, 걸어 들어가는 곳(항구가 같아 뱃길이 0)을 오가지 않게 한다
+		// (사용자 지적 2027-01-01: 아테네 → 올림피아 → 아테네). 변침 한 번의 고정 값과 같다
+		private const float	PLACE_COST	= 18;
 		private const int	ORDER_MAX	= 200000;		// 살펴볼 상태의 수. 넘으면 정하지 않는다
 		public void Order(route_planner planner, Point from, string from_name, bool has_from, order_job job, List<ride> usable)
 		{
@@ -216,7 +219,7 @@ namespace gvtrademap_cs
 				foreach(ride r in usable){
 					foreach(string e in new string[]{ r.from, r.to }){
 						GvoWorldInfo.Info	i	= m_db.World.FindInfo(e);
-						if((i != null) && !ends.Exists(delegate(spot s){	return s.name == e;	}))	ends.Add(new spot(e, voyage_plan.GamePos(i)));
+						if((i != null) && !ends.Exists(delegate(spot s){	return s.name == e;	}))	ends.Add(new spot(e, voyage_plan.PortPos(i)));
 					}
 				}
 				all	= new List<spot>(ends);
@@ -247,7 +250,11 @@ namespace gvtrademap_cs
 				List<List<List<Point>>>	chains	= job.chains.ConvertAll<List<List<Point>>>(delegate(List<node> c){	return c.ConvertAll<List<Point>>(delegate(node n){	return n.pos;	});	});
 				List<Point>	start	= (job.head != null)? job.head.pos: has_from? new List<Point>{ from }: null, end = (job.goal != null)? job.goal.pos: null;
 				float		len, old = 0;
-				List<int>	pick	= BestOrder(chains, start, end, cost, out len);
+				Func<string, string, float>	move	= delegate(string a, string b){	return (a == b)? 0: PLACE_COST;	};
+				string		first	= (job.head != null)? job.head.stop.name: from_name;
+				List<int>	pick	= BestOrder(chains, start, end, cost, out len, delegate(int l, int lk, int c, int k){
+					return move((l < 0)? first: job.chains[l][lk].stop.name, job.chains[c][k].stop.name);
+				});
 				if(pick == null)	return;
 				List<voyage_plan.stop>	res	= new List<voyage_plan.stop>();
 				if(job.head != null)	res.Add(job.head.stop);
@@ -255,18 +262,24 @@ namespace gvtrademap_cs
 				foreach(int c in pick)	res.Add(job.chains[c][at[c]++].stop);
 				if(job.goal != null)	res.Add(job.goal.stop);
 				// 지금 차례의 길이와 견준다. 줄지 않으면 그대로 둔다(같은 길이의 다른 차례로 바뀌어 어지럽지 않게)
-				List<List<Point>>	now	= job.before.ConvertAll<List<Point>>(delegate(voyage_plan.stop s){	return nodes.Find(delegate(node n){	return n.stop == s;	}).pos;	});
-				if(job.head != null)	now.RemoveAt(0);
-				BestOrder(new List<List<List<Point>>>{ now }, start, null, cost, out old);
-				job.saved	= old - len;
+				Func<List<voyage_plan.stop>, bool, float>	length	= delegate(List<voyage_plan.stop> list, bool has_move){
+					List<voyage_plan.stop>	l	= list.FindAll(delegate(voyage_plan.stop s){	return (job.head == null) || (s != job.head.stop);	});
+					float	v;
+					BestOrder(new List<List<List<Point>>>{ l.ConvertAll<List<Point>>(delegate(voyage_plan.stop s){	return nodes.Find(delegate(node n){	return n.stop == s;	}).pos;	}) }, start, null, cost, out v,
+						delegate(int a, int ak, int c, int k){	return has_move? move((a < 0)? first: l[ak].name, l[k].name): 0;	});
+					return v;
+				};
+				old			= length(job.before, true) - length(res, true);
+				job.saved	= length(job.before, false) - length(res, false);
 				bool	is_goal_last	= (job.goal == null) || (job.before[job.before.Count - 1] == job.goal.stop);
-				job.result	= (is_goal_last && (job.saved < 1))? new List<voyage_plan.stop>(job.before): res;
+				bool	is_head_first	= (job.head == null) || (job.before[0] == job.head.stop);
+				job.result	= (is_goal_last && is_head_first && (old < 1))? new List<voyage_plan.stop>(job.before): res;
 			}
 		}
 		static private float add(float a, float b){	return ((a == float.MaxValue) || (b == float.MaxValue))? float.MaxValue: a + b;	}
 		// 묶음들을 섞는 가장 짧은 차례. 묶음의 번호를 차례대로 돌려준다. 자리는 후보 가운데 하나를 고른다(내륙 도시의 두 항구).
-		// start·end 는 없으면 null. 갈 수 없거나 너무 많으면 null
-		static public List<int> BestOrder(List<List<List<Point>>> chains, List<Point> start, List<Point> end, Func<Point, Point, float> cost, out float len)
+		// start·end 는 없으면 null. 갈 수 없거나 너무 많으면 null. extra 는 (앞의 묶음, 그 안의 차례, 다음 묶음, 차례)에 더하는 값(출발이면 앞이 -1)
+		static public List<int> BestOrder(List<List<List<Point>>> chains, List<Point> start, List<Point> end, Func<Point, Point, float> cost, out float len, Func<int, int, int, int, float> extra = null)
 		{
 			len	= 0;
 			int		n	= chains.Count, size = 1, picks = 1;
@@ -293,11 +306,12 @@ namespace gvtrademap_cs
 						int		by		= -1;
 						if(s == 0){
 							best	= (start == null)? 0: float.MaxValue;
-							if(start != null)	foreach(Point a in start)	best	= Math.Min(best, cost(a, to[t]));
+							if(start != null)	foreach(Point a in start)	best	= Math.Min(best, add(cost(a, to[t]), (extra != null)? extra(-1, -1, c, k): 0));
 						}else for(int l=0; l<w; l++){
 							if(d[s * w + l] == float.MaxValue)	continue;
 							int		lk	= (s / unit[l / picks]) % (chains[l / picks].Count + 1);
 							float	v	= add(d[s * w + l], cost(chains[l / picks][lk - 1][l % picks], to[t]));
+							if(extra != null)	v	= add(v, extra(l / picks, lk - 1, c, k));
 							if(v < best){	best	= v;	by	= s * w + l;	}
 						}
 						int	next	= (s + unit[c]) * w + c * picks + t;

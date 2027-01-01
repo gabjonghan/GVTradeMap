@@ -633,6 +633,7 @@ namespace gvtrademap_cs {
 			public Info from;
 			public Info to;
 			public bool is_road;		// 도시 사이의 육로면 true(점선으로 그린다)
+			public string gate = "";	// from 에서 to 로 넘어가는 자리("서쪽 끝 삼나무"). 모르면 ""
 		}
 		private List<Link> m_links = new List<Link>();
 		public List<Link> Links { get { return m_links; } }
@@ -653,6 +654,8 @@ namespace gvtrademap_cs {
 					link.from = FindInfo(Useful.XmlGetAttribute(n, "from", ""));
 					link.to = FindInfo(Useful.XmlGetAttribute(n, "to", ""));
 					link.is_road = Useful.XmlGetAttribute(n, "type", "") == "road";
+					string at = Useful.XmlGetAttribute(n, "gate_at", ""), by = Useful.XmlGetAttribute(n, "gate_by", "");
+					link.gate = (at == "") ? by : at + " 끝" + ((by != "") ? " " + by : "");
 					if ((link.from == null) || (link.to == null)) continue;
 					m_links.Add(link);
 					link.to.AddLinkFrom(link.from.Name);

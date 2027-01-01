@@ -614,6 +614,8 @@ namespace gvtrademap_cs
 			}
 			// 1 초에 나아간 거리
 			// 측량좌표계
+			// 켠 직후의 첫 좌표는 앞의 자리가 없어 목록에 들지 않는다. 그대로 나누면 0/0(NaN)이 되어 남은 시간을 셈하다 앱이 죽었다(2027-01-01)
+			if(interval <= 0)	return 0;
 			return length / (interval / 1000);
 		}
 	

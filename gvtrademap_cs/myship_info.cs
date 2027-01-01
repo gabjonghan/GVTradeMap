@@ -132,6 +132,8 @@ namespace gvtrademap_cs {
 		public float Course { get { return (Track != null) ? Track.Angle : m_db.SpeedCalculator.angle; } }
 		private float show_speed { get { return ((Track != null) && (Track.ShowSpeed >= 0)) ? Track.ShowSpeed : course_speed; } }
 		private float course_speed { get { return ((Track != null) && (Track.Speed >= 0)) ? Track.Speed : m_db.SpeedCalculator.speed_map; } }
+		public int NearMs { get { return Math.Max(1200, m_capture_interval * 5 / 2); } }
+		public bool IsPortNear;		// 목적지 항구 바로 앞. 좌표가 끊기면 입항한 것이라 어림해 밀지 않는다
 		public int CaptureInterval { get { return m_capture_interval; } }
 		// 다른 캐릭터의 배를 읽기 시작한다. pos 는 그 배의 마지막 자리(모르면 -1,-1)
 		public void Forget(Point pos, float angle) {
@@ -622,7 +624,7 @@ namespace gvtrademap_cs {
 			// 경과시간
 			int sectiontime = m_expect_pos_timer.GetSectionTimeMilliseconds();
 			// 전투 중에는 날짜만 읽히고 좌표가 읽히지 않는데 배는 그 자리에 있다. 계속 밀고 나가면 엉뚱한 곳에 그려진다(사용자 지적 2026-12-31)
-			if (sectiontime > EXPECT_POS_MAX) return false;
+			if (sectiontime > (IsPortNear ? NearMs : EXPECT_POS_MAX)) return false;
 
 			// 표시용 속도를 구한다
 			speed = transform_speed(speed, m_lib.loop_image);

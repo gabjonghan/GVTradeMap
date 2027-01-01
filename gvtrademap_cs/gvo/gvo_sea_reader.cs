@@ -22,7 +22,7 @@ namespace gvtrademap_cs
 			public bool		is_first;	// 처음 읽은 화면에 이미 떠 있던 글(언제 나온 글인지 모른다)
 		}
 		static private readonly Regex	RE	= new Regex(@"^\W*([가-힣 ]{2,14}?)\s*[가이]?\s*(위험|안전|무법)\s*해\s*역\s*(으로\s*돌아|[이가]\s*되)");
-		private const int	TAIL	= 3;		// 마지막 몇 줄로 새 글의 자리를 찾는가(글자 인식이 한 줄을 달리 읽어도 되게)
+		private const int	TAIL	= 12;		// 앞에서 본 마지막 몇 줄과 견줘 새 글의 자리를 찾는가
 		private List<string>	m_tail;
 		public bool		WasFirst{	get;	private set;	}		// 마지막 ReadNew 가 처음 읽은 화면이었다(언제 나온 글인지 모른다)
 		// 글이 한꺼번에 지나가 꼬리를 놓쳤을 때 다시 잡는 데 쓴다
@@ -63,6 +63,7 @@ namespace gvtrademap_cs
 				first	= find_after(now, m_tail);
 				if(first < 0)	first	= find_lost(now, tick);
 				if(first < 0)	return res;
+				if(first > now.Count)	return res;		// 조금 올려 보는 중이다. 내리면 이미 본 글이 나온다
 			}
 			m_lost	= null;
 			for(int i=first; i<now.Count; i++)	res.Add(now[i]);
@@ -71,15 +72,23 @@ namespace gvtrademap_cs
 			return res;
 		}
 		static private List<string> get_tail(List<string> now){	return now.GetRange(Math.Max(0, now.Count - TAIL), Math.Min(TAIL, now.Count));	}
-		// tail 의 뒤가 now 의 몇째 줄부터인가. 없으면 -1
+		/*-------------------------------------------------------------------------
+		 tail 의 뒤가 now 의 몇째 줄부터인가. 없으면 -1
+		 앞에서 본 줄들을 통째로 밀어 가며 가장 잘 맞는 자리를 고른다. 마지막 줄 하나만 찾으면 같은 글이 되풀이될 때
+		 새로 나온 줄을 이미 본 줄로 알았다("퀘스트 정보를 입수했습니다."가 두 번. 사용자의 화면 2027-01-01)
+		---------------------------------------------------------------------------*/
 		static private int find_after(List<string> now, List<string> tail)
 		{
-			for(int k=tail.Count-1; k>=0; k--){
-				for(int i=now.Count-1; i>=0; i--){
-					if(is_same(now[i], tail[k]))	return i + 1 + (tail.Count - 1 - k);		// 그 뒤의 줄은 달리 읽혔을 뿐 이미 본 줄이다
-				}
+			int		found	= -1;
+			double	best	= 0;
+			for(int n=0; n<tail.Count+now.Count-1; n++){
+				int	k	= (n < tail.Count)? n: tail.Count - 1 - n;		// 올라간 줄 수. 0, 1, 2 … 다음에 -1, -2 …(위로 더 보인다)
+				int	from	= Math.Max(0, -k), to = Math.Min(now.Count, tail.Count - k), hit = 0;
+				for(int i=from; i<to; i++)	if(is_same(now[i], tail[i + k]))	hit++;
+				double	score	= hit - 1.5 * (to - from - hit);		// 글자 인식이 달리 읽은 줄은 조금 봐준다
+				if(score > best){	best	= score;	found	= tail.Count - k;	}
 			}
-			return -1;
+			return found;
 		}
 		/*-------------------------------------------------------------------------
 		 꼬리가 보이지 않는다. 올려 보는 중이면 기다려야 하고, 읽는 사이에 글이 화면보다 많이 지나갔으면
@@ -132,9 +141,9 @@ namespace gvtrademap_cs
 			}
 			return is_tie? null: best;
 		}
-		static private bool is_same(string a, string b)
+		static public bool is_same(string a, string b)
 		{
-			return (a == b) || (distance(a, b) * 5 <= Math.Max(a.Length, b.Length));
+			return (a == b) || ((Math.Abs(a.Length - b.Length) <= 2) && (distance(a, b) * 5 <= Math.Max(a.Length, b.Length)));		// 글자 수도 본다("치이는 퀘스트 정보를…"은 내 것이 아니다)
 		}
 		static private int distance(string a, string b)
 		{

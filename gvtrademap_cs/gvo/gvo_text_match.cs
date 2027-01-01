@@ -227,18 +227,18 @@ namespace gvtrademap_cs
 			}
 		}
 		// 흰 글자만 가려낸다
-		static private bool[,] get_white(Bitmap bmp, Rectangle area)
+		static private bool[,] get_white(Bitmap bmp, Rectangle area, int over = 200)
 		{
 			bool[,]	on	= new bool[area.Width, area.Height];
 			for(int y=0; y<area.Height; y++){
 				for(int x=0; x<area.Width; x++){
 					Color	c	= bmp.GetPixel(area.X + x, area.Y + y);
-					on[x, y]	= Math.Min(c.R, Math.Min(c.G, c.B)) > 200;
+					on[x, y]	= Math.Min(c.R, Math.Min(c.G, c.B)) > over;
 				}
 			}
 			return on;
 		}
-		// 내 캐릭터 머리 위의 이름. 다른 사람은 흰 글자이고 나만 초록 글자다(실제 화면으로 확인 2026-12-31)
+		// 내 캐릭터 머리 위의 이름. 초록 글자이거나(2026-12-31) 흰 글자다(새싹이 붙은 캐릭터로 확인 2027-01-01)
 		static private bool is_own_green(Color c){	return (c.G > 190) && (c.R < 120) && (c.B < 100);	}
 		static public bool FindOwnName(Bitmap bmp, Rectangle area, string text, out Point at)
 		{
@@ -247,7 +247,7 @@ namespace gvtrademap_cs
 			for(int y=0; y<area.Height; y++){
 				for(int x=0; x<area.Width; x++)	on[x, y]	= is_own_green(bmp.GetPixel(area.X + x, area.Y + y));
 			}
-			return find_text(on, area, text, out at);
+			return find_text(on, area, text, out at) || find_text(get_white(bmp, area, 244), area, text, out at);		// 밝은 땅과 가르게 새하얀 점만
 		}
 		// 화면에서 글자의 칸이 시작하는 자리를 찾는다
 		static public bool FindText(Bitmap bmp, Rectangle area, string text, out Point at)

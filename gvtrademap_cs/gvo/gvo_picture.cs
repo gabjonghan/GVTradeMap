@@ -36,15 +36,13 @@ namespace gvtrademap_cs
 		}
 		static public pixel_map Load(string fname)
 		{
-			if(!File.Exists(fname))	return null;
-			using(Bitmap b = new Bitmap(fname))	return new pixel_map(b, new Rectangle(0, 0, b.Width, b.Height));
+			using(Bitmap b = safe_file.LoadImage(fname))	return (b == null)? null: new pixel_map(b, new Rectangle(0, 0, b.Width, b.Height));
 		}
 		public void Save(string fname)
 		{
-			Directory.CreateDirectory(Path.GetDirectoryName(fname));
 			using(MemoryStream ms = new MemoryStream()){
 				using(Bitmap b = Make())	b.Save(ms, ImageFormat.Png);
-				File.WriteAllBytes(fname, ms.ToArray());
+				safe_file.WriteBytes(fname, ms.ToArray());
 			}
 		}
 		static public int R(int c){	return (c >> 16) & 255;	}
@@ -160,6 +158,7 @@ namespace gvtrademap_cs
 		public Rectangle		area;
 		public pixel_map		map;
 		public List<int>		hidden	= new List<int>();		// 화살표에 덮인 점
+		public Point			me		= Point.Empty;			// 내 자리(지도의 픽셀). 모르면 Empty
 
 		static private bool is_paper(int c)
 		{
@@ -242,10 +241,20 @@ namespace gvtrademap_cs
 			for(int i=0; i<n; i++)	if(is_flag[i])	is_in[i]	= true;
 			// 화살표(80,211,139): 푸른 기가 도는 초록이고 지도에 둘러싸인 점(풀은 푸른 기가 없다)
 			bool[]	arrow	= new bool[n];
-			int		core	= 0;
+			int		core	= 0, me_x = 0, me_y = 0, me_n = 0;
+			for(int i=0; i<n; i++){
+				if(!is_near(m.px[i], 0, 60, 153, 4) && !is_near(m.px[i], 51, 238, 153, 4))	continue;
+				int	x	= i % w, y = i / w;
+				bool	is_by	= false;		// 지도에 붙은 것만(게임의 다른 파란 점을 거른다)
+				foreach(int d in new int[]{ -9, 9, -9 * w, 9 * w })	if((i + d >= 0) && (i + d < n) && is_in[i + d])	is_by	= true;
+				if(!is_by)	continue;
+				me_x	+= x;	me_y	+= y;	me_n++;
+			}
 			for(int i=0; i<n; i++){
 				int	c	= m.px[i];
-				if(is_flag[i] || !is_near(c, 80, 211, 139, 36))	continue;
+				// 화살표는 꼬리가 파랗고(0,60,153) 머리가 초록이다
+				bool	is_blue	= is_near(c, 0, 60, 153, 12);
+				if(is_flag[i] || (!is_blue && !is_near(c, 80, 211, 139, 36)))	continue;
 				int	x	= i % w, y = i / w, around = 0;
 				if((x < 12) || (y < 12) || (x >= w - 12) || (y >= h - 12))	continue;
 				foreach(int d in new int[]{ -12, 12, -12 * w, 12 * w })	if(is_in[i + d])	around++;
@@ -278,6 +287,7 @@ namespace gvtrademap_cs
 			survey_map	r	= new survey_map();
 			r.area	= new Rectangle(view.X + x0, view.Y + y0, x1 - x0 + 1, y1 - y0 + 1);
 			r.map	= new pixel_map(r.area.Width, r.area.Height);
+			if(me_n >= 12)	r.me	= new Point(me_x / me_n - x0, me_y / me_n - y0);
 			for(int y=0; y<r.map.h; y++){
 				for(int x=0; x<r.map.w; x++){
 					int	i	= (y + y0) * w + x + x0;
@@ -287,6 +297,121 @@ namespace gvtrademap_cs
 				}
 			}
 			return r;
+		}
+		/// <summary>앞서 본 지도(map)가 아직 그 자리에 떠 있는가. me 는 내 자리(모르면 Empty)</summary>
+		static public bool IsStillAt(Bitmap full, Rectangle area, pixel_map map, out Point me)
+		{
+			me	= Point.Empty;
+			if((map == null) || (area.Width != map.w) || (area.Height != map.h) || !new Rectangle(0, 0, full.Width, full.Height).Contains(area))	return false;
+			pixel_map	m	= new pixel_map(full, area);
+			int			line = 0, same = 0, x = 0, y = 0, n = 0;
+			for(int i=0; i<map.px.Length; i++){
+				if((map.px[i] >> 24) == 0)	continue;
+				if(is_line(map.px[i])){
+					line++;
+					if(is_near(m.px[i], pixel_map.R(map.px[i]), pixel_map.G(map.px[i]), pixel_map.B(map.px[i]), 16))	same++;
+				}
+				if(is_near(m.px[i], 0, 60, 153, 4) || is_near(m.px[i], 51, 238, 153, 4)){	x	+= i % map.w;	y	+= i / map.w;	n++;	}
+			}
+			if(n >= 12)	me	= new Point(x / n, y / n);
+			return (line >= 200) && (same >= line * 0.95);
+		}
+		/// <summary>게임이 목표 자리에 찍어 주는 금빛 별(지도의 픽셀). 표식 앞에서 관찰한 뒤에 나온다(사용자의 화면으로 확인 2027-01-01). 없으면 Empty</summary>
+		static public Point FindStar(Bitmap full, Rectangle area)
+		{
+			area.Intersect(new Rectangle(0, 0, full.Width, full.Height));
+			if((area.Width < 20) || (area.Height < 20))	return Point.Empty;
+			pixel_map	m	= new pixel_map(full, area);
+			for(int y=7; y<m.h-7; y++)	for(int x=7; x<m.w-7; x++){
+				int	c	= m.px[y * m.w + x];
+				if((pixel_map.R(c) < 248) || (pixel_map.G(c) < 232) || (pixel_map.B(c) < 190))	continue;
+				// 가운데는 희고 네 팔은 노랗다. 땅의 밝은 점과 깃발의 흰 테두리는 팔이 없다
+				int	arm	= 0;
+				foreach(int d in new int[]{ -1, 1, -m.w, m.w }){
+					int	yellow	= 0;
+					for(int k=2; k<=6; k++)	if(is_gold(m.px[y * m.w + x + d * k]))	yellow++;
+					if(yellow >= 3)	arm++;
+				}
+				if(arm == 4)	return new Point(x, y);
+			}
+			return Point.Empty;
+		}
+		/*-------------------------------------------------------------------------
+		 걸을 수 있는 땅(양피지)에서 가장 큰 삼각형의 세 꼭짓점(사용자 요청 2027-01-01: 육지조사의 면적).
+		 가장자리에서 3 픽셀 안쪽의 점만 쓰고, 이어져 있지 않은 땅은 가장 큰 덩어리만 본다
+		---------------------------------------------------------------------------*/
+		static public List<Point> GetCorners(pixel_map m)
+		{
+			int			n	= m.w * m.h;
+			bool[]		ok	= new bool[n];
+			for(int i=0; i<n; i++)	ok[i]	= ((m.px[i] >> 24) != 0) && !is_line(m.px[i]);
+			int[]		mark	= new int[n];
+			List<int>	best	= new List<int>();
+			for(int s=0; s<n; s++){
+				if(!ok[s] || (mark[s] != 0))	continue;
+				List<int>	list	= new List<int>();
+				list.Add(s);
+				mark[s]	= 1;
+				for(int k=0; k<list.Count; k++){
+					int	x	= list[k] % m.w, y = list[k] / m.w;
+					for(int q=0; q<4; q++){
+						int	nx	= x + ((q == 0)? 1: (q == 1)? -1: 0), ny = y + ((q == 2)? 1: (q == 3)? -1: 0), i = ny * m.w + nx;
+						if((nx < 0) || (ny < 0) || (nx >= m.w) || (ny >= m.h) || !ok[i] || (mark[i] != 0))	continue;
+						mark[i]	= 1;
+						list.Add(i);
+					}
+				}
+				if(list.Count > best.Count)	best	= list;
+			}
+			bool[]		land	= new bool[n];
+			foreach(int i in best)	land[i]	= true;
+			List<Point>	pts	= new List<Point>();
+			foreach(int i in best){
+				int		x	= i % m.w, y = i / m.w;
+				if((x < 3) || (y < 3) || (x >= m.w - 3) || (y >= m.h - 3))	continue;
+				if(land[i - 3] && land[i + 3] && land[i - 3 * m.w] && land[i + 3 * m.w])	pts.Add(new Point(x, y));
+			}
+			List<Point>	hull	= get_hull(pts), res = new List<Point>();
+			long		top	= 0;
+			for(int a=0; a<hull.Count; a++)	for(int b=a+1; b<hull.Count; b++)	for(int c=b+1; c<hull.Count; c++){
+				long	area	= Math.Abs(cross(hull[a], hull[b], hull[c]));
+				if(area <= top)	continue;
+				top	= area;
+				res	= new List<Point>(new Point[]{ hull[a], hull[b], hull[c] });
+			}
+			return res;
+		}
+		static private long cross(Point o, Point a, Point b){	return (long)(a.X - o.X) * (b.Y - o.Y) - (long)(a.Y - o.Y) * (b.X - o.X);	}
+		static private List<Point> get_hull(List<Point> p)
+		{
+			p.Sort(delegate(Point a, Point b){	return (a.X != b.X)? a.X.CompareTo(b.X): a.Y.CompareTo(b.Y);	});
+			List<Point>	r	= new List<Point>();
+			for(int pass=0; pass<2; pass++){
+				int	from	= r.Count;
+				foreach(Point q in p){
+					while((r.Count >= from + 2) && (cross(r[r.Count - 2], r[r.Count - 1], q) <= 0))	r.RemoveAt(r.Count - 1);
+					r.Add(q);
+				}
+				if(r.Count > 0)	r.RemoveAt(r.Count - 1);
+				p.Reverse();
+			}
+			return r;
+		}
+		static private bool is_gold(int c)
+		{
+			int	r	= pixel_map.R(c), g = pixel_map.G(c), b = pixel_map.B(c);
+			return (r >= 175) && (r - b >= 85) && (r >= g) && (g - b >= 50);
+		}
+		/// <summary>저장한 측량 지도에 있는 조사 지점(깃발)의 가운데</summary>
+		static public List<Point> FindFlags(pixel_map m)
+		{
+			List<Point>	res	= new List<Point>();
+			for(int y=0; y+16<=m.h; y++)	for(int x=0; x+16<=m.w; x++){
+				if(!is_flag_box(m, x, y))	continue;
+				Point	p	= new Point(x + 8, y + 8);
+				if(!res.Exists(delegate(Point o){	return (Math.Abs(o.X - p.X) < 12) && (Math.Abs(o.Y - p.Y) < 12);	}))	res.Add(p);
+			}
+			return res;
 		}
 		static private bool is_flag_box(pixel_map m, int x, int y)
 		{

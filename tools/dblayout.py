@@ -74,11 +74,13 @@ _ROOT = ["맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. �
 FILE_STAMPS = {
     "world/worldinfos.xml": ("original", "unknown"),
     "world/sea_regions.xml": ("map", "2026-12-21"),
+    "world/field_objects.xml": ("map", "2027-01-01"),
     "world/links.xml": ("dhosql", "2025-10"),
     "world/nanban.xml": ("inven", "2026-02-05"),
     "world/events.xml": ("inven", "2026-12-30"),
     "world/shortcuts.xml": ("manual", "2026-12-31"),
     "world/step_spots.xml": ("manual", "2027-01-01"),
+    "world/ports.xml": ("joy", "2026-12-25"),
     "world/recommend.xml": ("inven", "2016-02-05"),     # tools/make_recommend.py. 줄마다 출처가 따로 있다
     "world/joy_pages.xml": ("dhosql", "2025-10"),
     "world/domaininfo.xml": ("manual", "unknown"),
@@ -311,6 +313,11 @@ LEGENDS = {
         "  name     보일 이름",
         "  x, y     측량 좌표. 지도 그림의 강 모양에서 잰 어림값",
     ],
+    "ports": [
+        "port  배가 입항하는 자리 (python tools/make_ports.py 가 만든다. 항해 안내만 쓰고 지도에는 그리지 않는다)",
+        "  name     도시 이름",
+        "  x, y     측량 좌표",
+    ],
     "shortcuts": [
         "shortcut  배가 함께 옮겨지는 지름길 하나 (손으로 적는다. 항해 계획이 쓴다. voyage_ride.cs)",
         "  name     이름",
@@ -322,11 +329,20 @@ LEGENDS = {
         "  timed    0 이면 기한 있는 퀘스트 중에는 못 쓴다",
         "  nation   이 나라 국적만 쓴다",
         "  need     그 밖의 조건"] + _SRC,
+    "fields": [
+        "field     필드 하나",
+        "  name     장소 이름",
+        "object    조사 지점이나 드나드는 곳 하나",
+        "  name     보이는 것(바위, 꽃 …). 드나드는 곳이면 입구 또는 이어진 장소",
+        "  type     exit = 드나드는 곳",
+        "  x, y     fieldmaps 그림의 픽셀(서로의 놓인 모양만 쓴다)"],
     "links": [
         "link      장소 사이의 연결 하나",
         "  type     path = 걸어서 들어가는 곳(실선), road = 도시 사이의 육로(점선)",
         "  from     들어가는 쪽 장소",
-        "  to       이어진 장소"],
+        "  to       이어진 장소",
+        "  gate_at  from 에서 to 로 넘어가는 자리가 필드의 어느 쪽인지(필드 지도의 위가 북쪽)",
+        "  gate_by  거기서 누르는 것 (tools/link_gates.tsv)"],
     "pages": [
         "page      장소의 조이 쪽 하나",
         "  name     장소 이름",

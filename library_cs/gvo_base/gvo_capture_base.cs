@@ -535,8 +535,8 @@ namespace gvo_base {
 			// 초기값
 			m_angle = -1;
 
-			// 캡처가 성공하지 않았으면 분석하지 않는다
-			if (!capture_success) return;
+			// 바다가 아니면(일수가 없으면) 분석하지 않는다. 측량을 끈 창에도 나침반은 있다: 함대에서 측량을 한쪽만 켰을 때 저마다의 나침반을 쓴다
+			if (!capture_days_success) return;
 
 			// 대략적인 분해능으로 조사한다
 			int index = analize_angle_1st_step();

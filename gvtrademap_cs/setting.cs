@@ -204,8 +204,10 @@ namespace gvtrademap_cs
 		public bool		show_hud{				get;	set;	}	= true;
 		public bool		hud_sky{				get;	set;	}	= true;		// 바다에서 화면 위쪽에 지금의 방위각을 띄운다
 		public bool		hud_turn{				get;	set;	}	= true;		// 변침할 때 배를 중심으로 각도를 띄운다
+		public string	follow_state{			get;	set;	}	= "";	// 따라가는 중인 게임 창 "창/켠 때>상대;…". 앱을 다시 켜도 함대가 이어지게
+		public string	first_client{			get;	set;	}	= "";	// 사용자가 1P 로 정한 게임 창(gvo_clients.Pinned)
 		public int		fleet_mode{				get;	set;	}	= 0;		// 두 배를 함대로 보는가. 0 저절로, 1 늘, 2 보지 않음
-		public PointF[]	hud_place	= new PointF[]{ new PointF(0.14f, 0.02f), new PointF(0.14f, 0.02f) };
+		public PointF[]	hud_place	= new PointF[]{ game_hud.DEFAULT_PLACE, game_hud.DEFAULT_PLACE };
 		public string	char_main{				get;	set;	}	= "";		// 옛 판의 주 캐릭터. 명단(char_list)을 처음 만들 때만 읽는다
 		public readonly GvoWorldInfo.Server[]	old_server	= new GvoWorldInfo.Server[2];		// 옛 판의 두 캐릭터의 서버·국가. 명단을 처음 만들 때만 쓴다
 		public readonly GvoWorldInfo.Country[]	old_country	= new GvoWorldInfo.Country[2];
@@ -889,6 +891,8 @@ namespace gvtrademap_cs
 			s.hud_turn					= hud_turn;
 			s.hud_sky					= hud_sky;
 			s.fleet_mode				= fleet_mode;
+			s.first_client				= first_client;
+			s.follow_state				= follow_state;
 			s.hud_place					= (PointF[])hud_place.Clone();
 			s.show_where				= show_where;
 			s.show_interest				= show_interest;
@@ -1070,6 +1074,8 @@ namespace gvtrademap_cs
 			hud_turn					= s.hud_turn;
 			hud_sky						= s.hud_sky;
 			fleet_mode				= s.fleet_mode;
+			first_client			= s.first_client;
+			follow_state			= s.follow_state;
 			hud_place					= (PointF[])s.hud_place.Clone();
 			show_where					= s.show_where;
 			show_interest				= s.show_interest;
@@ -1272,12 +1278,14 @@ namespace gvtrademap_cs
 			show_hud				= p.GetProfile("icon", "show_hud",				show_hud);
 			hud_turn				= p.GetProfile("icon", "hud_turn",				hud_turn);
 			hud_sky					= p.GetProfile("icon", "hud_sky",				hud_sky);
+			first_client			= p.GetProfile("icon", "first_client",		first_client);
+			follow_state			= p.GetProfile("icon", "follow_state",		follow_state);
 			fleet_mode				= p.GetProfile("icon", "fleet_mode",			fleet_mode);
 			for(int i=0; i<2; i++){
 				string[]	v	= p.GetProfile("icon", "hud_place" + (i + 1).ToString(), "").Split('/');
 				float		x, y;
 				System.Globalization.CultureInfo	c	= System.Globalization.CultureInfo.InvariantCulture;
-				if((v.Length == 2) && Single.TryParse(v[0], System.Globalization.NumberStyles.Float, c, out x) && Single.TryParse(v[1], System.Globalization.NumberStyles.Float, c, out y))	hud_place[i]	= new PointF(x, y);
+				if((v.Length == 2) && Single.TryParse(v[0], System.Globalization.NumberStyles.Float, c, out x) && Single.TryParse(v[1], System.Globalization.NumberStyles.Float, c, out y) && (v[0] + v[1] != "0.14000.0200") && (v[0] + v[1] != "0.11900.0000"))	hud_place[i]	= new PointF(x, y);		// 둘은 옛 기본 자리
 			}
 			show_where				= p.GetProfile("icon", "show_where",				show_where);
 			show_interest			= p.GetProfile("icon", "show_interest",			show_interest);
@@ -1470,10 +1478,12 @@ namespace gvtrademap_cs
 			p.SetProfile("icon", "show_hud",				show_hud);
 			p.SetProfile("icon", "hud_turn",				hud_turn);
 			p.SetProfile("icon", "hud_sky",				hud_sky);
+			p.SetProfile("icon", "first_client",			first_client);
+			p.SetProfile("icon", "follow_state",			follow_state);
 			p.SetProfile("icon", "fleet_mode",				fleet_mode);
 			for(int i=0; i<2; i++){
 				System.Globalization.CultureInfo	c	= System.Globalization.CultureInfo.InvariantCulture;
-				p.SetProfile("icon", "hud_place" + (i + 1).ToString(), hud_place[i].X.ToString("0.0000", c) + "/" + hud_place[i].Y.ToString("0.0000", c));
+				p.SetProfile("icon", "hud_place" + (i + 1).ToString(), (hud_place[i] == game_hud.DEFAULT_PLACE)? "": hud_place[i].X.ToString("0.0000", c) + "/" + hud_place[i].Y.ToString("0.0000", c));		// 기본 자리는 적지 않는다(바뀐 기본이 그대로 쓰이게)
 			}
 			p.SetProfile("icon", "show_where",				show_where);
 			p.SetProfile("icon", "show_interest",			show_interest);

@@ -137,6 +137,9 @@
     <Compile Include="gvo\gvo_clients.cs" />
     <Compile Include="gvo\gvo_nanban_reader.cs" />
     <Compile Include="gvo\gvo_map_reader.cs" />
+    <Compile Include="gvo\gvo_chat_rows.cs" />
+    <Compile Include="gvo\gvo_town_spots.cs" />
+    <Compile Include="gvo\gvo_field_spots.cs" />
     <Compile Include="gvo\gvo_picture.cs" />
     <Compile Include="wreck_map.cs" />
     <Compile Include="database\char_list.cs" />
@@ -162,6 +165,8 @@
     </Compile>
     <Compile Include="gvo\gvo_day_counter.cs" />
     <Compile Include="gvo\gvo_server_service.cs" />
+    <Compile Include="gvo\gvo_city_finder.cs" />
+    <Compile Include="database\city_models.cs" />
     <Compile Include="gvotms_key_assign.cs" />
     <Compile Include="LoadInfosStatus.cs" />
     <Compile Include="myship_info.cs" />
@@ -276,6 +281,8 @@
     <Compile Include="database\nation_rank.cs" />
     <Compile Include="database\market_state.cs" />
     <Compile Include="database\user_timers.cs" />
+    <Compile Include="database\quest_log.cs" />
+    <Compile Include="database\safe_file.cs" />
     <Compile Include="database\user_backup.cs" />
     <Compile Include="database\game_events.cs" />
     <Compile Include="form\event_edit_form.cs">
@@ -285,6 +292,7 @@
     <Compile Include="route_option.cs" />
     <Compile Include="route_planner.cs" />
     <Compile Include="voyage_plan.cs" />
+    <Compile Include="quest_advice.cs" />
     <Compile Include="voyage_ride.cs" />
     <Compile Include="form\voyage_ride_form.cs">
       <SubType>Form</SubType>
@@ -354,6 +362,9 @@
     <Content Include="image\memo_icon20.bmp" />
     <Content Include="image\memo_icon21.bmp" />
     <Content Include="database\world\*.*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="database\world\mapicons\*.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="database\world\flags\*.png">

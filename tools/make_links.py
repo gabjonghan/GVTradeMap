@@ -3,6 +3,9 @@
 
   python tools/make_links.py <dhoDatabase.sqlite3>
   python tools/make_links.py --sql <input.sql>      (- 이면 표준 입력)
+  python tools/make_links.py --gates                (DB 없이 지금 파일의 넘어가는 자리만 다시 넣는다)
+
+넘어가는 자리(gate_at, gate_by)는 손으로 적은 tools/link_gates.tsv 에서 넣는다.
 
 출처: dhoSQL(https://github.com/dhosql/dhoSQL)
   field 표의 entrance  도시 외곽·2차 필드로 들어가는 곳
@@ -43,7 +46,31 @@ def open_db(args):
     return sqlite3.connect("file:%s?mode=ro" % args[0].replace("\\", "/"), uri=True)
 
 
+def put_gates(lines):
+    """path 줄에 gate_at, gate_by 를 넣는다. 짝이 없는 줄은 알려 준다"""
+    gates = {}
+    for l in open(os.path.join(ROOT, "tools", "link_gates.tsv"), encoding="utf-8"):
+        c = l.rstrip("\r\n").split("\t")
+        if len(c) >= 4 and not l.startswith("#"):
+            gates[(dblayout.attr(c[0]), dblayout.attr(c[1]))] = c[2:4]
+    res, left = [], set(gates)
+    for l in lines:
+        m = re.match(r'  <link type="path" from=("[^"]*") to=("[^"]*")', l)
+        if m and m.groups() in gates:
+            left.discard(m.groups())
+            at, by = gates[m.groups()]
+            l = m.group(0) + " gate_at=" + dblayout.attr(at) + (" gate_by=" + dblayout.attr(by) if by else "") + " />"
+        res.append(l)
+    for a, b in sorted(left):
+        print("links.xml 에 없는 짝:", a, b)
+    print("넘어가는 자리 %d 곳" % (len(gates) - len(left)))
+    return res
+
+
 def main():
+    if sys.argv[1:] == ["--gates"]:
+        dblayout.write(OUT, put_gates(open(OUT, encoding="utf-8").read().split("\n")[:-1]))
+        return
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     out = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
@@ -69,7 +96,7 @@ def main():
              "<!-- type: path = 걸어서 들어가는 곳(실선, from 이 들어가는 곳), road = 도시 사이의 육로(점선) -->", "<links>"]
     lines += ["  <link type=%s from=%s to=%s />" % tuple(dblayout.attr(x) for x in l) for l in links]
     lines.append("</links>")
-    dblayout.write(OUT, lines)
+    dblayout.write(OUT, put_gates(lines))
     out.write("연결 %d 개 (path %d, road %d)\n" % (len(links), sum(l[0] == "path" for l in links), sum(l[0] == "road" for l in links)))
     for s in skipped:
         out.write("worldinfos.xml 에 없음: %s\n" % s)

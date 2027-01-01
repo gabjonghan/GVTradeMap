@@ -3,6 +3,7 @@
  게임 창 둘(주 캐릭터 1P, 부 캐릭터 2P)을 나누어 다룬다 (사용자 요청 2026-12-31. docs/hud-design.md)
 
  게임 창마다 읽기(gvo_screen_reader)를 하나씩 두고, 게임을 켠 순서대로 1P·2P 를 정한다(사용자 결정 2026-12-31).
+ 사용자가 바꾸면(Swap. 사용자 요청 2027-01-01) 그 창이 꺼질 때까지 켠 순서보다 그것이 먼저다
    - 하나를 끄면 그 자리가 비고, 다음에 켠 창이 빈 자리에 들어간다
    - 읽은 이름은 그 자리에 어느 캐릭터(char_list)가 있는지를 정한다. 기록은 자리가 아니라 캐릭터를 따라간다
  항로와 항해 계획, 있는 곳, 자리는 ship_state 에 캐릭터마다 따로 둔다
@@ -30,6 +31,8 @@ namespace gvtrademap_cs
 		public GvoWorldInfo.Server	world	= GvoWorldInfo.Server.Unknown;		// 로그인할 때 고른 월드
 		public DateTime				found	= DateTime.Now;
 		public gvo_screen_reader.login_info	login_wait;		// 이름을 읽을 때까지 미룬 캐릭터 목록
+		public bool				is_follow_read;				// 앱을 다시 켠 뒤 따라가기를 되살렸다
+		public string Key{	get{	return hwnd.ToInt64().ToString() + "/" + start.Ticks.ToString();	}}
 		public DateTime			added	= DateTime.Now;		// 이 창을 처음 본 때
 		public DateTime			start	= DateTime.MinValue;	// 게임을 켠 때. 아직 모르면 MinValue
 	}
@@ -42,6 +45,7 @@ namespace gvtrademap_cs
 	{
 		public string	name = "", place = "", price = "", via = "";
 		public string	via_text = "", goal_text = "";		// 공략의 들르는 곳("런던 → 리스본")과 마지막 곳
+		public List<voyage_plan.stop> way;		// 공략에서 찾은 들를 곳(HUD 의 길과 작업)
 		public int		id;
 		// 이 퀘스트로 얻는 발견물. 없으면 ""
 		public string Discovery{	get{
@@ -73,13 +77,14 @@ namespace gvtrademap_cs
 	}
 	public class ship_state
 	{
-		public readonly int		slot;
+		public int				slot;					// 0 이 1P, 1 이 2P. 1P·2P 를 바꿀 때만 바뀐다
 		public string			read_name	= "";		// 게임 화면에서 읽은 이름. 창이 바뀌면 다시 읽을 때까지 ""
 		public string			last_name	= "";		// 앞 창에서 읽은 이름
 		public bool				is_refused;				// 두 창의 이름이 같아 자리를 바꾸지 못했다. 다른 창의 이름이 바뀌면 다시 한다
 		public bool				is_full;				// 명단이 찼는데 자리를 비우지 못했다. 누구의 것인지 정해질 때까지 세지 않는다
 		public DateTime			retry_time	= DateTime.MinValue;
 		public GvoWorldInfo.Country	read_country	= GvoWorldInfo.Country.Unknown;	// 게임 화면에서 읽은 내 나라
+		public bool				is_unsure;				// 지금 서버가 확실하지 않아 동맹국을 받지 않았다. 확실해지면 다시 보내게 한다
 		public bool				is_held;				// 아직 누구인지 모른다. 알 때까지 이자일수·조선을 세지 않는다
 		public gvo_client		client;					// 지금 켜져 있는 게임 창. 없으면 null
 		public IntPtr			last_hwnd;				// 마지막으로 붙었던 창
@@ -93,6 +98,10 @@ namespace gvtrademap_cs
 		public int				set_to	= -1;				// 바라보는(나침반으로 돌려놓은) 방향. 모르면 -1
 		public bool				captured;				// 이번에 측량 좌표를 읽었다
 		public DateTime			captured_time;
+		// 목적지 항구 바로 앞에서 좌표가 끊기면 입항한 것이다. 5초를 기다리면 항구 장면 위에 옛 안내가 남는다(사용자 지적 2027-01-01)
+		public bool				is_port_near;
+		public float			near_sec	= 1.2f;		// 읽는 간격이 길면 이 값도 길다
+		private float lost_sec{	get{	return is_port_near? near_sec: 5;	}}
 		public DateTime			days_time	= DateTime.MinValue, days_from = DateTime.MinValue;	// 항해 일수를 마지막으로 읽은 때, 이어서 읽히기 시작한 때
 		public DateTime			own_time	= DateTime.MinValue;	// 자기 창에서 측량 좌표를 마지막으로 읽은 때(함대의 다른 배에서 빌린 것은 빼고)
 		// 전투(gvo_screen_reader.TakeBattle, IsBattleMap). 배는 바다의 그 자리에 있고 측량 좌표는 읽히지 않는다
@@ -101,7 +110,7 @@ namespace gvtrademap_cs
 		public bool IsInBattle{	get{	return battle_time != DateTime.MinValue;	}}
 		public string BattleText{	get{	return "전투 중" + ((battle_name != "")? " · " + battle_name: "");	}}
 		// 바다에 있었는데 5초 넘게 좌표를 못 읽었다(전투, 입항하는 중, 큰 창). 옛 자리로 항해를 안내하지 않는다
-		public bool IsLost{		get{	return (sea != "") && ((DateTime.Now - captured_time).TotalSeconds >= 5);	}}
+		public bool IsLost{		get{	return (sea != "") && ((DateTime.Now - captured_time).TotalSeconds >= lost_sec);	}}
 		// 자기 창에서 바다에 있는 것을 확인했다: 측량 좌표를 읽었거나 항해 일수가 3초 넘게 이어졌다.
 		// 필드 이름은 화면에서 사라져도 마지막 것이 남으므로 이것이 먼저다(출항한 뒤 바다와 필드를 오갔다, 2026-12-31 리뷰)
 		public bool IsSailing{	get{	return ((DateTime.Now - own_time).TotalSeconds < 5) || IsDaysOn;	}}
@@ -124,28 +133,74 @@ namespace gvtrademap_cs
 		public string			found_kind	= "";		// 발견물 목록에서 마지막으로 개수를 알린 분류와 목록을 읽은 때
 		public DateTime			found_time;
 		public voyage_rides.order_job	order_job;		// 들르는 순서를 뒤에서 정하는 중
+		public string			order_key	= "";			// 지금 도시에서 할 일을 앞으로 당겨 본 계획(같은 계획을 되풀이해 셈하지 않게)
 		public volatile List<voyage_rides.node>	ride_wait, ride_done;	// ride_done 은 뒤에서 계산이 끝나면 넣는다
 		public string			guide	= "";
 		public string			follow;			// 따라가는 상대의 이름. "" 이면 따라가기를 끝냈다, null 이면 모른다
 		public game_quest	quest;			// 게임의 퀘스트 의뢰 창에서 마지막으로 고른 퀘스트
+		public List<voyage_plan.stop>	given_up;	// 포기한 것으로 보고 계획에서 뺀 곳들. 내 퀘스트 창에 다시 보이면 되돌린다
+		public List<Point>		people;			// 게임이 도시 지도에 찍어 준 퀘스트 인물(지도 그림의 픽셀)
+		public string			people_task	= "";	// 그것을 본 때의 할 일
+		public int				step_owed;		// 말한 사람으로 끝낸 할 일에서 아직 나오지 않은 "정보를 입수했습니다"의 수
+		public voyage_plan.stop	talk_stop;		// 방금 대화한 곳. 이어서 나오는 "정보를 입수했습니다"는 이것의 것이다
+		public DateTime			talk_time, talk_mixed, mixed_told;		// 대화한 때, 어느 퀘스트의 대화인지 가리지 못한 때, 그것을 알린 때
+		public DateTime			name_wait;		// 이름이 가려진 채 켰다. 이때까지 개인 기록을 미룬다
+		public DateTime			step_time;		// 도시의 할 일 하나를 마지막으로 끝낸 때
+		public DateTime old_info = DateTime.MinValue;		// 켤 때 떠 있던 "필요한 정보가 갖추어졌습니다"를 본 때. 있는 곳을 알 때까지 둔다
+		public quest_advice.work	advice;			// 지금 도시에서 함께 받기 좋은 퀘스트
+		public string			advice_city	= "";
+		public int				advice_at, advice_tick;
+		public Dictionary<string, List<Point>>	active_stops	= new Dictionary<string, List<Point>>();		// 계획에 없는 수행 중 퀘스트의 배 대는 곳
+		public Dictionary<game_quest, List<Point>>	advice_stops	= new Dictionary<game_quest, List<Point>>();
 		public Point			alert_at;		// 곧 변침한다고 알린 변침점
 		public float			turn_base = -1, turn_last = -1;	// 돌리기 전의 방향, 마지막으로 읽은 방향(변침 각도 표시용)
 		public DateTime			turn_time, turn_show;			// 방향이 마지막으로 바뀐 때, 표시를 남겨 둘 때
 		public int				turn_degree;	// 나아가는 방향에서 가야 할 방향까지. 없으면 game_hud.NO_TURN
 		public string			goal_name	= "";	// 목적지의 이름과 남은 거리. 없으면 빈 문자열
+		public DateTime			point_eta, goal_eta;		// 다음 체크포인트, 목적지에 닿을 때의 어림(MinValue 면 모름)
 		public string			point_name	= "";	// 다음 체크포인트의 이름(변침점 N, 마지막이면 목적지)과 거리. 없으면 빈 문자열
 		public string			turn_name	= "";	// 갈 방향 화살표에 붙이는 이름
 		public int				city_to	= -1;		// 목적지를 본 방향(다음 체크포인트가 목적지면 -1)
+		public string		field_here	= "";		// 마지막으로 도착을 알린 필드("필드/할 일")
+		public string		spot_here	= "";		// 마지막으로 "여기"를 알린 자리
+		// 게임이 알려 준 목표의 자리(별, "동으로 65m, 북으로 104m"). 그 필드의 그 할 일 동안만 쓴다
+		public string		told_key	= "";
+		public Point		told_at, told_from, told_move;
+		public int			city_old	= -1;		// 마지막에 보인 city_to
 		public int				goal_to;			// 다음 체크포인트를 본 방향
 		public int				head_to	= -1;		// 추천 항로가 가라는 방향. 없으면 -1
+		// 화면에 그리는 방향. 위의 값으로 서서히 옮겨 간다(사용자 요청 2027-01-01: 화살표가 확 바뀌지 않게). 없으면 -1
+		public float			head_show = -1, goal_show = -1, city_show = -1, dial_show = -1;
+		public int				ease_tick;
+		public float			knot_show = -1;	// HUD 에 쓴 속도(kt)
+		public Point			enter_at;		// "입항 가능"을 알린 항구. 멀어지면 비운다
 		public DateTime			sky_time	= DateTime.MinValue;	// 바다에서 방향을 마지막으로 읽은 때
 		// HUD: 알릴 것이 바뀌면 띄우고, 다 보이면 서서히 감춘다
 		public string			hud_key	= "", hud_old	= "";
 		public bool				hud_urgent;
+		public string			hud_plan_key	= "", hud_plan_at	= "";		// HUD 에 띄운 계획의 할 일과 그때의 해역
+		public int				hud_plan_no;
+		public string			hud_town	= "", hud_market	= "";		// HUD 에 띄운 도시와 그 시장
+		public bool				hud_show_market, hud_show_plan;
+		public string			hud_show_quest	= "";
+		public Dictionary<string, string>	hud_quests;		// 퀘스트마다 앞서 본 진행
+		public int				hud_char	= -1;				// 그것이 누구의 것인지
 		public int				hud_pages	= 1;
+		// 떠 있는 교역 창에서 읽은 시세(사용자 요청 2027-01-01). 창이 닫히면 비운다
+		public List<trade_seen>	trades	= new List<trade_seen>();
+		public bool				trade_is_sell;
+		public string			trade_city	= "", trade_near	= "";		// trade_near: "나무 열매  말라가 100%→ · …"
+		public int				trade_batch;
+		public class trade_seen{	public string name, text;	public int batch, percent;	}
 		public DateTime			hud_since	= DateTime.MinValue;
 		public string[]			turn_text;
 		public DateTime			replan_time	= DateTime.MinValue;
+		// 그대로 가면 땅에 닿는다: 이 방향이 된 때, 그때의 방향, 닿을 때까지의 초(-1 이면 닿지 않는다), 새 항로를 낸 때
+		public DateTime			land_since	= DateTime.MinValue, land_plan	= DateTime.MinValue;
+		public float			land_course	= -1, land_sec	= -1;
+		public float			goal_dist	= 9999;			// HUD 의 다음 목표까지의 거리
+		public DateTime			land_seen	= DateTime.MinValue;			// land_sec 를 셈한 때. 안내가 멈춘 동안의 옛 값을 쓰지 않는다
+		public bool IsLandAhead{	get{	return (land_sec >= 0) && ((DateTime.Now - land_seen).TotalSeconds < 2);	}}
 		// 구입 창의 배율(깎은 가격을 되돌리는 데 쓴다)
 		public string			buy_city	= "";
 		public double			buy_ratio;
@@ -153,7 +208,7 @@ namespace gvtrademap_cs
 		public bool HasPos{		get{	return (pos.X >= 0) && (pos.Y >= 0);	}}
 		public bool IsKnown{	get{	return (client != null) || HasPos || (city != "");	}}		// 켠 뒤에 한 번이라도 보았다
 		// 측량 좌표가 읽히고 있는가(읽혔다 안 읽혔다 하므로 5초를 본다)
-		public bool IsAtSea{	get{	return (sea != "") && !IsInBattle && ((DateTime.Now - captured_time).TotalSeconds < 5);	}}
+		public bool IsAtSea{	get{	return (sea != "") && !IsInBattle && ((DateTime.Now - captured_time).TotalSeconds < lost_sec);	}}
 		private readonly GvoDatabase	m_db;
 		public char_profile Profile{	get{	return m_db.Chars[slot];	}}		// 이 자리의 캐릭터
 		public string name{			get{	return Profile.name;	}}
@@ -180,6 +235,7 @@ namespace gvtrademap_cs
 			order_job	= null;
 			found_kind	= "";
 			alert_at	= Point.Empty;
+			given_up	= null;
 			quest		= null;		// 앞 캐릭터가 고른 퀘스트다
 		}
 		// 다른 캐릭터가 되었거나 창이 바뀌었다. 앞 창에서 읽은 자리를 버린다
@@ -216,6 +272,7 @@ namespace gvtrademap_cs
 		private readonly reader_factory		m_factory;
 		private readonly List<gvo_client>	m_list	= new List<gvo_client>();
 		private int							m_tick	= Environment.TickCount - 100000;
+		public string						Pinned	= "";	// 사용자가 1P 로 정한 창 "창 번호/게임을 켠 때". 앱을 다시 켜도 이어지게 설정에 둔다
 
 		public List<gvo_client> List{	get{	return m_list;	}}
 
@@ -239,6 +296,24 @@ namespace gvtrademap_cs
 				return true;
 			}, IntPtr.Zero);
 			return r;
+		}
+		// 1P 와 2P 의 창을 맞바꾼다. 창이 둘이 아니면 false
+		public bool Swap()
+		{
+			gvo_client	first	= m_list.Find(delegate(gvo_client c){	return c.slot == 0;	}), second = m_list.Find(delegate(gvo_client c){	return c.slot == 1;	});
+			if((first == null) || (second == null))	return false;
+			first.slot	= 1;
+			second.slot	= 0;
+			Pinned		= second.hwnd.ToInt64().ToString() + "/" + second.start.Ticks.ToString();
+			return true;
+		}
+		// 사용자가 1P 로 정한 창인가. 창 번호는 다시 쓰이므로 켠 때도 본다(어느 쪽이든 모르면 번호만)
+		private bool is_pinned(gvo_client c)
+		{
+			string[]	v	= Pinned.Split('/');
+			long		h, t;
+			if((v.Length != 2) || !Int64.TryParse(v[0], out h) || !Int64.TryParse(v[1], out t) || (h != c.hwnd.ToInt64()))	return false;
+			return (t == 0) || (c.start == DateTime.MinValue) || (t == c.start.Ticks);
 		}
 		// 켜지고 꺼진 창을 맞춘다. 반초에 한 번만 본다
 		public void Update(bool can_read)
@@ -266,8 +341,8 @@ namespace gvtrademap_cs
 			// 하던 중에 1P 의 게임을 다시 켠 것은(1P 가 나중에 나타났다) 그대로 1P 로 둔다
 			foreach(gvo_client c in m_list)	if(c.start == DateTime.MinValue)	c.start	= start_time(c.hwnd);
 			gvo_client	first	= m_list.Find(delegate(gvo_client c){	return c.slot == 0;	}), second = m_list.Find(delegate(gvo_client c){	return c.slot == 1;	});
-			if((first != null) && (second != null) && (first.start != DateTime.MinValue) && (second.start != DateTime.MinValue)
-				&& (first.start > second.start) && (first.added <= second.added)){
+			if((first != null) && (second != null) && !is_pinned(first) && (is_pinned(second)
+				|| ((first.start != DateTime.MinValue) && (second.start != DateTime.MinValue) && (first.start > second.start) && (first.added <= second.added)))){
 				first.slot	= 1;
 				second.slot	= 0;
 			}

@@ -1346,6 +1346,10 @@ namespace gvtrademap_cs {
 		public void BreakVoyage(int slot) {
 			m_tracks[slot] = new track();
 		}
+		// 1P 와 2P 를 맞바꾼다. 기록 중인 항해는 끊지 않고 배를 따라간다
+		public void SwapSlots() {
+			Array.Reverse(m_tracks);
+		}
 		// 함대로 함께 가는 캐릭터의 이름을 지금 기록 중인 항해에 적는다
 		public void SetWith(string name, int slot) {
 			track t = m_tracks[slot];

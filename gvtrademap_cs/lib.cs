@@ -75,6 +75,7 @@ namespace gvtrademap_cs {
 		view_sail,					  // 왼쪽 창: 항해
 		view_world,					  // 왼쪽 창: 세계
 		flag_icon_toggle,				  // 도시 기호를 동맹국 국기로 ON/OFF
+		swap_clients,					  // 게임 창의 1P·2P 바꾸기
 
 		unknown_function = 65535,		  // 정의되지 않은 기능
 	};
@@ -183,6 +184,7 @@ namespace gvtrademap_cs {
 			m_key_assign_manager.List.AddAssign("도시 기호를 동맹국 국기로 ON/OFF", "표시", Keys.None, KeyFunction.flag_icon_toggle);
 			m_key_assign_manager.List.AddAssign("진행 방향선(블루 라인) 초기화", "표시", Keys.B, KeyFunction.blue_line_reset);
 			m_key_assign_manager.List.AddAssign("항로 기록 ON/OFF", "게임 연동", Keys.None, KeyFunction.setting_window_button_00);
+			m_key_assign_manager.List.AddAssign("1P·2P 바꾸기", "게임 연동", Keys.None, KeyFunction.swap_clients);
 			m_key_assign_manager.List.AddAssign("게임 화면 읽기 ON/OFF", "게임 연동", Keys.None, KeyFunction.read_screen_toggle);
 			m_key_assign_manager.List.AddAssign("디스코드 공유: 지금 보내기", "게임 연동", Keys.None, KeyFunction.discord_send_now);
 			m_key_assign_manager.List.AddAssign("항로도 스크린샷 찍기", "게임 연동", Keys.None, KeyFunction.setting_window_button_10);

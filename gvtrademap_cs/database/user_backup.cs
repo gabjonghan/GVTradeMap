@@ -52,12 +52,12 @@ namespace gvtrademap_cs
 		public static readonly part[]	PARTS	= new part[]{
 			new part("끝낸 것", "발견물, 퀘스트, 지도, 앨범, 조사의 체크(캐릭터마다)", DONE_FILE),
 			new part("항로도와 항해 기록", "지난 항해, 즐겨찾기 항로", def.SEAROUTE_FULLFNAME, def.FAVORITE_SEAROUTE_FULLFNAME, def.TRASH_SEAROUTE_FULLFNAME, def.SAIL_LOG_FULLFNAME),
-			new part("캐릭터·항해 계획·타이머·일정", "이자일수와 조선, 남만 도시의 상태, 철도 맞추기 포함", def.VOYAGE_PLAN_FULLFNAME, def.VOYAGE_PLAN2_FULLFNAME, def.VOYAGE_PLANS_PATH, def.CHARACTERS_FULLFNAME, def.TIMERS_FULLFNAME, def.EVENTS_FULLFNAME, def.SEAROUTE_PATH + "wreck.txt", def.INVEN_EVENTS_FULLFNAME).With(def.ServerFiles(def.NANBAN_FNAME, def.NANBAN_STOCK_FNAME)),
+			new part("캐릭터·항해 계획·타이머·일정", "이자일수와 조선, 남만 도시의 상태, 철도 맞추기 포함", def.VOYAGE_PLAN_FULLFNAME, def.VOYAGE_PLAN2_FULLFNAME, def.VOYAGE_PLANS_PATH, def.CHARACTERS_FULLFNAME, def.TIMERS_FULLFNAME, def.QUESTS_FULLFNAME, def.EVENTS_FULLFNAME, def.SEAROUTE_PATH + "wreck.txt", def.INVEN_EVENTS_FULLFNAME).With(def.ServerFiles(def.NANBAN_FNAME, def.NANBAN_STOCK_FNAME)),
 			new part("관심 품목과 시세", "읽거나 공유받은 시세, 폭락·폭등", def.WATCH_ITEMS_FULLFNAME, def.LEARNED_PRICE_FULLFNAME).With(def.ServerFiles(def.MARKET_PRICE_FNAME, def.MARKET_STATE_FNAME)),
 			new part("해역 변동·동맹국", "지금의 해역 상태와 도시의 동맹국", def.LOCAL_NEW_DOMAINS_INDEX_FULLFNAME).With(def.ServerFiles(def.SEAAREA_FNAME)),
 			new part("메모", "도시 메모와 지도의 메모 아이콘", def.MEMO_PATH, def.MEMO_ICONS_FULLFNAME),
 			new part("배운 국기", "게임 화면에서 배운 국기 그림", def.SEAROUTE_PATH + "flags\\"),
-			new part("저장한 지도와 아이템 그림", "게임 화면에서 저장한 그림", def.SEAROUTE_PATH + "townmaps\\", def.SEAROUTE_PATH + "items\\"),
+			new part("저장한 지도와 아이템 그림", "게임 화면에서 저장한 그림", def.SEAROUTE_PATH + "townmaps\\", def.SEAROUTE_PATH + "town_places.txt", def.CITY_MODELS_FULLFNAME, def.SEAROUTE_PATH + "items\\"),
 			new part("프로그램 설정", "창, 표시, 단축키 (디스코드 주소는 빼고)", def.INI_FNAME, def.GAME_INFO_SETTING_FULLFNAME),
 		};
 		private const string	MARK_FILE		= "navi_backup.txt";		// 이 프로그램이 만든 파일인지
@@ -249,7 +249,7 @@ namespace gvtrademap_cs
 		}
 		static private bool is_by_char(string path)
 		{
-			foreach(string f in new string[]{ def.VOYAGE_PLAN_FULLFNAME, def.VOYAGE_PLAN2_FULLFNAME, def.TIMERS_FULLFNAME }){
+			foreach(string f in new string[]{ def.VOYAGE_PLAN_FULLFNAME, def.VOYAGE_PLAN2_FULLFNAME, def.TIMERS_FULLFNAME, def.QUESTS_FULLFNAME }){
 				if(String.Equals(path, f, StringComparison.OrdinalIgnoreCase))	return true;
 			}
 			return path.StartsWith(def.VOYAGE_PLANS_PATH, StringComparison.OrdinalIgnoreCase);

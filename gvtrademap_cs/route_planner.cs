@@ -117,14 +117,18 @@ namespace gvtrademap_cs
 		// 한 자리에서 여러 자리까지의 뱃길(측량 좌표). 못 가면 float.MaxValue. 지름길을 고를 때만 쓰는 어림값(8방향)이다
 		public float[] SeaDistances(Point from, List<Point> to)
 		{
+			float[]	res	= new float[to.Count];
+			for(int i=0; i<res.Length; i++)	res[i]	= float.MaxValue;
+			int		s;
+			int[]	goal	= new int[to.Count];
+			Dictionary<int, bool>	left	= new Dictionary<int, bool>();
+			// 땅 자료는 한 번 읽으면 바뀌지 않는다. 자리만 잠그고 찾고, 재는 동안에는 잠그지 않는다(여럿이 함께 재고, 항로 계산을 막지 않는다)
 			lock(m_calc){
-				float[]	res	= new float[to.Count];
-				for(int i=0; i<res.Length; i++)	res[i]	= float.MaxValue;
-				int		s	= load()? snap(from): -1;
+				s	= load()? snap(from): -1;
 				if(s < 0)	return res;
-				int[]	goal	= new int[to.Count];
-				Dictionary<int, bool>	left	= new Dictionary<int, bool>();
 				for(int i=0; i<goal.Length; i++){	goal[i]	= snap(to[i]);	if(goal[i] >= 0)	left[goal[i]]	= true;	}
+			}
+			{
 				// 곧은 걸음 5, 비스듬한 걸음 7. 값이 작아 통 8 개를 돌려 쓴다
 				int[]		d	= new int[W * H];
 				for(int i=0; i<d.Length; i++)	d[i]	= int.MaxValue;
@@ -162,6 +166,7 @@ namespace gvtrademap_cs
 		}
 		// 갈 수 있는 칸인가. m_strict 이면 땅에 닿은 칸도 못 간다(해안선과 1 픽셀을 띄운다. 사용자 지적 2026-12-27:
 		// 불리하게만 쳤더니 제노바 앞에서 해안을 스쳐 충돌할 만했다). 출발·도착 칸의 둘레만은 풀어 준다(항구는 땅에 붙어 있다)
+		private float	m_course	= -1;		// 떠날 때 나아가던 방향. 처음에 꺾는 것도 변침으로 친다. 모르면 -1
 		private bool	m_strict;
 		private int		m_free_s, m_free_t;
 		private const int	FREE	= 4;
@@ -309,6 +314,7 @@ namespace gvtrademap_cs
 					if(!edge_ok(ux, uy, d))	continue;
 					int		v	= (uy + DY[d]) * W + ((ux + DX[d]) % W + W) % W;
 					float	nd	= f + len[d] * p * m_opt.Factor(ux, uy, W, head[d]);
+					if(u == s)	nd	+= start_cost(DX[d], DY[d]);
 					if(!m_closed[v] && (nd < m_dist[v])){
 						m_dist[v]	= nd;
 						m_dir[v]	= (byte)d;
@@ -392,6 +398,13 @@ namespace gvtrademap_cs
 			if(m_opt.IsEdge(b.X, b.Y, W))	return (TURN_FIX_UNITS / 2 + TURN_DEG_UNITS * (float)deg) / CELL;
 			return (TURN_FIX_UNITS + TURN_DEG_UNITS * (float)deg) / CELL;
 		}
+		// 나아가던 방향에서 (dx, dy) 쪽으로 꺾는 값. 16방향이라 12도까지는 그대로 가는 것으로 본다
+		private float start_cost(float dx, float dy)
+		{
+			if((m_course < 0) || (m_opt.mode == route_option.SHORT))	return 0;
+			float	deg	= Math.Abs(((bearing(dx, dy) - m_course) % 360 + 540) % 360 - 180);
+			return (deg <= 12)? 0: (TURN_FIX_UNITS + TURN_DEG_UNITS * deg) / CELL;
+		}
 		// o[i0..i1] 의 값(토막 + 안쪽 점의 변침). skip 은 빼고 본 점, rep 는 자리를 q 로 바꿔 본 점. 못 가는 토막이 있으면 -1
 		private float chain(List<Point> o, int i0, int i1, int skip, Point q, int rep)
 		{
@@ -408,6 +421,7 @@ namespace gvtrademap_cs
 					t	+= s;
 				}
 				if(n >= 2)	t	+= turn_cost(p0, p1, p);
+				if((n == 1) && (i0 == 0))	t	+= start_cost(p.X - p1.X, p.Y - p1.Y);
 				p0	= p1;
 				p1	= p;
 				n++;
@@ -508,7 +522,7 @@ namespace gvtrademap_cs
 		/*-------------------------------------------------------------------------
 		 from 에서 to 로 가는 길을 뒤에서 계산한다(둘 다 측량 좌표)
 		---------------------------------------------------------------------------*/
-		public void Plan(Point from, string from_name, Point to, string to_name, bool is_notify, route_option opt)
+		public void Plan(Point from, string from_name, Point to, string to_name, bool is_notify, route_option opt, float course = -1)
 		{
 			int	job;
 			lock(m_lock){
@@ -528,7 +542,12 @@ namespace gvtrademap_cs
 						if(job != m_job)	return;
 						string	how;
 						int		start	= Environment.TickCount;
-						res	= compute(from, to, to_name, opt, true, out msg, out how);
+						m_course	= course;
+						try{
+							res	= compute(from, to, to_name, opt, true, out msg, out how);
+						}finally{
+							m_course	= -1;		// 뒤의 토막은 배에서 떠나지 않는다
+						}
 						LastMs	= Environment.TickCount - start;
 						// 거리는 측량 좌표 그대로 적는다(사용자 결정 2026-12-27: 적도 길이 같은 것으로 환산하지 않는다)
 						if(res != null)	msg	= "추천 항로: " + ((from_name != "")? from_name + " → ": "") + to_name + "  거리 " + length(res).ToString("#,0") + ", 변침 " + Math.Max(0, res.Count - 2).ToString() + "곳" + how;
@@ -558,6 +577,8 @@ namespace gvtrademap_cs
 		public const float	LOST_MAX	= 40;		// 측량 좌표
 		private PointF		m_leg_from;				// 지금 토막이 시작된 자리(직전에 지난 체크포인트)
 		private float		m_leg_min, m_lost;		// 다음 체크포인트에 가장 가까웠던 거리, 거기서 도로 멀어진 거리
+		private PointF?	m_hold_from;		// 지금 방향에 맞춰 옮긴 변침점의 원래 자리. 옮기지 않았으면 null
+		private PointF		m_hold_leg;				// 옮기기 전의 m_leg_from
 		private bool		m_is_follow;			// m_points[0] 이 배의 자리다
 		private const float	START_NEAR	= 12, ON_LINE = 6;		// 측량 좌표
 		public bool Follow(Point ship)
@@ -568,6 +589,7 @@ namespace gvtrademap_cs
 				List<PointF>	pts	= new List<PointF>(m_points);		// 그리는 쪽이 쓰고 있을 수 있어 새로 만든다
 				if(!m_is_follow){
 					m_is_follow	= true;
+					m_hold_from	= null;
 					m_leg_from	= pts[0];
 					m_leg_min	= float.MaxValue;
 					// 계산은 배 옆의 바다 칸에서 시작한다. 그 점을 체크포인트로 두면 지나친 배가 되돌아가려고 맴돈다
@@ -577,9 +599,10 @@ namespace gvtrademap_cs
 				while(pts.Count > 2){
 					float	dx	= pts[1].X - m_leg_from.X, dy	= pts[1].Y - m_leg_from.Y;
 					bool	is_past	= (x - pts[1].X) * dx + (ship.Y - pts[1].Y) * dy >= 0;		// 수직선을 넘었다
-					if(!is_past && !is_passable(new PointF(x, ship.Y), m_leg_from, pts[1], pts[2]))	break;
+					if(!is_past && !is_passable(new PointF(x, ship.Y), m_leg_from, pts[1], pts[2]) && !is_direct(new PointF(x, ship.Y), pts[2], pts.Count == 3) && !is_back(new PointF(x, ship.Y), pts[1], pts[2]))	break;
 					m_leg_from	= is_past? pts[1]: new PointF(x, ship.Y);		// 미리 넘기면 여기서부터 새 토막이다
 					m_passed++;
+					m_hold_from	= null;
 					m_leg_min	= float.MaxValue;
 					pts.RemoveAt(1);
 					x	= near_x(ship.X, pts[1].X);
@@ -591,12 +614,113 @@ namespace gvtrademap_cs
 				m_points	= pts;
 				m_next		= 1;
 				if(m_lost > LOST_MAX)	return false;
+				// 지나온 점에서 멀어지고 있는데 땅이 막아 버릴 수도 없다: 뒤를 가리키지 말고 지금 자리에서 다시 계산한다
+				if((pts.Count > 2) && (m_lost > PASS_AT) && is_backward(pts[0], pts[1], pts[2]))	return false;
 				// 계획한 선 위에 있으면 계산이 이미 지날 수 있다고 본 길이다(좁은 해협에서는 땅에 붙어 간다)
 				float	lx	= pts[1].X - m_leg_from.X, ly	= pts[1].Y - m_leg_from.Y, l	= (float)Math.Sqrt(lx * lx + ly * ly);
 				if((l < 1) || (Math.Abs((x - m_leg_from.X) * ly - (ship.Y - m_leg_from.Y) * lx) / l <= ON_LINE))	return true;
 			}
 			to	= GetTurnPoint(1);
 			return !m_is_loaded || (m_dland == null) || is_clear(ship, to);
+		}
+		/*-------------------------------------------------------------------------
+		 지금 방향으로 그대로 가도 되면 다음 변침점을 그 방향 위로 옮긴다(사용자 지적 2027-01-01: 변침점 근처에서 어긋나면
+		 그 점을 밟으려고 꺾었다가 곧바로 반대로 꺾으라고 했다). 옮긴 자리까지, 거기서 다음 점까지 땅이 막지 않고
+		 늘어나는 거리가 변침 한 번의 값(TURN_FIX_UNITS)을 넘지 않을 때만이다. 되면 true
+		---------------------------------------------------------------------------*/
+		private const float	HOLD_TURN	= 20;		// 이보다 크게 어긋났으면 꺾으라고 한다
+		private const float	HOLD_NEAR	= 30;		// 변침점이 이 안이면 밟으려고 꺾었다가 바로 되꺾게 하지 않는다(왼쪽 68도, 3초 뒤 오른쪽 117도라고 했다)
+		public bool HoldCourse(float course)
+		{
+			lock(m_lock){
+				if(!m_is_on || !m_is_follow || (course < 0) || (m_points == null) || (m_points.Count < 3) || !m_is_loaded)	return false;
+				// 늘 계산한 원래 자리에서 다시 정한다. 옮긴 자리에서 또 옮기면 잠깐 잘못 읽은 방향에 맞춘 것을 되돌리지 못한다
+				// (항구를 나서며 270도로 읽힌 때 옮긴 점 때문에 오른쪽으로 꺾었다가 곧바로 왼쪽으로 40도를 꺾게 했다. 2027-01-01)
+				PointF	p	= m_points[0], a = m_hold_from ?? m_points[1], b = m_points[2], at = a;
+				float	len	= gap(p, a), old = len + gap(a, b), best = float.MaxValue;
+				if(Math.Abs(((bearing(a.X - p.X, a.Y - p.Y) - course) % 360 + 540) % 360 - 180) <= ((len <= HOLD_NEAR)? 90: HOLD_TURN)){
+					double	r	= course * Math.PI / 180, vx = Math.Sin(r), vy = -Math.Cos(r);
+					for(float l=CELL; l<=len*1.3f+16; l+=CELL/2f){
+						PointF	q	= new PointF((float)(p.X + vx * l), (float)(p.Y + vy * l));
+						float	d	= gap(q, a);
+						if((d >= best) || (l + gap(q, b) - old > TURN_FIX_UNITS))	continue;
+						int		x	= (int)Math.Floor(q.X / CELL), y = (int)Math.Floor(q.Y / CELL);
+						if((y < 0) || (y >= H) || (m_dland[y * W + ((x % W) + W) % W] < 2))	continue;
+						if(!is_clear(Point.Round(p), Point.Round(q)) || !is_clear(Point.Round(q), Point.Round(b)))	continue;
+						best	= d;	at	= q;
+					}
+				}
+				bool	is_held	= best != float.MaxValue;
+				if(!is_held && skip_stray(course))	return true;
+				if(!is_held && m_hold_from.HasValue){
+					// 옮긴 점을 아직 바로 향하고 있으면 그대로 둔다. 원래 점을 이미 지나쳤는데 되돌려 뒤를 가리켰다(왼쪽 169도. 2027-01-01)
+					PointF	h	= m_points[1];
+					if((gap(p, h) <= PASS_AT) || ((gap(p, h) <= HOLD_NEAR) && (Math.Abs(((bearing(h.X - p.X, h.Y - p.Y) - course) % 360 + 540) % 360 - 180) <= HOLD_TURN)))	return true;
+				}
+				if(is_held && (best < 1.5f))	at	= a;		// 원래 자리가 이미 그 방향 위에 있다
+				if(!is_held && !m_hold_from.HasValue)	return false;
+				if(at == a){
+					release();		// 맞출 수 없으면 원래 자리로 돌아간다
+					return is_held;
+				}
+				if(!m_hold_from.HasValue)	m_hold_leg	= m_leg_from;
+				if(gap(m_points[1], at) >= 1.5f){		// 조금 다른 것은 그대로 둔다(표시가 흔들린다)
+					List<PointF>	pts	= new List<PointF>(m_points);
+					pts[1]		= at;
+					m_points	= pts;
+					m_leg_from	= p;
+					m_leg_min	= gap(p, at);
+					m_lost		= 0;
+				}
+				m_hold_from	= a;
+				return is_held;
+			}
+		}
+		/*-------------------------------------------------------------------------
+		 다음 변침점은 크게 어긋나 있고 그 다음 점이 지금 방향에 더 가까우면, 곧장 갈 수 있는 동안 변침점을 버린다
+		 (사용자 지적 2027-01-01: 알렉산드리아를 나서며 왼쪽 63도를 꺾고 6초 뒤 오른쪽으로 되꺾으라고 했다. 나일강 어귀에서는
+		 해안을 한 칸 띄우는 것까지 따지면 버리지 못하므로 땅만 피한다)
+		---------------------------------------------------------------------------*/
+		public bool SkipStray(float course)
+		{
+			lock(m_lock){	return m_is_on && m_is_follow && (course >= 0) && (m_points != null) && skip_stray(course);	}
+		}
+		private bool skip_stray(float course)
+		{
+			if((m_points.Count < 3) || !has_land())	return false;
+			PointF	p	= m_points[0], a = m_hold_from ?? m_points[1], b = new PointF(near_x(m_points[2].X, p.X), m_points[2].Y);
+			float	to_a	= Math.Abs(((bearing(a.X - p.X, a.Y - p.Y) - course) % 360 + 540) % 360 - 180);
+			float	to_b	= Math.Abs(((bearing(b.X - p.X, b.Y - p.Y) - course) % 360 + 540) % 360 - 180);
+			if((to_a <= HOLD_TURN) || (to_b >= to_a) || (gap(p, b) > DIRECT) || !is_clear(Point.Round(p), Point.Round(b), 1))	return false;
+			List<PointF>	pts	= new List<PointF>(m_points);
+			pts.RemoveAt(1);
+			m_hold_from	= null;
+			m_leg_from	= p;
+			m_leg_min	= gap(p, b);
+			m_lost		= 0;
+			m_passed++;
+			m_points	= pts;
+			return true;
+		}
+		static private float gap(PointF a, PointF b){	return (float)Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));	}
+		/*-------------------------------------------------------------------------
+		 그대로 나아가면 땅에 닿는가(사용자 요청 2027-01-01: 진행 방향에 육지나 섬이 있으면 새 경로를 낸다)
+		 닿는 거리(측량 좌표). max 안에 없으면 -1. 목적지 항구 앞의 땅은 보지 않는다
+		---------------------------------------------------------------------------*/
+		private const float	GOAL_LAND	= 32;
+		public float LandAhead(Point ship, float course, float max)
+		{
+			if(!m_is_loaded || (m_dland == null) || (course < 0))	return -1;
+			double	a	= course * Math.PI / 180, vx = Math.Sin(a), vy = -Math.Cos(a);
+			for(float l=CELL*1.5f; l<=max; l+=CELL/2f){		// 해안에 붙어 있으면 제 칸이 땅으로 적혀 있을 수 있다
+				double	gx	= ship.X + vx * l, gy	= ship.Y + vy * l;
+				int		x	= (int)Math.Floor(gx / CELL), y	= (int)Math.Floor(gy / CELL);
+				if((y < 0) || (y >= H))	return -1;
+				if(m_dland[y * W + ((x % W) + W) % W] != 0)	continue;
+				if(m_is_on && (transform.SubVector_LoopX(new Point((int)gx, (int)gy), m_goal, def.GAME_WIDTH).Length() <= GOAL_LAND))	return -1;
+				return l;
+			}
+			return -1;
 		}
 		// 이음매를 넘은 길은 x 가 풀려 있으니 x 를 to 가까이로 맞춘다
 		static private float near_x(float x, float to)
@@ -611,6 +735,61 @@ namespace gvtrademap_cs
 		 그 다음 점까지 땅이 막지 않을 때만이다(곶을 도는 점은 끝까지 겨눈다)
 		---------------------------------------------------------------------------*/
 		private const float	PASS_NEAR = 30, PASS_AT = 6, PASS_TURN = 10;		// 측량 좌표, 측량 좌표, 도
+		// 그 다음 점이 DIRECT 안이고 거기까지 곧장 갈 수 있으면 변침점은 필요 없다(사용자 지적 2027-01-01: 리스본이 눈앞인데 왼쪽으로 돌아가라고 했다)
+		// 바람이나 무법해역을 피하려고 일부러 도는 길은 먼 바다의 것이라 이 거리에는 들지 않는다
+		private const float	DIRECT	= 120, DIRECT_PORT = 45;		// 측량 좌표
+		static private bool is_direct(PointF ship, PointF next, bool is_goal)
+		{
+			if(!has_land())	return false;
+			float	len	= gap(new PointF(near_x(ship.X, next.X), ship.Y), next);
+			// 항구 앞에서는 해안을 한 칸 띄우지 않고 땅만 피한다. 어차피 해안으로 들어간다
+			return (len <= DIRECT) && is_clear(Point.Round(ship), Point.Round(next), (is_goal && (len <= DIRECT_PORT))? 1: 2);
+		}
+		// 변침점에 갔다가 거의 되돌아 나와야 하고 그 다음 점까지 곧장 갈 수 있다: 지나온 점이다
+		// (사용자 지적 2027-01-01: 목적지를 잘 향하고 있는데 뒤의 변침점으로 오른쪽 146도를 돌라고 했다)
+		private const float	BACK_TURN	= 100;		// 도
+		static private bool is_back(PointF ship, PointF a, PointF b)
+		{
+			// 해안을 한 칸 띄우는 것은 따지지 않는다. 해안 곁에서는 그 때문에 지나온 점을 버리지 못했다
+			return is_backward(ship, a, b) && is_clear(Point.Round(ship), Point.Round(new PointF(near_x(b.X, ship.X), b.Y)), 1);
+		}
+		static private bool is_backward(PointF ship, PointF a, PointF b)
+		{
+			if(!has_land() || (gap(ship, a) < 1) || (gap(ship, a) > DIRECT))	return false;
+			b	= new PointF(near_x(b.X, a.X), b.Y);
+			float	turn	= Math.Abs(((bearing(b.X - a.X, b.Y - a.Y) - bearing(a.X - ship.X, a.Y - ship.Y)) % 360 + 540) % 360 - 180);
+			return turn >= BACK_TURN;
+		}
+		static private bool has_land(){	return m_is_loaded && (m_dland != null);	}
+		/// <summary>배가 도는 중이다. 전의 방향에 맞춰 옮긴 변침점을 더는 향하지 않으면 계산한 자리로 되돌린다</summary>
+		public void Unhold(float course)
+		{
+			lock(m_lock){
+				if(!m_is_on || !m_is_follow || (course < 0) || !m_hold_from.HasValue || (m_points == null) || (m_points.Count < 3))	return;
+				PointF	p	= m_points[0], h = m_points[1];
+				if((gap(p, h) <= PASS_AT) || (Math.Abs(((bearing(h.X - p.X, h.Y - p.Y) - course) % 360 + 540) % 360 - 180) <= HOLD_TURN))	return;
+				release();
+			}
+		}
+		// 옮긴 변침점을 원래 자리로 되돌린다. 원래 토막으로 보아 이미 지났으면 넘긴다
+		// (지금 자리를 토막의 시작으로 삼으면 지나친 점이 앞으로 남은 점이 되어 계속 뒤를 가리켰다: 오른쪽 146도, 왼쪽 169도. 2027-01-01)
+		private void release()
+		{
+			if(!m_hold_from.HasValue)	return;
+			List<PointF>	pts	= new List<PointF>(m_points);
+			PointF			p	= pts[0], a = m_hold_from.Value;
+			m_hold_from	= null;
+			m_leg_from	= m_hold_leg;
+			pts[1]		= a;
+			if((p.X - a.X) * (a.X - m_hold_leg.X) + (p.Y - a.Y) * (a.Y - m_hold_leg.Y) >= 0){
+				pts.RemoveAt(1);
+				m_leg_from	= a;
+				m_passed++;
+			}
+			m_leg_min	= gap(p, pts[1]);
+			m_lost		= 0;
+			m_points	= pts;
+		}
 		static private bool is_passable(PointF ship, PointF leg_from, PointF at, PointF next)
 		{
 			float	dx	= at.X - ship.X, dy	= at.Y - ship.Y;
@@ -625,7 +804,7 @@ namespace gvtrademap_cs
 			}
 			return is_clear(Point.Round(ship), Point.Round(next));
 		}
-		static private bool is_clear(Point from, Point to)
+		static private bool is_clear(Point from, Point to, int keep = 2)
 		{
 			Vector2	v	= transform.SubVector_LoopX(to, from, def.GAME_WIDTH);
 			float	len	= v.Length() / CELL;
@@ -636,7 +815,7 @@ namespace gvtrademap_cs
 				int		x	= (int)Math.Floor((from.X + v.X * k) / CELL), y	= (int)Math.Floor((from.Y + v.Y * k) / CELL);
 				if((y < 0) || (y >= H))	return false;
 				int		d	= m_dland[y * W + ((x % W) + W) % W];
-				if((past > FREE) && (d < 2))	return false;
+				if((past > FREE) && (d < keep))	return false;
 				if((past > 1) && (d == 0))		return false;		// 배가 해안에 바짝 붙어 있어도 땅은 못 지난다
 			}
 			return true;
@@ -979,26 +1158,66 @@ namespace gvtrademap_cs
 		private List<PointF>	m_draw_points;
 		// 들를 차례의 번호(측량 좌표, 글). 그 자리에 작은 표로 그린다
 		public List<KeyValuePair<Point, string>>	Marks	= new List<KeyValuePair<Point, string>>();
-		private void draw_marks_proc(Vector2 offset, LoopXImage image)
+		// 배가 둘이면 같은 곳의 번호를 표 하나에 칸을 나눠 쓴다: [1P 3|2P 4]. 칸의 색이 그 배의 항로 색이다
+		// (사용자 지적 2027-01-01: 두 계획의 번호가 같은 자리에 포개져 읽을 수 없었다). 차례는 계획마다 따로 센다
+		private class mark_cell{	public string text;	public int color;	public Rectangle size;	public float w;	}
+		static public void DrawMarks(List<KeyValuePair<string, route_planner>> list)
 		{
-			float	dpi		= Useful.GetDpiRatio();
-			float	rate	= image.ImageSize.X / (float)def.GAME_WIDTH;
-			foreach(KeyValuePair<Point, string> m in Marks){
-				Vector2	p	= image.GlobalPos2LocalPos(new Vector2(m.Key.X * rate, m.Key.Y * rate), offset);
-				Vector2	c	= m_lib.device.client_size;
-				if((p.X < -50) || (p.Y < -50) || (p.X > c.X + 50) || (p.Y > c.Y + 50))	continue;
-				Rectangle	size	= m_lib.device.MeasureText(font_type.ui, m.Value, Color.White);
-				float	h	= size.Height, w	= Math.Max(h, size.Width + 6 * dpi);
-				// 도시 기호 자리에 겹친다(옆에 두면 도시 이름을 가린다)
-				float	x	= (int)(p.X - w / 2), y	= (int)(p.Y - h / 2);
-				m_lib.device.DrawFillRect(new Vector3(x - dpi, y - dpi, 0.1f), new Vector2(w + dpi * 2, h + dpi * 2), DOT_COLOR);
-				m_lib.device.DrawFillRect(new Vector3(x, y, 0.1f), new Vector2(w, h), color((m.Value == Marks[0].Value)? 0.82f: 0.55f, false));
-				m_lib.device.DrawText(font_type.ui, m.Value, (int)(x + (w - size.Width) / 2), (int)y, Color.White);
+			list	= list.FindAll(delegate(KeyValuePair<string, route_planner> l){	return l.Value.Marks.Count > 0;	});
+			if(list.Count == 0)	return;
+			gvt_lib	lib	= list[0].Value.m_lib;
+			float	dpi	= Useful.GetDpiRatio();
+			bool	is_two	= (list.Count > 1) || (list[0].Key.IndexOf('·') >= 0);
+			List<KeyValuePair<Point, List<mark_cell>>>	tags	= new List<KeyValuePair<Point, List<mark_cell>>>();
+			foreach(KeyValuePair<string, route_planner> l in list)	foreach(KeyValuePair<Point, string> m in l.Value.Marks){
+				mark_cell	c	= new mark_cell();
+				c.text	= (is_two? l.Key + " ": "") + m.Value;
+				c.color	= l.Value.color((m.Value == l.Value.Marks[0].Value)? 0.82f: 0.55f, false);
+				c.size	= lib.device.MeasureText(font_type.ui, c.text, Color.White);
+				c.w		= (int)Math.Max(c.size.Height, c.size.Width + 6 * dpi);
+				int		at	= tags.FindIndex(delegate(KeyValuePair<Point, List<mark_cell>> t){	return t.Key == m.Key;	});
+				if(at < 0){	at	= tags.Count;	tags.Add(new KeyValuePair<Point, List<mark_cell>>(m.Key, new List<mark_cell>()));	}
+				tags[at].Value.Add(c);
 			}
+			List<RectangleF>	used	= new List<RectangleF>();
+			lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(delegate(Vector2 offset, LoopXImage image){
+				float	rate	= image.ImageSize.X / (float)def.GAME_WIDTH;
+				Vector2	client	= lib.device.client_size;
+				foreach(KeyValuePair<Point, List<mark_cell>> t in tags){
+					Vector2	p	= image.GlobalPos2LocalPos(new Vector2(t.Key.X * rate, t.Key.Y * rate), offset);
+					if((p.X < -50) || (p.Y < -50) || (p.X > client.X + 50) || (p.Y > client.Y + 50))	continue;
+					float	line	= (float)Math.Max(1, Math.Round(dpi)), w = line, h = t.Value[0].size.Height;
+					foreach(mark_cell c in t.Value)	w	+= c.w + line;
+					// 배가 하나면 도시 기호 자리에 겹친다(옆에 두면 이름을 가린다). 둘이면 표가 넓어 기호의 왼쪽에 붙인다(이름은 대개 오른쪽이다)
+					float	x	= (int)(is_two? p.X - 9 * dpi - w: p.X - w / 2);
+					RectangleF	r	= RectangleF.Empty;
+					for(int i=0; i<12; i++){		// 가까운 다른 곳의 표와 겹치면 아래, 위의 차례로 비킨다
+						int	step	= ((i & 1) != 0)? (i + 1) / 2: -i / 2;
+						r	= new RectangleF(x, (int)(p.Y - h / 2 + step * (h / 2)) - line, w, h + line * 2);
+						if(!used.Exists(delegate(RectangleF o){	return o.IntersectsWith(r);	}))	break;
+					}
+					used.Add(r);
+					// z 를 0 으로 둔다. 뒤로 두면 항로 선이 표 위로 지나간다
+					lib.device.DrawFillRect(new Vector3(r.X, r.Y, 0), new Vector2(r.Width, r.Height), DOT_COLOR);
+					float	cx	= r.X + line;
+					foreach(mark_cell c in t.Value){
+						lib.device.DrawFillRect(new Vector3(cx, r.Y + line, 0), new Vector2(c.w, h), c.color);
+						lib.device.DrawText(font_type.ui, c.text, (int)(cx + (c.w - c.size.Width) / 2), (int)(r.Y + line), Color.White);
+						cx	+= c.w + line;
+					}
+				}
+			}), 0);
 		}
-		public void DrawMarks()
+		/// <summary>같은 길을 그리고 있는가(두 배의 계획이 같을 때 한 번만 그리려고)</summary>
+		public bool IsSameLine(route_planner o)
 		{
-			if(Marks.Count > 0)	m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_marks_proc), 0);
+			List<PointF>	a, b;
+			lock(m_lock){	a	= m_is_on? m_points: null;	}
+			lock(o.m_lock){	b	= o.m_is_on? o.m_points: null;	}
+			if((a == null) || (b == null))	return (a == null) && (b == null);
+			if(a.Count != b.Count)	return false;
+			for(int i=0; i<a.Count; i++)	if((Math.Abs(a[i].X - b[i].X) > 12) || (Math.Abs(a[i].Y - b[i].Y) > 12))	return false;
+			return true;
 		}
 		private bool			m_draw_rest;
 

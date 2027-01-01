@@ -1160,9 +1160,13 @@ namespace gvtrademap_cs
 		{
 			return has_done(kind + "\t" + name + "\t");
 		}
-		public void SetDoneName(string kind, string name, bool is_done)
+		/// <summary>퀘스트의 끝냄을 바꿨다(캐릭터들의 비트, 이름, 끝냄). 수행 중인 퀘스트의 목록이 따라간다</summary>
+		public Action<uint, string, bool>	QuestDoneChanged;
+		// is_achieved 가 false 면 발견물로 미루어 적는 것이다: 발견은 했어도 보고하기 전일 수 있어 수행 중인 목록은 두고 체크만 한다
+		public void SetDoneName(string kind, string name, bool is_done, bool is_achieved = true)
 		{
 			put_done(kind + "\t" + name + "\t", is_done);
+			if(is_achieved && (kind == "퀘스트") && (QuestDoneChanged != null))	QuestDoneChanged(done_mask, name, is_done);
 		}
 		// 다른 곳에서 가져온 기록(줄 그대로)을 더하거나 바꾼다. 새로 생긴 줄 수를 돌려준다
 		public int ImportDone(List<string> lines, bool is_merge)

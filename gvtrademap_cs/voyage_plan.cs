@@ -35,17 +35,25 @@ namespace gvtrademap_cs
 			public string	quest	= "";		// 어느 퀘스트의 것인지
 			public string	kind	= "";		// KIND_QUEST, KIND_MAP, KIND_SURVEY
 			public string	note	= "";		// 거기서 할 일(여러 줄)
-			public bool		is_here;			// 도착해 있다(저장하지 않는다)
+			public bool		is_here;			// 도착해 있다. 앱을 다시 켰을 때 있는 곳을 알 수 있게 저장한다
+			public string	got		= "";		// 퀘스트를 받은 도시. 모르면 ""
 			public bool		is_auto;			// 지름길을 타고 내리느라 저절로 넣은 곳(다시 고를 때 치운다)
 			public voyage_rides.ride	ride;		// 앞의 곳에서 여기까지 타고 온다. 배로 오면 null
 			public string	ride_from	= "";		// 타는 항구
 			public bool IsWalk{	get{	return port != name;	}}
 			public string FirstNote{
 				get{
-					int	i	= note.IndexOf('\n');
-					return (i < 0)? note: note.Substring(0, i) + " 외 " + (note.Split('\n').Length - 1).ToString();
+					string[]	l	= Steps;
+					if(step >= l.Length)	return "";
+					return (step == l.Length - 1)? l[step]: l[step] + " 외 " + (l.Length - 1 - step).ToString();
 				}
 			}
+			// 할 일은 차례로 한다(사용자 요청 2027-01-01: 주점과 사제를 차례로 안내)
+			public int		step;				// 끝낸 할 일의 수
+			public int		talked;				// 지금 할 일에서 말을 건 횟수
+			// 횟수는 말한 사람과 얻은 정보 두 가지로 센다(저장하지 않는다). 같은 대화에서 둘 다 나오므로 더하지 않고 큰 것을 쓴다
+			public int		talks, infos, count_step = -1;
+			public string[] Steps{	get{	return (note == "")? new string[0]: note.Split('\n');	}}
 		}
 
 		private GvoDatabase		m_db;
@@ -58,6 +66,14 @@ namespace gvtrademap_cs
 
 		public List<stop> Stops{	get{	return m_stops;	}}
 		public stop Start{			get{	return m_start;	}}
+		/// <summary>남은 계획이 완전히 같은가(들를 곳과 차례, 퀘스트). 둘 다 비었으면 아니다</summary>
+		public bool IsSameAs(voyage_plan o)
+		{
+			List<stop>	a	= Stops.FindAll(delegate(stop s){	return !s.is_done;	}), b = o.Stops.FindAll(delegate(stop s){	return !s.is_done;	});
+			if((a.Count == 0) || (a.Count != b.Count))	return false;
+			for(int i=0; i<a.Count; i++)	if((a[i].name != b[i].name) || (a[i].pos != b[i].pos) || (a[i].port != b[i].port) || (a[i].quest != b[i].quest) || (a[i].ride_from != b[i].ride_from))	return false;
+			return true;
+		}
 		public int Version{			get{	return m_version;	}}		// 바뀔 때마다 는다(항로를 다시 계산할 때)
 		public int Shape{			get{	return m_shape;	}}			// 사용자가 계획을 고칠 때마다 는다(지름길을 다시 고를 때)
 		public voyage_rides Rides{	get{	return m_rides;	}}
@@ -70,12 +86,32 @@ namespace gvtrademap_cs
 		{
 			m_db	= db;
 			m_rides	= new voyage_rides(db);
+			m_walk_db	= db;
 		}
 
 		/*-------------------------------------------------------------------------
 		 들를 곳 만들기
 		---------------------------------------------------------------------------*/
 		static public Point GamePos(GvoWorldInfo.Info i){	return new Point(i.position.X * 4, i.position.Y * 4);	}
+		// 배가 입항하는 자리(world/ports.xml). 도시의 좌표는 지도 그림에 맞춘 해안선 위라 배가 서는 자리와 어긋난다(사용자 지적 2027-01-01)
+		static private Dictionary<string, Point>	m_port_pos;
+		static private readonly object	m_port_lock	= new object();
+		static public Point PortPos(string name, Point other)
+		{
+			lock(m_port_lock){
+				if(m_port_pos == null){
+					m_port_pos	= new Dictionary<string, Point>();
+					try{
+						System.Xml.XmlDocument	doc	= new System.Xml.XmlDocument();
+						doc.Load(def.PORTS_FULLNAME);
+						foreach(System.Xml.XmlNode n in doc.SelectNodes("/ports/port"))	m_port_pos[n.Attributes["name"].Value]	= new Point(int.Parse(n.Attributes["x"].Value), int.Parse(n.Attributes["y"].Value));
+					}catch(Exception ex){	System.Diagnostics.Debug.WriteLine("ports.xml: " + ex.Message);	}
+				}
+				Point	p;
+				return m_port_pos.TryGetValue(name, out p)? p: other;
+			}
+		}
+		static public Point PortPos(GvoWorldInfo.Info i){	return PortPos(i.Name, GamePos(i));	}
 		static public float Distance(Point a, Point b)
 		{
 			float	dx	= Math.Abs(a.X - b.X) % def.GAME_WIDTH, dy	= a.Y - b.Y;
@@ -110,7 +146,7 @@ namespace gvtrademap_cs
 		private void set_port(stop s, GvoWorldInfo.Info i, Point near, bool has_near)
 		{
 			s.port		= s.name;
-			s.port_pos	= s.pos;
+			s.port_pos	= PortPos(i);
 			if(is_port(i) || (i.InfoType == GvoWorldInfo.InfoType.Sea))	return;
 			List<GvoWorldInfo.Info>	seen	= new List<GvoWorldInfo.Info>(), front	= new List<GvoWorldInfo.Info>();
 			seen.Add(i);
@@ -129,11 +165,55 @@ namespace gvtrademap_cs
 				}
 				if(best != null){
 					s.port		= best.Name;
-					s.port_pos	= GamePos(best);
+					s.port_pos	= PortPos(best);
 					return;
 				}
 				front	= next;
 			}
+		}
+
+		/*-------------------------------------------------------------------------
+		 배를 대고 걸어가는 길(사용자 요청 2027-01-01: 올림피아로 가라고만 하면 모른다. 아테네 → 아테네 서쪽(삼나무) → 올림피아).
+		 links.xml 을 거슬러 항구에서 그곳까지. 걸어가는 곳이 아니거나 길을 모르면 비었다
+		---------------------------------------------------------------------------*/
+		static private GvoDatabase	m_walk_db;
+		static private Dictionary<string, List<KeyValuePair<string, string>>>	m_walks	= new Dictionary<string, List<KeyValuePair<string, string>>>();
+		/// <summary>거치는 곳과, 거기서 다음 곳으로 넘어가는 자리(모르면 "")</summary>
+		static public List<KeyValuePair<string, string>> GetWalk(stop s)
+		{
+			List<KeyValuePair<string, string>>	r;
+			if(s.is_sea || !s.IsWalk || (m_walk_db == null))	return new List<KeyValuePair<string, string>>();
+			if(m_walks.TryGetValue(s.port + "\n" + s.name, out r))	return r;
+			r	= new List<KeyValuePair<string, string>>();
+			if(m_walk_db.World.Links.Count == 0)	return r;		// 아직 읽는 중이다
+			// 장소에서 항구 쪽으로 넓혀 가며 바로 앞의 연결을 적는다
+			Dictionary<string, KeyValuePair<string, string>>	next	= new Dictionary<string, KeyValuePair<string, string>>();
+			Queue<string>	q	= new Queue<string>();
+			next[s.name]	= new KeyValuePair<string, string>("", "");
+			q.Enqueue(s.name);
+			while((q.Count > 0) && !next.ContainsKey(s.port)){
+				string	now	= q.Dequeue();
+				foreach(GvoWorldInfo.Link l in m_walk_db.World.Links){
+					bool	is_to	= l.to.Name == now;
+					string	o		= is_to? l.from.Name: (l.from.Name == now)? l.to.Name: null;
+					if((o == null) || next.ContainsKey(o))	continue;
+					next[o]	= new KeyValuePair<string, string>(now, is_to? l.gate: "");
+					q.Enqueue(o);
+				}
+			}
+			if(next.ContainsKey(s.port))	for(string n=s.port; n!=""; n=next[n].Key)	r.Add(new KeyValuePair<string, string>(n, next[n].Value));
+			m_walks[s.port + "\n" + s.name]	= r;
+			return r;
+		}
+		/// <summary>지금 있는 곳(place)부터의 길 한 줄. 이미 그곳이면 ""</summary>
+		static public string WalkText(stop s, string place)
+		{
+			List<KeyValuePair<string, string>>	w	= GetWalk(s);
+			if((w.Count == 0) || (place == s.name))	return "";
+			int		at	= w.FindIndex(delegate(KeyValuePair<string, string> x){	return x.Key == place;	});
+			string	r	= (at >= 0)? "지금 ": "";
+			for(int i=Math.Max(0, at); i<w.Count; i++)	r	+= w[i].Key + ((w[i].Value != "")? " (" + w[i].Value + ")": "") + ((i < w.Count - 1)? " → ": "");
+			return r;
 		}
 
 		/*-------------------------------------------------------------------------
@@ -254,6 +334,14 @@ namespace gvtrademap_cs
 			s.is_here	= false;
 			changed();
 		}
+		// 그곳의 할 일을 step 개까지 끝냈다. 모두 끝냈으면 그곳도 끝낸다
+		public void SetStep(stop s, int step)
+		{
+			s.step		= Math.Max(0, Math.Min(s.Steps.Length, step));
+			s.talked	= 0;
+			if(s.step >= s.Steps.Length)	SetDone(s, true);
+			else							Save();
+		}
 		// 이곳으로 바로 간다(앞의 것은 끝낸 것으로)
 		public void JumpTo(stop s)
 		{
@@ -330,6 +418,8 @@ namespace gvtrademap_cs
 				bool	has_pos	= FindPos(line, out pos);
 				string	front	= line.Split(',', '，')[0];
 				List<string>	hit	= FindPlaces(front, 1);
+				string	inside	= FindDungeon(front);
+				if(inside != null)	hit	= new List<string>{ inside };
 				// 좌표가 없고 글로만 짚은 자리
 				string	spot	= has_pos? null: FindRough(line, (hit.Count > 0)? hit[0]: "", out pos);
 				has_pos	|= spot != null;
@@ -653,6 +743,58 @@ namespace gvtrademap_cs
 			pos	= new Point(x, y);
 			return true;
 		}
+		/*-------------------------------------------------------------------------
+		 던전·유적의 이름이 있으면 그곳이 있는 장소(사용자 지적 2027-01-01: "베르기나 유적 내부"는 마케도니아 지방인데 앞 단계의 아테네에서 할 일로 적었다).
+		 place/place.xml 의 던전·유적. 없으면 null
+		---------------------------------------------------------------------------*/
+		private List<KeyValuePair<string, string>>	m_dungeons;
+		public string FindDungeon(string text)
+		{
+			if(m_dungeons == null){
+				List<KeyValuePair<string, string>>	l	= new List<KeyValuePair<string, string>>();
+				foreach(GvoWorldInfo.Info i in m_db.World.World){
+					int	count	= i.GetCount(GvoWorldInfo.Info.GroupIndex._12);
+					for(int k=0; k<count; k++){
+						GvoWorldInfo.Info.Group.Data	d	= i.GetData(GvoWorldInfo.Info.GroupIndex._12, k);
+						if((d.Kind == "던전") || (d.Kind == "유적"))	l.Add(new KeyValuePair<string, string>(d.Name.Replace(" ", ""), i.Name));
+					}
+				}
+				if(l.Count == 0)	return null;		// 아직 읽는 중이다
+				l.Sort(delegate(KeyValuePair<string, string> a, KeyValuePair<string, string> b){	return b.Key.Length.CompareTo(a.Key.Length);	});
+				m_dungeons	= l;
+			}
+			string	t	= text.Replace(" ", "");
+			foreach(KeyValuePair<string, string> d in m_dungeons)	if(t.Contains(d.Key))	return d.Value;
+			return null;
+		}
+		// 앞서 저장한 계획에서 다른 장소의 던전을 떼어 낸다. 읽은 뒤 한 번만
+		private bool	m_is_split;
+		private void split_dungeons()
+		{
+			if(m_is_split || (FindDungeon("") == null && m_dungeons == null))	return;
+			m_is_split	= true;
+			bool	is_changed	= false;
+			for(int i=0; i<m_stops.Count; i++){
+				stop		s	= m_stops[i];
+				string[]	l	= s.Steps;
+				if(s.is_done || (s.quest == ""))	continue;
+				for(int k=Math.Max(1, s.step); k<l.Length; k++){
+					string	to	= FindDungeon(l[k].Split(',', '，')[0]);
+					if((to == null) || (to == s.name))	continue;
+					stop	n	= Make(m_db.World.FindInfo(to));
+					n.quest	= s.quest;	n.kind	= s.kind;	n.got	= s.got;
+					n.note	= String.Join("\n", l, k, l.Length - k);
+					s.note	= String.Join("\n", l, 0, k);
+					if(s.step >= k){	s.is_done	= true;	s.is_here	= false;	}
+					m_stops.Insert(i + 1, n);
+					is_changed	= true;
+					break;
+				}
+			}
+			if(!is_changed)	return;
+			IsOrderWanted	= true;
+			changed();
+		}
 		// 글에 나오는 장소를 나온 차례대로. 긴 이름이 먼저 자리를 차지한다(tools/make_quest_route.py 와 같은 규칙)
 		private List<string>	m_names;
 		public List<string> FindPlaces(string text, int min_len)
@@ -699,6 +841,240 @@ namespace gvtrademap_cs
 			changed();
 			return true;
 		}
+		/*-------------------------------------------------------------------------
+		 할 일이 대화인가. "서고, 학자와 4번 대화" → 4. 대화만으로 끝나지 않는 줄이면 0
+		---------------------------------------------------------------------------*/
+		static public int TalkCount(string line)
+		{
+			int		at	= line.IndexOf("대화", StringComparison.Ordinal);
+			if((at < 0) || Regex.IsMatch(line, @"일 ?이내|전부|각국|인식|탐색|\d\. "))	return 0;
+			Match	m	= Regex.Match(line.Substring(0, at), @"(\d+)\s*(?:번|회)[^\d]*$");
+			if(!m.Success)	m	= Regex.Match(line.Substring(at), @"^대화\s*[(xX×]?\s*(\d+)\s*(?:번|회)");
+			int		n;
+			return (m.Success && int.TryParse(m.Groups[1].Value, out n))? Math.Max(1, Math.Min(20, n)): 1;
+		}
+		// 지도에 쓸 짧은 이름. "북쪽의 학생(뚱보)과 2번 대화" → "학생(뚱보)"
+		static public string TalkName(string line)
+		{
+			Match	m	= Regex.Match(line, @"([^\s,]+?)(?:와|과|에게)\s*(?:\d+\s*(?:번|회)\s*)?대화");
+			return m.Success? m.Groups[1].Value: "퀘스트 인물";
+		}
+		// 그 줄에서 얻는 정보의 수(내 퀘스트 창의 칸 수와 견준다). 대화와 열람이 아니면 0
+		static public int InfoCount(string line)
+		{
+			int		n	= TalkCount(line);
+			if((n > 0) || (line.IndexOf("열람", StringComparison.Ordinal) < 0) || (line.IndexOf("대화", StringComparison.Ordinal) >= 0) || Regex.IsMatch(line, @"전부|인식|탐색|\d\. "))	return n;
+			Match	m	= Regex.Match(line, @"(\d+)\s*(?:번|회)");
+			return (m.Success && int.TryParse(m.Groups[1].Value, out n))? Math.Max(1, Math.Min(20, n)): 1;
+		}
+		/*-------------------------------------------------------------------------
+		 퀘스트 창의 단추를 누르면 채팅에 나오는 글로 진행을 맞춘다(사용자의 화면 2027-01-01. 빈칸은 뺀 것):
+		 "「묻는것은한때의수치」퀘스트의다음목표는사그레스의교사입니다." → 그 앞의 할 일은 모두 끝났다
+		 앞으로만 나아간다. 맞춘 퀘스트의 이름. 바뀐 것이 없으면 ""
+		---------------------------------------------------------------------------*/
+		public string SetTarget(string line)
+		{
+			Match	m	= Regex.Match(line.Replace(" ", ""), @"^(.+?).{1,2}트의다음목표.(.+?)의(.+?)입니");
+			if(!m.Success)	return "";
+			string	head	= Regex.Replace(m.Groups[1].Value, @"[^가-힣0-9]", ""), place = m.Groups[2].Value, who = m.Groups[3].Value;
+			foreach(KeyValuePair<string, string> q in quests()){
+				string	name	= Regex.Replace(q.Key, @"[^가-힣0-9]", "");
+				if((name == "") || !gvo_sea_reader.is_same(head, name))	continue;
+				List<stop>	list	= m_stops.FindAll(delegate(stop s){	return (s.quest == q.Key) && (s.kind == KIND_QUEST) && !s.is_auto;	});
+				for(int i=0; i<list.Count; i++){
+					if(list[i].is_done || (list[i].name.Replace(" ", "") != place))	continue;
+					string[]	steps	= list[i].Steps;
+					int			k		= list[i].step;
+					while((k < steps.Length) && !steps[k].Replace(" ", "").Contains(who))	k++;
+					if(k >= steps.Length)	continue;
+					bool	r	= false;
+					for(int n=0; n<i; n++)	if(!list[n].is_done){	SetDone(list[n], true);	r	= true;	}
+					if(k > list[i].step){	SetStep(list[i], k);	r	= true;	}
+					return r? q.Key: "";
+				}
+			}
+			return "";
+		}
+		private List<KeyValuePair<string, string>> quests()
+		{
+			List<KeyValuePair<string, string>>	r	= new List<KeyValuePair<string, string>>();
+			foreach(stop s in m_stops)	if((s.quest != "") && (s.kind == KIND_QUEST) && !r.Exists(delegate(KeyValuePair<string, string> x){	return x.Key == s.quest;	}))	r.Add(new KeyValuePair<string, string>(s.quest, s.kind));
+			return r;
+		}
+		/// <summary>내 퀘스트 창에서 읽은 진행을 계획에 옮긴다. 바뀌었으면 true.
+		/// 얻은 정보가 모자라면 뒤로도 맞춘다(다른 퀘스트의 대화를 이것의 것으로 세었을 수 있다). 이미 끝낸 곳은 지금 그곳(here)에 있을 때만 되돌린다</summary>
+		public bool SetProgress(string quest, int count, bool is_all, string here)
+		{
+			bool	r	= false;
+			foreach(stop s in m_stops.ToArray()){
+				if((s.quest != quest) || (s.kind != KIND_QUEST) || s.is_auto)	continue;
+				string[]	steps	= s.Steps;
+				int			k		= 0, talked = 0;
+				bool		is_end	= false, is_short = false;
+				for(; k<steps.Length; k++){
+					int	n	= InfoCount(steps[k]);
+					if((n == 0) || (!is_all && (count < n))){
+						is_end	= true;
+						is_short	= n > 0;
+						talked	= (n == 0)? 0: count;
+						break;
+					}
+					count	-= n;
+				}
+				if(is_short && (s.is_done? (here != "") && (s.name == here): (k < s.step) || ((k == s.step) && (talked < s.talked)))){
+					s.is_done	= false;
+					s.step		= s.count_step	= k;
+					s.talked	= s.talks	= s.infos	= talked;
+					changed();
+					r	= true;
+				}
+				if(!s.is_done && (k > s.step)){	SetStep(s, k);	r	= true;	}
+				if(!s.is_done && is_end && (k == s.step) && (talked > s.talked)){	s.talked	= talked;	Save();	r	= true;	}
+				if(is_end)	break;		// 정보를 모으는 차례는 여기까지다
+			}
+			return r;
+		}
+		/*-------------------------------------------------------------------------
+		 HUD 에 보이는 퀘스트의 길과 남은 작업(사용자 요청 2027-01-01). list 는 그 퀘스트의 들를 곳(끝낸 것 포함)
+		---------------------------------------------------------------------------*/
+		public class quest_view
+		{
+			public string		start	= "", goal = "";
+			public List<string>	via		= new List<string>();		// 끝낸 곳은 뒤에 " ✓"
+			public List<string>	todo	= new List<string>();		// "세비야: 교회, 사제와 3회 대화  1/3"
+			public List<string>	quests	= new List<string>();		// todo 마다 어느 퀘스트의 것인지
+			public int			done, all;							// 작업의 수
+			public string		walk	= "";						// 현재·다음 작업이 걸어가는 곳이면 그 길(WalkText)
+			public int			walk_at;							// 0 현재 작업의 것, 1 다음 작업의 것
+			// 출발지와 목적지를 한 줄에, 경유지를 그다음에(사용자 결정 2027-01-01)
+			public string ViaLine{	get{	return "경유지  " + String.Join(" → ", via.GetRange(0, Math.Min(6, via.Count)).ToArray()) + ((via.Count > 6)? " 외 " + (via.Count - 6).ToString(): "");	}}
+			public string WayLine{	get{	return WayLines()[0] + ((via.Count > 0)? "      " + ViaLine: "");	}}
+			public string[] WayLines()
+			{
+				List<string>	r	= new List<string>();
+				r.Add(((start != "")? "출발지  " + start + "      ": "") + "목적지  " + goal);
+				for(int i=0; i<via.Count; i+=4)	r.Add(((i == 0)? "경유지  ": "      → ") + String.Join(" → ", via.GetRange(i, Math.Min(4, via.Count - i)).ToArray()));
+				return r.ToArray();
+			}
+		}
+		static public quest_view GetQuestView(List<stop> list, string start, string place_now = "")
+		{
+			quest_view		r		= new quest_view();
+			List<string>	names	= new List<string>();
+			List<bool>		done	= new List<bool>();
+			foreach(stop s in list){
+				if(s.is_auto || (s.note == TAKE_QUEST)){
+					if((s.note == TAKE_QUEST) && (start == ""))	start	= s.name;
+					continue;
+				}
+				if((start == "") && (s.got != ""))	start	= s.got;
+				if((names.Count == 0) || (names[names.Count - 1] != s.name)){	names.Add(s.name);	done.Add(s.is_done);	}
+				else	done[done.Count - 1]	&= s.is_done;
+				string[]	steps	= (s.Steps.Length > 0)? s.Steps: new string[]{ "들르기" };
+				int			step	= s.is_done? steps.Length: Math.Min(s.step, steps.Length);
+				r.all	+= steps.Length;
+				r.done	+= step;
+				for(int i=step; i<steps.Length; i++){
+					int		need	= TalkCount(steps[i]);
+					string	place	= s.name.Replace(" (어림)", "");
+					if((r.walk == "") && (r.todo.Count < 2)){	r.walk	= WalkText(s, place_now);	r.walk_at	= r.todo.Count;	}
+					r.quests.Add(s.quest);
+					r.todo.Add((steps[i].StartsWith(place, StringComparison.Ordinal)? "": place + ": ") + steps[i] + (((r.todo.Count == 0) && (need > 1))? "  " + Math.Min(s.talked, need).ToString() + "/" + need.ToString(): ""));
+				}
+			}
+			r.start	= start;
+			for(int i=0; i<names.Count; i++){
+				string	n	= names[i] + (done[i]? " ✓": "");
+				if(i == names.Count - 1)	r.goal	= n;
+				else						r.via.Add(n);
+			}
+			return r;
+		}
+		/// <summary>항해 계획 전체의 글(사용자 요청 2027-01-01: 퀘스트 하나의 것과 계획 전체의 것을 따로). 남은 곳이 없으면 비었다</summary>
+		static public List<string> GetPlanLines(List<stop> stops, string place)
+		{
+			List<string>	r		= new List<string>(), names	= new List<string>();
+			quest_view		v		= GetQuestView(stops, "", place);
+			if(v.todo.Count == 0)	return r;
+			foreach(stop s in stops)	if(!s.is_done && !s.is_auto && (s.note != TAKE_QUEST) && ((names.Count == 0) || (names[names.Count - 1] != s.name)))	names.Add(s.name);
+			for(int i=0; i<Math.Min(2, v.todo.Count); i++)	if((v.quests[i] != "") && ((i == 0) || (v.quests[i] != v.quests[0])))	v.todo[i]	+= "  「" + v.quests[i] + "」";
+			r.Add("항해 계획   ·   남은 작업 " + v.todo.Count.ToString());
+			r.Add("갈 곳  " + String.Join(" → ", names.GetRange(0, Math.Min(5, names.Count)).ToArray()) + ((names.Count > 5)? " 외 " + (names.Count - 5).ToString(): ""));
+			AddTodo(r, v);
+			return r;
+		}
+		/// <summary>지금 하는 작업과 다음에 할 작업 두 줄(사용자 요청 2027-01-01). 그 뒤의 것은 수만</summary>
+		public const string		NOW = "현재 작업  ";		// HUD 가 이 줄을 노랗게 쓴다
+		static public void AddTodo(List<string> r, quest_view v)
+		{
+			List<string>	todo	= v.todo;
+			if(todo.Count == 0)	return;
+			r.Add(NOW + todo[0]);
+			if((v.walk != "") && (v.walk_at == 0))	r.Add(WALK + v.walk);
+			if(todo.Count > 1)	r.Add("다음 작업  " + todo[1] + ((todo.Count > 2)? "   (그 뒤 " + (todo.Count - 2).ToString() + "가지)": ""));
+			if((v.walk != "") && (v.walk_at == 1))	r.Add(WALK + v.walk);
+		}
+		public const string		WALK = "가는 길  ";
+		// 그 줄이 speaker(채팅에 나온 이름, 빈칸 없음)와의 대화인가
+		static public bool IsTalkWith(string line, string speaker)
+		{
+			int		at	= line.IndexOf("대화", StringComparison.Ordinal);
+			return (at > 0) && (speaker.Length >= 2) && line.Substring(0, at).Replace(" ", "").Contains(speaker);
+		}
+		/*-------------------------------------------------------------------------
+		 게임에서 달성한 퀘스트가 받아 둔 것(active) 가운데 어느 것인지. 계획에만 있고 받지 않은 것은 보지 않는다(2027-01-01).
+		 마지막으로 들를 곳에 와 있는 것, 그런 것이 없으면 모두 돈 것. 하나로 정해지지 않으면 ""(끝낸 기록은 짐작으로 적지 않는다)
+		---------------------------------------------------------------------------*/
+		public string FindAchieved(List<string> active, string town, Point pos, bool has_pos)
+		{
+			if(active.Count == 1)	return active[0];
+			List<string>	last = new List<string>(), here = new List<string>(), all = new List<string>();
+			bool			is_missing	= false;		// 계획에 없어 어디까지 했는지 모르는 것이 있다
+			foreach(string q in active){
+				List<stop>	list	= m_stops.FindAll(delegate(stop o){	return (o.quest == q) && (o.kind == KIND_QUEST) && !o.is_auto;	});
+				List<stop>	left	= list.FindAll(delegate(stop o){	return !o.is_done;	});
+				if(list.Count == 0){	is_missing	= true;	continue;	}
+				if(left.Count == 0){	all.Add(q);	continue;	}
+				stop		s		= left[left.Count - 1];
+				if(!s.is_here && ((town == "") || (s.name != town)) && !(s.is_sea && has_pos && (Distance(pos, s.pos) <= 100)))	continue;
+				here.Add(q);
+				if(left.Count == 1)	last.Add(q);
+			}
+			if(last.Count > 0)	return (last.Count == 1)? last[0]: "";
+			if(here.Count > 0)	return (here.Count == 1)? here[0]: "";
+			return ((all.Count == 1) && !is_missing)? all[0]: "";
+		}
+		/*-------------------------------------------------------------------------
+		 채팅의 말 하나가 어느 곳의 할 일인지(2027-01-01. 같은 도시에 학자와의 대화가 둘이면 앞의 것만 끝났다).
+		 here 는 지금 있는 도시에서 할 일이 남은 곳들, who 는 말한 사람(정보를 얻은 글이면 ""), last 는 방금 대화한 곳.
+		 맞는 것이 둘 이상이면 null 이고 is_mixed 가 true 다(내 퀘스트 창으로 맞춘다)
+		---------------------------------------------------------------------------*/
+		static public stop PickTalk(List<stop> here, string who, stop last, out bool is_mixed)
+		{
+			List<stop>	fit	= here.FindAll(delegate(stop s){
+				string[]	steps	= s.Steps;
+				if(who == "")	return (s.step < steps.Length) && (TalkCount(steps[s.step]) > 0);
+				for(int i=s.step; i<steps.Length; i++)	if((TalkCount(steps[i]) > 0) && IsTalkWith(steps[i], who))	return true;
+				return false;
+			});
+			is_mixed	= false;
+			if(fit.Count == 1)	return fit[0];
+			if((who == "") && (last != null) && fit.Contains(last))	return last;
+			is_mixed	= fit.Count > 1;
+			return null;
+		}
+		public void FinishQuest(string quest)
+		{
+			foreach(stop s in m_stops)	if(s.quest == quest){	s.is_done	= true;	s.is_here	= false;	}
+			changed();
+		}
+		// 받은 도시를 적는다(사용자 요청 2027-01-01)
+		public void SetGot(string quest, string city)
+		{
+			if(city == "")	return;
+			foreach(stop s in m_stops)	if(s.quest == quest)	s.got	= city;
+			Save();
+		}
 		static public void DropTake(List<stop> stops)
 		{
 			if((stops.Count == 0) || !stops[0].note.StartsWith(TAKE_QUEST))	return;
@@ -711,15 +1087,74 @@ namespace gvtrademap_cs
 		 들르는 순서 다시 정하기. 계산은 voyage_rides.Order 가 뒤에서 한다
 		---------------------------------------------------------------------------*/
 		public void WantOrder(){	IsOrderWanted	= true;	}
+		// 그 도시에서 지금 할 수 있는 일: 퀘스트의 앞 단계를 모두 끝낸 것. 없으면 null
+		private stop find_work(string town)
+		{
+			if(String.IsNullOrEmpty(town))	return null;
+			for(int i=0; i<m_stops.Count; i++){
+				stop	s	= m_stops[i];
+				if(s.is_done || s.is_auto || s.is_goal || (s.name != town))	continue;
+				if((s.quest == "") || !m_stops.GetRange(0, i).Exists(delegate(stop o){	return !o.is_done && (o.quest == s.quest) && (o.kind == s.kind);	}))	return s;
+			}
+			return null;
+		}
+		/*-------------------------------------------------------------------------
+		 같은 도시에서 여러 퀘스트의 일을 할 때 학자와의 대화를 서고 열람보다 먼저 한다(사용자 요청 2027-01-01).
+		 퀘스트 하나 안의 차례는 바꾸지 않는다: 읽은 책을 두고 학자가 다음 행선지를 알려 주는 것이 있다. 바뀌었으면 true
+		---------------------------------------------------------------------------*/
+		static public bool IsScholar(string line){	return (TalkCount(line) > 0) && Regex.IsMatch(line, @"(^|[\s,])학자");	}
+		static public bool IsReading(string line){	return Regex.IsMatch(line, "열람|장서|학서|서적") && !Regex.IsMatch(line, "대화|탐색|인식");	}
+		public bool ScholarFirst()
+		{
+			bool	r	= ScholarFirst(m_stops);
+			if(r)	changed();
+			return r;
+		}
+		static public bool ScholarFirst(List<stop> stops)
+		{
+			bool	r	= false;
+			for(bool is_more=true; is_more; ){
+				is_more	= false;
+				for(int i=0; i+1<stops.Count; i++){
+					stop	a	= stops[i], b = stops[i + 1];
+					if(a.is_done || b.is_done || a.is_auto || b.is_auto || a.is_goal || b.is_goal || (a.name != b.name) || (a.quest == "") || (b.quest == "") || (a.quest == b.quest))	continue;
+					if((a.ride != null) || (b.ride != null) || (a.step >= a.Steps.Length) || (b.step >= b.Steps.Length) || !IsScholar(b.Steps[b.step]))	continue;
+					// 앞의 것이 지금 열람이거나, 대화 뒤에 열람이 남았는데 뒤의 것은 대화뿐일 때
+					bool	a_read	= Array.FindIndex(a.Steps, a.step, IsReading) >= 0, b_read = Array.FindIndex(b.Steps, b.step, IsReading) >= 0;
+					if(!IsReading(a.Steps[a.step]) && !(a_read && !b_read))	continue;
+					stops[i]	= b;
+					stops[i + 1]	= a;
+					b.is_here	= a.is_here;
+					a.is_here	= false;
+					r	= is_more	= true;
+				}
+			}
+			return r;
+		}
+		/// <summary>지금 있는 도시의 일이 다른 곳의 뒤에 있는가</summary>
+		public bool HasWorkAt(string town)
+		{
+			stop	n	= Next;
+			return (n != null) && (n.name != town) && (find_work(town) != null);
+		}
+		public string PendingKey{
+			get{
+				string	r	= "";
+				foreach(stop s in m_stops)	if(!s.is_done && !s.is_auto)	r	+= s.name + "/" + s.quest + "\n";
+				return r;
+			}
+		}
 		// 남은 곳을 묶음으로 나눈다. 정할 것이 없으면 null
-		public voyage_rides.order_job MakeOrder(List<voyage_rides.ride> usable)
+		public voyage_rides.order_job MakeOrder(List<voyage_rides.ride> usable, string town)
 		{
 			IsOrderWanted	= false;
 			List<stop>	left	= m_stops.FindAll(delegate(stop s){	return !s.is_done;	});
 			voyage_rides.order_job	job	= new voyage_rides.order_job();
 			job.shape	= m_shape;
 			job.before	= new List<stop>(left);
-			if((left.Count > 0) && left[0].is_here){	job.head	= m_rides.Make(left[0], usable);	left.RemoveAt(0);	}
+			// 지금 있는 도시의 일이 맨 앞이다. 걸어 들어가는 곳은 그 항구에 닿기만 해도 is_here 가 되므로 도시의 일이 먼저다
+			stop		here	= find_work(town) ?? (((left.Count > 0) && left[0].is_here)? left[0]: null);
+			if(here != null){	job.head	= m_rides.Make(here, usable);	left.Remove(here);	}
 			stop		goal	= left.FindLast(delegate(stop s){	return s.is_goal;	});
 			if(goal != null){	job.goal	= m_rides.Make(goal, usable);	left.Remove(goal);	}
 			Dictionary<string, List<voyage_rides.node>>	quests	= new Dictionary<string, List<voyage_rides.node>>();
@@ -736,7 +1171,7 @@ namespace gvtrademap_cs
 				if(s.is_goal){	job.chains.Add(loose);	loose	= new List<voyage_rides.node>();	}		// 앞서 정한 목적지는 그 앞의 곳(살 것)을 돈 뒤에
 			}
 			foreach(voyage_rides.node n in loose)	job.chains.Add(new List<voyage_rides.node>{ n });
-			return ((job.chains.Count >= 2) || ((job.chains.Count == 1) && (goal != null)))? job: null;
+			return ((job.chains.Count >= 2) || ((here != null) && (here != job.before[0])) || ((job.chains.Count == 1) && (goal != null)))? job: null;
 		}
 		// 정한 순서로 바꾼다. 바뀐 것이 없으면 false
 		public bool ApplyOrder(voyage_rides.order_job job)
@@ -748,6 +1183,7 @@ namespace gvtrademap_cs
 			DropAuto();
 			m_stops.RemoveAll(delegate(stop s){	return !s.is_done;	});
 			m_stops.AddRange(job.result);
+			for(int i=1; i<job.result.Count; i++)	job.result[i].is_here	= false;
 			changed();
 			return true;
 		}
@@ -760,6 +1196,7 @@ namespace gvtrademap_cs
 		private const float	ARRIVE_SEA	= 40, LEAVE_SEA	= 120, ARRIVE_ROUGH	= 100, LEAVE_ROUGH	= 220, ARRIVE_PORT	= 24, LEAVE_PORT	= 60;
 		public string Update(string town, string region, Point pos, bool has_pos, bool can_read)
 		{
+			split_dungeons();
 			stop	s	= Next;
 			if(s == null)	return null;
 			// 정해 둔 출발지에 와 있거나 그곳을 지나면 그때부터는 내 배에서 이어진다
@@ -789,6 +1226,9 @@ namespace gvtrademap_cs
 					SetDone(s, true);
 					return "도착: " + s.name;
 				}
+				Save();
+				string	walk	= (town == s.port)? WalkText(s, town): "";
+				if(walk != "")	return "도착: " + s.port + " - " + walk;
 				return "도착: " + s.name + ((s.note != "")? " - " + s.FirstNote: "");
 			}
 			bool	is_left;
@@ -830,11 +1270,11 @@ namespace gvtrademap_cs
 		public void Load(string fname)
 		{
 			m_fname	= fname;
+			m_is_split	= false;
 			m_stops.Clear();
 			m_start	= null;
 			try{
-				if(!File.Exists(fname))	return;
-				foreach(string line in File.ReadAllLines(fname, Encoding.UTF8)){
+				foreach(string line in safe_file.ReadLines(fname)){
 					string[]	a	= line.Split('\t');
 					if(a.Length < 12)	continue;
 					stop	s	= new stop();
@@ -843,18 +1283,24 @@ namespace gvtrademap_cs
 					s.port		= a[4];
 					s.port_pos	= new Point(num(a[5]), num(a[6]));
 					s.is_sea	= a[7].Contains("s");
+					if(!s.is_sea)	s.port_pos	= PortPos(s.port, s.port_pos);		// 옛 계획에는 도시의 좌표가 적혀 있다
 					s.is_done	= a[7].Contains("d");
 					s.is_goal	= a[7].Contains("g");
 					s.kind		= a[8];
 					s.quest		= a[9];
 					s.note		= a[11].Replace("\\n", "\n");
 					s.is_auto	= a[7].Contains("a");
+					s.is_here	= a[7].Contains("h") && !s.is_done;
+					s.got		= a[10];
+					string[]	st	= ((a.Length > 12)? a[12]: "").Split(',');
+					if(st.Length == 2){	s.step	= Math.Max(0, Math.Min(s.Steps.Length, num(st[0])));	s.talked	= Math.Max(0, num(st[1]));	}
 					if(!s.is_done)	try{	fix_region(s);	}catch{	}
 					if(s.is_auto && !s.is_done)	continue;		// 시작할 때 다시 고른다
 					if(a[0] == "start")	m_start	= s;
 					else				m_stops.Add(s);
 				}
 			}catch{
+				safe_file.MarkUnread(fname);
 			}
 		}
 		static private int num(string s)
@@ -870,8 +1316,7 @@ namespace gvtrademap_cs
 				StringBuilder	sb	= new StringBuilder();
 				if(m_start != null)	write(sb, "start", m_start);
 				foreach(stop s in m_stops)	write(sb, "stop", s);
-				Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(m_fname)));
-				File.WriteAllText(m_fname, sb.ToString(), Encoding.UTF8);
+				safe_file.WriteText(m_fname, sb.ToString());
 			}catch{
 			}
 		}
@@ -879,8 +1324,8 @@ namespace gvtrademap_cs
 		{
 			sb.Append(head).Append('\t').Append(s.name).Append('\t').Append(s.pos.X).Append('\t').Append(s.pos.Y).Append('\t');
 			sb.Append(s.port).Append('\t').Append(s.port_pos.X).Append('\t').Append(s.port_pos.Y).Append('\t');
-			sb.Append(s.is_sea? "s": "").Append(s.is_done? "d": "").Append(s.is_goal? "g": "").Append(s.is_auto? "a": "").Append("-\t");
-			sb.Append(s.kind).Append('\t').Append(s.quest).Append("\t\t").Append(s.note.Replace("\t", " ").Replace("\n", "\\n")).Append("\r\n");
+			sb.Append(s.is_sea? "s": "").Append(s.is_done? "d": "").Append(s.is_goal? "g": "").Append(s.is_auto? "a": "").Append(s.is_here? "h": "").Append("-\t");
+			sb.Append(s.kind).Append('\t').Append(s.quest).Append('\t').Append(s.got).Append('\t').Append(s.note.Replace("\t", " ").Replace("\n", "\\n")).Append('\t').Append(s.step).Append(',').Append(s.talked).Append("\r\n");
 		}
 	}
 }
