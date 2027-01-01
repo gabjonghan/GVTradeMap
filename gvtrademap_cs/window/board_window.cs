@@ -56,7 +56,7 @@ namespace gvtrademap_cs {
 		static private readonly Color GRID = Color.FromArgb(255, 240, 240, 240), HOT = Color.FromArgb(255, 213, 232, 250);
 		static private readonly Color INK = Color.Black, DIM = Color.FromArgb(120, 120, 120);
 		static private readonly Color NOW = Color.FromArgb(190, 75, 0), LINK = Color.FromArgb(0, 70, 160);
-		private enum group { state, sell, buy, sea, rank_old, ship, route, days, voyage, rank, events, nanban_state, nanban_bring, nanban_gain, clock, rail, atlantis, boom, nanban_stock, wreck, bonus, quest, advice, taken }		// 저장하므로 끝에만 더한다
+		private enum group { state, sell, buy, sea, rank_old, ship, route, days, voyage, rank, events, nanban_state, nanban_bring, nanban_gain, clock, rail, atlantis, boom, nanban_stock, wreck, bonus, quest, advice, taken, treasure, relic }		// 저장하므로 끝에만 더한다
 
 		private List<line> m_lines = new List<line>();
 		private List<line> m_rows = new List<line>();		// 지금 만드는 묶음의 줄
@@ -115,7 +115,7 @@ namespace gvtrademap_cs {
 				m_built = tick;
 				rebuild();
 			}
-			m_top = (m_view == item_window.VIEW_WORLD) ? m_text_h + scaled(5) : 0;		// 도시 창의 칩 줄과 같은 높이
+			m_top = m_text_h + scaled(5);		// 도시 창의 칩 줄과 같은 높이
 			int soon = m_db.Events.CountSoon(m_lib.setting.ViewServer);
 			if (soon != m_soon) {
 				m_soon = soon;
@@ -209,7 +209,19 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		static private readonly string[] TABS = new string[] { "시세", "정세", "이벤트", "남만무역" };		// 번호로 저장하므로 끝에만 더한다
 		static private readonly int[] TAB_ORDER = new int[] { 0, 3, 1, 2 };		// 보이는 순서(사용자 요청 2026-12-30: 시세 다음이 남만무역)
-		private int tab { get { return Math.Min(TABS.Length - 1, m_lib.setting.world_tab); } }
+		static private readonly string[] SAIL_TABS = new string[] { "계획", "퀘스트", "지도", "렐릭·레거시" };		// 번호로 저장하므로 끝에만 더한다
+		static private readonly int[] SAIL_ORDER = new int[] { 0, 1, 2, 3 };
+		private int m_taken_count, m_map_count;		// 퀘스트·지도 탭에 붙이는 수
+		private bool is_world { get { return m_view == item_window.VIEW_WORLD; } }
+		private string[] tabs { get { return is_world ? TABS : SAIL_TABS; } }
+		private int[] tab_order { get { return is_world ? TAB_ORDER : SAIL_ORDER; } }
+		private int tab { get { return Math.Min(tabs.Length - 1, is_world ? m_lib.setting.world_tab : m_lib.setting.sail_tab); } }
+		private void choose_tab(int t) {
+			if (is_world) m_lib.setting.world_tab = t;
+			else m_lib.setting.sail_tab = t;
+			m_scroll = 0;
+			rebuild_now();
+		}
 		private void build_world() {
 			switch (tab) {
 				case 0: build_prices(); break;
@@ -1071,6 +1083,16 @@ namespace gvtrademap_cs {
 		private void build_sail() {
 			GlobalSettings s = m_lib.setting;
 			line l;
+			m_taken_count = m_map_count = 0;
+			foreach (ship_state x in m_form.Ships) {
+				if (!m_form.IsTwoShips && (x != m_form.SelectedShip)) continue;
+				m_taken_count += m_db.QuestLog.GetActive(x.Profile.id).Count;
+				m_map_count += m_db.MapLog.GetActive(x.Profile.id).Count;
+			}
+			// 탭(사용자 요청 2027-01-02: 계획, 퀘스트, 지도, 렐릭·레거시)
+			if (s.sail_tab == 1) { build_taken(); build_advice(); build_quest(); return; }
+			if (s.sail_tab == 2) { build_treasures(); build_wrecks(); return; }
+			if (s.sail_tab == 3) { build_relics(); return; }
 			build_plan();
 			if (m_form.IsTwoShips) {
 				// 두 캐릭터의 자리
@@ -1107,6 +1129,25 @@ namespace gvtrademap_cs {
 			foreach (user_timers.timer t in m_db.Timers.Sorted) add(m_db.Timers.Who(t) + ((t.name != "") ? t.name : t.kind), t.RemainShort, "", "", timers).tip = t.kind + "  " + t.name + "\n" + t.EndString;
 			end_group(group.days, "남은 날", "", 9, false, link("타이머 열기…", timers));
 
+			List<SeaRoutes.Voyage> list = new List<SeaRoutes.Voyage>();
+			foreach (SeaRoutes.Voyage v in m_db.SeaRoute.searoutes) if (!v.IsEmpty) list.Add(v);
+			list.Sort(delegate(SeaRoutes.Voyage x, SeaRoutes.Voyage y) { return y.DateTime.CompareTo(x.DateTime); });
+			for (int i = 0; (i < list.Count) && (i < 20); i++) {
+				SeaRoutes.Voyage v = list[i];
+				string name = port_text(v.From, v.MapPoint1st) + " → " + port_text(v.To, v.MapPointLast);
+				l = add(name, "", v.MaxDaysString, (v.AverageKnot > 0) ? v.AverageKnot.ToString("0.0") + "kt" : "", delegate {
+					s.centering_gpos = v.GamePointLast;
+					s.req_centering_gpos.Request();
+				});
+				string who = v.Who + ((v.With != "") ? "·" + v.With : "");		// 함께 간 캐릭터(함대)
+				if (who != "") l.a = short_name(v.Who) + ((v.With != "") ? "·" + short_name(v.With) : "") + "  " + name;
+				l.tip = ((who != "") ? who + "\n" : "") + name + "  " + v.DateTimeString + "\n평균 속도는 항로 길이 / 항해 일수입니다. \"?\" 가 붙은 이름은 읽지 못해 가까운 장소로 어림한 것입니다\n\n누르면 항로가 끝난 자리로 지도를 옮깁니다";
+			}
+			if (list.Count == 0) add_dim("기록한 항해가 없습니다");
+			end_group(group.voyage, "지난 항해", "", 6, false, link("항로도 목록 열기…", exec(KeyFunction.setting_window_button_11)));
+		}
+		private void build_wrecks() {
+			line l;
 			// 침몰선: 게임의 조각지도에서 찾은 자리. 지도에서 감춰도 목록에는 남는다
 			wreck_map wrecks = m_form.WreckMap;
 			if ((wrecks != null) && (wrecks.List.Count > 0)) {
@@ -1126,23 +1167,91 @@ namespace gvtrademap_cs {
 				bool is_any = wrecks.IsAnyShown;
 				end_group(group.wreck, "침몰선", "조각지도에서 인식", 5, false, link(is_any ? "지도에서 감추기" : "지도에 보이기", delegate { wrecks.ShowAll(!is_any); rebuild_now(); }));
 			}
-
-			List<SeaRoutes.Voyage> list = new List<SeaRoutes.Voyage>();
-			foreach (SeaRoutes.Voyage v in m_db.SeaRoute.searoutes) if (!v.IsEmpty) list.Add(v);
-			list.Sort(delegate(SeaRoutes.Voyage x, SeaRoutes.Voyage y) { return y.DateTime.CompareTo(x.DateTime); });
-			for (int i = 0; (i < list.Count) && (i < 20); i++) {
-				SeaRoutes.Voyage v = list[i];
-				string name = port_text(v.From, v.MapPoint1st) + " → " + port_text(v.To, v.MapPointLast);
-				l = add(name, "", v.MaxDaysString, (v.AverageKnot > 0) ? v.AverageKnot.ToString("0.0") + "kt" : "", delegate {
-					s.centering_gpos = v.GamePointLast;
-					s.req_centering_gpos.Request();
-				});
-				string who = v.Who + ((v.With != "") ? "·" + v.With : "");		// 함께 간 캐릭터(함대)
-				if (who != "") l.a = short_name(v.Who) + ((v.With != "") ? "·" + short_name(v.With) : "") + "  " + name;
-				l.tip = ((who != "") ? who + "\n" : "") + name + "  " + v.DateTimeString + "\n평균 속도는 항로 길이 / 항해 일수입니다. \"?\" 가 붙은 이름은 읽지 못해 가까운 장소로 어림한 것입니다\n\n누르면 항로가 끝난 자리로 지도를 옮깁니다";
+		}
+		/*-------------------------------------------------------------------------
+		 렐릭·레거시: 테마를 눌러 펼치면 찾을 것과 피스를 주는 퀘스트, 레거시 피스가 나온다(사용자 요청 2027-01-02)
+		---------------------------------------------------------------------------*/
+		private string m_relic_open = "";		// 펼친 테마
+		public void SmokeOpenRelic(string theme) { m_relic_open = theme; }		// 화면 확인용
+		private void build_relics() {
+			GlobalSettings st = m_lib.setting;
+			bool is_legacy = st.relic_kind == 1;
+			line l = add("", "", "", "", null);
+			l.pills = new List<pill>();
+			l.pills.Add(new pill("렐릭", !is_legacy, delegate { st.relic_kind = 0; rebuild_now(); }));
+			l.pills.Add(new pill("레거시", is_legacy, delegate { st.relic_kind = 1; rebuild_now(); }));
+			l.pills.Add(new pill("찾은 것 빼기", st.relic_new, delegate { st.relic_new = !st.relic_new; rebuild_now(); }));
+			l.tip = "테마를 누르면 펼칩니다. 찾은 것과 모은 피스는 우클릭해 적습니다(게임 화면에서 읽지 않습니다). 백과사전의 체크 상자와 같은 기록입니다";
+			ship_state ship = m_form.SelectedShip;
+			List<ship_state> who = new List<ship_state>();
+			foreach (ship_state x in m_form.Ships) if (m_form.IsTwoShips ? (x.client != null) : (x == ship)) who.Add(x);
+			int count = 0, found = 0;
+			foreach (relic_book.theme x in m_form.GetRelicThemes()) {
+				if (x.is_legacy != is_legacy) continue;
+				relic_book.theme t = x;
+				// "찾은 것 빼기"는 켜져 있는 캐릭터가 모두 찾은 것만 뺀다
+				List<relic_book.item> items = t.items.FindAll(delegate(relic_book.item i) { return !st.relic_new || who.Exists(delegate(ship_state s) { return !m_form.IsRelicFound(s, i); }); });
+				count += t.items.Count;
+				found += t.items.FindAll(delegate(relic_book.item i) { return m_form.IsRelicFound(ship, i); }).Count;
+				if (items.Count == 0) continue;
+				bool is_open = m_relic_open == t.name;
+				string note = "";
+				foreach (ship_state s in who) note += ((note != "") ? "  " : "") + (m_form.IsTwoShips ? s.Label + " " : "") + t.items.FindAll(delegate(relic_book.item i) { return m_form.IsRelicFound(s, i); }).Count.ToString() + "/" + t.items.Count.ToString();
+				l = add((is_open ? "▾ " : "▸ ") + t.name, "", "", note, delegate { m_relic_open = is_open ? "" : t.name; rebuild_now(); });
+				l.is_sub = l.is_note_dim = true;
+				l.tip = t.name + "\n찾은 수 / 모두" + ((t.items[0].p.g.note != "") ? "\n\n" + t.items[0].p.g.note : "");
+				if (!is_open) continue;
+				foreach (relic_book.item i in items) {
+					add_relic(ship, who, i);
+					foreach (string q in i.quests) add_relic_quest(ship, q);
+				}
+				if (t.pieces.Count == 0) continue;
+				string have = "";
+				foreach (ship_state s in who) have += ((have != "") ? "  " : "") + (m_form.IsTwoShips ? s.Label + " " : "") + t.pieces.FindAll(delegate(relic_book.item i) { return m_form.IsRelicFound(s, i); }).Count.ToString() + "/" + t.pieces.Count.ToString();
+				l = add("  레거시 피스", "", "", have, null);
+				l.is_note_dim = true;
+				l.tip = "이 테마의 레거시를 찾으려고 모으는 단서입니다. 모은 수 / 모두";
+				foreach (relic_book.item i in t.pieces) {
+					if (st.relic_new && who.TrueForAll(delegate(ship_state s) { return m_form.IsRelicFound(s, i); })) continue;
+					add_relic(ship, who, i);
+					foreach (string q in i.quests) add_relic_quest(ship, q);
+				}
 			}
-			if (list.Count == 0) add_dim("기록한 항해가 없습니다");
-			end_group(group.voyage, "지난 항해", "", 6, false, link("항로도 목록 열기…", exec(KeyFunction.setting_window_button_11)));
+			end_group(group.relic, is_legacy ? "레거시" : "렐릭", found.ToString() + "/" + count.ToString(), 1000);
+		}
+		private void add_relic(ship_state ship, List<ship_state> who, relic_book.item t) {
+			bool is_piece = t.kind == relic_book.PIECE, is_in = ship.voyage.HasQuest(t.name), can_plan = !is_in && (t.kind != relic_book.RELIC) && ship.voyage.CanPlanRelic(t);
+			line l = add((is_piece ? "    " : "  ") + t.name + ((t.dest != "") ? "  ·  " + t.dest : (is_piece && (t.quests.Count == 0) && (t.p.note != "")) ? "  ·  " + t.p.note : ""), "", m_form.RelicFoundText(t), is_in ? "계획에 있음" : can_plan ? "넣기" : "", null);
+			l.value_color = DIM;
+			l.is_note_dim = is_in;
+			if (is_piece) l.ink = DIM;
+			if (can_plan) l.click = delegate { m_form.PlanRelic(ship, t); rebuild_now(); };
+			else l.click = delegate { m_form.ShowLinkedPoint(t.c, t.p); };
+			l.tip = t.name + "\n" + t.p.note.Replace(" / ", "\n") + ((t.p.detail != "") ? "\n\n" + t.p.detail : "") + "\n\n누르면 " + (can_plan ? "항해 계획에 넣습니다" : "백과사전에서 봅니다") + ". 우클릭: " + (is_piece ? "모음" : "찾음") + " 표시";
+			l.right_click = delegate {
+				ContextMenuStrip menu = new ContextMenuStrip();
+				foreach (ship_state x in who) {
+					ship_state s = x;
+					bool is_found = m_form.IsRelicFound(s, t);
+					filter_item(menu.Items, (m_form.IsTwoShips ? s.FullLabel + " " : "") + (is_piece ? "모음" : "찾음"), is_found, delegate { m_form.SetRelicFound(s, t, !is_found); });
+				}
+				menu.Items.Add(new ToolStripSeparator());
+				if (is_in) filter_item(menu.Items, "항해 계획에서 빼기", false, delegate { ship.voyage.RemoveQuest(t.name); });
+				menu.Items.Add("백과사전에서 보기", null, delegate { m_form.ShowLinkedPoint(t.c, t.p); });
+				menu.Show(Cursor.Position);
+			};
+		}
+		private void add_relic_quest(ship_state ship, string name) {
+			bool is_in = ship.voyage.HasQuest(name), is_hunt = relic_book.IsHunt(m_db.GameInfo, name);
+			line l = add((is_hunt ? "      찾기  " : "      퀘스트  ") + name, "", m_form.QuestDoneText(ship, name), is_in ? "계획에 있음" : "넣기", delegate {
+				if (is_in) m_form.ShowLinked(name);
+				else m_form.PlanQuest(ship, name);
+				rebuild_now();
+			});
+			l.ink = l.value_color = DIM;
+			l.is_note_dim = is_in;
+			l.tip = "「" + name + "」\n" + (is_hunt ? "피스를 모두 모으면 하는 트레져 헌트입니다" : "피스를 주는 퀘스트입니다") + ". O 는 끝낸 것입니다\n\n누르면 " + (is_in ? "백과사전에서 봅니다" : "항해 계획에 넣습니다") + ". 우클릭: 백과사전에서 보기";
+			l.right_click = delegate { m_form.ShowLinked(name); };
 		}
 		// 항해 계획: 출발지, 들를 곳(지금 갈 곳은 할 일까지), 넣기·지우기
 		private void build_plan() {
@@ -1199,9 +1308,9 @@ namespace gvtrademap_cs {
 				voyage_plan.stop s = plan.Stops[i];
 				if (!s.is_auto && (s.quest != "") && (s.quest != quest)) {
 					string q = s.quest;
-					l = add("「" + q + "」", "", "", "", delegate { m_form.ShowLinked((s.kind == voyage_plan.KIND_SURVEY) ? s.name : q); });
+					l = add("「" + q + "」", "", "", "", delegate { m_form.ShowLinked((s.kind == voyage_plan.KIND_SURVEY) ? s.name : (s.kind == voyage_plan.KIND_MAP) ? treasure_name(q) : q); });
 					l.ink = DIM;
-					l.tip = "누르면 백과사전에서 이 " + ((s.kind == voyage_plan.KIND_MAP) ? "지도를" : (s.kind == voyage_plan.KIND_SURVEY) ? "해역의 조사를" : "퀘스트를") + " 봅니다";
+					l.tip = "누르면 백과사전에서 이 " + ((s.kind == voyage_plan.KIND_MAP) ? "지도를" : (s.kind == voyage_plan.KIND_SURVEY) ? "해역의 조사를" : relic_book.IsKind(s.kind) ? s.kind + " 항목을" : "퀘스트를") + " 봅니다";
 					if (s.got != "") {
 						string got = s.got;
 						l = add("    받은 곳", got, "", "", delegate { m_form.CenterMapTo(got); });
@@ -1262,13 +1371,12 @@ namespace gvtrademap_cs {
 			List<line> foot = new List<line>();
 			foot.Add(link("장소 넣기…", delegate { m_form.ShowVoyagePlaces(); rebuild_now(); }));
 			foot.Add(link("퀘스트에서 고르기…", delegate { m_form.ShowVoyageQuests(); }));
+			if (m_map_count > 0) foot.Add(link("가진 보물지도에서 고르기…", delegate { choose_tab(2); }));
+			foot.Add(link("렐릭·레거시에서 고르기…", delegate { choose_tab(3); }));
 			if (!plan.IsEmpty) foot.Add(link("계획 지우기", delegate { plan.Clear(); rebuild_now(); }));
 			string note = (next == null) ? "" : plan.PendingCount.ToString() + "곳" + (m_form.IsRouteBusy ? " · 항로 계산 중…" : (total > 0) ? " · 거리 " + total.ToString("#,0") : "");
 			if ((next != null) && m_form.IsSamePlan) note = "1P·2P 같음 · " + note;
 			end_group(group.route, "항해 계획", note, 100, false, foot.ToArray());
-			build_taken();
-			build_advice();
-			build_quest();
 		}
 		// 그 캐릭터가 받아 둔 퀘스트와 지난 것(사용자 요청 2027-01-01). 계획을 지우거나 앱을 다시 켜도 남는다
 		private void build_taken() {
@@ -1344,6 +1452,77 @@ namespace gvtrademap_cs {
 				menu.Items.Add(who + "포기함", null, delegate { foreach (quest_log.entry o in all) m_form.GiveUpQuest(o.chr, o.name); rebuild_now(); });
 			}
 			menu.Items.Add(who + "이 기록 지우기", null, delegate { all.ForEach(m_db.QuestLog.Remove); rebuild_now(); });
+			menu.Show(Cursor.Position);
+		}
+		// 계획에는 "고대 도구의 지도 (토기)"처럼 적는다. 백과사전에서 찾을 이름
+		static private string treasure_name(string key) {
+			treasure_maps.map m = treasure_maps.Find(key);
+			return (m != null) ? m.name : key;
+		}
+		// 가진 보물지도(사용자 요청 2027-01-02): 지도마다 갈 곳과 발견물, 지금 계획에 더하면 늘어나는 뱃길
+		private void build_treasures() {
+			GlobalSettings st = m_lib.setting;
+			line l = add("", "", "", "", null);
+			l.pills = new List<pill>();
+			string[] names = new string[] { "모두", "발견물 있음", "발견물 없음" };
+			for (int i = 0; i < names.Length; i++) {
+				int n = i;
+				l.pills.Add(new pill(names[i], st.treasure_filter == i, delegate { st.treasure_filter = n; rebuild_now(); }));
+			}
+			l.pills.Add(new pill("찾은 것 빼기", st.treasure_new, delegate { st.treasure_new = !st.treasure_new; rebuild_now(); }));
+			l.tip = "게임의 소유물품이나 보관함에서 보물지도를 하나씩 누르면 여기에 쌓입니다(목록의 그림은 모두 같아 눌러야 어느 지도인지 압니다).\n발견물이 있는 지도와 없는 지도를 골라 볼 수 있습니다";
+			int count = 0;
+			List<line> foot = new List<line>();
+			foreach (ship_state x in m_form.Ships) {
+				if (!m_form.IsTwoShips && (x != m_form.SelectedShip)) continue;
+				ship_state ship = x;
+				int all = m_db.MapLog.GetActive(ship.Profile.id).Count;
+				count += all;
+				List<KeyValuePair<treasure_maps.map, float>> list = m_form.GetTreasures(ship);
+				if (m_form.IsTwoShips) {
+					l = add(ship.FullLabel, "", "", (all == 0) ? "없음" : (list.Count == all) ? all.ToString() + "장" : list.Count.ToString() + "/" + all.ToString() + "장", delegate { m_form.SelectShip(ship.slot); rebuild_now(); });
+					l.is_sub = l.is_note_dim = true;
+				} else if (all == 0) add_dim("게임에서 지도를 하나씩 누르면 쌓입니다");
+				List<treasure_maps.map> near = new List<treasure_maps.map>();
+				foreach (KeyValuePair<treasure_maps.map, float> p in list) {
+					treasure_maps.map m = p.Key;
+					bool is_in = p.Value < 0, is_found = m_form.IsTreasureFound(ship, m);
+					if (!is_in && !is_found && (p.Value < float.MaxValue) && (near.Count < 3)) near.Add(m);		// 이미 찾은 것은 권하지 않는다
+					l = add(m.Where.Split(',')[0], "", is_in || (p.Value == float.MaxValue) ? "" : "+" + p.Value.ToString("#,0"), is_in ? "계획에 있음" : "넣기", delegate {
+						if (is_in) m_form.ShowLinked(m.name);
+						else m_form.PlanTreasure(ship, m);
+						rebuild_now();
+					});
+					l.is_note_dim = is_in;
+					l.tip = treasure_tip(m, m_form.TreasureFoundText(ship, m)) + "\n\n누르면 " + (is_in ? "백과사전에서 봅니다" : "항해 계획에 넣습니다") + ". 우클릭: 썼음, 목록에서 지우기";
+					l.right_click = delegate { show_treasure_menu(ship, m); };
+					string tip = l.tip;
+					MethodInvoker right = l.right_click;
+					l = add("    " + (m.HasDiscovery ? m.discovery : "발견물 없음") + "  ·  " + m.name, "", "", m_form.TreasureFoundText(ship, m), null);
+					l.ink = DIM;
+					l.is_note_dim = true;
+					l.tip = tip;
+					l.right_click = right;
+				}
+				if (near.Count > 0) foot.Add(link((m_form.IsTwoShips ? ship.Label + " " : "") + "가까운 " + near.Count.ToString() + "장 계획에 넣기", delegate { foreach (treasure_maps.map m in near) m_form.PlanTreasure(ship, m); rebuild_now(); }));
+			}
+			end_group(group.treasure, "보물지도", count.ToString() + "장", 60, false, foot.ToArray());
+		}
+		static private string treasure_tip(treasure_maps.map m, string found) {
+			return "「" + m.name + "」" + ((m.kind != "") ? "  " + m.kind : "") + "\n목적지: " + m.Where + "\n발견물: " + (m.HasDiscovery ? m.discovery + " (" + found + ")" : "없음") + ((m.skill != "") ? "\n스킬: " + m.skill : "")
+				+ ((m.hint != "") ? "\n설명: " + m.hint : "") + ((m.guide != "") ? "\n" + m.guide : "") + ((m.same > 0) ? "\n이름과 설명이 모두 같은 지도가 " + m.same.ToString() + "가지 더 있어 다른 것일 수 있습니다" : "");
+		}
+		private void show_treasure_menu(ship_state ship, treasure_maps.map m) {
+			ContextMenuStrip menu = new ContextMenuStrip();
+			if (ship.voyage.HasQuest(m.key)) menu.Items.Add("항해 계획에서 빼기", null, delegate { ship.voyage.RemoveQuest(m.key); rebuild_now(); });
+			else menu.Items.Add("항해 계획에 넣기", null, delegate { m_form.PlanTreasure(ship, m); rebuild_now(); });
+			menu.Items.Add("백과사전에서 보기", null, delegate { m_form.ShowLinked(m.name); });
+			menu.Items.Add(new ToolStripSeparator());
+			menu.Items.Add(m.HasDiscovery ? "썼음 (발견물을 찾은 것으로 표시)" : "썼음", null, delegate { m_form.UseTreasure(ship, m); rebuild_now(); });
+			menu.Items.Add("목록에서 지우기", null, delegate {
+				foreach (quest_log.entry e in m_db.MapLog.GetActive(ship.Profile.id)) if (e.name == m.key) m_db.MapLog.Remove(e);
+				rebuild_now();
+			});
 			menu.Show(Cursor.Position);
 		}
 		// 게임의 퀘스트 의뢰 창에서 고른 퀘스트: 목적지, 조건, 공략(사용자 요청 2026-12-31)
@@ -1475,18 +1654,18 @@ namespace gvtrademap_cs {
 			if (m_top > 0) {
 				int[] edges = tab_edges();
 				int over_tab = hit_tab(base.device.GetClientMousePosition());
-				for (int k = 0; k < TABS.Length; k++) {
+				for (int k = 0; k < tabs.Length; k++) {
 					Vector3 pos = new Vector3(base.client_pos.X + edges[k], base.client_pos.Y, base.z);
 					Vector2 size = new Vector2(edges[k + 1] - edges[k], m_top - 1);
-					if (TAB_ORDER[k] == tab) {
+					if (tab_order[k] == tab) {
 						base.device.DrawFillRect(pos, size, Color.FromArgb(128, 255, 255, 255).ToArgb());
 						base.device.DrawLineRect(pos, size, Color.Gray.ToArgb());
 					}
-					if (TAB_ORDER[k] == over_tab) base.DrawCurrentButtonBack(pos, size);
+					if (tab_order[k] == over_tab) base.DrawCurrentButtonBack(pos, size);
 					text(tab_text(k), edges[k] + scaled(6), (m_top - m_row_h) / 2, Color.Black);
 				}
 			}
-			if (m_top > 0) draw_server();
+			if (is_world) draw_server();
 			fill(0, m_top, width, (int)base.client_size.Y - m_top, Color.White);
 			for (int n = 0; n < m_shown; n++) {
 				line l = m_lines[m_scroll + n];
@@ -1572,18 +1751,21 @@ namespace gvtrademap_cs {
 			if (total > width) for (int k = 1; k < edges.Length; k++) edges[k] = edges[k] * width / total;
 			return edges;
 		}
-		private string tab_text(int k) { return TABS[TAB_ORDER[k]] + (((TAB_ORDER[k] == 2) && (m_soon > 0)) ? " " + m_soon.ToString() : ""); }
+		private string tab_text(int k) {
+			int t = tab_order[k], count = is_world ? ((t == 2) ? m_soon : 0) : (t == 1) ? m_taken_count : (t == 2) ? m_map_count : 0;
+			return tabs[t] + ((count > 0) ? " " + count.ToString() : "");
+		}
 		// 탭의 왼쪽 끝들(너비는 글자에 맞춘다. 도시 창의 칩과 같다)
 		private int[] tab_edges() {
-			int[] edges = new int[TABS.Length + 1];
-			for (int k = 0; k < TABS.Length; k++) edges[k + 1] = edges[k] + text_width(tab_text(k)) + scaled(12);
+			int[] edges = new int[tabs.Length + 1];
+			for (int k = 0; k < tabs.Length; k++) edges[k + 1] = edges[k] + text_width(tab_text(k)) + scaled(12);
 			return edges;
 		}
 		private int hit_tab(Point pos) {
 			int x = pos.X - (int)base.client_pos.X, y = pos.Y - (int)base.client_pos.Y;
 			if ((x < 0) || (x >= base.client_size.X) || (y < 0) || (y >= m_top)) return -1;
 			int[] edges = tab_edges();
-			for (int k = 0; k < TABS.Length; k++) if (x < edges[k + 1]) return TAB_ORDER[k];
+			for (int k = 0; k < tabs.Length; k++) if (x < edges[k + 1]) return tab_order[k];
 			return -1;
 		}
 		/*-------------------------------------------------------------------------
@@ -1603,7 +1785,7 @@ namespace gvtrademap_cs {
 			return new Rectangle((int)base.client_size.X - w, 0, w, m_top - 1);
 		}
 		private bool hit_server(Point pos) {
-			if (m_top <= 0) return false;
+			if (!is_world) return false;
 			string name;
 			return server_rect(out name).Contains(pos.X - (int)base.client_pos.X, pos.Y - (int)base.client_pos.Y);
 		}
@@ -1657,9 +1839,7 @@ namespace gvtrademap_cs {
 			if (hit_server(pos)) { show_server_menu(); return; }
 			int t = hit_tab(pos);
 			if (t >= 0) {
-				m_lib.setting.world_tab = t;
-				m_scroll = 0;
-				rebuild_now();
+				choose_tab(t);
 				return;
 			}
 			if ((i >= 0) && (m_lines[i].pills != null)) {
@@ -1675,6 +1855,7 @@ namespace gvtrademap_cs {
 		override protected string OnToolTipStringClient(Point pos) {
 			int i = hit(pos);
 			if (hit_server(pos)) return (is_locked ? GvoWorldInfo.GetServerString(m_lib.setting.view_lock) + " 로 고정했습니다" : "1P 의 서버를 따라갑니다") + "\n시세, 남만무역, 정세, 이벤트와 지도의 시세·해역·동맹국에 쓰입니다\n게임에서 읽은 것은 고정과 상관없이 그 캐릭터의 서버에 적습니다\n\n누르면 바꿉니다";
+			if (!is_world && (hit_tab(pos) >= 0)) return new string[] { "항해 계획, 내 배, 남은 날, 지난 항해", "수행 중인 퀘스트 " + m_taken_count.ToString() + "건과 함께 받기 좋은 퀘스트", "가진 보물지도 " + m_map_count.ToString() + "장과 침몰선 조각지도", "렐릭·레거시와 피스를 주는 퀘스트" }[hit_tab(pos)];
 			if ((hit_tab(pos) == 2) && (m_soon > 0)) return "진행 중이거나 하루 안에 시작하는 이벤트 " + m_soon.ToString() + "건";
 			return (i >= 0) ? m_lines[i].tip : null;
 		}

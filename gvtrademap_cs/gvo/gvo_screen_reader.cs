@@ -446,6 +446,7 @@ namespace gvtrademap_cs
 		// 도시 지도의 건물(사용자 요청 2027-01-01: 갈 건물을 게임의 지도 위에 찍는다)
 		private gvo_town_spots		m_town_spots;
 		private Rectangle			m_town_rect;		// 이번 화면에 펼쳐져 있는 지도
+		public volatile string		LearnedPlace;	// 마우스를 올려 자리를 기억한 건물(도시<탭>이름). 쓰는 쪽이 비운다
 		public volatile gvo_town_spots.view	TownView;		// 도시가 아니거나 지도를 모르면 null
 		private void read_town_spots(Bitmap full, string city)
 		{
@@ -453,6 +454,7 @@ namespace gvtrademap_cs
 			try{
 				if(m_town_spots == null)	m_town_spots	= new gvo_town_spots();
 				if(!m_town_rect.IsEmpty)	m_town_spots.Learn(full, city, m_town_rect, m_ocr);
+				if(m_town_spots.Learned != null){	LearnedPlace	= city + "\t" + m_town_spots.Learned;	m_town_spots.Learned	= null;	}
 				TownView	= m_town_spots.Read(full, city, m_town_rect);
 			}catch(Exception ex){
 				Console.WriteLine(ex.ToString());
@@ -1485,6 +1487,32 @@ namespace gvtrademap_cs
 			}
 			return r;
 		}
+		/*-------------------------------------------------------------------------
+		 소유물품·보관함 창에서 고른 보물지도(사용자 요청 2027-01-02). 하나씩 누르면 이어서 읽는다
+		---------------------------------------------------------------------------*/
+		private volatile bool	m_is_treasure_open;		// 고른 것이 보물지도다
+		private int				m_treasure_sum;
+		private List<gvo_treasure_reader.item>	m_treasure	= new List<gvo_treasure_reader.item>();
+		public bool IsTreasureOpen{	get{	return m_is_treasure_open && m_is_big_window;	}}
+		public List<gvo_treasure_reader.item> TakeTreasures(string name)
+		{
+			lock(m_sync){
+				if(m_is_name_old || (m_char_name != name) || (m_treasure.Count == 0))	return null;
+				List<gvo_treasure_reader.item>	r	= m_treasure;
+				m_treasure	= new List<gvo_treasure_reader.item>();
+				return r;
+			}
+		}
+		private void read_treasure(Bitmap full)
+		{
+			if(!m_is_big_window){	m_is_treasure_open	= false;	m_treasure_sum	= 0;	return;	}
+			int	sum	= gvo_treasure_reader.Sum(full);
+			if(sum == m_treasure_sum)	return;
+			m_treasure_sum	= sum;
+			gvo_treasure_reader.item	r	= gvo_treasure_reader.Read(full);
+			m_is_treasure_open	= r != null;
+			if(r != null)	lock(m_sync)	m_treasure.Add(r);
+		}
 		private void read_rare(Bitmap full)
 		{
 			if(!m_is_big_window){	m_is_rare_open	= false;	return;	}
@@ -1729,16 +1757,17 @@ namespace gvtrademap_cs
 					int		start	= Environment.TickCount;
 					// 굴리는 목록(발견물, 교역소의 구입·매각·시세)이 떠 있는 동안에는 그 목록만 0.1초마다 읽고(사용자 요청 2027-01-01: 굴리면 금방 지나간다)
 					// 나머지는 종전 주기로 읽는다
-					if((m_is_discovery_open || m_is_trade_open) && (unchecked(start - full_at) < INTERVAL)){
+					if((m_is_discovery_open || m_is_trade_open || m_is_treasure_open) && (unchecked(start - full_at) < INTERVAL)){
 						using(Bitmap full = capture_window()){
 							if((full != null) && m_is_discovery_open)	read_discoveries(full);
+							if((full != null) && m_is_treasure_open)	read_treasure(full);
 							if((full != null) && m_is_trade_open)		read_trade(full);
 						}
 					}else{
 						read_once();
 						full_at	= Environment.TickCount;
 					}
-					if(m_is_discovery_open || m_is_trade_open)	wait	= Math.Max(20, LIST_INTERVAL - unchecked(Environment.TickCount - start));
+					if(m_is_discovery_open || m_is_trade_open || m_is_treasure_open)	wait	= Math.Max(20, LIST_INTERVAL - unchecked(Environment.TickCount - start));
 					else if(m_is_quest_open)	wait	= 300;
 				}catch(Exception ex){
 					set_status("읽기 실패: " + ex.Message);
@@ -1867,6 +1896,7 @@ namespace gvtrademap_cs
 				m_own_seen_list.Clear();
 				m_progress.Clear();
 				m_discovery.Clear();
+				m_treasure.Clear();
 			}
 		}
 		private void reset_cross()
@@ -2227,6 +2257,7 @@ namespace gvtrademap_cs
 				read_tips(full);
 				read_trade(full);
 				read_rare(full);
+				read_treasure(full);
 				read_quest(full);
 				read_land_survey(full);
 				read_discoveries(full);

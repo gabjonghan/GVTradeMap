@@ -282,6 +282,9 @@
     <Compile Include="database\market_state.cs" />
     <Compile Include="database\user_timers.cs" />
     <Compile Include="database\quest_log.cs" />
+    <Compile Include="database\treasure_maps.cs" />
+    <Compile Include="database\relic_book.cs" />
+    <Compile Include="gvo\gvo_treasure_reader.cs" />
     <Compile Include="database\safe_file.cs" />
     <Compile Include="database\user_backup.cs" />
     <Compile Include="database\game_events.cs" />

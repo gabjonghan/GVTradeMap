@@ -316,6 +316,24 @@ namespace gvtrademap_cs
 			if(n >= 12)	me	= new Point(x / n, y / n);
 			return (line >= 200) && (same >= line * 0.95);
 		}
+		/// <summary>땅 밖이면 가장 가까운 땅(경계선에서 3 픽셀 안쪽). 어림한 "북서쪽 구석"이 벽 속에 찍히지 않게</summary>
+		static public Point ToLand(pixel_map m, Point p)
+		{
+			Point	r	= p;
+			int		min	= int.MaxValue;
+			for(int y=3; y<m.h-3; y++)	for(int x=3; x<m.w-3; x++){
+				int	d	= (x - p.X) * (x - p.X) + (y - p.Y) * (y - p.Y);
+				if((d >= min) || !is_land(m, x, y) || !is_land(m, x - 3, y) || !is_land(m, x + 3, y) || !is_land(m, x, y - 3) || !is_land(m, x, y + 3))	continue;
+				min	= d;
+				r	= new Point(x, y);
+			}
+			return r;
+		}
+		static private bool is_land(pixel_map m, int x, int y)
+		{
+			int	c	= m.px[y * m.w + x];
+			return ((c >> 24) != 0) && !is_line(c);
+		}
 		/// <summary>게임이 목표 자리에 찍어 주는 금빛 별(지도의 픽셀). 표식 앞에서 관찰한 뒤에 나온다(사용자의 화면으로 확인 2027-01-01). 없으면 Empty</summary>
 		static public Point FindStar(Bitmap full, Rectangle area)
 		{
@@ -324,15 +342,17 @@ namespace gvtrademap_cs
 			pixel_map	m	= new pixel_map(full, area);
 			for(int y=7; y<m.h-7; y++)	for(int x=7; x<m.w-7; x++){
 				int	c	= m.px[y * m.w + x];
-				if((pixel_map.R(c) < 248) || (pixel_map.G(c) < 232) || (pixel_map.B(c) < 190))	continue;
+				bool	is_white	= (pixel_map.R(c) >= 248) && (pixel_map.G(c) >= 232) && (pixel_map.B(c) >= 190);
+				// 별 위에 서면 내 화살표(파랑·초록)가 가운데와 팔 하나를 덮는다(사용자의 화면 2027-01-02)
+				if(!is_white && (pixel_map.B(c) < pixel_map.R(c) + 60))	continue;
 				// 가운데는 희고 네 팔은 노랗다. 땅의 밝은 점과 깃발의 흰 테두리는 팔이 없다
 				int	arm	= 0;
 				foreach(int d in new int[]{ -1, 1, -m.w, m.w }){
 					int	yellow	= 0;
-					for(int k=2; k<=6; k++)	if(is_gold(m.px[y * m.w + x + d * k]))	yellow++;
+					for(int k=2; k<=7; k++)	if(is_gold(m.px[y * m.w + x + d * k]))	yellow++;
 					if(yellow >= 3)	arm++;
 				}
-				if(arm == 4)	return new Point(x, y);
+				if(arm >= (is_white? 4: 3))	return new Point(x, y);
 			}
 			return Point.Empty;
 		}

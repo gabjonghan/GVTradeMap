@@ -35,6 +35,8 @@ namespace gvtrademap_cs {
 		private user_timers m_timers = new user_timers();		// 사용자 타이머(타로, 기간제 아이템)
 		private quest_log m_quest_log = new quest_log();		// 받은 퀘스트의 기록
 		public quest_log QuestLog { get { return m_quest_log; } }
+		private quest_log m_map_log = new quest_log();			// 가진 보물지도. name 은 treasure_maps.map.key, city 는 번호
+		public quest_log MapLog { get { return m_map_log; } }
 		public user_timers Timers { get { return m_timers; } }
 		private game_events m_events = new game_events();		// 게임 이벤트의 일정
 		public game_events Events { get { return m_events; } }
@@ -146,6 +148,7 @@ namespace gvtrademap_cs {
 			}
 			m_timers.Load(def.TIMERS_FULLFNAME);
 			m_quest_log.Load(def.QUESTS_FULLFNAME);
+			m_map_log.Load(def.TREASURE_MAPS_FULLFNAME);
 			m_chars.Removed = delegate(char_profile p) {		// 지울 캐릭터의 비트와 타이머를 치운다
 				// 가득 차서 저절로 지울 때도 되돌릴 수 있게 먼저 백업한다. 백업하지 못했으면 지우지 않는다
 				if (!SaveChars()) return false;
@@ -159,6 +162,7 @@ namespace gvtrademap_cs {
 				m_timers.List.RemoveAll(delegate(user_timers.timer t) { return t.chr == p.id; });
 				m_timers.Save();
 				m_quest_log.RemoveChar(p.id);
+				m_map_log.RemoveChar(p.id);
 				return true;
 			};
 			m_events.Load(def.EVENTS_FULLFNAME);

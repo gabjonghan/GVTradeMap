@@ -38,6 +38,13 @@ namespace gvtrademap_cs
 			// 끝냄을 기록하는 이름. 이름이 같은 발견물이 둘이면(라오콘: 전승, 미술품) 분류를 붙인다
 			public string	key;
 		}
+		// 보물지도의 번호 → 이름, 상세 글(treasure_maps 가 쓴다)
+		static private readonly List<KeyValuePair<int, string[]>>	m_maps	= new List<KeyValuePair<int, string[]>>();
+		static public List<KeyValuePair<int, string[]>> GetMaps()
+		{
+			load();
+			return m_maps;
+		}
 		static private List<discovery>	m_discoveries	= new List<discovery>();
 		static public List<discovery> GetDiscoveries()
 		{
@@ -96,6 +103,8 @@ namespace gvtrademap_cs
 								string	text	= r.ReadElementContentAsString();
 								if(!m_index.ContainsKey(key))	m_index.Add(key, text.Replace("\r", "").Trim());
 								if(kind == KIND_DISCOVERY)	add_discovery(key.Substring(kind.Length + 1), text.Replace("\r", "").Trim());
+								int		no;
+								if((kind == KIND_MAP) && int.TryParse(id, out no))	m_maps.Add(new KeyValuePair<int, string[]>(no, new string[]{ key.Substring(kind.Length + 1), text.Replace("\r", "").Trim() }));
 								if((id != "") && (id != "0"))	m_ids[kind + "\t" + id]	= text.Replace("\r", "").Trim();
 							}
 						}

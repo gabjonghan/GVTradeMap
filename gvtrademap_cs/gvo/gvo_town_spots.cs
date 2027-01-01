@@ -192,18 +192,39 @@ namespace gvtrademap_cs
 		 아이콘에 마우스를 올려 뜬 이름을 읽고 그 그림을 배운다. map 은 펼친 지도의 자리. 새로 배운 이름이 없으면 null
 		---------------------------------------------------------------------------*/
 		private int	m_learn_sum;
+		public volatile string	Learned;		// 자리를 새로 기억했거나 고친 건물의 이름. 쓰는 쪽이 비운다
+		// 아이콘이 있는 자리인가. 밋밋한 길바닥을 건물의 그림으로 배워 엉뚱한 곳에 이름이 붙었다("조합", 2027-01-02)
+		static private bool is_icon(Bitmap b, Rectangle r)
+		{
+			int	dark = 0, light = 0;
+			for(int y=r.Y; y<r.Bottom; y++)	for(int x=r.X; x<r.Right; x++){
+				Color	c	= b.GetPixel(x, y);
+				int		v	= c.R + c.G + c.B;
+				if(v < 150)	dark++;
+				if(v > 560)	light++;
+			}
+			return dark + light >= 15;
+		}
+		// 한 도시에 여럿인 건물인가(항구, 저택, 그림이 둘인 교회). 그 밖의 이름은 하나뿐이다
+		static private bool is_many(string name, Dictionary<string, List<Point>> spots)
+		{
+			return (Array.IndexOf(MANY, name) >= 0) || (spots.ContainsKey(name) && (spots[name].Count > 1));
+		}
 		public string Learn(Bitmap full, string city, Rectangle map, Utility.WinOcr ocr)
 		{
 			Point	at;
 			string	name	= ReadTip(full, map, ocr, ref m_learn_sum, out at);
 			if((name != null) && !snap(city, map, full.Width, name, ref at))	return null;		// 어느 아이콘의 이름인지 알 수 없다
-			if((name != null) && remember(city, name, new Point(at.X - map.X, at.Y - map.Y)))	save_table(city, Find(city));
+			if((name != null) && remember(city, name, new Point(at.X - map.X, at.Y - map.Y), is_many(name, Find(city)))){
+				Learned	= name;
+				save_table(city, Find(city));
+			}
 			// "항구(광장)"처럼 자리를 덧붙인 이름은 아는 그림이다
 			if((name == null) || (name.IndexOf('(') >= 0) || Has(name))	return null;
 			// 개인 저택처럼 이름만 다르고 그림이 같은 것은 더하지 않는다. 마우스를 올리면 밝아져 그림으로는 알기 어려워 자리로 본다
 			foreach(List<Point> l in Find(city).Values)	foreach(Point k in l)	if((Math.Abs(k.X + map.X - at.X) <= 5) && (Math.Abs(k.Y + map.Y - at.Y) <= 5))	return null;
 			Rectangle	r	= new Rectangle(at.X - ICON_W / 2, at.Y - ICON_H / 2, ICON_W, ICON_H);
-			if(!map.Contains(r))	return null;
+			if(!map.Contains(r) || !is_icon(full, r))	return null;
 			using(Bitmap b = full.Clone(r, PixelFormat.Format32bppArgb)){
 				byte[]	px	= get_pixels(b);
 				foreach(icon i in m_icons){
@@ -245,7 +266,7 @@ namespace gvtrademap_cs
 			List<Point>	dots	= new List<Point>();
 			for(int y=map.Y+4; y<map.Bottom-4; y++)	for(int x=map.X+4; x<map.Right-4; x++){
 				if(!is_white(full.GetPixel(x, y)))	continue;
-				// 이름의 바탕은 파랗게 어둡다. 아이콘의 흰 점과 가른다
+				// 이름의 바탕은 어둡다. 아이콘의 흰 점과 가른다
 				int	dark	= 0;
 				for(int d=1; d<=9; d++){
 					if(is_back(full.GetPixel(x, y - Math.Min(d + 5, y - map.Y))))	dark++;
@@ -258,6 +279,16 @@ namespace gvtrademap_cs
 			List<Point>	text_dots	= new List<Point>(), part = new List<Point>();
 			foreach(Point p in dots){		// 위에서부터 담겨 있다
 				if((part.Count > 0) && (p.Y - part[part.Count - 1].Y > 2))	part	= new List<Point>();
+				part.Add(p);
+				if(part.Count > text_dots.Count)	text_dots	= part;
+			}
+			// 같은 높이에 있는 다른 아이콘의 흰 점(조선소의 돛)도 가로로 끊어 뺀다
+			List<Point>	row	= new List<Point>(text_dots);
+			row.Sort(delegate(Point a, Point b){	return a.X.CompareTo(b.X);	});
+			text_dots	= new List<Point>();
+			part		= new List<Point>();
+			foreach(Point p in row){
+				if((part.Count > 0) && (p.X - part[part.Count - 1].X > 20))	part	= new List<Point>();
 				part.Add(p);
 				if(part.Count > text_dots.Count)	text_dots	= part;
 			}
@@ -275,6 +306,12 @@ namespace gvtrademap_cs
 			if(sum == last)	return null;		// 같은 이름은 한 번만 읽는다
 			last	= sum;
 			Rectangle	area	= Rectangle.Intersect(new Rectangle(x0 - 8, y0 - 6, x1 - x0 + 17, y1 - y0 + 13), new Rectangle(0, 0, full.Width, full.Height));
+			Point	cell;
+			string	exact	= gvo_text_match.ReadGameText(full, new Rectangle(x0, y0, x1 - x0 + 1, y1 - y0 + 1), out cell);
+			if((exact != null) && (exact.Replace(" ", "").Length >= 2) && (exact.IndexOfAny(Path.GetInvalidFileNameChars()) < 0)){
+				icon_at	= new Point(cell.X + TIP_X, cell.Y + TIP_Y);
+				return exact;
+			}
 			using(Bitmap crop = full.Clone(area, PixelFormat.Format32bppArgb)){
 				foreach(int scale in new int[]{ 3, 4, 2 }){
 					string	text	= "";
@@ -289,7 +326,7 @@ namespace gvtrademap_cs
 						if(String.IsNullOrEmpty(s) || (s.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) || (s.IndexOf('\t') >= 0) || !gvo_text_match.FindText(full, area, s, out at))	continue;
 						int	w	= 0;
 						foreach(char c in s)	w	+= (c < 128)? 8: 16;
-						if(Math.Abs(at.X + w - 1 - x1) > 7)	continue;
+						if((Math.Abs(at.X + w - 1 - x1) > 7) || (Math.Abs(at.X - x0) > 7))	continue;		// 뒷부분만 읽은 것도 거른다
 						icon_at	= new Point(at.X + TIP_X, at.Y + TIP_Y);
 						return s;
 					}
@@ -299,7 +336,7 @@ namespace gvtrademap_cs
 		}
 		private const int	TIP_X	= -1, TIP_Y = -21;		// 글자 칸의 왼쪽 위에서 아이콘의 가운데까지
 		static private bool is_white(Color c){	return (c.R > 235) && (c.G > 235) && (c.B > 235);	}
-		static private bool is_back(Color c){	return (c.R + c.G + c.B < 210) && (c.B >= c.R);	}
+		static private bool is_back(Color c){	return c.R + c.G + c.B < 340;	}		// 바탕이 비쳐 밝은 길 위에서는 밝고 밭 위에서는 붉다(아테네의 저택, 2027-01-02)
 
 		/*-------------------------------------------------------------------------
 		 할 일의 글에서 갈 건물을 나온 순서대로. 줄마다 하나("서고, 학자와 4번 대화" → 서고)
@@ -335,7 +372,7 @@ namespace gvtrademap_cs
 				Console.WriteLine(ex.ToString());
 			}
 		}
-		static private bool remember(string city, string name, Point at)
+		static private bool remember(string city, string name, Point at, bool is_many)
 		{
 			if((at.X < 0) || (at.Y < 0) || (at.X >= gvo_map_reader.TOWN_MAP.Width) || (at.Y >= gvo_map_reader.TOWN_MAP.Height))	return false;
 			lock(m_places_lock){
@@ -346,6 +383,7 @@ namespace gvtrademap_cs
 				string	key	= name;
 				for(int i=2; d.ContainsKey(key); i++){
 					if(is_near(d[key], at))	return false;		// 이미 안다
+					if(!is_many)	break;		// 하나뿐인 건물이면 새로 본 자리로 고친다(사용자 요청 2027-01-02)
 					key	= name + "#" + i.ToString();
 				}
 				d[key]	= at;
@@ -405,11 +443,34 @@ namespace gvtrademap_cs
 			}
 			foreach(KeyValuePair<string, Point> n in known){
 				string	name	= n.Key;
-				if((name.IndexOf('#') >= 0) || res.ContainsKey(name) || (Array.IndexOf(MANY, name) >= 0))	continue;
-				res[name]	= new List<Point>();
-				res[name].Add(n.Value);
+				if((name.IndexOf('#') >= 0) || (Array.IndexOf(MANY, name) >= 0))	continue;
+				// 그림으로 찾은 것보다 사람이 마우스를 올려 본 자리가 먼저다(사용자 요청 2027-01-02)
+				if(!res.ContainsKey(name) || (res[name].Count <= 1))	res[name]	= new List<Point>();
+				if(!res[name].Exists(delegate(Point p){	return is_near(p, n.Value);	}))	res[name].Add(n.Value);
 			}
 			return res;
+		}
+		public const string	GATE	= "문지기";
+		/// <summary>"문지기(아테네 서쪽)" → 아테네 서쪽. 문지기가 아니거나 어디로 가는지 모르면 ""</summary>
+		static public string GateTo(string name)
+		{
+			return (name.StartsWith(GATE + "(", StringComparison.Ordinal) && name.EndsWith(")", StringComparison.Ordinal))? name.Substring(GATE.Length + 1, name.Length - GATE.Length - 2).Trim(): "";
+		}
+		/// <summary>field 로 나가는 문지기의 이름. 모르면 null</summary>
+		static public string FindGate(ICollection<string> names, string field)
+		{
+			foreach(string n in names)	if((GateTo(n) != "") && (GateTo(n).Replace(" ", "") == field.Replace(" ", "")))	return n;
+			return null;
+		}
+		static private readonly string[]	BUILDINGS	= { "저택", "집무실", "사무소", "교회", "성당", "사원", "모스크", "수도원", "왕궁", "궁전", "궁", "성", "관저", "여관", "상관", "조합", "서고", "주점", "휴게소", "은행", "조선소", "교역소", "도구점", "대장간", "관리국", "본부", "사령부" };
+		/// <summary>할 일의 글이 가리키는 건물의 이름("마르티넹고 저택(아테네), 기사 마르티넹고와 대화" → 마르티넹고 저택). 건물이 아니면 ""</summary>
+		static public string PlaceOf(string step, string city)
+		{
+			int		at	= step.IndexOf(',');
+			if(at <= 0)	return "";
+			string	r	= System.Text.RegularExpressions.Regex.Replace(step.Substring(0, at), @"\([^)]*\)", "").Trim();
+			if((city != "") && r.StartsWith(city + " ", StringComparison.Ordinal))	r	= r.Substring(city.Length + 1).Trim();
+			return Array.Exists(BUILDINGS, delegate(string b){	return r.EndsWith(b, StringComparison.Ordinal);	})? r: "";
 		}
 		static public List<KeyValuePair<string, string>> FromNote(string note, ICollection<string> names)
 		{

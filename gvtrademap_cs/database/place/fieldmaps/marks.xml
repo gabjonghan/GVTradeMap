@@ -1,0 +1,1075 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  map  던전의 층마다 그림 한 장 (python tools/make_map_legend.py 가 그림에서 찾는다. 지도 창이 쓴다)
+    file     fieldmaps 의 그림 파일
+  mark  그림에 있는 것
+    kind     chest = 보물상자, next = 다음으로 가는 자리(짐작), start = 들어온 자리(짐작)
+    x, y     그림의 픽셀
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
+<!-- tools/make_map_legend.py 가 만든다(손으로 고치지 말 것) -->
+<map_marks src="map" at="2027-01-02">
+  <map file="34514_1.jpg">
+    <mark kind="chest" x="144" y="14" />
+    <mark kind="chest" x="28" y="73" />
+    <mark kind="chest" x="50" y="144" />
+    <mark kind="chest" x="299" y="176" />
+    <mark kind="next" x="169" y="41" />
+  </map>
+  <map file="34514_2.jpg">
+    <mark kind="chest" x="259" y="16" />
+    <mark kind="chest" x="114" y="154" />
+    <mark kind="chest" x="216" y="216" />
+    <mark kind="chest" x="266" y="242" />
+    <mark kind="next" x="123" y="106" />
+  </map>
+  <map file="34516_1.jpg">
+    <mark kind="chest" x="222" y="52" />
+    <mark kind="chest" x="119" y="102" />
+    <mark kind="chest" x="285" y="128" />
+    <mark kind="chest" x="98" y="195" />
+    <mark kind="next" x="174" y="16" />
+  </map>
+  <map file="34516_2.jpg">
+    <mark kind="chest" x="167" y="23" />
+    <mark kind="chest" x="80" y="102" />
+    <mark kind="chest" x="74" y="151" />
+    <mark kind="chest" x="27" y="243" />
+    <mark kind="next" x="299" y="190" />
+  </map>
+  <map file="34516_3.jpg">
+    <mark kind="chest" x="298" y="103" />
+    <mark kind="chest" x="192" y="119" />
+    <mark kind="chest" x="153" y="145" />
+    <mark kind="chest" x="143" y="194" />
+    <mark kind="next" x="16" y="79" />
+  </map>
+  <map file="34505_1.jpg">
+    <mark kind="chest" x="195" y="18" />
+    <mark kind="chest" x="291" y="137" />
+    <mark kind="chest" x="54" y="158" />
+    <mark kind="next" x="22" y="19" />
+  </map>
+  <map file="34505_2.jpg">
+    <mark kind="chest" x="282" y="66" />
+    <mark kind="chest" x="57" y="101" />
+    <mark kind="chest" x="208" y="158" />
+    <mark kind="next" x="189" y="17" />
+  </map>
+  <map file="34511_1.jpg">
+    <mark kind="chest" x="144" y="48" />
+    <mark kind="chest" x="24" y="108" />
+    <mark kind="chest" x="293" y="174" />
+    <mark kind="next" x="280" y="76" />
+  </map>
+  <map file="34511_2.jpg">
+    <mark kind="chest" x="287" y="22" />
+    <mark kind="chest" x="34" y="78" />
+    <mark kind="chest" x="21" y="229" />
+    <mark kind="chest" x="281" y="242" />
+    <mark kind="next" x="298" y="95" />
+  </map>
+  <map file="34511_3.jpg">
+    <mark kind="chest" x="49" y="31" />
+    <mark kind="chest" x="113" y="98" />
+    <mark kind="chest" x="204" y="116" />
+    <mark kind="chest" x="58" y="157" />
+    <mark kind="next" x="18" y="154" />
+  </map>
+  <map file="34518_1.jpg">
+    <mark kind="chest" x="124" y="15" />
+    <mark kind="chest" x="27" y="110" />
+    <mark kind="chest" x="195" y="192" />
+    <mark kind="chest" x="295" y="244" />
+    <mark kind="next" x="286" y="16" />
+  </map>
+  <map file="34518_2.jpg">
+    <mark kind="chest" x="219" y="41" />
+    <mark kind="chest" x="52" y="96" />
+    <mark kind="chest" x="27" y="235" />
+    <mark kind="next" x="269" y="66" />
+  </map>
+  <map file="34520_1.png">
+    <mark kind="chest" x="278" y="23" />
+    <mark kind="chest" x="290" y="23" />
+    <mark kind="chest" x="303" y="23" />
+    <mark kind="chest" x="213" y="95" />
+    <mark kind="next" x="41" y="17" />
+  </map>
+  <map file="34520_2.png">
+    <mark kind="chest" x="230" y="31" />
+    <mark kind="chest" x="44" y="83" />
+    <mark kind="chest" x="288" y="114" />
+    <mark kind="chest" x="216" y="157" />
+    <mark kind="chest" x="273" y="233" />
+    <mark kind="next" x="20" y="228" />
+  </map>
+  <map file="34520_3.jpg">
+    <mark kind="chest" x="296" y="24" />
+    <mark kind="chest" x="17" y="50" />
+    <mark kind="chest" x="75" y="162" />
+    <mark kind="chest" x="275" y="165" />
+    <mark kind="next" x="237" y="31" />
+  </map>
+  <map file="34488_1.jpg">
+    <mark kind="chest" x="21" y="37" />
+    <mark kind="chest" x="272" y="35" />
+    <mark kind="chest" x="164" y="95" />
+    <mark kind="chest" x="244" y="147" />
+    <mark kind="chest" x="48" y="169" />
+    <mark kind="next" x="151" y="14" />
+  </map>
+  <map file="34488_2.jpg">
+    <mark kind="chest" x="48" y="34" />
+    <mark kind="chest" x="150" y="39" />
+    <mark kind="chest" x="291" y="55" />
+    <mark kind="chest" x="29" y="107" />
+    <mark kind="chest" x="285" y="197" />
+    <mark kind="next" x="14" y="29" />
+  </map>
+  <map file="34488_3.jpg">
+    <mark kind="chest" x="154" y="18" />
+    <mark kind="chest" x="216" y="197" />
+    <mark kind="next" x="302" y="139" />
+  </map>
+  <map file="34490_1.jpg">
+    <mark kind="chest" x="118" y="34" />
+    <mark kind="chest" x="35" y="137" />
+    <mark kind="chest" x="149" y="160" />
+    <mark kind="chest" x="193" y="160" />
+    <mark kind="chest" x="27" y="232" />
+    <mark kind="next" x="42" y="16" />
+  </map>
+  <map file="34490_2.jpg">
+    <mark kind="chest" x="31" y="20" />
+    <mark kind="chest" x="39" y="43" />
+    <mark kind="chest" x="249" y="62" />
+    <mark kind="chest" x="18" y="108" />
+    <mark kind="chest" x="60" y="172" />
+    <mark kind="next" x="305" y="168" />
+  </map>
+  <map file="34490_3.jpg">
+    <mark kind="chest" x="228" y="15" />
+    <mark kind="chest" x="121" y="56" />
+    <mark kind="chest" x="282" y="77" />
+    <mark kind="chest" x="24" y="103" />
+    <mark kind="chest" x="85" y="170" />
+    <mark kind="next" x="165" y="15" />
+  </map>
+  <map file="34490_4.jpg">
+    <mark kind="chest" x="25" y="48" />
+    <mark kind="chest" x="152" y="95" />
+    <mark kind="chest" x="222" y="162" />
+    <mark kind="chest" x="187" y="198" />
+    <mark kind="next" x="17" y="92" />
+  </map>
+  <map file="34490_5.jpg">
+    <mark kind="chest" x="41" y="48" />
+    <mark kind="chest" x="172" y="50" />
+    <mark kind="chest" x="287" y="162" />
+    <mark kind="next" x="298" y="46" />
+  </map>
+  <map file="34492_1.jpg">
+    <mark kind="chest" x="129" y="23" />
+    <mark kind="chest" x="257" y="105" />
+    <mark kind="chest" x="191" y="107" />
+    <mark kind="chest" x="285" y="135" />
+    <mark kind="chest" x="36" y="148" />
+    <mark kind="next" x="175" y="14" />
+  </map>
+  <map file="34492_2.jpg">
+    <mark kind="chest" x="282" y="91" />
+    <mark kind="chest" x="102" y="131" />
+    <mark kind="chest" x="254" y="140" />
+    <mark kind="chest" x="246" y="198" />
+    <mark kind="chest" x="290" y="198" />
+    <mark kind="next" x="62" y="64" />
+  </map>
+  <map file="34492_3.jpg">
+    <mark kind="chest" x="299" y="24" />
+    <mark kind="chest" x="271" y="71" />
+    <mark kind="chest" x="153" y="162" />
+    <mark kind="chest" x="199" y="182" />
+    <mark kind="chest" x="23" y="230" />
+    <mark kind="next" x="287" y="203" />
+  </map>
+  <map file="34492_4.jpg">
+    <mark kind="chest" x="176" y="70" />
+    <mark kind="chest" x="25" y="104" />
+    <mark kind="chest" x="223" y="165" />
+    <mark kind="chest" x="26" y="191" />
+    <mark kind="chest" x="290" y="243" />
+    <mark kind="next" x="146" y="99" />
+  </map>
+  <map file="34492_5.jpg">
+    <mark kind="chest" x="173" y="17" />
+    <mark kind="chest" x="122" y="38" />
+    <mark kind="chest" x="267" y="106" />
+    <mark kind="chest" x="26" y="152" />
+    <mark kind="chest" x="218" y="172" />
+    <mark kind="next" x="252" y="13" />
+  </map>
+  <map file="34492_6.jpg">
+    <mark kind="chest" x="54" y="17" />
+    <mark kind="chest" x="291" y="18" />
+    <mark kind="chest" x="254" y="63" />
+    <mark kind="chest" x="293" y="188" />
+    <mark kind="chest" x="101" y="235" />
+    <mark kind="next" x="157" y="16" />
+  </map>
+  <map file="34492_7.jpg">
+    <mark kind="chest" x="193" y="47" />
+    <mark kind="chest" x="27" y="92" />
+    <mark kind="chest" x="196" y="140" />
+    <mark kind="chest" x="251" y="243" />
+    <mark kind="next" x="222" y="178" />
+  </map>
+  <map file="34494_1.jpg">
+    <mark kind="chest" x="273" y="15" />
+    <mark kind="chest" x="124" y="70" />
+    <mark kind="chest" x="290" y="95" />
+    <mark kind="chest" x="26" y="184" />
+    <mark kind="chest" x="300" y="208" />
+    <mark kind="next" x="144" y="16" />
+  </map>
+  <map file="34494_2.jpg">
+    <mark kind="chest" x="293" y="18" />
+    <mark kind="chest" x="16" y="76" />
+    <mark kind="chest" x="207" y="100" />
+    <mark kind="chest" x="268" y="133" />
+    <mark kind="chest" x="27" y="147" />
+    <mark kind="next" x="181" y="17" />
+  </map>
+  <map file="34494_3.jpg">
+    <mark kind="chest" x="230" y="43" />
+    <mark kind="chest" x="302" y="68" />
+    <mark kind="next" x="18" y="19" />
+  </map>
+  <map file="34496_1.jpg">
+    <mark kind="chest" x="276" y="23" />
+    <mark kind="chest" x="53" y="39" />
+    <mark kind="chest" x="200" y="97" />
+    <mark kind="chest" x="264" y="130" />
+    <mark kind="chest" x="73" y="167" />
+    <mark kind="next" x="153" y="14" />
+  </map>
+  <map file="34496_2.jpg">
+    <mark kind="chest" x="197" y="24" />
+    <mark kind="chest" x="113" y="47" />
+    <mark kind="chest" x="25" y="68" />
+    <mark kind="chest" x="301" y="85" />
+    <mark kind="chest" x="193" y="94" />
+    <mark kind="next" x="305" y="140" />
+  </map>
+  <map file="34496_3.jpg">
+    <mark kind="chest" x="140" y="22" />
+    <mark kind="chest" x="26" y="66" />
+    <mark kind="chest" x="164" y="136" />
+    <mark kind="chest" x="17" y="230" />
+    <mark kind="chest" x="290" y="242" />
+    <mark kind="next" x="261" y="13" />
+  </map>
+  <map file="34496_4.jpg">
+    <mark kind="chest" x="17" y="26" />
+    <mark kind="chest" x="233" y="66" />
+    <mark kind="chest" x="29" y="139" />
+    <mark kind="chest" x="291" y="180" />
+    <mark kind="chest" x="120" y="235" />
+    <mark kind="next" x="163" y="15" />
+  </map>
+  <map file="34496_5.jpg">
+    <mark kind="chest" x="26" y="15" />
+    <mark kind="chest" x="227" y="44" />
+    <mark kind="chest" x="299" y="146" />
+    <mark kind="next" x="156" y="16" />
+  </map>
+  <map file="34498_1.jpg">
+    <mark kind="chest" x="26" y="15" />
+    <mark kind="chest" x="121" y="37" />
+    <mark kind="chest" x="192" y="91" />
+    <mark kind="chest" x="34" y="132" />
+    <mark kind="chest" x="209" y="157" />
+    <mark kind="next" x="260" y="15" />
+  </map>
+  <map file="34498_2.jpg">
+    <mark kind="chest" x="143" y="26" />
+    <mark kind="chest" x="51" y="64" />
+    <mark kind="chest" x="195" y="106" />
+    <mark kind="chest" x="27" y="237" />
+    <mark kind="chest" x="288" y="242" />
+    <mark kind="next" x="42" y="142" />
+  </map>
+  <map file="34498_3.jpg">
+    <mark kind="chest" x="286" y="68" />
+    <mark kind="chest" x="175" y="64" />
+    <mark kind="chest" x="292" y="161" />
+    <mark kind="chest" x="80" y="177" />
+    <mark kind="chest" x="17" y="232" />
+    <mark kind="next" x="287" y="215" />
+  </map>
+  <map file="34498_4.jpg">
+    <mark kind="chest" x="26" y="16" />
+    <mark kind="chest" x="264" y="16" />
+    <mark kind="chest" x="300" y="86" />
+    <mark kind="chest" x="32" y="142" />
+    <mark kind="chest" x="72" y="234" />
+    <mark kind="next" x="66" y="28" />
+  </map>
+  <map file="34498_5.jpg">
+    <mark kind="chest" x="289" y="16" />
+    <mark kind="chest" x="237" y="52" />
+    <mark kind="chest" x="112" y="56" />
+    <mark kind="chest" x="25" y="138" />
+    <mark kind="chest" x="207" y="157" />
+    <mark kind="next" x="179" y="13" />
+  </map>
+  <map file="34498_6.jpg">
+    <mark kind="chest" x="153" y="22" />
+    <mark kind="chest" x="19" y="79" />
+    <mark kind="chest" x="293" y="138" />
+    <mark kind="chest" x="134" y="183" />
+    <mark kind="chest" x="35" y="191" />
+    <mark kind="next" x="300" y="246" />
+  </map>
+  <map file="34498_7.jpg">
+    <mark kind="chest" x="67" y="15" />
+    <mark kind="chest" x="284" y="113" />
+    <mark kind="chest" x="148" y="108" />
+    <mark kind="chest" x="32" y="199" />
+    <mark kind="next" x="16" y="17" />
+  </map>
+  <map file="34501_1.jpg">
+    <mark kind="chest" x="183" y="23" />
+    <mark kind="chest" x="101" y="16" />
+    <mark kind="chest" x="211" y="143" />
+    <mark kind="chest" x="45" y="192" />
+    <mark kind="chest" x="301" y="217" />
+    <mark kind="next" x="275" y="87" />
+  </map>
+  <map file="34501_2.jpg">
+    <mark kind="chest" x="71" y="16" />
+    <mark kind="chest" x="276" y="85" />
+    <mark kind="chest" x="56" y="98" />
+    <mark kind="chest" x="160" y="151" />
+    <mark kind="chest" x="237" y="192" />
+    <mark kind="next" x="302" y="225" />
+  </map>
+  <map file="34501_3.jpg">
+    <mark kind="chest" x="100" y="134" />
+    <mark kind="chest" x="26" y="231" />
+    <mark kind="chest" x="209" y="242" />
+    <mark kind="next" x="63" y="100" />
+  </map>
+  <map file="34503_1.jpg">
+    <mark kind="chest" x="191" y="16" />
+    <mark kind="chest" x="107" y="79" />
+    <mark kind="chest" x="292" y="132" />
+    <mark kind="chest" x="91" y="146" />
+    <mark kind="chest" x="156" y="205" />
+    <mark kind="next" x="148" y="157" />
+  </map>
+  <map file="34503_2.jpg">
+    <mark kind="chest" x="203" y="23" />
+    <mark kind="chest" x="57" y="96" />
+    <mark kind="chest" x="176" y="153" />
+    <mark kind="chest" x="25" y="147" />
+    <mark kind="chest" x="289" y="224" />
+    <mark kind="next" x="151" y="33" />
+  </map>
+  <map file="34503_3.jpg">
+    <mark kind="chest" x="290" y="18" />
+    <mark kind="chest" x="64" y="20" />
+    <mark kind="chest" x="27" y="102" />
+    <mark kind="chest" x="219" y="136" />
+    <mark kind="chest" x="256" y="204" />
+    <mark kind="next" x="148" y="204" />
+  </map>
+  <map file="34503_4.jpg">
+    <mark kind="chest" x="26" y="16" />
+    <mark kind="chest" x="229" y="89" />
+    <mark kind="chest" x="290" y="118" />
+    <mark kind="chest" x="215" y="198" />
+    <mark kind="chest" x="27" y="202" />
+    <mark kind="next" x="200" y="151" />
+  </map>
+  <map file="34503_5.jpg">
+    <mark kind="chest" x="225" y="26" />
+    <mark kind="chest" x="157" y="156" />
+    <mark kind="chest" x="42" y="167" />
+    <mark kind="chest" x="270" y="223" />
+    <mark kind="next" x="94" y="74" />
+  </map>
+  <map file="138603_1.png">
+    <mark kind="chest" x="138" y="16" />
+    <mark kind="chest" x="168" y="134" />
+    <mark kind="chest" x="247" y="203" />
+    <mark kind="chest" x="315" y="203" />
+    <mark kind="chest" x="21" y="223" />
+    <mark kind="next" x="226" y="17" />
+    <mark kind="start" x="178" y="267" />
+  </map>
+  <map file="138603_2.png">
+    <mark kind="chest" x="138" y="16" />
+    <mark kind="chest" x="328" y="91" />
+    <mark kind="chest" x="75" y="103" />
+    <mark kind="chest" x="169" y="131" />
+    <mark kind="chest" x="20" y="219" />
+    <mark kind="next" x="326" y="17" />
+    <mark kind="start" x="179" y="267" />
+  </map>
+  <map file="138603_3.png">
+    <mark kind="chest" x="327" y="19" />
+    <mark kind="chest" x="59" y="18" />
+    <mark kind="chest" x="327" y="43" />
+    <mark kind="chest" x="327" y="67" />
+    <mark kind="chest" x="20" y="203" />
+    <mark kind="next" x="19" y="18" />
+    <mark kind="start" x="178" y="267" />
+  </map>
+  <map file="138603_4.png">
+    <mark kind="chest" x="268" y="16" />
+    <mark kind="chest" x="23" y="19" />
+    <mark kind="chest" x="52" y="19" />
+    <mark kind="chest" x="167" y="178" />
+    <mark kind="chest" x="326" y="199" />
+    <mark kind="next" x="225" y="16" />
+    <mark kind="start" x="177" y="267" />
+  </map>
+  <map file="138603_5.png">
+    <mark kind="chest" x="238" y="21" />
+    <mark kind="chest" x="26" y="22" />
+    <mark kind="chest" x="50" y="22" />
+    <mark kind="chest" x="56" y="159" />
+    <mark kind="chest" x="251" y="204" />
+    <mark kind="next" x="327" y="19" />
+    <mark kind="start" x="178" y="268" />
+  </map>
+  <map file="138603_6.png">
+    <mark kind="chest" x="276" y="18" />
+    <mark kind="chest" x="230" y="19" />
+    <mark kind="chest" x="20" y="143" />
+    <mark kind="chest" x="324" y="159" />
+    <mark kind="chest" x="169" y="182" />
+    <mark kind="next" x="325" y="18" />
+    <mark kind="start" x="178" y="268" />
+  </map>
+  <map file="138603_7.png">
+    <mark kind="chest" x="230" y="19" />
+    <mark kind="chest" x="19" y="116" />
+    <mark kind="chest" x="214" y="127" />
+    <mark kind="chest" x="233" y="178" />
+    <mark kind="next" x="166" y="131" />
+    <mark kind="start" x="179" y="269" />
+  </map>
+  <map file="138603_8.png">
+    <mark kind="chest" x="32" y="26" />
+    <mark kind="chest" x="249" y="34" />
+    <mark kind="chest" x="184" y="130" />
+    <mark kind="chest" x="29" y="216" />
+    <mark kind="next" x="320" y="195" />
+    <mark kind="start" x="176" y="221" />
+  </map>
+  <map file="138603_9.png">
+    <mark kind="chest" x="97" y="16" />
+    <mark kind="chest" x="311" y="92" />
+    <mark kind="chest" x="71" y="101" />
+    <mark kind="chest" x="208" y="129" />
+    <mark kind="chest" x="169" y="132" />
+    <mark kind="next" x="20" y="19" />
+    <mark kind="start" x="320" y="197" />
+  </map>
+  <map file="138603_10.png">
+    <mark kind="chest" x="203" y="20" />
+    <mark kind="chest" x="142" y="20" />
+    <mark kind="next" x="175" y="34" />
+    <mark kind="start" x="177" y="268" />
+  </map>
+  <map file="138603_11.png">
+    <mark kind="chest" x="256" y="84" />
+    <mark kind="chest" x="95" y="86" />
+    <mark kind="chest" x="175" y="136" />
+    <mark kind="next" x="174" y="197" />
+    <mark kind="start" x="175" y="163" />
+  </map>
+  <map file="34522_1.jpg">
+    <mark kind="chest" x="269" y="19" />
+    <mark kind="chest" x="171" y="83" />
+    <mark kind="chest" x="263" y="132" />
+    <mark kind="chest" x="18" y="230" />
+    <mark kind="chest" x="242" y="236" />
+    <mark kind="next" x="243" y="187" />
+  </map>
+  <map file="34522_2.jpg">
+    <mark kind="chest" x="264" y="49" />
+    <mark kind="chest" x="86" y="76" />
+    <mark kind="chest" x="17" y="180" />
+    <mark kind="chest" x="247" y="189" />
+    <mark kind="chest" x="293" y="245" />
+    <mark kind="next" x="27" y="19" />
+  </map>
+  <map file="34522_3.jpg">
+    <mark kind="chest" x="231" y="20" />
+    <mark kind="chest" x="115" y="177" />
+    <mark kind="chest" x="17" y="241" />
+    <mark kind="next" x="269" y="49" />
+  </map>
+  <map file="34524_1.jpg">
+    <mark kind="chest" x="168" y="27" />
+    <mark kind="chest" x="20" y="94" />
+    <mark kind="chest" x="300" y="190" />
+    <mark kind="chest" x="115" y="193" />
+    <mark kind="chest" x="16" y="240" />
+    <mark kind="next" x="275" y="217" />
+  </map>
+  <map file="34524_2.jpg">
+    <mark kind="chest" x="265" y="49" />
+    <mark kind="chest" x="86" y="75" />
+    <mark kind="chest" x="297" y="203" />
+    <mark kind="chest" x="109" y="199" />
+    <mark kind="chest" x="215" y="236" />
+    <mark kind="next" x="17" y="246" />
+  </map>
+  <map file="34524_3.jpg">
+    <mark kind="chest" x="298" y="32" />
+    <mark kind="chest" x="55" y="48" />
+    <mark kind="chest" x="173" y="175" />
+    <mark kind="chest" x="276" y="219" />
+    <mark kind="chest" x="66" y="221" />
+    <mark kind="next" x="218" y="47" />
+  </map>
+  <map file="34524_4.jpg">
+    <mark kind="chest" x="99" y="19" />
+    <mark kind="chest" x="16" y="75" />
+    <mark kind="chest" x="113" y="180" />
+    <mark kind="chest" x="246" y="188" />
+    <mark kind="chest" x="16" y="232" />
+    <mark kind="next" x="292" y="68" />
+  </map>
+  <map file="34524_5.jpg">
+    <mark kind="chest" x="51" y="19" />
+    <mark kind="chest" x="297" y="25" />
+    <mark kind="chest" x="87" y="100" />
+    <mark kind="chest" x="185" y="196" />
+    <mark kind="next" x="166" y="83" />
+  </map>
+  <map file="34532_1.jpg">
+    <mark kind="chest" x="19" y="28" />
+    <mark kind="chest" x="292" y="46" />
+    <mark kind="chest" x="196" y="75" />
+    <mark kind="chest" x="121" y="130" />
+    <mark kind="chest" x="24" y="224" />
+    <mark kind="next" x="305" y="186" />
+  </map>
+  <map file="34532_2.jpg">
+    <mark kind="chest" x="24" y="33" />
+    <mark kind="chest" x="238" y="45" />
+    <mark kind="chest" x="296" y="147" />
+    <mark kind="chest" x="22" y="236" />
+    <mark kind="chest" x="253" y="244" />
+    <mark kind="next" x="261" y="13" />
+  </map>
+  <map file="34532_3.jpg">
+    <mark kind="chest" x="123" y="110" />
+    <mark kind="chest" x="241" y="147" />
+    <mark kind="chest" x="71" y="192" />
+    <mark kind="next" x="14" y="221" />
+  </map>
+  <map file="34534_1.jpg">
+    <mark kind="chest" x="140" y="55" />
+    <mark kind="chest" x="244" y="155" />
+    <mark kind="chest" x="288" y="173" />
+    <mark kind="chest" x="14" y="173" />
+    <mark kind="chest" x="296" y="245" />
+  </map>
+  <map file="34534_2.jpg">
+    <mark kind="chest" x="24" y="14" />
+    <mark kind="chest" x="267" y="61" />
+    <mark kind="chest" x="289" y="197" />
+    <mark kind="chest" x="16" y="233" />
+    <mark kind="chest" x="278" y="245" />
+    <mark kind="next" x="16" y="148" />
+  </map>
+  <map file="34534_3.jpg">
+    <mark kind="chest" x="47" y="13" />
+    <mark kind="chest" x="296" y="19" />
+    <mark kind="chest" x="243" y="88" />
+    <mark kind="chest" x="15" y="163" />
+    <mark kind="chest" x="188" y="181" />
+    <mark kind="next" x="116" y="13" />
+  </map>
+  <map file="34534_4.jpg">
+    <mark kind="chest" x="21" y="13" />
+    <mark kind="chest" x="239" y="13" />
+    <mark kind="chest" x="15" y="146" />
+    <mark kind="chest" x="291" y="230" />
+    <mark kind="chest" x="21" y="244" />
+    <mark kind="next" x="113" y="81" />
+  </map>
+  <map file="34534_5.jpg">
+    <mark kind="chest" x="209" y="15" />
+    <mark kind="chest" x="40" y="121" />
+    <mark kind="chest" x="183" y="181" />
+    <mark kind="chest" x="286" y="202" />
+    <mark kind="next" x="15" y="244" />
+  </map>
+  <map file="34536_1.jpg">
+    <mark kind="chest" x="70" y="29" />
+    <mark kind="chest" x="71" y="101" />
+    <mark kind="chest" x="275" y="161" />
+    <mark kind="chest" x="74" y="175" />
+    <mark kind="chest" x="20" y="202" />
+    <mark kind="next" x="161" y="15" />
+  </map>
+  <map file="34536_2.jpg">
+    <mark kind="chest" x="22" y="14" />
+    <mark kind="chest" x="207" y="30" />
+    <mark kind="chest" x="294" y="106" />
+    <mark kind="chest" x="21" y="200" />
+    <mark kind="chest" x="293" y="244" />
+    <mark kind="next" x="301" y="174" />
+  </map>
+  <map file="34536_3.jpg">
+    <mark kind="chest" x="40" y="28" />
+    <mark kind="chest" x="279" y="98" />
+    <mark kind="chest" x="93" y="120" />
+    <mark kind="chest" x="281" y="233" />
+    <mark kind="chest" x="59" y="244" />
+    <mark kind="next" x="15" y="14" />
+  </map>
+  <map file="34536_4.jpg">
+    <mark kind="chest" x="22" y="14" />
+    <mark kind="chest" x="151" y="55" />
+    <mark kind="chest" x="295" y="100" />
+    <mark kind="chest" x="154" y="192" />
+    <mark kind="chest" x="293" y="231" />
+    <mark kind="next" x="141" y="14" />
+  </map>
+  <map file="34536_5.jpg">
+    <mark kind="chest" x="155" y="15" />
+    <mark kind="chest" x="285" y="66" />
+    <mark kind="chest" x="22" y="110" />
+    <mark kind="chest" x="191" y="120" />
+    <mark kind="chest" x="282" y="233" />
+    <mark kind="next" x="14" y="200" />
+  </map>
+  <map file="34536_6.jpg">
+    <mark kind="chest" x="22" y="15" />
+    <mark kind="chest" x="155" y="14" />
+    <mark kind="chest" x="285" y="59" />
+    <mark kind="chest" x="264" y="122" />
+    <mark kind="chest" x="287" y="243" />
+    <mark kind="next" x="281" y="164" />
+  </map>
+  <map file="34536_7.jpg">
+    <mark kind="chest" x="296" y="13" />
+    <mark kind="chest" x="15" y="66" />
+    <mark kind="chest" x="21" y="199" />
+    <mark kind="chest" x="296" y="243" />
+    <mark kind="next" x="120" y="12" />
+  </map>
+  <map file="34538_1.jpg">
+    <mark kind="chest" x="297" y="63" />
+    <mark kind="chest" x="202" y="92" />
+    <mark kind="chest" x="22" y="116" />
+    <mark kind="chest" x="296" y="173" />
+    <mark kind="chest" x="106" y="179" />
+    <mark kind="next" x="134" y="180" />
+  </map>
+  <map file="34538_2.jpg">
+    <mark kind="chest" x="249" y="44" />
+    <mark kind="chest" x="123" y="95" />
+    <mark kind="chest" x="194" y="158" />
+    <mark kind="chest" x="22" y="165" />
+    <mark kind="chest" x="262" y="244" />
+    <mark kind="next" x="167" y="13" />
+  </map>
+  <map file="34538_3.jpg">
+    <mark kind="chest" x="172" y="14" />
+    <mark kind="chest" x="200" y="96" />
+    <mark kind="chest" x="261" y="243" />
+    <mark kind="next" x="301" y="117" />
+  </map>
+  <map file="34540_1.jpg">
+    <mark kind="chest" x="151" y="14" />
+    <mark kind="chest" x="144" y="79" />
+    <mark kind="chest" x="71" y="108" />
+    <mark kind="chest" x="210" y="211" />
+    <mark kind="chest" x="21" y="245" />
+    <mark kind="next" x="237" y="210" />
+  </map>
+  <map file="34540_2.jpg">
+    <mark kind="chest" x="44" y="26" />
+    <mark kind="chest" x="295" y="40" />
+    <mark kind="chest" x="170" y="118" />
+    <mark kind="chest" x="228" y="209" />
+    <mark kind="chest" x="295" y="244" />
+    <mark kind="next" x="26" y="157" />
+  </map>
+  <map file="34540_3.jpg">
+    <mark kind="chest" x="292" y="15" />
+    <mark kind="chest" x="22" y="107" />
+    <mark kind="chest" x="119" y="195" />
+    <mark kind="chest" x="300" y="229" />
+    <mark kind="chest" x="227" y="243" />
+    <mark kind="next" x="148" y="68" />
+  </map>
+  <map file="34540_4.jpg">
+    <mark kind="chest" x="22" y="14" />
+    <mark kind="chest" x="294" y="40" />
+    <mark kind="chest" x="199" y="42" />
+    <mark kind="chest" x="121" y="195" />
+    <mark kind="chest" x="41" y="245" />
+    <mark kind="next" x="155" y="25" />
+  </map>
+  <map file="34540_5.jpg">
+    <mark kind="chest" x="110" y="23" />
+    <mark kind="chest" x="291" y="85" />
+    <mark kind="chest" x="22" y="105" />
+    <mark kind="chest" x="53" y="241" />
+    <mark kind="next" x="299" y="41" />
+  </map>
+  <map file="34542_1.jpg">
+    <mark kind="chest" x="198" y="33" />
+    <mark kind="chest" x="64" y="40" />
+    <mark kind="chest" x="197" y="79" />
+    <mark kind="chest" x="292" y="206" />
+    <mark kind="chest" x="23" y="221" />
+    <mark kind="next" x="132" y="14" />
+  </map>
+  <map file="34542_2.jpg">
+    <mark kind="chest" x="165" y="31" />
+    <mark kind="chest" x="22" y="38" />
+    <mark kind="chest" x="111" y="87" />
+    <mark kind="chest" x="138" y="191" />
+    <mark kind="chest" x="256" y="234" />
+    <mark kind="next" x="291" y="194" />
+  </map>
+  <map file="34542_3.jpg">
+    <mark kind="chest" x="22" y="14" />
+    <mark kind="chest" x="59" y="136" />
+    <mark kind="chest" x="302" y="146" />
+    <mark kind="chest" x="288" y="235" />
+    <mark kind="chest" x="23" y="243" />
+    <mark kind="next" x="303" y="27" />
+  </map>
+  <map file="34542_4.jpg">
+    <mark kind="chest" x="279" y="15" />
+    <mark kind="chest" x="21" y="39" />
+    <mark kind="chest" x="110" y="88" />
+    <mark kind="chest" x="228" y="168" />
+    <mark kind="chest" x="294" y="245" />
+    <mark kind="next" x="228" y="195" />
+  </map>
+  <map file="34542_5.jpg">
+    <mark kind="chest" x="105" y="14" />
+    <mark kind="chest" x="112" y="86" />
+    <mark kind="chest" x="58" y="136" />
+    <mark kind="chest" x="293" y="193" />
+    <mark kind="chest" x="161" y="192" />
+    <mark kind="next" x="218" y="13" />
+  </map>
+  <map file="34542_6.jpg">
+    <mark kind="chest" x="198" y="79" />
+    <mark kind="chest" x="30" y="82" />
+    <mark kind="chest" x="71" y="136" />
+    <mark kind="chest" x="294" y="149" />
+    <mark kind="chest" x="24" y="243" />
+    <mark kind="next" x="260" y="235" />
+  </map>
+  <map file="34542_7.jpg">
+    <mark kind="chest" x="23" y="14" />
+    <mark kind="chest" x="111" y="87" />
+    <mark kind="chest" x="221" y="192" />
+    <mark kind="chest" x="23" y="220" />
+    <mark kind="next" x="131" y="14" />
+  </map>
+  <map file="34526_1.jpg">
+    <mark kind="chest" x="136" y="28" />
+    <mark kind="chest" x="284" y="104" />
+    <mark kind="chest" x="227" y="183" />
+    <mark kind="chest" x="16" y="224" />
+    <mark kind="chest" x="233" y="246" />
+    <mark kind="next" x="22" y="97" />
+  </map>
+  <map file="34526_2.jpg">
+    <mark kind="chest" x="295" y="17" />
+    <mark kind="chest" x="39" y="92" />
+    <mark kind="chest" x="294" y="148" />
+    <mark kind="chest" x="71" y="183" />
+    <mark kind="chest" x="35" y="246" />
+    <mark kind="next" x="298" y="110" />
+  </map>
+  <map file="34526_3.jpg">
+    <mark kind="chest" x="192" y="22" />
+    <mark kind="chest" x="21" y="97" />
+    <mark kind="chest" x="299" y="240" />
+    <mark kind="next" x="163" y="183" />
+  </map>
+  <map file="34528_1.jpg">
+    <mark kind="chest" x="257" y="45" />
+    <mark kind="chest" x="30" y="77" />
+    <mark kind="chest" x="126" y="200" />
+    <mark kind="chest" x="93" y="236" />
+    <mark kind="chest" x="302" y="241" />
+    <mark kind="next" x="77" y="106" />
+  </map>
+  <map file="34528_2.jpg">
+    <mark kind="chest" x="280" y="16" />
+    <mark kind="chest" x="169" y="40" />
+    <mark kind="chest" x="66" y="151" />
+    <mark kind="chest" x="228" y="187" />
+    <mark kind="chest" x="261" y="231" />
+    <mark kind="next" x="278" y="119" />
+  </map>
+  <map file="34528_3.jpg">
+    <mark kind="chest" x="24" y="17" />
+    <mark kind="chest" x="274" y="90" />
+    <mark kind="chest" x="281" y="123" />
+    <mark kind="chest" x="163" y="118" />
+    <mark kind="chest" x="178" y="140" />
+    <mark kind="next" x="29" y="74" />
+  </map>
+  <map file="34528_4.jpg">
+    <mark kind="chest" x="299" y="50" />
+    <mark kind="chest" x="130" y="60" />
+    <mark kind="chest" x="16" y="80" />
+    <mark kind="chest" x="175" y="226" />
+    <mark kind="chest" x="273" y="244" />
+    <mark kind="next" x="198" y="39" />
+  </map>
+  <map file="34528_5.jpg">
+    <mark kind="chest" x="29" y="81" />
+    <mark kind="chest" x="227" y="89" />
+    <mark kind="chest" x="273" y="88" />
+    <mark kind="chest" x="287" y="207" />
+    <mark kind="next" x="299" y="46" />
+  </map>
+  <map file="34530_1.jpg">
+    <mark kind="chest" x="16" y="22" />
+    <mark kind="chest" x="196" y="55" />
+    <mark kind="chest" x="17" y="179" />
+    <mark kind="chest" x="288" y="199" />
+    <mark kind="chest" x="82" y="242" />
+    <mark kind="next" x="222" y="75" />
+  </map>
+  <map file="34530_2.jpg">
+    <mark kind="chest" x="159" y="26" />
+    <mark kind="chest" x="300" y="69" />
+    <mark kind="chest" x="78" y="143" />
+    <mark kind="chest" x="23" y="245" />
+    <mark kind="chest" x="196" y="245" />
+    <mark kind="next" x="287" y="109" />
+  </map>
+  <map file="34530_3.jpg">
+    <mark kind="chest" x="78" y="16" />
+    <mark kind="chest" x="294" y="16" />
+    <mark kind="chest" x="107" y="162" />
+    <mark kind="chest" x="83" y="234" />
+    <mark kind="chest" x="300" y="239" />
+    <mark kind="next" x="16" y="15" />
+  </map>
+  <map file="34530_4.jpg">
+    <mark kind="chest" x="59" y="38" />
+    <mark kind="chest" x="100" y="95" />
+    <mark kind="chest" x="291" y="119" />
+    <mark kind="chest" x="228" y="151" />
+    <mark kind="chest" x="17" y="179" />
+    <mark kind="next" x="302" y="17" />
+  </map>
+  <map file="34530_5.jpg">
+    <mark kind="chest" x="300" y="112" />
+    <mark kind="chest" x="18" y="136" />
+    <mark kind="chest" x="157" y="156" />
+    <mark kind="chest" x="141" y="240" />
+    <mark kind="chest" x="281" y="243" />
+    <mark kind="next" x="134" y="16" />
+  </map>
+  <map file="34530_6.jpg">
+    <mark kind="chest" x="18" y="21" />
+    <mark kind="chest" x="293" y="16" />
+    <mark kind="chest" x="159" y="118" />
+    <mark kind="chest" x="81" y="238" />
+    <mark kind="chest" x="301" y="238" />
+    <mark kind="next" x="17" y="244" />
+  </map>
+  <map file="34530_7.jpg">
+    <mark kind="chest" x="168" y="31" />
+    <mark kind="chest" x="18" y="123" />
+    <mark kind="chest" x="198" y="118" />
+    <mark kind="chest" x="169" y="258" />
+    <mark kind="next" x="61" y="16" />
+  </map>
+  <map file="34544_1.jpg">
+    <mark kind="chest" x="107" y="26" />
+    <mark kind="chest" x="163" y="27" />
+    <mark kind="chest" x="21" y="104" />
+    <mark kind="chest" x="297" y="152" />
+    <mark kind="chest" x="50" y="208" />
+    <mark kind="next" x="284" y="241" />
+  </map>
+  <map file="34544_2.jpg">
+    <mark kind="chest" x="30" y="19" />
+    <mark kind="chest" x="124" y="157" />
+    <mark kind="chest" x="187" y="164" />
+    <mark kind="chest" x="299" y="220" />
+    <mark kind="chest" x="29" y="240" />
+    <mark kind="next" x="21" y="47" />
+  </map>
+  <map file="34544_3.jpg">
+    <mark kind="chest" x="284" y="25" />
+    <mark kind="chest" x="32" y="43" />
+    <mark kind="chest" x="214" y="68" />
+    <mark kind="next" x="216" y="111" />
+  </map>
+  <map file="34546_1.jpg">
+    <mark kind="chest" x="155" y="28" />
+    <mark kind="chest" x="289" y="61" />
+    <mark kind="chest" x="17" y="67" />
+    <mark kind="chest" x="98" y="135" />
+    <mark kind="chest" x="294" y="247" />
+    <mark kind="next" x="17" y="160" />
+  </map>
+  <map file="34546_2.jpg">
+    <mark kind="chest" x="156" y="29" />
+    <mark kind="chest" x="18" y="48" />
+    <mark kind="chest" x="24" y="161" />
+    <mark kind="chest" x="196" y="196" />
+    <mark kind="chest" x="24" y="247" />
+    <mark kind="next" x="303" y="16" />
+  </map>
+  <map file="34546_3.jpg">
+    <mark kind="chest" x="109" y="16" />
+    <mark kind="chest" x="287" y="63" />
+    <mark kind="chest" x="24" y="74" />
+    <mark kind="chest" x="146" y="93" />
+    <mark kind="chest" x="124" y="245" />
+    <mark kind="next" x="164" y="207" />
+  </map>
+  <map file="34546_4.jpg">
+    <mark kind="chest" x="299" y="22" />
+    <mark kind="chest" x="101" y="30" />
+    <mark kind="chest" x="17" y="50" />
+    <mark kind="chest" x="258" y="101" />
+    <mark kind="chest" x="258" y="230" />
+    <mark kind="next" x="137" y="70" />
+  </map>
+  <map file="34546_5.jpg">
+    <mark kind="chest" x="229" y="55" />
+    <mark kind="chest" x="148" y="93" />
+    <mark kind="chest" x="167" y="200" />
+    <mark kind="chest" x="76" y="250" />
+    <mark kind="next" x="257" y="221" />
+  </map>
+  <map file="34548_1.jpg">
+    <mark kind="chest" x="204" y="16" />
+    <mark kind="chest" x="29" y="60" />
+    <mark kind="chest" x="246" y="86" />
+    <mark kind="chest" x="83" y="165" />
+    <mark kind="chest" x="268" y="247" />
+    <mark kind="next" x="30" y="15" />
+  </map>
+  <map file="34548_2.jpg">
+    <mark kind="chest" x="300" y="52" />
+    <mark kind="chest" x="189" y="93" />
+    <mark kind="chest" x="101" y="192" />
+    <mark kind="chest" x="15" y="224" />
+    <mark kind="chest" x="269" y="248" />
+    <mark kind="next" x="279" y="20" />
+  </map>
+  <map file="34548_3.jpg">
+    <mark kind="chest" x="150" y="76" />
+    <mark kind="chest" x="254" y="115" />
+    <mark kind="chest" x="196" y="190" />
+    <mark kind="chest" x="17" y="220" />
+    <mark kind="chest" x="120" y="247" />
+    <mark kind="next" x="85" y="144" />
+  </map>
+  <map file="34548_4.jpg">
+    <mark kind="chest" x="24" y="15" />
+    <mark kind="chest" x="284" y="36" />
+    <mark kind="chest" x="27" y="146" />
+    <mark kind="chest" x="193" y="153" />
+    <mark kind="chest" x="158" y="190" />
+    <mark kind="next" x="246" y="115" />
+  </map>
+  <map file="34548_5.jpg">
+    <mark kind="chest" x="301" y="51" />
+    <mark kind="chest" x="152" y="80" />
+    <mark kind="chest" x="29" y="97" />
+    <mark kind="chest" x="301" y="219" />
+    <mark kind="chest" x="196" y="236" />
+    <mark kind="next" x="81" y="237" />
+  </map>
+  <map file="34548_6.jpg">
+    <mark kind="chest" x="43" y="17" />
+    <mark kind="chest" x="222" y="17" />
+    <mark kind="chest" x="289" y="141" />
+    <mark kind="chest" x="194" y="154" />
+    <mark kind="chest" x="21" y="229" />
+    <mark kind="next" x="167" y="81" />
+  </map>
+  <map file="34548_7.jpg">
+    <mark kind="chest" x="247" y="106" />
+    <mark kind="chest" x="153" y="139" />
+    <mark kind="chest" x="30" y="209" />
+    <mark kind="chest" x="197" y="239" />
+    <mark kind="next" x="29" y="142" />
+  </map>
+  <map file="62085_1.png">
+    <mark kind="chest" x="300" y="33" />
+    <mark kind="chest" x="300" y="53" />
+    <mark kind="chest" x="300" y="72" />
+    <mark kind="chest" x="166" y="142" />
+    <mark kind="next" x="14" y="14" />
+    <mark kind="start" x="167" y="252" />
+  </map>
+  <map file="62085_2.png">
+    <mark kind="chest" x="164" y="89" />
+    <mark kind="chest" x="197" y="96" />
+    <mark kind="chest" x="129" y="100" />
+    <mark kind="chest" x="143" y="138" />
+    <mark kind="chest" x="189" y="138" />
+    <mark kind="next" x="165" y="207" />
+    <mark kind="start" x="166" y="252" />
+  </map>
+  <map file="62085_3.png">
+    <mark kind="chest" x="159" y="266" />
+    <mark kind="chest" x="176" y="266" />
+    <mark kind="chest" x="194" y="266" />
+    <mark kind="next" x="74" y="203" />
+    <mark kind="start" x="166" y="252" />
+  </map>
+  <map file="62085_4.png">
+    <mark kind="chest" x="224" y="66" />
+    <mark kind="chest" x="224" y="85" />
+    <mark kind="chest" x="224" y="104" />
+    <mark kind="next" x="260" y="83" />
+    <mark kind="start" x="101" y="104" />
+  </map>
+  <map file="62085_5.png">
+    <mark kind="chest" x="144" y="97" />
+    <mark kind="chest" x="165" y="97" />
+    <mark kind="chest" x="186" y="97" />
+    <mark kind="next" x="304" y="14" />
+    <mark kind="start" x="167" y="245" />
+  </map>
+  <map file="62085_6.png">
+    <mark kind="chest" x="165" y="96" />
+    <mark kind="chest" x="132" y="241" />
+    <mark kind="chest" x="197" y="242" />
+    <mark kind="chest" x="132" y="261" />
+    <mark kind="chest" x="197" y="261" />
+    <mark kind="next" x="164" y="186" />
+    <mark kind="start" x="166" y="245" />
+  </map>
+  <map file="62085_7.png">
+    <mark kind="chest" x="109" y="117" />
+    <mark kind="chest" x="210" y="117" />
+    <mark kind="chest" x="109" y="146" />
+    <mark kind="chest" x="210" y="146" />
+    <mark kind="next" x="162" y="172" />
+    <mark kind="start" x="161" y="153" />
+  </map>
+</map_marks>

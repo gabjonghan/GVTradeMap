@@ -6,6 +6,8 @@
     name     보이는 것(바위, 꽃 …). 드나드는 곳이면 입구 또는 이어진 장소
     type     exit = 드나드는 곳
     x, y     fieldmaps 그림의 픽셀(서로의 놓인 모양만 쓴다)
+  place     그림에 그려진 유적·건물. 게임의 측량 지도에는 나오지 않는다 (tools/field_places.tsv. make_map_legend.py 가 넣는다)
+    name, x, y  이름과 그림의 픽셀
   맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
     src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
     at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
@@ -58,6 +60,8 @@
     <object name="기울어진 바위" x="86" y="261" />
     <object name="입구" type="exit" x="393" y="143" />
     <object name="유적 입구" type="exit" x="75" y="164" />
+    <place name="피라미드" x="43" y="156" />
+    <place name="스핑크스" x="320" y="171" />
   </field>
   <field name="나가사키 북쪽">
     <object name="겹바위" x="275" y="38" />
@@ -161,6 +165,7 @@
     <object name="평면바위" x="196" y="229" />
     <object name="입구" type="exit" x="66" y="242" />
     <object name="유적 입구" type="exit" x="256" y="77" />
+    <place name="홍마오청" x="261" y="90" />
   </field>
   <field name="단수이 남동쪽">
     <object name="뾰족바위" x="292" y="28" />
@@ -213,6 +218,10 @@
     <object name="큰바위" x="140" y="199" />
     <object name="큰바위" x="348" y="282" />
     <object name="입구" type="exit" x="3" y="172" />
+    <place name="북쪽 유적" x="252" y="67" />
+    <place name="서쪽 유적" x="128" y="110" />
+    <place name="중앙 유적" x="149" y="161" />
+    <place name="동쪽 유적" x="214" y="151" />
   </field>
   <field name="록키 지방">
     <object name="뒤집힌 바위" x="302" y="14" />
@@ -235,6 +244,9 @@
     <object name="뾰족바위" x="154" y="274" />
     <object name="입구" type="exit" x="10" y="133" />
     <object name="유적 입구" type="exit" x="288" y="83" />
+    <place name="북동쪽 유적" x="295" y="89" />
+    <place name="석상 길" x="323" y="197" />
+    <place name="남서쪽 유적" x="92" y="233" />
   </field>
   <field name="뤼베크 남동쪽">
     <object name="삼나무" x="213" y="78" />
@@ -280,6 +292,8 @@
     <object name="겹바위" x="55" y="239" />
     <object name="평면바위" x="188" y="254" />
     <object name="입구" type="exit" x="251" y="34" />
+    <place name="동쪽 유적" x="266" y="190" />
+    <place name="남쪽 유적" x="119" y="270" />
   </field>
   <field name="마케도니아 지방">
     <object name="뒤집힌 바위" x="117" y="112" />
@@ -288,6 +302,8 @@
     <object name="큰바위" x="185" y="233" />
     <object name="입구" type="exit" x="26" y="162" />
     <object name="유적 입구" type="exit" x="234" y="133" />
+    <place name="중앙 유적" x="211" y="126" />
+    <place name="일자형 유적" x="213" y="158" />
   </field>
   <field name="말라카 북서쪽">
     <object name="겹바위" x="50" y="60" />
@@ -416,6 +432,7 @@
     <object name="뾰족바위" x="299" y="205" />
     <object name="입구" type="exit" x="228" y="239" />
     <object name="유적 입구" type="exit" x="182" y="187" />
+    <place name="유적" x="182" y="169" />
   </field>
   <field name="북미 대륙 남동쪽 연안">
     <object name="붉은 꽃" x="86" y="57" />
@@ -475,6 +492,9 @@
     <object name="거대고목" x="303" y="269" />
     <object name="입구" type="exit" x="396" y="168" />
     <object name="유적 입구" type="exit" x="198" y="118" />
+    <place name="북쪽 유적" x="234" y="72" />
+    <place name="입구 유적" x="209" y="124" />
+    <place name="남서쪽 유적" x="146" y="161" />
   </field>
   <field name="비블로스">
     <object name="뒤집힌 바위" x="149" y="36" />
@@ -482,6 +502,7 @@
     <object name="겹바위" x="253" y="235" />
     <object name="겹바위" x="321" y="281" />
     <object name="입구" type="exit" x="178" y="292" />
+    <place name="유적" x="221" y="239" />
   </field>
   <field name="비스케이만 남쪽 해안">
     <object name="삼나무" x="31" y="138" />
@@ -497,6 +518,7 @@
     <object name="야영터" x="322" y="96" />
     <object name="입구" type="exit" x="216" y="250" />
     <object name="유적 입구" type="exit" x="315" y="80" />
+    <place name="유적" x="293" y="123" />
   </field>
   <field name="사하라">
     <object name="기울어진 바위" x="297" y="72" />
@@ -540,6 +562,7 @@
     <object name="평면바위" x="246" y="200" />
     <object name="평면바위" x="107" y="250" />
     <object name="입구" type="exit" x="204" y="264" />
+    <place name="돌 유적" x="178" y="209" />
   </field>
   <field name="수마트라 섬 남서쪽해안">
     <object name="큰바위" x="49" y="62" />
@@ -575,6 +598,8 @@
     <object name="평면바위" x="205" y="198" />
     <object name="기울어진 바위" x="285" y="207" />
     <object name="입구" type="exit" x="77" y="179" />
+    <place name="북동쪽 유적" x="334" y="65" />
+    <place name="서쪽 유적" x="79" y="128" />
   </field>
   <field name="신드 지방">
     <object name="기울어진 바위" x="59" y="35" />
@@ -582,6 +607,7 @@
     <object name="뒤집힌 바위" x="118" y="142" />
     <object name="뒤집힌 바위" x="292" y="268" />
     <object name="입구" type="exit" x="182" y="293" />
+    <place name="유적" x="225" y="246" />
   </field>
   <field name="실론 동쪽">
     <object name="거대고목" x="37" y="33" />
@@ -597,6 +623,7 @@
     <object name="뾰족바위" x="328" y="283" />
     <object name="입구" type="exit" x="215" y="3" />
     <object name="유적 입구" type="exit" x="98" y="144" />
+    <place name="유적" x="93" y="145" />
   </field>
   <field name="아라비아 해 북동쪽 해안">
     <object name="뒤집힌 바위" x="308" y="49" />
@@ -642,6 +669,7 @@
     <object name="큰바위" x="159" y="279" />
     <object name="입구" type="exit" x="385" y="162" />
     <object name="유적 입구" type="exit" x="214" y="263" />
+    <place name="유적" x="230" y="236" />
   </field>
   <field name="아테네 북서쪽">
     <object name="거대고목" x="204" y="133" />
@@ -776,6 +804,9 @@
     <object name="기울어진 바위" x="297" y="151" />
     <object name="기울어진 바위" x="106" y="232" />
     <object name="입구" type="exit" x="398" y="179" />
+    <place name="서쪽 유적" x="156" y="119" />
+    <place name="중앙 유적" x="207" y="132" />
+    <place name="동쪽 유적" x="328" y="148" />
   </field>
   <field name="왕가누이 서쪽">
     <object name="겹바위" x="33" y="30" />
@@ -791,6 +822,8 @@
     <object name="겹바위" x="348" y="248" />
     <object name="입구" type="exit" x="259" y="295" />
     <object name="유적 입구" type="exit" x="292" y="140" />
+    <place name="지구라트" x="282" y="144" />
+    <place name="동쪽 유적" x="347" y="176" />
   </field>
   <field name="우스튜르트 고원">
     <object name="뒤집힌 바위" x="237" y="50" />
@@ -819,6 +852,8 @@
     <object name="기울어진 바위" x="293" y="149" />
     <object name="겹바위" x="389" y="283" />
     <object name="입구" type="exit" x="242" y="289" />
+    <place name="북쪽 유적" x="282" y="71" />
+    <place name="남쪽 유적" x="320" y="251" />
   </field>
   <field name="유프라테스 강 상류">
     <object name="겹바위" x="278" y="41" />
@@ -835,6 +870,7 @@
     <object name="겹바위" x="156" y="274" />
     <object name="입구" type="exit" x="396" y="151" />
     <object name="유적 입구" type="exit" x="338" y="207" />
+    <place name="유적" x="337" y="208" />
   </field>
   <field name="이집트 북쪽 해안">
     <object name="폐허" x="339" y="51" />
@@ -886,6 +922,7 @@
     <object name="큰바위" x="90" y="192" />
     <object name="붉은 꽃" x="204" y="216" />
     <object name="입구" type="exit" x="262" y="23" />
+    <place name="유적" x="58" y="219" />
   </field>
   <field name="잠베지 강 중류">
     <object name="기울어진 바위" x="316" y="41" />
@@ -946,6 +983,9 @@
     <object name="뾰족바위" x="128" y="269" />
     <object name="입구" type="exit" x="396" y="133" />
     <object name="유적 입구" type="exit" x="286" y="101" />
+    <place name="입구 유적" x="269" y="92" />
+    <place name="원형 유적" x="347" y="74" />
+    <place name="작은 유적" x="326" y="114" />
   </field>
   <field name="카르낙">
     <object name="거대고목" x="42" y="38" />
@@ -953,6 +993,7 @@
     <object name="거대고목" x="353" y="186" />
     <object name="하얀 꽃" x="278" y="280" />
     <object name="입구" type="exit" x="396" y="138" />
+    <place name="원형 유적" x="300" y="201" />
   </field>
   <field name="카이로 건너편">
     <object name="오아시스" x="236" y="67" />
@@ -983,6 +1024,11 @@
     <object name="뒤집힌 바위" x="337" y="282" />
     <object name="입구" type="exit" x="3" y="175" />
     <object name="유적 입구" type="exit" x="181" y="173" />
+    <place name="입구 유적" x="169" y="165" />
+    <place name="작은 유적" x="128" y="135" />
+    <place name="일자형 유적" x="64" y="100" />
+    <place name="북쪽 유적" x="135" y="108" />
+    <place name="서쪽 유적" x="65" y="156" />
   </field>
   <field name="캘리컷 북쪽">
     <object name="거대고목" x="19" y="29" />
@@ -1008,6 +1054,7 @@
     <object name="유적 입구" type="exit" x="209" y="237" />
     <object name="유적 입구" type="exit" x="293" y="237" />
     <object name="유적 입구" type="exit" x="250" y="202" />
+    <place name="유적" x="251" y="237" />
   </field>
   <field name="코카서스">
     <object name="기울어진 바위" x="119" y="24" />
@@ -1022,6 +1069,7 @@
     <object name="기울어진 바위" x="290" y="164" />
     <object name="평면바위" x="335" y="215" />
     <object name="입구" type="exit" x="225" y="248" />
+    <place name="유적" x="337" y="124" />
   </field>
   <field name="코피아포 북서쪽">
     <object name="사람 뼈" x="157" y="27" />
@@ -1044,6 +1092,7 @@
     <object name="겹바위" x="299" y="141" />
     <object name="겹바위" x="71" y="262" />
     <object name="입구" type="exit" x="210" y="2" />
+    <place name="유적" x="209" y="142" />
   </field>
   <field name="크레타섬 내륙">
     <object name="뾰족바위" x="318" y="60" />
@@ -1052,6 +1101,7 @@
     <object name="거대고목" x="255" y="267" />
     <object name="입구" type="exit" x="337" y="148" />
     <object name="유적 입구" type="exit" x="213" y="107" />
+    <place name="유적" x="210" y="125" />
   </field>
   <field name="타코마 근교">
     <object name="십자가의 묘" x="155" y="22" />
@@ -1068,6 +1118,7 @@
     <object name="큰바위" x="314" y="266" />
     <object name="입구" type="exit" x="160" y="12" />
     <object name="유적 입구" type="exit" x="220" y="233" />
+    <place name="유적" x="256" y="233" />
   </field>
   <field name="터키 북쪽 해안">
     <object name="뒤집힌 바위" x="297" y="61" />
@@ -1115,6 +1166,7 @@
     <object name="기울어진 바위" x="218" y="243" />
     <object name="거대고목" x="80" y="261" />
     <object name="입구" type="exit" x="386" y="136" />
+    <place name="유적" x="141" y="51" />
   </field>
   <field name="파나마 북동쪽">
     <object name="거대고목" x="169" y="30" />
@@ -1144,6 +1196,8 @@
     <object name="폐허" x="51" y="204" />
     <object name="거목" x="339" y="277" />
     <object name="입구" type="exit" x="396" y="164" />
+    <place name="입구 유적" x="313" y="144" />
+    <place name="중앙 유적" x="223" y="134" />
   </field>
   <field name="페구 북쪽">
     <object name="붉은 꽃" x="38" y="39" />
@@ -1174,6 +1228,8 @@
     <object name="거대고목" x="115" y="243" />
     <object name="뒤집힌 바위" x="346" y="279" />
     <object name="입구" type="exit" x="238" y="290" />
+    <place name="직사각형 유적" x="326" y="142" />
+    <place name="원형 유적" x="297" y="201" />
   </field>
   <field name="포항 서쪽">
     <object name="큰바위" x="299" y="41" />
@@ -1196,6 +1252,8 @@
     <object name="큰바위" x="268" y="182" />
     <object name="폐허" x="140" y="211" />
     <object name="입구" type="exit" x="66" y="71" />
+    <place name="북동쪽 유적" x="299" y="145" />
+    <place name="남서쪽 유적" x="77" y="246" />
   </field>
   <field name="퐁디셰리 남쪽">
     <object name="붉은 꽃" x="47" y="27" />
@@ -1246,6 +1304,7 @@
     <object name="평면바위" x="300" y="193" />
     <object name="거대고목" x="193" y="242" />
     <object name="입구" type="exit" x="111" y="262" />
+    <place name="성벽" x="301" y="38" />
   </field>
   <field name="황하 하류">
     <object name="뒤집힌 바위" x="74" y="42" />
@@ -1292,5 +1351,7 @@
     <object name="뒤집힌 바위" x="152" y="111" />
     <object name="뒤집힌 바위" x="357" y="123" />
     <object name="입구" type="exit" x="26" y="162" />
+    <place name="남서쪽 유적" x="141" y="185" />
+    <place name="중앙 유적" x="208" y="121" />
   </field>
 </fields>

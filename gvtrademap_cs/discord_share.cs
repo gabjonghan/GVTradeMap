@@ -14,7 +14,8 @@
 
  별도 스레드에서 돈다. 받은 것은 TakeReceived 로 주 스레드가 가져간다.
  실제 웹훅으로 보내기·받기·5분 건너뛰기를 확인했다(2026-12-25). 웹훅 정보 읽기의 한도는 1초에 5번으로 나왔다.
- 여러 사람이 동시에 고칠 때의 동작은 확인하지 못했다.
+ 여러 사람이 동시에 고치면 둘 다 같은 rev 를 쓰므로 붙인 파일의 번호까지 함께 본다(board_mark). 먼저 쓴 쪽은 다음에 읽을 때
+ 제 것이 빠진 것을 알고 다시 올린다(가짜 웹훅으로 확인 2027-01-02).
 
 ---------------------------------------------------------------------------*/
 using System;
@@ -40,6 +41,7 @@ namespace gvtrademap_cs
 		private const int		SEND_GAP_SECONDS	= 180;		// 자동으로 보낸 뒤 이만큼은 다시 보내지 않는다(사용자 요청 2026-12-25. 그동안 바뀐 것은 모아서 마지막 값만)
 		private const int		SEND_SECONDS	= 20;			// 보낼 것을 이만큼 모아서 한 번에 보낸다
 		private const double	MARKET_KEEP_HOURS	= 3;
+		private const double	PRICE_KEEP_DAYS		= 7;			// market_price 와 같다. 지우지 않으면 상태판이 끝없이 커진다
 		private const string	BOARD_PREFIX	= "교역Map#";		// 웹후크 이름 = 이것 + 상태판 글의 번호(사용자 결정 2026-12-25)
 		private static readonly string[]	BOARD_PREFIX_OLD	= new string[]{ "GVTM#", "교역맵공유봇#" };	// 전에 쓰던 이름. 보이면 새 이름으로 바꾼다
 		private const string	BOARD_TEXT		= "교역MAP 공유 상태판입니다. 앱이 관리하므로 지우거나 고치지 마세요. rev=";
@@ -82,9 +84,19 @@ namespace gvtrademap_cs
 			{
 				if(kind == KIND_ALLY)	return "[" + server + "] " + city + " 동맹국: " + value;
 				if(kind == KIND_MARKET)	return "[" + server + "] " + city + " " + key + " " + value;
-				if(kind == KIND_PRICE)	return "[" + server + "] " + city + " " + key.Replace("|", " ") + " " + value;
+				if(kind == KIND_PRICE)	return "[" + server + "] " + city + " " + key.Replace("|", " ") + " " + price_text();
 				if(kind == KIND_SEA)	return "[" + server + "] " + city + ": " + value;
 				return "[" + server + "] " + city + " " + kind + " " + key + " " + value;
+			}
+			// "115상 883 프랑스" → "115%↑ 883 (프랑스)". 가격을 모르면(0. 시세 창의 인근 도시) 적지 않는다
+			private string price_text()
+			{
+				int					price, percent;
+				market_price.trend	tr;
+				string				country, grade;
+				if(!market_price.TryParseShareValue(value, out price, out percent, out tr, out country, out grade))	return value;
+				string	r	= (grade != "")? grade: percent.ToString() + "%" + ((tr == market_price.trend.up)? "↑": (tr == market_price.trend.down)? "↓": "");
+				return r + ((price > 0)? " " + price.ToString("#,0"): "") + ((country != "")? " (" + country + ")": "");
 			}
 		}
 
@@ -132,7 +144,7 @@ namespace gvtrademap_cs
 			e.kind	= kind;	e.server	= server;	e.city	= city;	e.key	= key;	e.value	= value;
 			e.is_mine	= true;
 			e.who		= m_setting.discord_user_id;
-			if(!m_setting.discord_send)	return;		// 받기만 한다
+			if(!m_setting.discord_enable || !m_setting.discord_send)	return;		// 꺼 둔 동안 읽은 것을 나중에 켰을 때 보내지 않는다. 받기만 하는 중에도
 			lock(m_sync){
 				// 같은 항목은 마지막 값만 둔다
 				for(int i=m_pending.Count-1; i>=0; i--){
@@ -276,13 +288,14 @@ namespace gvtrademap_cs
 				if(msg != null){
 					Match	m	= Regex.Match((msg["content"] as string) ?? "", @"rev=(\d+)");
 					if(m.Success)	int.TryParse(m.Groups[1].Value, out rev);
-					if(m_rev != m.Groups[1].Value){
+					string	mark	= board_mark(msg);
+					if(m_rev != mark){
 						ArrayList	att	= msg["attachments"] as ArrayList;
 						if((att != null) && (att.Count > 0)){
 							string	file_url	= ((Hashtable)att[0])["url"] as string;
 							merge_remote(http("GET", file_url, null, null));
 						}
-						m_rev	= m.Groups[1].Value;
+						m_rev	= mark;
 					}
 				}
 			}
@@ -302,27 +315,31 @@ namespace gvtrademap_cs
 					}
 					m_pending.Clear();
 				}
+				if(changed.Count > 0)	m_need_push	= true;		// 보내다 실패하면 다음에 다시 올린다
 			}
 			if((changed.Count > 0) || m_need_push || (is_send && (board_id == null) && (m_state.Count > 0))){
 				string	text	= build_state();
 				string	head	= BOARD_TEXT + (rev + 1).ToString();
+				Hashtable	made;
 				if(board_id == null){
-					Hashtable	made	= json_parse(http_file("POST", url + "?wait=true", head, text)) as Hashtable;
+					made	= json_parse(http_file("POST", url + "?wait=true", head, text)) as Hashtable;
 					board_id	= (made != null)? made["id"] as string: null;
 					if(board_id == null)	throw new Exception("상태판을 만들지 못했습니다");
 					http("PATCH", url, "application/json", Encoding.UTF8.GetBytes("{\"name\":\"" + BOARD_PREFIX + board_id + "\"}"));
 				}else{
-					http_file("PATCH", url + "/messages/" + board_id, head, text);
+					made	= json_parse(http_file("PATCH", url + "/messages/" + board_id, head, text)) as Hashtable;
 				}
-				m_rev		= (rev + 1).ToString();
+				m_rev		= (made != null)? board_mark(made): null;
 				m_need_push	= false;
 
 				// 사람이 읽을 글
 				if(m_setting.discord_post_text && (changed.Count > 0)){
 					StringBuilder	sb	= new StringBuilder();
+					int				n	= 0;
 					foreach(entry e in changed){
-						if(sb.Length + e.ToText().Length > 1800)	break;
+						if(sb.Length + e.ToText().Length > 1800){	sb.Append("외 " + (changed.Count - n).ToString() + "건");	break;	}
 						sb.Append(e.ToText()).Append('\n');
+						n++;
 					}
 					http("POST", url, "application/json", Encoding.UTF8.GetBytes("{\"content\":" + json_string(sb.ToString().TrimEnd()) + "}"));
 				}
@@ -332,6 +349,13 @@ namespace gvtrademap_cs
 			set_status("연결됨 (공유 중인 항목 " + count.ToString() + " 건" + ((changed.Count > 0)? ", 방금 " + changed.Count.ToString() + " 건 보냄": "") + ")");
 		}
 
+		// 상태판이 바뀌었는지 보는 값: rev 와 붙인 파일의 번호(고칠 때마다 새로 붙는다)
+		static private string board_mark(Hashtable msg)
+		{
+			ArrayList	att	= msg["attachments"] as ArrayList;
+			Hashtable	a	= ((att != null) && (att.Count > 0))? att[0] as Hashtable: null;
+			return Regex.Match((msg["content"] as string) ?? "", @"rev=(\d+)").Groups[1].Value + "/" + ((a != null)? a["id"] as string: "");
+		}
 		// 상태판의 내용을 합친다. 새로 알게 된 것은 m_received 에 넣는다
 		private void merge_remote(string text)
 		{
@@ -357,7 +381,8 @@ namespace gvtrademap_cs
 		}
 		static private bool is_expired(entry e)
 		{
-			return (e.kind == KIND_MARKET) && ((DateTime.UtcNow - e.time).TotalHours > MARKET_KEEP_HOURS);
+			double	hours	= (DateTime.UtcNow - e.time).TotalHours;
+			return (e.kind == KIND_MARKET)? (hours > MARKET_KEEP_HOURS): (e.kind == KIND_PRICE) && (hours > PRICE_KEEP_DAYS * 24);
 		}
 		private string build_state()
 		{

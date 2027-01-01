@@ -88,7 +88,32 @@ namespace gvtrademap_cs
 			public System.Drawing.Point at;
 			public bool is_label;		// 늘 글로 보인다. 아니면 마우스를 올렸을 때만
 		}
-		public Func<string, List<gvo_field_spots.spot>, List<mark>> TargetsOf;		// 항해 계획에서 그 필드에 찾으러 가는 자리
+		// 던전의 층마다 그림에 있는 것(place/fieldmaps/marks.xml. tools/make_map_legend.py)
+		private Dictionary<string, List<mark>> m_dungeon_marks;
+		private List<mark> get_dungeon_marks(string file)
+		{
+			if (m_dungeon_marks == null) {
+				m_dungeon_marks = new Dictionary<string, List<mark>>();
+				System.Xml.XmlDocument doc = new System.Xml.XmlDocument();
+				doc.Load(Path.Combine(m_path, "marks.xml"));
+				foreach (System.Xml.XmlElement f in doc.DocumentElement.GetElementsByTagName("map")) {
+					List<mark> l = new List<mark>();
+					foreach (System.Xml.XmlElement k in f.GetElementsByTagName("mark")) {
+						string kind = k.GetAttribute("kind");
+						l.Add(new mark() { name = (kind == "chest") ? "보물상자" : (kind == "next") ? "다음으로" : "들어온 곳", at = new System.Drawing.Point(int.Parse(k.GetAttribute("x")), int.Parse(k.GetAttribute("y"))), is_label = kind != "chest" });
+					}
+					m_dungeon_marks[f.GetAttribute("file")] = l;
+				}
+			}
+			List<mark> r;
+			return m_dungeon_marks.TryGetValue(file, out r) ? new List<mark>(r) : new List<mark>();
+		}
+		/// <summary>지도에 쓰인 기호의 뜻. 없으면 ""</summary>
+		static public string GetLegend(map m, List<mark> marks)
+		{
+			if (m.source == MY_SOURCE) return "";
+			return marks.Exists(delegate(mark k) { return k.name == "보물상자"; }) ? "빨강 보물상자 · 검정 다음으로 · 노랑 들어온 곳   " : "";
+		}
 		private gvo_town_spots m_spots;
 		/*-------------------------------------------------------------------------
 		 저장한 지도에 있는 것의 이름(사용자 요청 2027-01-01). 도시는 건물의 표, 측량 지도는 깃발이다.
@@ -97,7 +122,19 @@ namespace gvtrademap_cs
 		public List<mark> GetMarks(map m)
 		{
 			List<mark> res = new List<mark>();
-			if (m.source != MY_SOURCE) return res;
+			if (m.source != MY_SOURCE) {
+				try {
+					if (m.title != m.place) return get_dungeon_marks(m.file_name);
+					// 필드 그림에는 바위와 꽃의 이름이 이미 적혀 있다. 마우스를 올리면 나오고, 그림에 이름이 없는 유적·건물만 늘 쓴다
+					List<gvo_field_spots.item> places;
+					foreach (gvo_field_spots.item i in gvo_field_spots.GetItems(m.place, out places))
+						res.Add(new mark() { name = (i.is_exit && (i.name != "입구") && (i.name != gvo_field_spots.RUIN)) ? "→ " + i.name : i.name, at = i.at });
+					foreach (gvo_field_spots.item i in places) res.Add(new mark() { name = i.name, at = i.at, is_label = true });
+				} catch (Exception ex) {
+					Console.WriteLine(ex.ToString());
+				}
+				return res;
+			}
 			string fname = GetFullName(m), name = Path.GetFileNameWithoutExtension(fname);
 			try {
 				if (name.Contains(SURVEY)) {
@@ -110,7 +147,8 @@ namespace gvtrademap_cs
 						gvo_field_spots.spot s = spots.Find(delegate(gvo_field_spots.spot o) { return o.at == p; });
 						res.Add(new mark() { name = (s == null) ? "조사 지점" : (s.item.is_exit && (s.item.name != "입구") && (s.item.name != gvo_field_spots.RUIN)) ? "→ " + s.item.name : s.item.name, at = p, is_label = s != null });
 					}
-					if (TargetsOf != null) res.AddRange(TargetsOf(field, spots));
+					// 퀘스트에서 찾는 자리는 여기에 쓰지 않고 게임 화면의 HUD 에만 보인다(사용자 결정 2027-01-02)
+					foreach (gvo_field_spots.spot s in gvo_field_spots.GetPlaces(field, spots)) res.Add(new mark() { name = s.item.name, at = s.at, is_label = true });
 					return res;
 				}
 				if (m_spots == null) m_spots = new gvo_town_spots();
@@ -122,7 +160,8 @@ namespace gvtrademap_cs
 					string[] a = l.Split('\t');
 					int x, y;
 					if ((a.Length < 4) || !int.TryParse(a[2], out x) || !int.TryParse(a[3], out y)) continue;
-					res.Add(new mark() { name = (a[1] != "") ? a[1] : a[0], at = new System.Drawing.Point(x, y), is_label = true });
+					if ((a[0] == "항구") || a[1].StartsWith("항구")) continue;		// 여럿이고 그림으로 안다(사용자 요청 2027-01-02)
+					res.Add(new mark() { name = (gvo_town_spots.GateTo(a[1]) != "") ? "→ " + gvo_town_spots.GateTo(a[1]) : (a[1] != "") ? a[1] : a[0], at = new System.Drawing.Point(x, y), is_label = true });
 				}
 			} catch (Exception ex) {
 				Console.WriteLine(ex.ToString());		// 이름이 없어도 지도는 보인다

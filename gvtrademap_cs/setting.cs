@@ -238,6 +238,11 @@ namespace gvtrademap_cs
 		public int	route_knot{					get;	set;	}	// 지름길을 고를 때의 배의 속도(kt). 0 은 지난 항해의 평균
 		public int	route_ride_sec{				get;	set;	}	= 60;	// 지름길 하나를 갈아타는 데 걸리는 시간(초)
 		public bool	route_poseidon{				get;	set;	}	// 포세이돈의 가호를 쓴다(교역품을 싣고 운하·마차)
+		public int	treasure_filter{			get;	set;	}	= 0;	// 가진 보물지도에서 볼 것(0 모두, 1 발견물 있음, 2 발견물 없음)
+		public bool	treasure_new{			get;	set;	}	= false;	// 이미 찾은 발견물의 지도는 뺀다
+		public int	sail_tab{				get;	set;	}	= 0;	// 항해 화면의 탭(board_window.SAIL_TABS)
+		public int	relic_kind{				get;	set;	}	= 0;	// 렐릭·레거시 탭에서 볼 것(0 렐릭, 1 레거시)
+		public bool	relic_new{				get;	set;	}	= false;	// 이미 찾은 렐릭·레거시는 뺀다
 		public bool	route_order{				get;	set;	}	= true;	// 항해 계획에 넣을 때 들르는 순서를 저절로 정한다
 		public bool	route_quest{				get;	set;	}	= true;	// 게임에서 받은 퀘스트를 항해 계획에 넣는다
 		// 화면(왼쪽 창의 세계, 지도의 시세·해역·동맹국)에 보는 서버(사용자 결정 2027-01-01).
@@ -912,6 +917,11 @@ namespace gvtrademap_cs
 			s.route_timed				= route_timed;
 			s.route_poseidon			= route_poseidon;
 			s.route_order				= route_order;
+			s.treasure_filter			= treasure_filter;
+			s.treasure_new				= treasure_new;
+			s.sail_tab					= sail_tab;
+			s.relic_kind				= relic_kind;
+			s.relic_new					= relic_new;
 			s.route_quest				= route_quest;
 			s.route_knot				= route_knot;
 			s.route_ride_sec			= route_ride_sec;
@@ -1095,6 +1105,11 @@ namespace gvtrademap_cs
 			route_timed					= s.route_timed;
 			route_poseidon				= s.route_poseidon;
 			route_order					= s.route_order;
+			treasure_filter				= s.treasure_filter;
+			treasure_new				= s.treasure_new;
+			sail_tab					= s.sail_tab;
+			relic_kind					= s.relic_kind;
+			relic_new					= s.relic_new;
 			route_quest					= s.route_quest;
 			route_knot					= s.route_knot;
 			route_ride_sec				= s.route_ride_sec;
@@ -1305,6 +1320,11 @@ namespace gvtrademap_cs
 			route_timed				= p.GetProfile("item_window", "route_timed",		route_timed);
 			route_poseidon			= p.GetProfile("item_window", "route_poseidon",	route_poseidon);
 			route_order				= p.GetProfile("item_window", "route_order",	route_order);
+			treasure_filter			= Math.Max(0, Math.Min(2, p.GetProfile("item_window", "treasure_filter",	treasure_filter)));
+			treasure_new			= p.GetProfile("item_window", "treasure_new",	treasure_new);
+			sail_tab				= Math.Max(0, Math.Min(3, p.GetProfile("item_window", "sail_tab",	sail_tab)));
+			relic_kind				= Math.Max(0, Math.Min(1, p.GetProfile("item_window", "relic_kind",	relic_kind)));
+			relic_new				= p.GetProfile("item_window", "relic_new",		relic_new);
 			route_quest				= p.GetProfile("item_window", "route_quest",	route_quest);
 			route_knot				= Math.Max(0, Math.Min(99, p.GetProfile("item_window", "route_knot",	route_knot)));
 			route_ride_sec			= Math.Max(0, Math.Min(999, p.GetProfile("item_window", "route_ride_sec",	route_ride_sec)));
@@ -1502,6 +1522,11 @@ namespace gvtrademap_cs
 			p.SetProfile("item_window", "route_timed",		route_timed);
 			p.SetProfile("item_window", "route_poseidon",	route_poseidon);
 			p.SetProfile("item_window", "route_order",		route_order);
+			p.SetProfile("item_window", "treasure_filter",	treasure_filter);
+			p.SetProfile("item_window", "treasure_new",		treasure_new);
+			p.SetProfile("item_window", "sail_tab",			sail_tab);
+			p.SetProfile("item_window", "relic_kind",		relic_kind);
+			p.SetProfile("item_window", "relic_new",		relic_new);
 			p.SetProfile("item_window", "route_quest",		route_quest);
 			p.SetProfile("item_window", "route_knot",		route_knot);
 			p.SetProfile("item_window", "route_ride_sec",	route_ride_sec);

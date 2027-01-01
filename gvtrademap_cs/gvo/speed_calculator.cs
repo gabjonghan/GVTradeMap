@@ -30,6 +30,9 @@ namespace gvtrademap_cs
 		private const int		N			= 5;
 		private const double	NOISE		= 1 / 12.0;
 		private const double	TURN_NOISE	= 0.02, SPEED_NOISE = 0.05;		// 회전율과 속력이 1초에 바뀌는 정도(분산)
+		// 회전율은 이 시간(초)에 1/e 로 준다. 계속 돈다고 내다보면 116도에서 152도로 꺾는 동안 170도까지 지나쳤다가 돌아왔다
+		// (사용자 지적 2027-01-02: 변침하는 동안 각도가 일그러진다. 실제 변침 67번에서 지나침 14도 → 7도, 헛흔들림 41도 → 11도)
+		private const double	TURN_KEEP	= 0.25;
 		private const double	TO_TURN		= 0.01, TO_STRAIGHT = 0.1;		// 0.25초 사이에 꺾기 시작하는 / 곧게 돌아오는 확률
 		private const float		LEN_START	= 4;		// 이만큼 움직여야 시작한다
 		private double[][]		m_x;
@@ -116,13 +119,13 @@ namespace gvtrademap_cs
 		static private double step(ref double[] x, ref double[,] p, double dt, double zx, double zy, double noise, double turn_noise, double keep)
 		{
 			double		w = x[4] * keep, h = x[3] + w * dt / 2, s = Math.Sin(h), c = Math.Cos(h), v = x[2];
-			double[]	n	= new double[]{ x[0] + v * s * dt, x[1] - v * c * dt, v, x[3] + w * dt, w };
+			double[]	n	= new double[]{ x[0] + v * s * dt, x[1] - v * c * dt, v, x[3] + w * dt, w * Math.Exp(-dt / TURN_KEEP) };
 			double[,]	f	= new double[N, N], t = new double[N, N], q = new double[N, N], o = new double[N, N];
 			for(int i=0; i<N; i++)	f[i, i]	= 1;
 			f[0, 2]	= s * dt;	f[0, 3]	= v * c * dt;	f[0, 4]	= v * c * dt * dt / 2 * keep;
 			f[1, 2]	= -c * dt;	f[1, 3]	= v * s * dt;	f[1, 4]	= v * s * dt * dt / 2 * keep;
 			f[3, 4]	= dt * keep;
-			f[4, 4]	= keep;
+			f[4, 4]	= keep * Math.Exp(-dt / TURN_KEEP);
 			for(int i=0; i<N; i++)	for(int j=0; j<N; j++)	for(int k=0; k<N; k++)	t[i, j]	+= f[i, k] * p[k, j];
 			for(int i=0; i<N; i++)	for(int j=0; j<N; j++)	for(int k=0; k<N; k++)	q[i, j]	+= t[i, k] * f[j, k];
 			q[0, 0]	+= 0.0004;

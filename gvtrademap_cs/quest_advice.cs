@@ -31,6 +31,7 @@ namespace gvtrademap_cs
 			public volatile List<item>	result;
 			public float				seen_extra	= -1;	// 보고 있는 퀘스트를 계획에 더하면 늘어나는 거리. 계획이 없으면 -1
 			public volatile bool		is_stop;
+			public bool					is_all;		// 고르지 않고 모두 셈한다(가진 보물지도)
 		}
 		public const int		MAX	= 6;
 		static private readonly object	m_sync	= new object();		// 거리는 배 둘이 함께 쓴다. 하나씩만 계산한다
@@ -70,7 +71,7 @@ namespace gvtrademap_cs
 					return (voyage_rides.BestOrder(chains, new List<Point>{ w.start }, end, cost, out len) == null)? float.MaxValue: len;
 				};
 				// 기준이 되는 자리에서 먼저 모두 잰다(오갈 때의 거리가 같아 나머지는 거의 이것으로 안다)
-				bool		has_base	= (w.plan.Count > 0) || w.goal.HasValue || (w.seen != null);
+				bool		has_base	= w.is_all || (w.plan.Count > 0) || w.goal.HasValue || (w.seen != null);
 				List<Point>	from	= has_base? new List<Point>(): new List<Point>(all);
 				if(has_base){
 					from.Add(w.start);
@@ -80,6 +81,18 @@ namespace gvtrademap_cs
 				}
 				fill(planner, w, from, all);
 				List<item>	res	= new List<item>();
+				if(w.is_all){
+					float	before	= length(new List<Point>[]{ w.plan }, true);
+					foreach(KeyValuePair<game_quest, List<Point>> q in w.quests){
+						if(w.is_stop)	return;
+						float	len	= length(new List<Point>[]{ w.plan, q.Value }, true);
+						if((len == float.MaxValue) || (before == float.MaxValue))	continue;
+						res.Add(new item(){	quest = q.Key, extra = Math.Max(0, len - before), alone = len	});
+					}
+					res.Sort(delegate(item a, item b){	return a.extra.CompareTo(b.extra);	});
+					w.result	= res;
+					return;
+				}
 				List<float>	alone	= new List<float>();
 				if(!has_base)	foreach(KeyValuePair<game_quest, List<Point>> q in w.quests)	alone.Add(length(new List<Point>[]{ q.Value }, false));
 				bool	has_plan	= (w.plan.Count > 0) || w.goal.HasValue;

@@ -143,17 +143,28 @@ namespace gvtrademap_cs
 		public string			people_task	= "";	// 그것을 본 때의 할 일
 		public int				step_owed;		// 말한 사람으로 끝낸 할 일에서 아직 나오지 않은 "정보를 입수했습니다"의 수
 		public voyage_plan.stop	talk_stop;		// 방금 대화한 곳. 이어서 나오는 "정보를 입수했습니다"는 이것의 것이다
-		public DateTime			talk_time, talk_mixed, mixed_told;		// 대화한 때, 어느 퀘스트의 대화인지 가리지 못한 때, 그것을 알린 때
+		public DateTime			talk_time;					// 대화한 때
 		public DateTime			name_wait;		// 이름이 가려진 채 켰다. 이때까지 개인 기록을 미룬다
 		public DateTime			step_time;		// 도시의 할 일 하나를 마지막으로 끝낸 때
 		public DateTime old_info = DateTime.MinValue;		// 켤 때 떠 있던 "필요한 정보가 갖추어졌습니다"를 본 때. 있는 곳을 알 때까지 둔다
 		public quest_advice.work	advice;			// 지금 도시에서 함께 받기 좋은 퀘스트
 		public string			advice_city	= "";
+		public quest_advice.work	map_work;			// 가진 보물지도를 지금 계획에 더하면 늘어나는 뱃길
+		public int				map_tick;
+		public Point			map_start = new Point(-1, -1);	// 뱃길을 잰 출발 자리
+		public string			seen_map_name = "";	// 소유물품 창에서 마지막으로 고른 보물지도의 이름과 그 자료(못 가리면 null)
+		public treasure_maps.map	seen_map;
+		public readonly Dictionary<int, List<Point>>	map_ports	= new Dictionary<int, List<Point>>();		// 지도의 번호 → 배 대는 곳(모르면 null)
 		public int				advice_at, advice_tick;
 		public Dictionary<string, List<Point>>	active_stops	= new Dictionary<string, List<Point>>();		// 계획에 없는 수행 중 퀘스트의 배 대는 곳
 		public Dictionary<game_quest, List<Point>>	advice_stops	= new Dictionary<game_quest, List<Point>>();
 		public Point			alert_at;		// 곧 변침한다고 알린 변침점
 		public float			turn_base = -1, turn_last = -1;	// 돌리기 전의 방향, 마지막으로 읽은 방향(변침 각도 표시용)
+		public float			look_view = -1;					// 도시를 찾을 때 보는 화면의 방향과 그것이 바뀐 때(따라가는 배에도 있다)
+		public DateTime			look_time;
+		public string			place_asked = "";				// 자리를 모르는 건물을 알린 할 일
+		public int				leg_no = -1;					// 지금 따라가는 토막(route_planner.Passed)
+		public DateTime			leg_time;						// 그 토막이 시작된 때. 얼마 동안은 돌고 있는 것으로 본다
 		public DateTime			turn_time, turn_show;			// 방향이 마지막으로 바뀐 때, 표시를 남겨 둘 때
 		public int				turn_degree;	// 나아가는 방향에서 가야 할 방향까지. 없으면 game_hud.NO_TURN
 		public string			goal_name	= "";	// 목적지의 이름과 남은 거리. 없으면 빈 문자열
@@ -166,6 +177,7 @@ namespace gvtrademap_cs
 		// 게임이 알려 준 목표의 자리(별, "동으로 65m, 북으로 104m"). 그 필드의 그 할 일 동안만 쓴다
 		public string		told_key	= "";
 		public Point		told_at, told_from, told_move;
+		public Point?		told_wait;				// 측량 지도가 닫혀 있을 때 나온 거리. 지도를 펼치면 쓴다
 		public int			city_old	= -1;		// 마지막에 보인 city_to
 		public int				goal_to;			// 다음 체크포인트를 본 방향
 		public int				head_to	= -1;		// 추천 항로가 가라는 방향. 없으면 -1

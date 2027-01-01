@@ -226,6 +226,105 @@ namespace gvtrademap_cs
 				return r;
 			}
 		}
+		/*-------------------------------------------------------------------------
+		 게임 글꼴의 한 줄을 한 글자씩 그대로 맞춰 읽는다. 글꼴이 늘 같은 점으로 찍히므로 점이 모두 같은 글자를 찾으면 된다
+		 (Windows 글자 인식은 "마르티넹고"를 "마르EI벨구"로 읽었다, 2027-01-02). box 는 글자 점을 꼭 맞게 두른 네모.
+		 한 글자라도 모르면 null. at 은 첫 글자 칸의 왼쪽 위
+		---------------------------------------------------------------------------*/
+		static private Dictionary<string, char>	s_cells;
+		static private string cell_key(Predicate<Point> is_on, int width)
+		{
+			char[]	k	= new char[20];
+			for(int y=0; y<20; y++){
+				int	v	= 0;
+				for(int x=0; x<width; x++)	if(is_on(new Point(x, y)))	v	|= 1 << x;
+				k[y]	= (char)v;
+			}
+			return ((width == 8)? "8": "") + new string(k);
+		}
+		static private Dictionary<string, char> get_cells()
+		{
+			lock(s_sync){
+				if(s_cells != null)	return s_cells;
+				if(s_font_fixed == null)	s_font_fixed	= new Font("굴림체", FONT_PIXELS, FontStyle.Regular, GraphicsUnit.Pixel);
+				Dictionary<string, char>	r	= new Dictionary<string, char>();
+				List<char>	all	= new List<char>();
+				for(char c=' '; c<127; c++)	all.Add(c);
+				System.Text.Encoding	kr	= System.Text.Encoding.GetEncoding(51949);		// 완성형 한글 2350 자
+				for(int a=0xB0; a<=0xC8; a++)	for(int b=0xA1; b<=0xFE; b++)	all.Add(kr.GetString(new byte[]{ (byte)a, (byte)b })[0]);
+				foreach(char c in all){
+					glyphs	g	= render(c.ToString(), s_font_fixed);
+					string	key	= cell_key(delegate(Point p){
+						int	x	= p.X - g.left, y = p.Y - g.top;
+						return (g.count > 0) && (x >= 0) && (y >= 0) && (x < g.width) && (y < g.height) && g.on[x, y];
+					}, (c < 0x100)? 8: 16);
+					if(!r.ContainsKey(key))	r[key]	= c;
+					if(c != ',')	continue;
+					// 게임은 쉼표를 한 픽셀 왼쪽에 찍는다(소유물품 창의 설명에서 확인 2027-01-02)
+					key	= cell_key(delegate(Point p){
+						int	x	= p.X + 1 - g.left, y = p.Y - g.top;
+						return (x >= 0) && (y >= 0) && (x < g.width) && (y < g.height) && g.on[x, y];
+					}, 8);
+					if(!r.ContainsKey(key))	r[key]	= c;
+				}
+				return s_cells	= r;
+			}
+		}
+		static public string ReadGameText(Bitmap bmp, Rectangle box, out Point at)
+		{
+			Dictionary<string, char>	cells	= get_cells();
+			Rectangle	area	= Rectangle.Intersect(new Rectangle(box.X - 8, box.Y - 8, box.Width + 32, box.Height + 24), new Rectangle(0, 0, bmp.Width, bmp.Height));
+			bool[,]		on		= get_white(bmp, area, 235);
+			for(int oy=box.Y-8; oy<=box.Y; oy++)	for(int ox=box.X-8; ox<=box.X; ox++){
+				string	text	= "";
+				int		x		= ox;
+				while(x < box.Right){
+					Predicate<Point>	is_on	= delegate(Point p){
+						int	px	= x + p.X - area.X, py = oy + p.Y - area.Y;
+						return (px >= 0) && (py >= 0) && (px < area.Width) && (py < area.Height) && on[px, py];
+					};
+					char	c;
+					if(cells.TryGetValue(cell_key(is_on, 16), out c))		x	+= 16;
+					else if(cells.TryGetValue(cell_key(is_on, 8), out c))	x	+= 8;
+					else	break;
+					text	+= c;
+				}
+				if((x < box.Right) || (text.Trim() != text) || (text == ""))	continue;
+				at	= new Point(ox, oy);
+				return text;
+			}
+			at	= Point.Empty;
+			return null;
+		}
+		/*-------------------------------------------------------------------------
+		 첫 글자 칸의 자리를 아는 한 줄을 읽는다. 둘레 slip 까지 어긋나도 찾는다. 모르는 글자를 만나면 거기까지.
+		 어긋난 자리에서 우연히 맞는 것이 없게 가장 길게 읽힌 것을 쓴다
+		---------------------------------------------------------------------------*/
+		static public string ReadGameLine(Bitmap bmp, Point at, int width, int slip)
+		{
+			Dictionary<string, char>	cells	= get_cells();
+			Rectangle	area	= Rectangle.Intersect(new Rectangle(at.X - slip, at.Y - slip, width + slip * 2 + 16, 20 + slip * 2), new Rectangle(0, 0, bmp.Width, bmp.Height));
+			if((area.Width <= 0) || (area.Height <= 0))	return "";
+			bool[,]		on		= get_white(bmp, area, 235);
+			string		best	= "";
+			for(int oy=at.Y-slip; oy<=at.Y+slip; oy++)	for(int ox=at.X-slip; ox<=at.X+slip; ox++){
+				System.Text.StringBuilder	text	= new System.Text.StringBuilder();
+				for(int x=ox; x<ox+width; ){
+					Predicate<Point>	is_on	= delegate(Point p){
+						int	px	= x + p.X - area.X, py = oy + p.Y - area.Y;
+						return (px >= 0) && (py >= 0) && (px < area.Width) && (py < area.Height) && on[px, py];
+					};
+					char	c;
+					if(cells.TryGetValue(cell_key(is_on, 16), out c) && (c != ' '))	x	+= 16;
+					else if(cells.TryGetValue(cell_key(is_on, 8), out c))			x	+= 8;
+					else	break;
+					text.Append(c);
+				}
+				string	s	= text.ToString().Trim();
+				if(s.Length > best.Length)	best	= s;
+			}
+			return best;
+		}
 		// 흰 글자만 가려낸다
 		static private bool[,] get_white(Bitmap bmp, Rectangle area, int over = 200)
 		{

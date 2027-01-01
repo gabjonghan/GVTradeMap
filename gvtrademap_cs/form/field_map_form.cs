@@ -38,7 +38,7 @@ namespace gvtrademap_cs
 			this.ShowInTaskbar = false;
 			this.MinimizeBox = false;
 			this.FormBorderStyle = FormBorderStyle.SizableToolWindow;
-			this.ClientSize = new Size((int)(720 * dpi), (int)(470 * dpi));
+			this.ClientSize = new Size((int)(770 * dpi), (int)(470 * dpi));
 			this.KeyPreview = true;
 
 			m_source = new Label();
@@ -48,7 +48,7 @@ namespace gvtrademap_cs
 
 			m_list_box = new ListBox();
 			m_list_box.Dock = DockStyle.Left;
-			m_list_box.Width = (int)(170 * dpi);
+			m_list_box.Width = (int)(220 * dpi);
 			m_list_box.IntegralHeight = false;
 			m_list_box.SelectedIndexChanged += new EventHandler(list_box_SelectedIndexChanged);
 
@@ -134,7 +134,7 @@ namespace gvtrademap_cs
 				return;
 			}
 			string source = (m.source != "") ? "지도 출처: " + m.source + "  /  " : "";
-			m_source.Text = " " + source + "대항해시대 조이 (ssjoy.org)";
+			m_source.Text = " " + field_maps.GetLegend(m, m_marks) + source + "대항해시대 조이 (ssjoy.org)";
 		}
 
 		private void set_marks(List<field_maps.mark> marks, bool is_mine)

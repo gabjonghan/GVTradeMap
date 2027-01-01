@@ -75,6 +75,7 @@ FILE_STAMPS = {
     "world/worldinfos.xml": ("original", "unknown"),
     "world/sea_regions.xml": ("map", "2026-12-21"),
     "world/field_objects.xml": ("map", "2027-01-01"),
+    "world/field_steps.xml": ("dhosql", "2027-01-02"),      # tools/make_field_steps.py. 글은 공략, 자리는 판단한 값
     "world/links.xml": ("dhosql", "2025-10"),
     "world/nanban.xml": ("inven", "2026-02-05"),
     "world/events.xml": ("inven", "2026-12-30"),
@@ -87,6 +88,7 @@ FILE_STAMPS = {
     "place/city.xml": ("dhosql", "2025-10"),
     "place/place.xml": ("dhosql", "2025-10"),
     "place/fieldmaps/index.xml": ("joy", "2026-12-22"),
+    "place/fieldmaps/marks.xml": ("map", "2027-01-02"),     # tools/make_map_legend.py
     "discovery/library_maps.xml": ("dhosql", "2025-10"),
     "discovery/discovery.xml": ("dhosql", "2025-10"),
     "discovery/treasuremap.xml": ("dhosql", "2025-10"),
@@ -313,10 +315,26 @@ LEGENDS = {
         "  name     보일 이름",
         "  x, y     측량 좌표. 지도 그림의 강 모양에서 잰 어림값",
     ],
+    "map_marks": [
+        "map  던전의 층마다 그림 한 장 (python tools/make_map_legend.py 가 그림에서 찾는다. 지도 창이 쓴다)",
+        "  file     fieldmaps 의 그림 파일",
+        "mark  그림에 있는 것",
+        "  kind     chest = 보물상자, next = 다음으로 가는 자리(짐작), start = 들어온 자리(짐작)",
+        "  x, y     그림의 픽셀",
+    ],
+    "field_steps": [
+        "step  필드에서 할 일의 추정 자리 (python tools/make_field_steps.py 가 만든다. gvo_field_spots.cs)",
+        "  field    필드 이름",
+        "  quest    퀘스트의 조이 번호",
+        "  x, y     필드 지도의 좌표(field_objects.xml 과 같다)",
+        "  kind     near = 그 근처(추정), told = 그 자리의 표식에서 east, south 미터",
+        "  text     공략의 글(필드 이름 뒤)",
+    ],
     "ports": [
         "port  배가 입항하는 자리 (python tools/make_ports.py 가 만든다. 항해 안내만 쓰고 지도에는 그리지 않는다)",
         "  name     도시 이름",
         "  x, y     측량 좌표",
+        "  seen_x, seen_y  바다에서 건물이 보이는 자리. 지도의 좌표와 어긋난 곳만(make_ports.py 의 SEEN)",
     ],
     "shortcuts": [
         "shortcut  배가 함께 옮겨지는 지름길 하나 (손으로 적는다. 항해 계획이 쓴다. voyage_ride.cs)",
@@ -335,7 +353,9 @@ LEGENDS = {
         "object    조사 지점이나 드나드는 곳 하나",
         "  name     보이는 것(바위, 꽃 …). 드나드는 곳이면 입구 또는 이어진 장소",
         "  type     exit = 드나드는 곳",
-        "  x, y     fieldmaps 그림의 픽셀(서로의 놓인 모양만 쓴다)"],
+        "  x, y     fieldmaps 그림의 픽셀(서로의 놓인 모양만 쓴다)",
+        "place     그림에 그려진 유적·건물. 게임의 측량 지도에는 나오지 않는다 (tools/field_places.tsv. make_map_legend.py 가 넣는다)",
+        "  name, x, y  이름과 그림의 픽셀"],
     "links": [
         "link      장소 사이의 연결 하나",
         "  type     path = 걸어서 들어가는 곳(실선), road = 도시 사이의 육로(점선)",

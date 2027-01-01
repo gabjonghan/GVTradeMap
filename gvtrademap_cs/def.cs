@@ -73,6 +73,7 @@ namespace gvtrademap_cs {
 		public const string EVENTS_FULLNAME = DB_PATH + "world\\events.xml";	// 철도 이벤트의 차례. 손으로 적는다
 		public const string NANBAN_FULLNAME = DB_PATH + "world\\nanban.xml";	// 남만무역. tools/make_nanban.py 가 만든다
 		public const string RECOMMEND_FULLNAME = DB_PATH + "world\\recommend.xml";	// 문화권마다 팔기 좋은 교역품. tools/make_recommend.py 가 만든다
+		public const string FIELD_STEPS_FULLNAME = DB_PATH + "world\\field_steps.xml";	// 필드에서 할 일의 추정 자리(tools/make_field_steps.py)
 		public const string FIELD_OBJECTS_FULLNAME = DB_PATH + "world\\field_objects.xml";	// 필드의 조사 지점과 드나드는 곳(손으로 적는다)
 		public const string PLACE_LINKS_FULLNAME = DB_PATH + "world\\links.xml";		// 장소 사이의 육로 연결. tools/make_links.py 가 만든다
 		public const string SHIP_PARTS_FULLNAME = DB_PATH + "ship\\shipparts.xml";
@@ -93,6 +94,7 @@ namespace gvtrademap_cs {
 		public const string CITY_MODELS_FULLFNAME = SEAROUTE_PATH + "city_models.txt";	// 바다에서 보이는 도시의 자리(화면에서 배운 것)
 		public const string CITY_RAYS_FULLFNAME = SEAROUTE_PATH + "city_rays.txt";
 		public const string QUESTS_FULLFNAME = SEAROUTE_PATH + "quests.txt";	// 받은 퀘스트의 기록
+		public const string TREASURE_MAPS_FULLFNAME = SEAROUTE_PATH + "treasure_maps.txt";	// 가진 보물지도의 기록(quest_log 와 같은 형식. 도시 칸에 지도의 번호)
 		public const string TIMERS_FULLFNAME = SEAROUTE_PATH + "timers.txt";	// 사용자 타이머
 		public const string INVEN_EVENTS_FULLFNAME = SEAROUTE_PATH + "inven_events.txt";	// 인벤 글에서 얻은 이벤트, 철도의 차례를 맞춘 것
 		public const string FOUND_LOG_FULLFNAME = SEAROUTE_PATH + "found_log.txt";	// 발견·조사 때의 글과 자리(좌표를 고치는 데 쓴다)

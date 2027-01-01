@@ -581,7 +581,8 @@ namespace gvtrademap_cs
 		private PointF		m_hold_leg;				// 옮기기 전의 m_leg_from
 		private bool		m_is_follow;			// m_points[0] 이 배의 자리다
 		private const float	START_NEAR	= 12, ON_LINE = 6;		// 측량 좌표
-		public bool Follow(Point ship)
+		// is_turning: 방금 변침점을 지나 도는 중이다. 해안을 한 칸 띄우는 것까지 따지면 안쪽이나 바깥으로 돈 배를 벗어났다고 본다
+		public bool Follow(Point ship, bool is_turning = false)
 		{
 			Point	to;
 			lock(m_lock){
@@ -621,7 +622,7 @@ namespace gvtrademap_cs
 				if((l < 1) || (Math.Abs((x - m_leg_from.X) * ly - (ship.Y - m_leg_from.Y) * lx) / l <= ON_LINE))	return true;
 			}
 			to	= GetTurnPoint(1);
-			return !m_is_loaded || (m_dland == null) || is_clear(ship, to);
+			return !m_is_loaded || (m_dland == null) || is_clear(ship, to, is_turning? 1: 2);
 		}
 		/*-------------------------------------------------------------------------
 		 지금 방향으로 그대로 가도 되면 다음 변침점을 그 방향 위로 옮긴다(사용자 지적 2027-01-01: 변침점 근처에서 어긋나면
@@ -630,7 +631,12 @@ namespace gvtrademap_cs
 		---------------------------------------------------------------------------*/
 		private const float	HOLD_TURN	= 20;		// 이보다 크게 어긋났으면 꺾으라고 한다
 		private const float	HOLD_NEAR	= 30;		// 변침점이 이 안이면 밟으려고 꺾었다가 바로 되꺾게 하지 않는다(왼쪽 68도, 3초 뒤 오른쪽 117도라고 했다)
-		public bool HoldCourse(float course)
+		// 방향이 아직 자리잡지 않았으면(is_fresh: 변침점을 막 지났거나 같은 방향으로 얼마 가지 않았다) 먼 변침점은 옮기지 않는다.
+		// 변침하라는 대로 돌리는 동안 읽힌 방향에 맞춰 항로가 바뀌었다(사용자 지적 2027-01-02)
+		private const float	HOLD_FAR	= 60;		// 측량 좌표
+		private const float	HOLD_MOVE	= 12;		// 먼 변침점은 이보다 멀리 옮기지 않는다(300 앞의 점을 35 옮겼다가 6도를 고치자 되돌렸다)
+		private const float	HOLD_SAME	= 2;		// 도. 지금 점을 이만큼 안에서 향하고 있으면 다시 놓지 않는다
+		public bool HoldCourse(float course, bool is_fresh = false)
 		{
 			lock(m_lock){
 				if(!m_is_on || !m_is_follow || (course < 0) || (m_points == null) || (m_points.Count < 3) || !m_is_loaded)	return false;
@@ -638,12 +644,16 @@ namespace gvtrademap_cs
 				// (항구를 나서며 270도로 읽힌 때 옮긴 점 때문에 오른쪽으로 꺾었다가 곧바로 왼쪽으로 40도를 꺾게 했다. 2027-01-01)
 				PointF	p	= m_points[0], a = m_hold_from ?? m_points[1], b = m_points[2], at = a;
 				float	len	= gap(p, a), old = len + gap(a, b), best = float.MaxValue;
+				if(is_fresh && (len > HOLD_FAR))	return false;
+				PointF	now	= m_points[1];
+				if((gap(p, now) > PASS_AT) && (Math.Abs(((bearing(now.X - p.X, now.Y - p.Y) - course) % 360 + 540) % 360 - 180) <= HOLD_SAME)
+					&& is_clear(Point.Round(p), Point.Round(now)) && is_clear(Point.Round(now), Point.Round(b)))	return true;
 				if(Math.Abs(((bearing(a.X - p.X, a.Y - p.Y) - course) % 360 + 540) % 360 - 180) <= ((len <= HOLD_NEAR)? 90: HOLD_TURN)){
 					double	r	= course * Math.PI / 180, vx = Math.Sin(r), vy = -Math.Cos(r);
 					for(float l=CELL; l<=len*1.3f+16; l+=CELL/2f){
 						PointF	q	= new PointF((float)(p.X + vx * l), (float)(p.Y + vy * l));
 						float	d	= gap(q, a);
-						if((d >= best) || (l + gap(q, b) - old > TURN_FIX_UNITS))	continue;
+						if((d >= best) || ((len > HOLD_FAR) && (d > HOLD_MOVE)) || (l + gap(q, b) - old > TURN_FIX_UNITS))	continue;
 						int		x	= (int)Math.Floor(q.X / CELL), y = (int)Math.Floor(q.Y / CELL);
 						if((y < 0) || (y >= H) || (m_dland[y * W + ((x % W) + W) % W] < 2))	continue;
 						if(!is_clear(Point.Round(p), Point.Round(q)) || !is_clear(Point.Round(q), Point.Round(b)))	continue;
@@ -760,6 +770,8 @@ namespace gvtrademap_cs
 			float	turn	= Math.Abs(((bearing(b.X - a.X, b.Y - a.Y) - bearing(a.X - ship.X, a.Y - ship.Y)) % 360 + 540) % 360 - 180);
 			return turn >= BACK_TURN;
 		}
+		/// <summary>지나온 변침점의 수. 바뀌면 새 토막이다</summary>
+		public int Passed	{	get{	return m_passed;	}}
 		static private bool has_land(){	return m_is_loaded && (m_dland != null);	}
 		/// <summary>배가 도는 중이다. 전의 방향에 맞춰 옮긴 변침점을 더는 향하지 않으면 계산한 자리로 되돌린다</summary>
 		public void Unhold(float course)
@@ -804,19 +816,35 @@ namespace gvtrademap_cs
 			}
 			return is_clear(Point.Round(ship), Point.Round(next));
 		}
+		// 그 자리에서 가장 가까운 바다까지(칸). 바다면 0, FREE 안에 없으면 FREE
+		static private float shore_depth(Point at)
+		{
+			int		cx	= (int)Math.Floor((double)at.X / CELL), cy = (int)Math.Floor((double)at.Y / CELL), r = (int)FREE;
+			float	best	= FREE;
+			for(int y=Math.Max(0, cy - r); y<=Math.Min(H - 1, cy + r); y++)	for(int x=cx-r; x<=cx+r; x++){
+				if(m_dland[y * W + ((x % W) + W) % W] > 0)	best	= Math.Min(best, (float)Math.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)));
+			}
+			return best;
+		}
 		static private bool is_clear(Point from, Point to, int keep = 2)
 		{
 			Vector2	v	= transform.SubVector_LoopX(to, from, def.GAME_WIDTH);
 			float	len	= v.Length() / CELL;
 			int		n	= Math.Max(1, (int)(len * 2));		// 반 칸씩
+			float	shore	= -1;
 			for(int i=0; i<=n; i++){
 				float	k	= (float)i / n, past = len * k, rest = len - past;
-				if(rest <= FREE)	break;					// 항구는 땅에 붙어 있다
+				bool	is_end	= rest <= FREE;			// 항구는 땅에 붙어 있다
 				int		x	= (int)Math.Floor((from.X + v.X * k) / CELL), y	= (int)Math.Floor((from.Y + v.Y * k) / CELL);
 				if((y < 0) || (y >= H))	return false;
 				int		d	= m_dland[y * W + ((x % W) + W) % W];
-				if((past > FREE) && (d < keep))	return false;
-				if((past > 1) && (d == 0))		return false;		// 배가 해안에 바짝 붙어 있어도 땅은 못 지난다
+				if(!is_end && (past > FREE) && (d < keep))	return false;
+				if((past > 1) && (d == 0)){		// 배가 해안에 바짝 붙어 있어도 땅은 못 지난다
+					// 끝에서도 그 자리가 땅에 든 만큼만 봐준다. 나일강에서 강둑을 가로질러 카이로 건너편으로 꺾으라고 했다(사용자 지적 2027-01-02)
+					if(!is_end)		return false;
+					if(shore < 0)	shore	= shore_depth(to);
+					if(rest > shore + 1.5f)	return false;
+				}
 			}
 			return true;
 		}

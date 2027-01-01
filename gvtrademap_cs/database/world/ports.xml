@@ -3,6 +3,7 @@
   port  배가 입항하는 자리 (python tools/make_ports.py 가 만든다. 항해 안내만 쓰고 지도에는 그리지 않는다)
     name     도시 이름
     x, y     측량 좌표
+    seen_x, seen_y  바다에서 건물이 보이는 자리. 지도의 좌표와 어긋난 곳만(make_ports.py 의 SEEN)
   맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
     src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
     at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
@@ -57,7 +58,7 @@
   <port name="피사" x="16745" y="2953" />
   <port name="마르세이유" x="16510" y="2969" />
   <port name="라구사" x="798" y="2978" />
-  <port name="아테네" x="1088" y="3257" />
+  <port name="아테네" x="1088" y="3257" seen_x="1089" seen_y="3248" />
   <port name="간디아" x="1195" y="3370" />
   <port name="살로니카" x="1041" y="3113" />
   <port name="파마구스타" x="1507" y="3357" />

@@ -203,7 +203,7 @@ namespace gvtrademap_cs
 		private Bitmap draw_dial()
 		{
 			float	s	= Math.Max(MIN_SCALE, m_area.Width / BASE_WIDTH);
-			make_fonts(s);
+			make_fonts(s, text_zoom(s));
 			Bitmap	bmp	= new Bitmap((int)(DIAL_W * s), (int)(DIAL_H * s), PixelFormat.Format32bppPArgb);
 			using(Graphics g = Graphics.FromImage(bmp))
 			using(StringFormat fmt = new StringFormat(StringFormat.GenericTypographic)){
@@ -260,7 +260,7 @@ namespace gvtrademap_cs
 		}
 		static private void draw_dot(Graphics g, PointF p, float r, Color color, float s)
 		{
-			using(SolidBrush dark = new SolidBrush(Color.FromArgb(80, 4, 12, 28)))	g.FillEllipse(dark, p.X - (r + 1.6f) * s, p.Y - (r + 1.6f) * s, (r + 1.6f) * 2 * s, (r + 1.6f) * 2 * s);
+			using(SolidBrush dark = new SolidBrush(Color.FromArgb(150, 4, 12, 28)))	g.FillEllipse(dark, p.X - (r + 1.6f) * s, p.Y - (r + 1.6f) * s, (r + 1.6f) * 2 * s, (r + 1.6f) * 2 * s);
 			using(SolidBrush b = new SolidBrush(color))	g.FillEllipse(b, p.X - r * s, p.Y - r * s, r * 2 * s, r * 2 * s);
 		}
 		/*-------------------------------------------------------------------------
@@ -301,7 +301,7 @@ namespace gvtrademap_cs
 		private Bitmap draw_map()
 		{
 			float	s	= Math.Max(MIN_SCALE, m_area.Width / BASE_WIDTH), m = MAP_MARGIN * s, r = (m_is_mini? 8: 14) * s;
-			make_fonts(s);
+			make_fonts(s, text_zoom(s));
 			float	w	= m_map_area.Width * m_area.Width, h = m_map_area.Height * m_area.Height;
 			Bitmap	bmp	= new Bitmap(Math.Max(1, (int)(w + m * 2)), Math.Max(1, (int)(h + m * 2)), PixelFormat.Format32bppPArgb);
 			using(Graphics g = Graphics.FromImage(bmp))
@@ -376,7 +376,7 @@ namespace gvtrademap_cs
 		private Bitmap draw_sky()
 		{
 			float	s	= Math.Max(MIN_SCALE, m_area.Width / BASE_WIDTH);
-			make_fonts(s);
+			make_fonts(s, text_zoom(s));
 			int		w	= (int)(SKY_W * s);
 			float	cx	= w / 2f, ship_y = m_area.Height / 2f - SKY_TOP * s, sea_y = ship_y - m_horizon * s, top = ARC_Y * s;
 			Bitmap	bmp	= new Bitmap(w, Math.Max(1, (int)Math.Max(ship_y - 30 * s, sea_y + 50 * s)), PixelFormat.Format32bppPArgb);
@@ -401,7 +401,7 @@ namespace gvtrademap_cs
 				Func<float, float, PointF>	arc	= delegate(float d, float up){	float x = screen_x(d); return new PointF(cx + x * s, top + (arc_y(x) - up) * s);	};
 				for(int pass=0; pass<2; pass++){
 					for(float d=-RANGE; d<RANGE; d+=1){
-						using(Pen p = new Pen(Color.FromArgb(fade_alpha(d + 0.5f, (pass == 0)? 70: 215), (pass == 0)? Color.FromArgb(4, 12, 28): Color.White), ((pass == 0)? 4: 1.2f) * s))
+						using(Pen p = new Pen(Color.FromArgb(fade_alpha(d + 0.5f, (pass == 0)? 110: 245), (pass == 0)? Color.FromArgb(4, 12, 28): Color.White), (pass == 0)? 4.5f * s: line_w(1.3f, s)))
 							g.DrawLine(p, arc(d, 0), arc(d + 1, 0));
 					}
 				}
@@ -409,7 +409,9 @@ namespace gvtrademap_cs
 					bool	is_ten	= d % 10 == 0;
 					if((d % 2 != 0) && (d % 5 != 0))	continue;
 					float	o	= d - m_heading;
-					using(Pen p = new Pen(Color.FromArgb(fade_alpha(o, is_ten? 235: 150), Color.White), 1.2f * s))	g.DrawLine(p, arc(o, 0), arc(o, is_ten? -9: (d % 5 == 0)? -6: -3));
+					float	tick	= is_ten? -9: (d % 5 == 0)? -6: -3;
+					using(Pen p = new Pen(Color.FromArgb(fade_alpha(o, 90), 4, 12, 28), 3.6f * s))	g.DrawLine(p, arc(o, 0), arc(o, tick - 1));
+					using(Pen p = new Pen(Color.FromArgb(fade_alpha(o, is_ten? 255: 190), Color.White), is_ten? line_w(1.3f, s): 1.2f * s))	g.DrawLine(p, arc(o, 0), arc(o, tick));
 					if(!is_ten)	continue;
 					int		v		= ((d % 360) + 360) % 360;
 					string	name	= (v % 90 == 0)? GetDirectionName(v): v.ToString();
@@ -461,7 +463,7 @@ namespace gvtrademap_cs
 			}
 			float	px	= (near != null)? near.Value.X: screen_x(d), x = cx + px * s, under = (ARC_Y + arc_y(px)) * s;		// under: 나침반의 선
 			h	= Math.Max(14, Math.Min(h, (sea_y - under) / s - 26));
-			foreach(float[] p in new float[][]{ new float[]{ 13, 26 }, new float[]{ 7, 55 }, new float[]{ 2.4f, 235 } }){
+			foreach(float[] p in new float[][]{ new float[]{ 15, 34 }, new float[]{ 8, 75 }, new float[]{ 3, 255 } }){
 				RectangleF	r	= new RectangleF(x - p[0] / 2 * s, sea_y - h * s, p[0] * s, h * s);
 				using(LinearGradientBrush b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Color.FromArgb(0, color), Color.FromArgb((int)p[1], color), 90f))	g.FillRectangle(b, r);
 			}
@@ -510,14 +512,30 @@ namespace gvtrademap_cs
 			using(LinearGradientBrush b = new LinearGradientBrush(new PointF(0, y0 + 1), new PointF(0, sea_y - 1), Color.FromArgb(15, m_color), Color.FromArgb(190, m_color)))	g.FillPolygon(b, road);
 		}
 		static private readonly Color	SKY_COLOR	= Color.FromArgb(255, 150, 240, 215), DIM_COLOR = Color.FromArgb(255, 214, 224, 238);
-		// 어느 하늘에서도 읽히게 옅은 그림자를 두른 글자
+		/*-------------------------------------------------------------------------
+		 어느 하늘에서도 읽히게 진한 테두리를 두른 글자. 1P·2P 색은 하늘·바다와 비슷해(하늘색) 흰색을 섞어 밝게 쓴다
+		 윤곽선으로 그린다: 맑은 고딕은 작은 크기에서 글자 그림으로 찍으면 획이 뭉개진다
+		---------------------------------------------------------------------------*/
 		static private void draw_outlined(Graphics g, string text, Font font, float x, float y, float s, StringFormat fmt, Color c)
 		{
-			using(SolidBrush far = new SolidBrush(Color.FromArgb(c.A * 26 / 255, 4, 12, 28)))
-			using(SolidBrush dark = new SolidBrush(Color.FromArgb(c.A * 80 / 255, 4, 12, 28)))
-			using(SolidBrush color = new SolidBrush(c)){
-				for(int r=2; r>=1; r--)	for(int j=-1; j<=1; j++)	for(int i=-1; i<=1; i++)	if((i != 0) || (j != 0))	g.DrawString(text, font, (r == 2)? far: dark, x + i * r * s, y + j * r * s, fmt);
-				g.DrawString(text, font, color, x, y, fmt);
+			if(string.IsNullOrEmpty(text))	return;
+			Color	light	= Color.FromArgb(c.A, c.R + (255 - c.R) * 11 / 20, c.G + (255 - c.G) * 11 / 20, c.B + (255 - c.B) * 11 / 20);
+			using(GraphicsPath p = new GraphicsPath(FillMode.Winding))
+			using(Pen dark = new Pen(Color.FromArgb(c.A * 200 / 255, 4, 12, 28), Math.Max(2.6f * s, 3.2f)))
+			using(SolidBrush color = new SolidBrush(light)){
+				p.AddString(text, font.FontFamily, (int)font.Style, font.Size, new PointF(x, y), fmt);
+				dark.LineJoin	= LineJoin.Round;
+				g.DrawPath(dark, p);
+				g.FillPath(color, p);
+			}
+		}
+		// 유리 막대 위의 글자. 글자 그림으로 찍으면 배율 100% 에서 획이 깨져 보인다(사용자 지적 2027-01-02)
+		static private void draw_plain(Graphics g, string text, Font font, Brush brush, RectangleF r, StringFormat fmt)
+		{
+			if(string.IsNullOrEmpty(text))	return;
+			using(GraphicsPath p = new GraphicsPath(FillMode.Winding)){
+				p.AddString(text, font.FontFamily, (int)font.Style, font.Size, r, fmt);
+				g.FillPath(brush, p);
 			}
 		}
 		static private PointF dial_point(PointF c, float r, float degree)
@@ -798,8 +816,20 @@ namespace gvtrademap_cs
 			}
 			m_font_first	= m_font_rest	= m_font_label	= m_font_name	= null;
 		}
-		private void make_fonts(float scale)
+		/*-------------------------------------------------------------------------
+		 바탕 없이 게임 화면 위에 바로 쓰는 글자를 얼마나 키울지(사용자 지적 2027-01-02: 배율 100% 화면에서 잘 안 보인다)
+		 HUD 는 게임 창의 폭에 맞춰 그리므로 1280 폭에서는 글자가 12~15 픽셀뿐이다. 1920 폭(1.5)부터는 그대로 둔다
+		---------------------------------------------------------------------------*/
+		private const float		SMALL_ZOOM	= 1.25f;
+		static private float text_zoom(float s)
 		{
+			return 1 + (SMALL_ZOOM - 1) * Math.Max(0, Math.Min(1, (1.5f - s) / 0.5f));
+		}
+		// 선은 작은 창에서도 이보다 가늘지 않게(픽셀)
+		static private float line_w(float w, float s){	return Math.Max(w * s, 1.8f);	}
+		private void make_fonts(float scale, float zoom = 1)
+		{
+			scale	*= zoom;
 			if((m_font_first != null) && (scale == m_font_scale))	return;
 			dispose_fonts();
 			m_font_scale	= scale;
@@ -811,34 +841,58 @@ namespace gvtrademap_cs
 		private Bitmap draw()
 		{
 			float	s	= Math.Max(MIN_SCALE, m_area.Width / BASE_WIDTH);
-			make_fonts(s);
+			make_fonts(s, 1 + (text_zoom(s) - 1) / 2);		// 바탕이 있으니 조금만 키운다
 			List<string>	lines	= m_lines;
 			if(lines.Count == 0)	lines	= new List<string>(new string[]{ "끌어서 옮기세요" });
+			List<string>	source	= lines;
 			string	label	= (m_slot == 0)? "1P": "2P";
 
 			using(StringFormat fmt = new StringFormat(StringFormat.GenericTypographic)){
 				fmt.FormatFlags		= StringFormatFlags.NoWrap;
 				fmt.Trimming		= StringTrimming.EllipsisCharacter;
 				float	left_w, text_w	= 0, text_h	= 0;
-				float[]	heights	= new float[lines.Count];
+				List<float>	heights	= new List<float>();
+				List<Font>	fonts	= new List<Font>();
+				List<int>	from	= new List<int>();		// 그 줄이 나온 글(넘친 글은 여러 줄이 된다)
+				int			limit	= (int)(m_area.Width * (m_is_over_quest? 0.84f: (m_place == DEFAULT_PLACE)? (m_is_under_sky? 920: BOX_RIGHT) / BASE_WIDTH - DEFAULT_PLACE.X: MAX_WIDTH));
 				float	label_h	= m_font_label.GetHeight(96), name_h	= m_font_name.GetHeight(96);
 				using(Bitmap tmp = new Bitmap(1, 1))
 				using(Graphics g = Graphics.FromImage(tmp)){
 					g.TextRenderingHint	= TextRenderingHint.AntiAlias;
 					left_w	= (m_name != "")? Math.Min(NAME_MAX * s, measure(g, m_name, m_font_name, fmt)): 0;
+					// 넘치는 글은 끊지 않고 다음 줄로 넘긴다(사용자 지적 2027-01-02). 제목이 길면 작은 글씨로
+					float			room	= limit - (GLASS_EDGE * 2 + PAD_X * 4.5f + 6) * s - Math.Max(24 * s, label_h + 8 * s) - ((m_name != "")? left_w + PAD_X * s: 0);
+					List<string>	show	= new List<string>();
 					for(int i=0; i<lines.Count; i++){
-						Font	f	= is_title(lines, i)? m_font_first: m_font_rest;
-						text_w		= Math.Max(text_w, measure(g, lines[i], f, fmt));
-						heights[i]	= f.GetHeight(96);
-						text_h		+= heights[i];
+						Font	f		= is_title(lines, i) && (measure(g, lines[i], m_font_first, fmt) <= room)? m_font_first: m_font_rest;
+						string	rest	= lines[i];
+						while(rest != ""){
+							int		cut		= rest.Length, left = lines.Count - 1 - i;		// left: 뒤에 남은 글. 그 자리는 남겨 둔다
+							if((measure(g, rest, f, fmt) > room) && (show.Count + 1 + left < MAX_LINES)){
+								cut	= 1;
+								while((cut < rest.Length) && (measure(g, rest.Substring(0, cut + 1), f, fmt) <= room))	cut++;
+								int	space	= rest.LastIndexOf(' ', Math.Min(cut, rest.Length - 1));
+								if(space > cut / 2)	cut	= space;
+							}
+							string	part	= rest.Substring(0, cut).TrimEnd();
+							rest	= rest.Substring(cut).TrimStart();
+							show.Add(part);
+							fonts.Add(f);
+							from.Add(i);
+							heights.Add(f.GetHeight(96));
+							text_w	= Math.Max(text_w, measure(g, part, f, fmt));
+							text_h	+= heights[heights.Count - 1];
+						}
 					}
+					source	= lines;
+					lines	= show;
 				}
 				// 유리 막대(사용자 결정 2026-12-31: 네모 상자보다 낫다): 둥근 반투명 막대에 색 동그라미(1P·2P), 이름, 글
 				float	badge	= Math.Max(24 * s, label_h + 8 * s), edge = GLASS_EDGE * s, name_w = (m_name != "")? left_w + PAD_X * s: 0;
 				float	text_x	= edge + PAD_X * s + badge + PAD_X * s + name_w + PAD_X * s;
 				float	step	= STEP * s;
 				int		w		= (int)Math.Ceiling(Math.Ceiling((text_x + text_w + (PAD_X + 6) * s + edge) / step) * step);
-				w	= Math.Min(w, (int)(m_area.Width * (m_is_over_quest? 0.84f: (m_place == DEFAULT_PLACE)? (m_is_under_sky? 920: BOX_RIGHT) / BASE_WIDTH - DEFAULT_PLACE.X: MAX_WIDTH)));
+				w	= Math.Min(w, limit);
 				int		h		= (int)Math.Ceiling(Math.Max(badge, text_h) + PAD_Y * 2 * s + edge * 2);
 
 				Bitmap	bmp	= new Bitmap(w, h, PixelFormat.Format32bppPArgb);
@@ -870,15 +924,15 @@ namespace gvtrademap_cs
 					using(Pen split = new Pen(Color.FromArgb(60, 255, 255, 255), Math.Max(1, (int)s))){
 						float	mid	= h / 2f, bx = edge + PAD_X * s, x = bx + badge + PAD_X * s;
 						g.FillEllipse(color, bx, mid - badge / 2, badge, badge);
-						g.DrawString(label, m_font_label, dark, bx + (badge - measure(g, label, m_font_label, fmt)) / 2 + 0.5f * s, mid - label_h / 2, fmt);
+						draw_plain(g, label, m_font_label, dark, new RectangleF(bx + (badge - measure(g, label, m_font_label, fmt)) / 2 + 0.5f * s, mid - label_h / 2, badge, label_h + 1), fmt);
 						if(m_name != ""){
-							g.DrawString(m_name, m_font_name, rest, new RectangleF(x, mid - name_h / 2, left_w + 1, name_h + 1), fmt);
+							draw_plain(g, m_name, m_font_name, rest, new RectangleF(x, mid - name_h / 2, left_w + 1, name_h + 1), fmt);
 							float	sx	= x + name_w;
 							g.DrawLine(split, sx, mid - badge * 0.42f, sx, mid + badge * 0.42f);
 						}
 						float	y	= (h - text_h) / 2;
 						for(int i=0; i<lines.Count; i++){
-							g.DrawString(lines[i], is_title(lines, i)? m_font_first: m_font_rest, is_now(lines[i])? now: (i == 0)? first: rest,
+							draw_plain(g, lines[i], fonts[i], is_now(source[from[i]])? now: (from[i] == 0)? first: rest,
 										new RectangleF(text_x, y, Math.Max(1, w - text_x - PAD_X * s / 2 - edge), heights[i] + 1), fmt);
 							y	+= heights[i];
 						}

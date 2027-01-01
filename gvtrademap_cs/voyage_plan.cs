@@ -45,9 +45,12 @@ namespace gvtrademap_cs
 				get{
 					string[]	l	= Steps;
 					if(step >= l.Length)	return "";
-					return (step == l.Length - 1)? l[step]: l[step] + " 외 " + (l.Length - 1 - step).ToString();
+					string	t	= Tidy(name, l[step]);
+					return (step == l.Length - 1)? t: t + " 외 " + (l.Length - 1 - step).ToString();
 				}
 			}
+			// 보일 때 쓸 글: "마르티넹고 저택(아테네)"의 도시는 앞에 따로 나오므로 뺀다(사용자 지적 2027-01-02: 길어서 끊긴다)
+			static public string Tidy(string place, string step){	return (place == "")? step: step.Replace("(" + place + ")", "");	}
 			// 할 일은 차례로 한다(사용자 요청 2027-01-01: 주점과 사제를 차례로 안내)
 			public int		step;				// 끝낸 할 일의 수
 			public int		talked;				// 지금 할 일에서 말을 건 횟수
@@ -101,15 +104,27 @@ namespace gvtrademap_cs
 			lock(m_port_lock){
 				if(m_port_pos == null){
 					m_port_pos	= new Dictionary<string, Point>();
+					m_seen_pos	= new Dictionary<string, Point>();
 					try{
 						System.Xml.XmlDocument	doc	= new System.Xml.XmlDocument();
 						doc.Load(def.PORTS_FULLNAME);
-						foreach(System.Xml.XmlNode n in doc.SelectNodes("/ports/port"))	m_port_pos[n.Attributes["name"].Value]	= new Point(int.Parse(n.Attributes["x"].Value), int.Parse(n.Attributes["y"].Value));
+						foreach(System.Xml.XmlNode n in doc.SelectNodes("/ports/port")){
+							m_port_pos[n.Attributes["name"].Value]	= new Point(int.Parse(n.Attributes["x"].Value), int.Parse(n.Attributes["y"].Value));
+							if(n.Attributes["seen_x"] != null)	m_seen_pos[n.Attributes["name"].Value]	= new Point(int.Parse(n.Attributes["seen_x"].Value), int.Parse(n.Attributes["seen_y"].Value));
+						}
 					}catch(Exception ex){	System.Diagnostics.Debug.WriteLine("ports.xml: " + ex.Message);	}
 				}
 				Point	p;
 				return m_port_pos.TryGetValue(name, out p)? p: other;
 			}
+		}
+		// 바다에서 그 도시의 건물이 보이는 자리. 화면에서 잰 것이 있으면 그것, 없으면 지도의 좌표(city_models 가 여기서 시작해 배운다)
+		static private Dictionary<string, Point>	m_seen_pos;
+		static public Point SeenPos(GvoWorldInfo.Info i)
+		{
+			PortPos(i);
+			Point	p;
+			lock(m_port_lock)	return m_seen_pos.TryGetValue(i.Name, out p)? p: GamePos(i);
 		}
 		static public Point PortPos(GvoWorldInfo.Info i){	return PortPos(i.Name, GamePos(i));	}
 		static public float Distance(Point a, Point b)
@@ -440,10 +455,72 @@ namespace gvtrademap_cs
 				Match	m	= Regex.Match(text, @"^목적지: (.*)$", RegexOptions.Multiline);
 				string	to	= m.Success? m.Groups[1].Value: ((dest ?? "").IndexOf("→") >= 0)? dest.Substring(dest.IndexOf("→") + 1).Split('/')[0]: "";
 				List<string>	hit	= FindPlaces(to, 1);
-				if(hit.Count > 0){	add_step(res, m_db.World.FindInfo(hit[0]), Point.Empty, false, to.Trim());	steps++;	}
+				string	note	= to.Trim(), spot = null;
+				// 공략에 장소 이름이 없거나 표기가 달라도("나일 강 중부, 북동쪽에 있는 평면바위 클릭") 할 일은 보인다
+				string	todo	= Regex.Replace(g.Groups[1].Value.Trim(), @"^\d+\.\s*", "", RegexOptions.Multiline);
+				if((kind == KIND_QUEST) && (todo != ""))	note	= todo;
+				Point	pos		= Point.Empty;
+				if(kind == KIND_MAP){
+					// 공략이 없는 지도는 게임에 나오는 설명으로("남동쪽 구석", "시라쿠사에서 동남동쪽 해상")
+					Match	d		= Regex.Match(text, @"\[설명\]\n(.*?)(?:\n\[|\z)", RegexOptions.Singleline);
+					string	hint	= treasure_maps.GetHint(d.Groups[1].Value);
+					if(hint != "")	note	= hint;
+					if(hit.Count == 0)	hit	= FindPlaces(hint, 1);
+					if(hit.Count == 0){
+						// 설명은 "동지중해", "기니만"처럼 붙여 쓰기도 한다. 가장 긴 이름
+						string	best	= "", h = hint.Replace(" ", "");
+						foreach(GvoWorldInfo.Info i in m_db.World.World){
+							string	n	= i.Name.Replace(" ", "");
+							if((n.Length >= 3) && (n.Length > best.Replace(" ", "").Length) && (h.IndexOf(n, StringComparison.Ordinal) >= 0))	best	= i.Name;
+						}
+						if(best != "")	hit.Add(best);
+					}
+					spot	= FindRough(hint, (hit.Count > 0)? hit[0]: "", out pos);
+				}
+				if((hit.Count > 0) || (spot != null)){	add_step(res, (hit.Count > 0)? m_db.World.FindInfo(hit[0]): null, pos, spot != null, note, spot);	steps++;	}
 			}
 			if(steps == 0)	return null;
 			foreach(stop s in res){	s.quest	= name;	s.kind	= kind;	}
+			return res;
+		}
+		/*-------------------------------------------------------------------------
+		 렐릭·레거시에서 만들기(사용자 요청 2027-01-02). 레거시는 발자취를 차례대로 돌고 목적지로, 레거시 피스는 글에 나오는 첫 장소로
+		 전투 상대의 이름("아스완 여단")은 장소가 아니므로 "장소 :" 가 적힌 것만 쓴다. 만들지 못하면 null
+		---------------------------------------------------------------------------*/
+		public bool CanPlanRelic(relic_book.item t)
+		{
+			bool	r;
+			if(!m_can_relic.TryGetValue(t, out r))	m_can_relic[t]	= r	= FromRelic(t) != null;		// 화면을 1초마다 만들어 기억해 둔다
+			return r;
+		}
+		private Dictionary<relic_book.item, bool>	m_can_relic	= new Dictionary<relic_book.item, bool>();
+		public List<stop> FromRelic(relic_book.item t)
+		{
+			List<stop>	res	= new List<stop>();
+			if(t.kind == relic_book.LEGACY){
+				foreach(Match m in Regex.Matches(t.p.detail, @"^\s*\S+ 발자취\s*:\s*(.+?)\s*$", RegexOptions.Multiline)){
+					string	line	= m.Groups[1].Value;
+					List<string>	hit	= FindPlaces(line, 2);
+					if(hit.Count > 0)	add_step(res, m_db.World.FindInfo(hit[0]), Point.Empty, false, line);
+					else if(res.Count > 0)	add_note(res[res.Count - 1], line);
+				}
+				// 목적지는 "아테네 아테네 서쪽"처럼 바깥부터 적혀 있어 마지막 장소가 찾는 곳이다
+				List<string>	to	= FindPlaces(t.dest, 2);
+				if(to.Count > 0){
+					GvoWorldInfo.Info	i	= m_db.World.FindInfo(to[to.Count - 1]);
+					if((res.Count == 0) || (res[res.Count - 1].name != i.Name)){
+						string	rest	= t.dest.Substring(t.dest.LastIndexOf(i.Name, StringComparison.Ordinal) + i.Name.Length).Trim();
+						add_step(res, i, Point.Empty, false, ((rest != "")? rest + "에서 ": "") + "「" + t.name + "」 찾기");
+					}
+				}
+			}else if(t.kind == relic_book.PIECE){
+				Match	m	= Regex.Match(t.p.note, @"^(방문|NPC 대화|조달|탐색|채집|침몰선) : (.+)$");
+				if(!m.Success)	m	= Regex.Match(t.p.note, @"^(NPC 전투) : .*?(장소 : .+)$");
+				List<string>	hit	= m.Success? FindPlaces(m.Groups[2].Value, 2): new List<string>();
+				if(hit.Count > 0)	add_step(res, m_db.World.FindInfo(hit[0]), Point.Empty, false, t.p.note);
+			}
+			if(res.Count == 0)	return null;
+			foreach(stop s in res){	s.quest	= t.name;	s.kind	= t.kind;	}
 			return res;
 		}
 		/*-------------------------------------------------------------------------
@@ -979,7 +1056,7 @@ namespace gvtrademap_cs
 					string	place	= s.name.Replace(" (어림)", "");
 					if((r.walk == "") && (r.todo.Count < 2)){	r.walk	= WalkText(s, place_now);	r.walk_at	= r.todo.Count;	}
 					r.quests.Add(s.quest);
-					r.todo.Add((steps[i].StartsWith(place, StringComparison.Ordinal)? "": place + ": ") + steps[i] + (((r.todo.Count == 0) && (need > 1))? "  " + Math.Min(s.talked, need).ToString() + "/" + need.ToString(): ""));
+					r.todo.Add((steps[i].StartsWith(place, StringComparison.Ordinal)? "": place + ": ") + stop.Tidy(place, steps[i]) + (((r.todo.Count == 0) && (need > 1))? "  " + Math.Min(s.talked, need).ToString() + "/" + need.ToString(): ""));
 				}
 			}
 			r.start	= start;
@@ -1047,21 +1124,22 @@ namespace gvtrademap_cs
 		/*-------------------------------------------------------------------------
 		 채팅의 말 하나가 어느 곳의 할 일인지(2027-01-01. 같은 도시에 학자와의 대화가 둘이면 앞의 것만 끝났다).
 		 here 는 지금 있는 도시에서 할 일이 남은 곳들, who 는 말한 사람(정보를 얻은 글이면 ""), last 는 방금 대화한 곳.
-		 맞는 것이 둘 이상이면 null 이고 is_mixed 가 true 다(내 퀘스트 창으로 맞춘다)
+		 같은 사람과의 대화가 여럿이면 대화 한 번마다 계획의 차례대로 하나씩 채운다(사용자 결정 2027-01-02: 퀘스트 창을 열게 하지 않는다).
+		 바로 할 차례인 곳이 먼저다. 앞의 것이 책을 읽을 차례이면 다음 퀘스트의 대화로 본다
 		---------------------------------------------------------------------------*/
-		static public stop PickTalk(List<stop> here, string who, stop last, out bool is_mixed)
+		static public stop PickTalk(List<stop> here, string who, stop last)
 		{
-			List<stop>	fit	= here.FindAll(delegate(stop s){
+			List<stop>	now	= here.FindAll(delegate(stop s){
 				string[]	steps	= s.Steps;
-				if(who == "")	return (s.step < steps.Length) && (TalkCount(steps[s.step]) > 0);
+				return (s.step < steps.Length) && (TalkCount(steps[s.step]) > 0) && ((who == "") || IsTalkWith(steps[s.step], who));
+			});
+			if((last != null) && now.Contains(last))	return last;
+			if((now.Count > 0) || (who == ""))	return (now.Count > 0)? now[0]: null;
+			return here.Find(delegate(stop s){
+				string[]	steps	= s.Steps;
 				for(int i=s.step; i<steps.Length; i++)	if((TalkCount(steps[i]) > 0) && IsTalkWith(steps[i], who))	return true;
 				return false;
 			});
-			is_mixed	= false;
-			if(fit.Count == 1)	return fit[0];
-			if((who == "") && (last != null) && fit.Contains(last))	return last;
-			is_mixed	= fit.Count > 1;
-			return null;
 		}
 		public void FinishQuest(string quest)
 		{

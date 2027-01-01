@@ -34,6 +34,7 @@ namespace gvtrademap_cs
 			public Point	at;			// 측량 지도의 자리
 		}
 		static private Dictionary<string, List<item>>	m_fields;
+		static private readonly Dictionary<string, List<item>>	m_places	= new Dictionary<string, List<item>>();		// 그림에 그려진 유적·건물. 깃발이 없어 짝짓지 않는다
 		static private readonly object	m_sync	= new object();
 
 		static private List<item> get(string field)
@@ -49,6 +50,10 @@ namespace gvtrademap_cs
 							foreach(XmlElement o in f.GetElementsByTagName("object"))
 								list.Add(new item(){	name = o.GetAttribute("name"), is_exit = o.GetAttribute("type") == "exit", at = new Point(int.Parse(o.GetAttribute("x")), int.Parse(o.GetAttribute("y")))	});
 							m_fields[f.GetAttribute("name")]	= list;
+							list	= new List<item>();
+							foreach(XmlElement o in f.GetElementsByTagName("place"))
+								list.Add(new item(){	name = o.GetAttribute("name"), at = new Point(int.Parse(o.GetAttribute("x")), int.Parse(o.GetAttribute("y")))	});
+							m_places[f.GetAttribute("name")]	= list;
 						}
 					}catch(Exception ex){
 						Console.WriteLine(ex.ToString());	// 없으면 이름과 자리를 모르는 채로 간다
@@ -184,11 +189,11 @@ namespace gvtrademap_cs
 			}
 			return r;
 		}
-		static private readonly Dictionary<string, float>	m_scales	= new Dictionary<string, float>(){	{ "베이루트 북쪽", 0.5f }	};
+		static private readonly Dictionary<string, float>	m_scales	= new Dictionary<string, float>(){	{ "베이루트 북쪽", 0.5f }, { "카이로 건너편", 0.5f }	};
 		static public float Scale(string field)
 		{
 			float	r;
-			lock(m_sync)	return m_scales.TryGetValue(field, out r)? r: METER;
+			lock(m_sync){	load_told();	return m_scales.TryGetValue(field, out r)? r: METER;	}
 		}
 		static public void SetScale(string field, Point from, Point star, Point move)
 		{
@@ -197,6 +202,61 @@ namespace gvtrademap_cs
 			double	cos	= ((star.X - from.X) * move.X + (star.Y - from.Y) * move.Y) / Math.Max(0.01, m * p), r = p / m;
 			if((cos < 0.97) || (r < 0.25) || (r > 0.9))	return;		// 다른 퀘스트의 별이다
 			lock(m_sync)	m_scales[field]	= (float)r;
+		}
+		/*-------------------------------------------------------------------------
+		 게임이 알려 준 거리의 기억(사용자 요청 2027-01-02: 표식의 자리는 아니까 거기서 동·남으로 옮긴 자리를 찍는다).
+		 temp\quest_spots.txt 의 한 줄: 필드<탭>할 일<탭>표식<탭>표식의 자리(field_objects.xml 의 x,y)<탭>동 m<탭>남 m<탭>1m 의 픽셀.
+		 다른 캐릭터나 다음에 다시 갔을 때 관찰하지 않아도 그 자리를 안다
+		---------------------------------------------------------------------------*/
+		static public readonly string	TOLD_FULLNAME	= def.SEAROUTE_PATH + "quest_spots.txt";
+		static private Dictionary<string, string[]>	m_tolds;
+		static private void load_told()
+		{
+			if(m_tolds != null)	return;
+			m_tolds	= new Dictionary<string, string[]>();
+			try{
+				foreach(string l in safe_file.ReadLines(TOLD_FULLNAME)){
+					string[]	a	= l.Split('\t');
+					int			x, y;
+					float		scale;
+					if((a.Length < 7) || !int.TryParse(a[4], out x) || !int.TryParse(a[5], out y))	continue;
+					m_tolds[a[0] + "\t" + a[1]]	= a;
+					if(float.TryParse(a[6], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out scale) && (scale >= 0.25f) && (scale <= 0.9f))	m_scales[a[0]]	= scale;
+				}
+			}catch(Exception ex){
+				Console.WriteLine(ex.ToString());
+			}
+		}
+		/// <summary>기억한 거리로 셈한 자리. 모르면 Empty</summary>
+		static public Point Recall(string field, string step, List<spot> spots)
+		{
+			string[]	a;
+			lock(m_sync){	load_told();	if(!m_tolds.TryGetValue(field + "\t" + step, out a))	return Point.Empty;	}
+			float		scale	= Scale(field);
+			foreach(spot s in spots)	if((s.item.name == a[2]) && ((s.item.at.X.ToString() + "," + s.item.at.Y.ToString()) == a[3]))
+				return new Point((int)Math.Round(s.at.X + int.Parse(a[4]) * scale), (int)Math.Round(s.at.Y + int.Parse(a[5]) * scale));
+			return Point.Empty;
+		}
+		/// <summary>from 에 있는 표식에서 move(미터)만큼 떨어져 있다고 적어 둔다. from 이 표식의 자리가 아니면 적지 않는다</summary>
+		static public void Remember(string field, string step, List<spot> spots, Point from, Point move)
+		{
+			spot	s	= spots.Find(delegate(spot o){	return (o.at == from) && !o.item.is_exit;	});
+			if(s == null)	return;
+			float	scale	= Scale(field);
+			string[]	a	= new string[]{	field, step, s.item.name, s.item.at.X.ToString() + "," + s.item.at.Y.ToString(), move.X.ToString(), move.Y.ToString(), (scale == METER)? "": scale.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)	};
+			lock(m_sync){
+				load_told();
+				string[]	old;
+				if(m_tolds.TryGetValue(field + "\t" + step, out old) && (String.Join("\t", old) == String.Join("\t", a)))	return;
+				m_tolds[field + "\t" + step]	= a;
+				List<string>	lines	= new List<string>();
+				foreach(string[] t in m_tolds.Values)	lines.Add(String.Join("\t", t));
+				try{
+					safe_file.WriteLines(TOLD_FULLNAME, lines);
+				}catch(Exception ex){
+					Console.WriteLine(ex.ToString());
+				}
+			}
 		}
 		public const string		RUIN	= "유적 입구";
 		static public int Meters(Point a, Point b, string field)
@@ -216,8 +276,89 @@ namespace gvtrademap_cs
 			string	name	= norm(o.Value);
 			List<spot>	hit	= spots.FindAll(delegate(spot s){	return !s.item.is_exit && (norm(s.item.name) == name);	});
 			spot	one	= (hit.Count > 1)? choose(hit, spots, t.Substring(0, o.Index).Replace("에서", "에 ")): null;
-			foreach(spot s in hit)	if((one == null) || (s == one))	r.Add(s.at);
+			// "큰바위의 북쪽에서": 그쪽 곁
+			Match	side	= Regex.Match(t.Substring(o.Index + o.Length), "^(?:에서|의|부근|주변|바로|약간|조금|,)*정?([동서남북]{1,2})쪽");
+			int		dx = 0, dy = 0;
+			foreach(char c in side.Groups[1].Value){	dx	+= (c == '동')? 1: (c == '서')? -1: 0;	dy	+= (c == '남')? 1: (c == '북')? -1: 0;	}
+			foreach(spot s in hit)	if((one == null) || (s == one))	r.Add(new Point(s.at.X + dx * SIDE, s.at.Y + dy * SIDE));
 			return r;
+		}
+		private const int	SIDE	= 12;		// 측량 지도의 픽셀(24~30m). 어림값
+		/*-------------------------------------------------------------------------
+		 미리 판단해 둔 자리(world/field_steps.xml. 사용자 요청 2027-01-02). "북서쪽 구석에서 탐색", "입구에서 동쪽"처럼
+		 바위의 이름과 거리가 없는 공략이다. 필드 지도의 좌표를 깃발의 짝으로 측량 지도에 옮기고 땅 밖이면 가까운 땅으로 옮긴다
+		---------------------------------------------------------------------------*/
+		private class guess{	public Point at;	public bool is_told;	public Point move;	}
+		static private Dictionary<string, guess>	m_guesses;
+		static private readonly Dictionary<string, Point>	m_guess_at	= new Dictionary<string, Point>();
+		static public Point FindGuess(string field, string step, List<spot> spots, out bool is_exact)
+		{
+			is_exact	= false;
+			guess	g;
+			lock(m_sync){
+				if(m_guesses == null){
+					m_guesses	= new Dictionary<string, guess>();
+					try{
+						XmlDocument	doc	= new XmlDocument();
+						doc.Load(def.FIELD_STEPS_FULLNAME);
+						foreach(XmlElement e in doc.DocumentElement.GetElementsByTagName("step")){
+							guess	n	= new guess(){	at = new Point(int.Parse(e.GetAttribute("x")), int.Parse(e.GetAttribute("y"))), is_told = e.GetAttribute("kind") == "told"	};
+							if(n.is_told)	n.move	= new Point(int.Parse(e.GetAttribute("east")), int.Parse(e.GetAttribute("south")));
+							m_guesses[e.GetAttribute("field") + "\t" + e.GetAttribute("text").Replace(" ", "")]	= n;
+						}
+					}catch(Exception ex){
+						Console.WriteLine(ex.ToString());
+					}
+				}
+				if(!m_guesses.TryGetValue(field + "\t" + step.Replace(" ", ""), out g))	return Point.Empty;
+			}
+			spot	s	= spots.Find(delegate(spot o){	return o.item.at == g.at;	});
+			if(g.is_told){
+				if(s == null)	return Point.Empty;
+				is_exact	= true;
+				float	scale	= Scale(field);
+				return new Point((int)Math.Round(s.at.X + g.move.X * scale), (int)Math.Round(s.at.Y + g.move.Y * scale));
+			}
+			if(s != null)	return s.at;
+			if(spots.Count < 3)	return Point.Empty;
+			Point	p	= new Point(to_survey(spots, g.at.X, 0), to_survey(spots, g.at.Y, 1));
+			string	fname	= field_maps.GetSurveyFileName(field);
+			string	key		= field + "/" + p.ToString() + "/" + System.IO.File.GetLastWriteTimeUtc(fname).Ticks.ToString();
+			lock(m_sync){
+				Point	r;
+				if(m_guess_at.TryGetValue(key, out r))	return r;
+				pixel_map	m	= pixel_map.Load(fname);
+				r	= (m == null)? p: survey_map.ToLand(m, p);
+				m_guess_at[key]	= r;
+				return r;
+			}
+		}
+		/// <summary>필드 지도 그림에 있는 것: 조사 지점과 드나드는 곳, 유적·건물(places)</summary>
+		static public List<item> GetItems(string field, out List<item> places)
+		{
+			List<item>	r	= get(field);
+			lock(m_sync)	if(!m_places.TryGetValue(field, out places))	places	= new List<item>();
+			return r ?? new List<item>();
+		}
+		/// <summary>측량 지도에서 유적·건물의 자리. 깃발 셋을 알아야 옮길 수 있다</summary>
+		static public List<spot> GetPlaces(string field, List<spot> spots)
+		{
+			List<spot>	r	= new List<spot>();
+			List<item>	places;
+			GetItems(field, out places);
+			if(spots.Count >= 3)	foreach(item i in places)	r.Add(new spot(){	item = i, at = new Point(to_survey(spots, i.at.X, 0), to_survey(spots, i.at.Y, 1))	});
+			return r;
+		}
+		// 필드 지도의 가로(0)·세로(1) 좌표를 측량 지도로. 짝지은 깃발로 늘이고 옮긴다(error 와 같은 셈)
+		static private int to_survey(List<spot> spots, int v, int axis)
+		{
+			double	sx = 0, sy = 0, xx = 0, xy = 0, n = spots.Count;
+			foreach(spot s in spots){
+				double	x	= (axis == 0)? s.item.at.X: s.item.at.Y, y = (axis == 0)? s.at.X: s.at.Y;
+				sx	+= x;	sy	+= y;	xx	+= x * x;	xy	+= x * y;
+			}
+			double	d	= n * xx - sx * sx, a = Math.Max(0.45, Math.Min(1.4, (d > 1)? (n * xy - sx * sy) / d: 1));
+			return (int)Math.Round(a * v + (sy - a * sx) / n);
 		}
 		static public List<Point> Find(string step, List<spot> spots, string field)
 		{
@@ -242,8 +383,8 @@ namespace gvtrademap_cs
 			spot	gate	= all.Find(delegate(spot s){	return s.item.is_exit && (s.item.name == "입구");	});
 			MatchCollection	m	= Regex.Matches(where, "(정)?([동서남북]{1,2})쪽|(중앙|가운데)|(\\d+)시");
 			if(m.Count == 0){
-				// "입구에서 가까운"
-				return ((gate != null) && Regex.IsMatch(where, "(입구|상륙지)[^,]*가까"))? nearest(hit, gate.at): null;
+				// "입구에서 가까운", "입구에서 바로 보이는"(카이로 건너편의 큰바위 셋, 사용자 지적 2027-01-02)
+				return ((gate != null) && Regex.IsMatch(where, "(?<!유적)(?<!유적 )(입구|상륙지)[^,]*(가까|보이|바로|앞|근처|부근|옆)"))? nearest(hit, gate.at): null;
 			}
 			Match	d	= m[m.Count - 1];
 			if(d.Groups[3].Success)	return nearest(hit, new PointF((x0 + x1) / 2f, (y0 + y1) / 2f));
