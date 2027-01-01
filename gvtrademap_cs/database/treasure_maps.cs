@@ -73,9 +73,7 @@ namespace gvtrademap_cs
 				string	doc	= Regex.Replace(part(t, "설명"), @"\n?조이에서 보기.*", "");
 				m.letters	= letters(doc);
 				m.hint		= GetHint(doc);
-				foreach(string line in part(t, "공략").Split('\n')){
-					if(Regex.IsMatch(line, @"^\s*\d+\.\s"))	m.guide	+= ((m.guide != "")? "\n": "") + line.Trim();
-				}
+				m.guide		= GetGuide(part(t, "공략"));
 				list.Add(m);
 			}
 			// 이름이 같으면 발견물, 목적지, 번호 순으로 붙인다
@@ -91,6 +89,18 @@ namespace gvtrademap_cs
 			Dictionary<string, int>	count	= new Dictionary<string, int>();
 			foreach(map m in list){	int n;	count.TryGetValue(m.key, out n);	count[m.key]	= n + 1;	}
 			foreach(map m in list)	if(count[m.key] > 1)	m.key	= make(m);
+		}
+		/// <summary>공략의 줄들. 번호가 붙은 줄이 있으면 그것만, 없으면 모두 한 줄로(할 일 하나의 설명이다. tools/make_field_steps.py 와 같아야 한다. "남서쪽 붉은 꽃 근처"처럼 번호 없이 적은 것이 388장이다)</summary>
+		static public string GetGuide(string text)
+		{
+			List<string>	all		= new List<string>(), steps	= new List<string>();
+			foreach(string line in text.Split('\n')){
+				string	s	= line.Trim();
+				if((s == "") || s.StartsWith("조이에서 보기"))	continue;
+				all.Add(Regex.Replace(s, @"^\d+\.(?=\D)", ""));		// "1.파라과이 강 상류"
+				if(Regex.IsMatch(s, @"^\d+\.\s"))	steps.Add(s);
+			}
+			return (steps.Count > 0)? String.Join("\n", steps.ToArray()): String.Join(" / ", all.ToArray());
 		}
 		/// <summary>설명에서 필요한 스킬의 줄을 뺀 것. tools/make_field_steps.py 의 hint 와 같아야 한다</summary>
 		static public string GetHint(string doc)

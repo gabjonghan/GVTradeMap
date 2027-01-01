@@ -195,13 +195,15 @@ namespace gvtrademap_cs
 			float	r;
 			lock(m_sync){	load_told();	return m_scales.TryGetValue(field, out r)? r: METER;	}
 		}
-		static public void SetScale(string field, Point from, Point star, Point move)
+		/// <summary>별이 from 에서 move 만큼 간 자리에 있으면 1m 의 픽셀을 고치고 true. 다른 곳이면 false, 가까워서 모르면 null</summary>
+		static public bool? SetScale(string field, Point from, Point star, Point move)
 		{
 			double	m	= Math.Sqrt(move.X * move.X + move.Y * move.Y), p = Math.Sqrt((star.X - from.X) * (star.X - from.X) + (star.Y - from.Y) * (star.Y - from.Y));
-			if(m < 30)	return;		// 가까우면 한 픽셀의 어긋남이 크다
+			if(m < 30)	return null;		// 가까우면 한 픽셀의 어긋남이 크다
 			double	cos	= ((star.X - from.X) * move.X + (star.Y - from.Y) * move.Y) / Math.Max(0.01, m * p), r = p / m;
-			if((cos < 0.97) || (r < 0.25) || (r > 0.9))	return;		// 다른 퀘스트의 별이다
+			if((cos < 0.97) || (r < 0.25) || (r > 0.9))	return false;		// 다른 퀘스트의 별이거나 다른 표식에서 잰 거리다
 			lock(m_sync)	m_scales[field]	= (float)r;
+			return true;
 		}
 		/*-------------------------------------------------------------------------
 		 게임이 알려 준 거리의 기억(사용자 요청 2027-01-02: 표식의 자리는 아니까 거기서 동·남으로 옮긴 자리를 찍는다).
@@ -249,13 +251,25 @@ namespace gvtrademap_cs
 				string[]	old;
 				if(m_tolds.TryGetValue(field + "\t" + step, out old) && (String.Join("\t", old) == String.Join("\t", a)))	return;
 				m_tolds[field + "\t" + step]	= a;
-				List<string>	lines	= new List<string>();
-				foreach(string[] t in m_tolds.Values)	lines.Add(String.Join("\t", t));
-				try{
-					safe_file.WriteLines(TOLD_FULLNAME, lines);
-				}catch(Exception ex){
-					Console.WriteLine(ex.ToString());
-				}
+				save_told();
+			}
+		}
+		/// <summary>잘못 적은 자리를 지운다</summary>
+		static public void Forget(string field, string step)
+		{
+			lock(m_sync){
+				load_told();
+				if(m_tolds.Remove(field + "\t" + step))	save_told();
+			}
+		}
+		static private void save_told()
+		{
+			List<string>	lines	= new List<string>();
+			foreach(string[] t in m_tolds.Values)	lines.Add(String.Join("\t", t));
+			try{
+				safe_file.WriteLines(TOLD_FULLNAME, lines);
+			}catch(Exception ex){
+				Console.WriteLine(ex.ToString());
 			}
 		}
 		public const string		RUIN	= "유적 입구";

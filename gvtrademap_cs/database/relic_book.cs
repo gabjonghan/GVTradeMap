@@ -58,6 +58,11 @@ namespace gvtrademap_cs
 			return IsHunt(info, quest) && info.IsDone(m_hunt, m_hunts[quest]);
 		}
 
+		static public void SetHuntDone(game_info info, string quest, bool is_done)
+		{
+			if(IsHunt(info, quest))	info.SetDone(m_hunt, m_hunts[quest], is_done);
+		}
+
 		static private List<theme>	m_list;
 		// quests 는 퀘스트의 이름(레거시 피스의 글에서 퀘스트를 가려낸다)
 		static public List<theme> Get(game_info info, ICollection<string> quests)

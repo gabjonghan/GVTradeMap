@@ -13,22 +13,27 @@
 <!-- tools/make_field_steps.py 가 만든다(손으로 고치지 말 것) -->
 <field_steps src="dhosql" at="2027-01-02">
   <step field="간디아 서쪽" quest="506952" x="316" y="109" kind="near" text="입구에서 11시 방향 조금 위 트라데스칸트와 대화" />
+  <step field="간디아 서쪽" quest="14671" x="43" y="34" kind="near" text="정말로 북서쪽 구석" />
+  <step field="간디아 서쪽" quest="14670" x="43" y="272" kind="near" text="지도상 남서쪽 구석" />
   <step field="간디아 서쪽" quest="14607" x="200" y="34" kind="near" text="지도상의 북쪽 지점에서 탐색" />
   <step field="갈라파고스 섬 안쪽" quest="18232" x="311" y="153" kind="near" text="동쪽 거북이 5마리 있는곳 근처서 생태 조사" />
   <step field="기자지방" quest="2146719" x="357" y="272" kind="near" text="남동쪽 구석에서 탐색" />
   <step field="기자지방" quest="17679" x="393" y="143" kind="near" text="바로 보이는 스핑크스 앞을 인식" />
   <step field="기자지방" quest="15817" x="75" y="164" kind="near" text="서쪽의 피라미드 입구 왼쪽에서 탐색" />
-  <step field="기자지방" quest="15204" x="438" y="98" kind="near" text="입구에서 북동쪽 큰바위 부근" />
   <step field="기자지방" quest="15834" x="75" y="164" kind="near" text="피라미드 부근에서 탐색" />
+  <step field="나일강 중부" quest="14924" x="357" y="34" kind="near" text="맵상 북동쪽 구석" />
   <step field="나일강 중부" quest="15499" x="200" y="34" kind="near" text="지도상 북쪽 끝에 있는 큰 나무 주변에서 탐색" />
+  <step field="남 지중해 아프리카 북쪽 해안" quest="14604" x="43" y="34" kind="near" text="북서쪽 구석 / 벵가지 바로 아래 상륙지. / 본 지도가 벵가지 도시 추가 전에 나온 지도 입니다." />
   <step field="남 지중해 아프리카 북쪽 해안" quest="15297" x="89" y="69" kind="near" text="북서쪽 근처에서 탐색." />
   <step field="남미 남동쪽 해안" quest="3844747" x="64" y="130" kind="near" text="파라과이 강 상류로 넘어가는 겹바위 근처에서 생태 조사" />
-  <step field="남미 남서해안" quest="15160" x="357" y="153" kind="near" text="2번째 적교(동쪽 적교)를 지나면서 지도 사용하시면 정면에 보입니다." />
+  <step field="남미 남서해안" quest="15160" x="357" y="153" kind="near" text="남미 남서해안 2번째 적교(동쪽 적교)를 지나면서 지도 사용하시면 정면에 보입니다." />
   <step field="남미 남서해안" quest="15144" x="357" y="153" kind="near" text="동쪽 적교 건너 동쪽 끝에서 생태 조사" />
   <step field="남미 남서해안" quest="15147" x="311" y="153" kind="near" text="동쪽 적교 건너 탐색" />
   <step field="남미 남서해안" quest="15163" x="311" y="153" kind="near" text="상륙후 동쪽 구름다리를 건너서 바로 왼쪽 근처" />
   <step field="남미 남서해안" quest="17876" x="357" y="153" kind="near" text="지도상의 동쪽 지점에서 생태 조사" />
+  <step field="남미 북동쪽 해안" quest="14965" x="89" y="69" kind="near" text="북서쪽 공터에서 남서쪽" />
   <step field="남미 북동쪽 해안" quest="18148" x="362" y="31" kind="near" text="붉은꽃(북동쪽) 클릭." />
+  <step field="남미 북동쪽 해안" quest="14971" x="160" y="50" kind="near" text="입구 남쪽 U자 모양 경로에서 오른쪽 아래 부근" />
   <step field="남미 북동쪽 해안" quest="16678" x="357" y="153" kind="near" text="지도 상의 동쪽 지점에서 생태 조사" />
   <step field="남미 북동쪽 해안" quest="16723" x="200" y="237" kind="near" text="지도상 남쪽 위치에서 생태 조사" />
   <step field="남미 북동쪽 해안" quest="14947" x="43" y="34" kind="near" text="지도상의 북서쪽 지점에서 탐색" />
@@ -47,6 +52,7 @@
   <step field="뉴기니 섬 남해안" quest="15114" x="200" y="69" kind="near" text="필드 중앙에 있는 삼거리의 북쪽에서 탐색" />
   <step field="단수이 강 서쪽" quest="18467" x="261" y="90" kind="near" text="건물 계단 앞에서 인식" />
   <step field="단수이 남동쪽" quest="18485" x="58" y="63" kind="near" text="진입 후 생태조사" />
+  <step field="대만 남동쪽 해안" quest="15249" x="109" y="258" kind="near" text="상륙지 입구에서 동쪽에 있는 첫번째 갈림길 부근" />
   <step field="대만 남동쪽 해안" quest="950580" x="64" y="258" kind="near" text="입구에 직진하면 보이는 진양옥, 이순신, 다테 마사무네와 대화" />
   <step field="더블린 북쪽" quest="14612" x="357" y="34" kind="near" text="더블린문의 바깥쪽, 북동쪽 구석" />
   <step field="더블린 북쪽" quest="15523" x="246" y="244" kind="near" text="입구 바로 오른쪽 목책에서 탐색" />
@@ -65,7 +71,7 @@
   <step field="룩소르지방" quest="15644" x="323" y="197" kind="near" text="유적 입구가 있는 유적 남쪽의 석상이 늘어선 길 입구에서 인식" />
   <step field="뤼베크 남동쪽" quest="1910221" x="357" y="153" kind="near" text="동쪽 끝 질과 대화후 발견" />
   <step field="리마 북동쪽" quest="17901" x="357" y="272" kind="near" text="남동쪽 구석 인식" />
-  <step field="리마 북동쪽" quest="15148" x="311" y="153" kind="near" text="문으로 나와서 동쪽 진직.. 다리건너 조금 더 가서 탐색" />
+  <step field="리마 북동쪽" quest="15148" x="311" y="153" kind="near" text="리마 북동쪽 문으로 나와서 동쪽 진직.. 다리건너 조금 더 가서 탐색 / 잉카 커치프(여성용 모자 내구 40/40 방어 4 필요명성 4000)" />
   <step field="리마 북쪽" quest="17930" x="372" y="130" kind="near" text="동쪽 거대고목 부근에서 라이자와 2번 대화" />
   <step field="리마 북쪽" quest="17889" x="372" y="130" kind="near" text="동쪽 다리 건너 거대고목 근처" />
   <step field="리마 북쪽" quest="17902" x="357" y="153" kind="near" text="동쪽 다리 건너 구석에 있는 라우아와 대화" />
@@ -84,9 +90,11 @@
   <step field="마케도니아 지방" quest="15586" x="233" y="158" kind="near" text="유적 입구 남쪽 근처에 있는 일자형 유적의 동쪽 부분에서 탐색" />
   <step field="마케도니아 지방" quest="15433" x="211" y="126" kind="near" text="중앙에 있는 유적 부근에서 인식" />
   <step field="메리다 남서쪽" quest="16638" x="286" y="15" kind="near" text="북쪽의 큰바위를 통해 유카탄반도 내륙 진입" />
+  <step field="메리다 남서쪽" quest="14977" x="200" y="69" kind="near" text="지도 북쪽 중앙 빈 공터" />
   <step field="메리다 남서쪽" quest="17847" x="286" y="15" kind="near" text="큰바위 통해서 유카탄반도 내륙 진입" />
   <step field="멕시코만 남서쪽 해안" quest="15031" x="43" y="272" kind="near" text="남서쪽 구석으로 가기전에 탐색" />
   <step field="멕시코만 남서쪽 해안" quest="17218" x="43" y="272" kind="near" text="남서쪽 지점에서 탐색" />
+  <step field="멕시코만 남서쪽 해안" quest="14970" x="200" y="272" kind="near" text="남쪽 끝. 슈렛텐와르다 서쪽 옆." />
   <step field="멕시코만 남서쪽 해안" quest="16725" x="200" y="237" kind="near" text="남쪽에 있는 슈렛텐와르다와 2번 대화" />
   <step field="멕시코만 남서쪽 해안" quest="14984" x="200" y="153" kind="near" text="중앙 사거리에서 탐색" />
   <step field="멕시코만 남서쪽 해안" quest="14949" x="200" y="272" kind="near" text="지도상의 남쪽 지점에서 탐색" />
@@ -96,8 +104,11 @@
   <step field="바이칼 호 주변" quest="95984" x="200" y="237" kind="near" text="남쪽 큰 광장 중앙 부근에서 인식" />
   <step field="바이칼 호 주변" quest="1525879" x="200" y="153" kind="near" text="얼어붙은 호수 가운데에서 생태 조사" />
   <step field="바이칼 호 주변" quest="1521472" x="357" y="272" kind="near" text="필드 남동쪽 구석에서 탐색" />
+  <step field="발트해 남동쪽" quest="14860" x="200" y="237" kind="near" text="남쪽 삼목한그루에서 약간 서쪽.." />
+  <step field="발트해 남동쪽" quest="63999" x="357" y="34" kind="near" text="북동쪽 끝에서 탐색" />
   <step field="발트해 남동쪽" quest="62580" x="357" y="34" kind="near" text="지도상 북동쪽 구석의 벽에 붙어서 탐색" />
   <step field="발트해 남동쪽" quest="63546" x="357" y="153" kind="near" text="필드 동쪽 끝에서 탐색" />
+  <step field="발트해 남동쪽" quest="1137134" x="357" y="34" kind="near" text="필드의 북동쪽 구석에서 탐색" />
   <step field="발트해 북쪽" quest="95996" x="279" y="49" kind="near" text="북동쪽(1시 방향)에서 탐색" />
   <step field="발트해 북쪽" quest="17303" x="203" y="264" kind="near" text="상륙 후 관찰, 생태조사" />
   <step field="베라크루스 남동쪽" quest="17163" x="240" y="267" kind="near" text="남서쪽 평면바위 앞에서 아르바라드와 대화 후 전투" />
@@ -111,18 +122,23 @@
   <step field="베라크루스 남쪽" quest="166497" x="43" y="153" kind="near" text="지도 9시 방향에 있는 말린체와 대화" />
   <step field="베이루트 북쪽" quest="15583" x="200" y="153" kind="near" text="중앙 공터에서 탐색" />
   <step field="베이루트 북쪽" quest="14633" x="43" y="34" kind="near" text="지도상의 북서쪽 지점에서 탐색" />
+  <step field="베이루트 북쪽" quest="14804" x="43" y="34" kind="near" text="필드 북서쪽 끝 부근" />
+  <step field="벵갈만 북동쪽 해안" quest="14686" x="311" y="69" kind="near" text="북동쪽 뒤집한 바위에서 남쪽 부근" />
   <step field="벵갈만 북동쪽 해안" quest="16142" x="200" y="34" kind="near" text="북쪽 끝에서 생태 조사" />
   <step field="벵갈만 북동쪽 해안" quest="15542" x="43" y="153" kind="near" text="서쪽 끝 부근에서 생태조사" />
   <step field="벵갈만 북동쪽 해안" quest="15554" x="357" y="34" kind="near" text="지도의 북동쪽 끝에서 생태조사" />
   <step field="보인 계곡" quest="3229730" x="43" y="272" kind="near" text="더블린 북쪽의 큰 나무 안쪽으로 이동, 남서쪽 끝에서 관찰, 인식" />
   <step field="북미 대륙 남동쪽 연안" quest="18664" x="245" y="269" kind="near" text="남동의 사라세니아 부근에서 관찰, 생태조사" />
   <step field="북미 대륙 남동쪽 연안" quest="18632" x="89" y="69" kind="near" text="상륙 후 북서쪽에서 탐색" />
+  <step field="북미 대륙 남동쪽 연안" quest="15340" x="89" y="153" kind="near" text="오른쪽으로 조금 올라가 나오는 갈림길에서 지도를 클릭하면 서쪽으로 빛기둥이 보입니다." />
   <step field="북미 대륙 남동쪽 연안" quest="18758" x="43" y="34" kind="near" text="지도 상의 북서쪽 끝에서 생태 조사" />
   <step field="북미 대륙 남동쪽 연안" quest="18634" x="245" y="269" kind="near" text="필드 남동쪽 사라세니아에서 생태조사" />
   <step field="북미 대륙 동쪽 연안" quest="2660295" x="171" y="261" kind="near" text="남쪽 큰바위 근처. 관찰 생태조사" />
+  <step field="북미 대륙 동쪽 연안" quest="15325" x="200" y="69" kind="near" text="상륙후 바로 북쪽 물가" />
   <step field="북미 대륙 서해안" quest="242878" x="25" y="136" kind="near" text="상륙 후 관찰 및 생태 조사" />
   <step field="북미 대륙 서해안" quest="240869" x="25" y="91" kind="near" text="입구 정면에 있는 강의 북쪽에 있는 저스틴과 대화." />
   <step field="북미 대륙 서해안" quest="253156" x="200" y="272" kind="near" text="저스틴과 대화 (남쪽 구석에 삐죽 튀어나온 곳입니다.)" />
+  <step field="북미 대륙 서해안" quest="241026" x="200" y="237" kind="near" text="필드 남쪽 갈림길 부근 재스퍼 일당 옆." />
   <step field="브루나이 남동쪽" quest="15048" x="89" y="69" kind="near" text="맵상의 북서쪽에서 생태 조사" />
   <step field="브리튼 섬 남쪽 해안" quest="18855" x="192" y="24" kind="near" text="솔즈베리평원 가는 뒤집힌 바위 클릭" />
   <step field="브리튼 섬 동쪽 해안" quest="16655" x="121" y="257" kind="near" text="7시방향 끝에서 관찰, 탐색" />
@@ -132,8 +148,11 @@
   <step field="비블로스" quest="15440" x="221" y="239" kind="near" text="유적에서 인식" />
   <step field="비스케이만 남쪽 해안" quest="14590" x="196" y="4" kind="near" text="입구 바로 앞 갈림길 지점에서 탐색" />
   <step field="빈란드 곶" quest="3293004" x="293" y="123" kind="near" text="유적 근처의 스노리와 3번 대화" />
+  <step field="산토도밍고 서쪽" quest="14980" x="43" y="34" kind="near" text="북서쪽 끝 근처 / (두발달린 공룡뼈 발견위치와 같은듯)" />
+  <step field="산토도밍고 서쪽" quest="61774" x="357" y="272" kind="near" text="산토도밍고 문 밖 남동쪽 끝부근" />
   <step field="살로니카 남서쪽" quest="2669444" x="340" y="144" kind="near" text='동쪽의 "뒤집힌 바위"를 통해 2차 필드 진입' />
   <step field="셀레베스 섬 동쪽해안" quest="17235" x="43" y="272" kind="near" text="남서쪽 끝에서 관찰 및 생태조사" />
+  <step field="셀레베스 섬 동쪽해안" quest="15047" x="200" y="69" kind="near" text="북쪽의 삼거리 부분" />
   <step field="솔즈베리 평원" quest="3701217" x="89" y="69" kind="near" text="북서쪽에서 인식" />
   <step field="솔즈베리 평원" quest="515036" x="89" y="237" kind="near" text="스톤헨지 남서쪽 근처에서 탐색" />
   <step field="솔즈베리 평원" quest="15426" x="178" y="209" kind="near" text="입구 앞에 있는 돌 유적 중앙에서 인식" />
@@ -165,20 +184,22 @@
   <step field="아마존강 상류" quest="16938" x="121" y="257" kind="near" text="7시방향에서 관찰, 생태조사" />
   <step field="아마존강 상류" quest="16626" x="43" y="34" kind="near" text="북서쪽 끝에서 관찰, 생태 조사" />
   <step field="아미산 동쪽" quest="18528" x="89" y="69" kind="near" text="북서쪽에 있는 암벽의 대불상 앞에서 인식" />
-  <step field="아미산 동쪽" quest="15276" x="200" y="237" kind="near" text="으로 진입하는 거대고목의 남쪽 공터에서 생태 조사" />
   <step field="아미산 동쪽" quest="15287" x="89" y="69" kind="near" text="지도상의 북서쪽 물가 앞에서 생태 조사" />
   <step field="아스완 남부" quest="2147080" x="311" y="237" kind="near" text="남동쪽에서 관찰 및 탐색" />
-  <step field="아테네 북서쪽" quest="14928" x="89" y="237" kind="near" text="나가서 남쪽 큰나무 에서 탐색" />
+  <step field="아테네 북서쪽" quest="14928" x="89" y="237" kind="near" text="아테네 북서쪽 나가서 남쪽 큰나무 에서 탐색 / 비극의 추모 하는 곳 근처" />
   <step field="아테네 북서쪽" quest="14589" x="357" y="272" kind="near" text="아테네문의 바깥쪽(북서쪽), 남동쪽 구석" />
   <step field="아테네 북서쪽" quest="507323" x="285" y="250" kind="near" text="입구 바로 앞 북동쪽에 있는 나무에서 관찰 및 인식" />
+  <step field="아프리카 기니 만 북쪽" quest="14907" x="43" y="153" kind="near" text="벵갈만 현상범에게서 수탈할수 있는 지도입니다. / 상륙하여 서쪽으로 조금 간 곳에서 탐색. 함정자물쇠이므로 자물랭 11랭 이상 추천. / 보석세공과 탁상시계는 랜덤획득입니다. / 황금 헤어밴드는 반드시 나온다고 합니다." />
   <step field="아프리카 기니 만 북쪽" quest="15849" x="357" y="34" kind="near" text="북동쪽 구석에서 생태조사" />
   <step field="아프리카 기니 만 북쪽" quest="14784" x="200" y="34" kind="near" text="필드의 정북쪽 끝 돌무더기 주변에서 생태 조사" />
   <step field="아프리카 남남서쪽 해안" quest="707905" x="279" y="49" kind="near" text="1시 방향 북동쪽 끝에서 인식" />
+  <step field="아프리카 남동쪽 해안" quest="15384" x="43" y="153" kind="near" text="루안다 북쪽의 바케테 산적에게서 얻을 수 있습니다. / 발견 위치는 상륙지에서 서쪽 끝의 나무 아래입니다." />
   <step field="아프리카 남동쪽 해안" quest="14759" x="186" y="260" kind="near" text="입구에서 서쪽으로 쭉 가서 보이는 세 그루의 나무 부근에서 생태 조사" />
   <step field="아프리카 남동쪽 해안" quest="2282215" x="121" y="257" kind="near" text="지도상 7시 부근에서 인식" />
   <step field="아프리카 남서쪽 해안" quest="18035" x="193" y="258" kind="near" text="뾰쪽바위 3번 클릭" />
   <step field="아프리카 남서쪽 해안" quest="18733" x="48" y="162" kind="near" text="입구에서 동쪽으로 대략 5초정도 걸어간 지점에서 인식" />
   <step field="아프리카 남쪽 해안" quest="15561" x="190" y="292" kind="near" text="상륙 후 관찰, 탐색" />
+  <step field="아프리카 북서쪽 해안" quest="14599" x="357" y="34" kind="near" text="북동쪽 구석에 있는 나무 근처" />
   <step field="아프리카 북서쪽 해안" quest="2015789" x="43" y="34" kind="near" text="북서쪽 구석에 엔리케, 죠제, 리노 중 한명과 대화" />
   <step field="아프리카 북서쪽 해안" quest="2072010" x="43" y="34" kind="near" text="북서쪽 구석에서 관찰 및 탐색" />
   <step field="아프리카 북서쪽 해안" quest="2015877" x="89" y="69" kind="near" text="북서쪽의 죠제와 대화" />
@@ -189,6 +210,7 @@
   <step field="에도 북쪽" quest="2282735" x="43" y="34" kind="near" text="북서쪽 끝에 있는 질과 대화" />
   <step field="에도 북쪽" quest="15216" x="43" y="34" kind="near" text="지도상의 북서쪽 구석에서 생태 조사" />
   <step field="에도 북쪽" quest="18364" x="226" y="230" kind="near" text="필드로 나가자마자 보이는 나무 동쪽 옆에서 생태 조사" />
+  <step field="오스트레일리아 북서해안" quest="15079" x="200" y="34" kind="near" text="12시 방향 공터" />
   <step field="오스트레일리아 북서해안" quest="17481" x="264" y="237" kind="near" text="남쪽에 있는 햐얀 꽃 부근에서 탐색" />
   <step field="오스트레일리아 북서해안" quest="15084" x="121" y="49" kind="near" text="맵상의 11시 방향에서 탐색" />
   <step field="오스트레일리아 북서해안" quest="15092" x="200" y="237" kind="near" text="오스트레일리아 북서해안에 상륙, 남쪽 뒤집힌 바위 근처" />
@@ -223,6 +245,7 @@
   <step field="유프라테스 강 상류" quest="374636" x="193" y="26" kind="near" text="북쪽에 있는 큰바위 클릭 후 안으로 이동" />
   <step field="유프라테스 강 상류" quest="374956" x="63" y="94" kind="near" text="지도상 10시 방향 끝에서 생태 조사" />
   <step field="이집트 북쪽 해안" quest="16613" x="43" y="153" kind="near" text="맵상 9시 방향 구석에서 탐색" />
+  <step field="이집트 북쪽 해안" quest="14601" x="43" y="272" kind="near" text="알렉산드리아 서쪽 이집트 북쪽 해안 상륙. 남서쪽 인골 부근" />
   <step field="이집트 북쪽 해안" quest="17498" x="232" y="156" kind="near" text="오아시스 부근 (중앙)에서 탐색" />
   <step field="이집트 북쪽 해안" quest="14622" x="43" y="34" kind="near" text="지도상의 북서쪽 지점에서 탐색" />
   <step field="이집트 북쪽 해안" quest="2361028" x="200" y="272" kind="near" text="필드 남단 6시 방향에서 관찰 후 인식." />
@@ -239,7 +262,9 @@
   <step field="자바섬 북해안" quest="17101" x="89" y="153" kind="near" text="서쪽 길로 가서 나오는 갈림길에서 생태조사" />
   <step field="자바섬 북해안" quest="17598" x="197" y="18" kind="near" text="입구 근처에 있는 엔피씨와 대화" />
   <step field="자바섬 북해안" quest="15045" x="197" y="63" kind="near" text="입구 바로 남쪽에서 생태 조사" />
+  <step field="자바섬 오지" quest="15061" x="43" y="153" kind="near" text="입구에서 서쪽 끝, 헤이렌 일당들에 둘러싸인 곳" />
   <step field="잠베지 강 중류" quest="706628" x="200" y="34" kind="near" text="북쪽 끝에서 탐색" />
+  <step field="제노바 북서쪽" quest="14788" x="89" y="153" kind="near" text="곧바로 서쪽으로, 중앙부임" />
   <step field="제노바 북서쪽" quest="14606" x="200" y="153" kind="near" text="지도상의 정중앙 공터에서 탐색" />
   <step field="조선 반도 북쪽 해안" quest="15286" x="357" y="34" kind="near" text="북동쪽 구석에서 탐색" />
   <step field="중경 남서쪽" quest="39504" x="55" y="200" kind="near" text='"아미산 동쪽" 가는 거대고목 클릭' />
@@ -275,16 +300,20 @@
   <step field="쿠헤라흐마트" quest="15653" x="209" y="142" kind="near" text="유적 입구 부근에서 탐색" />
   <step field="쿠헤라흐마트" quest="15446" x="209" y="142" kind="near" text="유적에서 인식" />
   <step field="쿠헤라흐마트" quest="15699" x="209" y="142" kind="near" text="페르세폴리스 유적에서 탐색, 발견" />
-  <step field="타코마 근교" quest="241378" x="43" y="153" kind="near" text="9시 방향 가는 길 길목." />
   <step field="타코마 근교" quest="2281725" x="43" y="272" kind="near" text="남서쪽 끝 엔피씨 근처에서 생태 조사" />
+  <step field="타코마 근교" quest="241378" x="43" y="153" kind="near" text="타코마 근교, 9시 방향 가는 길 길목." />
   <step field="탄자울지방" quest="16177" x="256" y="233" kind="near" text="건물 앞에 란지트 Lv38 격퇴" />
   <step field="터키 북쪽 해안" quest="18162" x="357" y="272" kind="near" text="남동쪽 구석의 나무에서 인식" />
   <step field="터키 북쪽 해안" quest="15863" x="89" y="237" kind="near" text="남서쪽 관찰 후 탐색" />
   <step field="터키 북쪽 해안" quest="18868" x="182" y="286" kind="near" text="남쪽 큰바위 통해 2차필드 진입" />
+  <step field="터키 서쪽 해안" quest="14669" x="357" y="272" kind="near" text="남동쪽에 파인 곳 구석" />
   <step field="터키 서쪽 해안" quest="15600" x="311" y="237" kind="near" text="남동쪽에서 탐색" />
+  <step field="터키 서쪽 해안" quest="14899" x="357" y="34" kind="near" text="북동쪽 끝에 있다." />
+  <step field="터키 서쪽 해안" quest="15309" x="200" y="69" kind="near" text="북쪽 거대거목 근처" />
   <step field="터키 서쪽 해안" quest="2667709" x="375" y="157" kind="near" text='상륙지 동쪽의 "겹바위"를 통해 2차 필드로 진입' />
   <step field="터키 서쪽 해안" quest="15436" x="375" y="157" kind="near" text='상륙지 동쪽의 \"겹바위\"를 통해 2차 필드로 진입' />
   <step field="터키 서쪽 해안" quest="15853" x="200" y="34" kind="near" text="지도상 12시 방향 근처에서 탐색" />
+  <step field="터키 서쪽 해안" quest="14805" x="357" y="34" kind="near" text="필드상 북동쪽 가장 구석" />
   <step field="테라 노바 북쪽 해안" quest="18715" x="182" y="58" kind="near" text="기울어진 바위 조사(클릭)" />
   <step field="테라 노바 북쪽 해안" quest="18710" x="311" y="69" kind="near" text="상륙 후 북동쪽 방향으로 이동 후 생태 조사" />
   <step field="튀니스 서쪽" quest="1436706" x="121" y="49" kind="near" text="북서쪽 11시방향 끝에서 인식" />
@@ -293,12 +322,13 @@
   <step field="파간지방" quest="17311" x="141" y="51" kind="near" text="유적 앞에서 탐색" />
   <step field="파간지방" quest="17308" x="141" y="51" kind="near" text="유적근처에서 인식" />
   <step field="파라과이 강 상류" quest="946334" x="269" y="233" kind="near" text="입구에서 북동쪽에서 생태 조사" />
-  <step field="파라과이 강 상류" quest="875771" x="269" y="233" kind="near" text="출구의 북동쪽에서 탐색" />
   <step field="파라과이 강 상류" quest="945744" x="224" y="278" kind="near" text="출입구 앞에서 인식" />
+  <step field="파라과이 강 상류" quest="875771" x="269" y="233" kind="near" text="파라과이 강 상류, 출구의 북동쪽에서 탐색" />
   <step field="파마구스타 서쪽" quest="15497" x="357" y="272" kind="near" text="남동쪽 구석에서 관찰 및 생태조사" />
   <step field="파마구스타 서쪽" quest="2997056" x="43" y="272" kind="near" text="지도상 남서쪽 구석에서 인식" />
   <step field="파포스" quest="15438" x="313" y="144" kind="near" text="입구 부근 유적에서 인식" />
   <step field="파포스" quest="3376257" x="396" y="164" kind="near" text="입구에서 조금 앞으로 가서 인식" />
+  <step field="페르시아만 북쪽 해안" quest="15188" x="200" y="237" kind="near" text="남쪽" />
   <step field="페르시아만 북쪽 해안" quest="14879" x="200" y="237" kind="near" text="남쪽에 있는 사람 뼈의 북동쪽 주변에서 탐색" />
   <step field="페르시아만 북쪽 해안" quest="14626" x="200" y="237" kind="near" text="남쪽에 있는 사람 뼈의 북동쪽에서 탐색" />
   <step field="페르시아만 북쪽 해안" quest="15682" x="357" y="153" kind="near" text="맵상 3시방향 탐색, 발견" />
@@ -312,6 +342,7 @@
   <step field="포항 서쪽" quest="18297" x="343" y="142" kind="near" text="나가서 바로 관찰 및 생태 조사" />
   <step field="포항 서쪽" quest="18434" x="63" y="212" kind="near" text="남서쪽 8시 방향에서 관찰 및 인식" />
   <step field="포항 서쪽" quest="18367" x="89" y="69" kind="near" text="북서쪽에 있는 궁술의 달인(NPC)과 마주보는 벽면에서 탐색" />
+  <step field="포항 서쪽" quest="15229" x="357" y="272" kind="near" text="지도상 남동쪽 구석 / 진입 후 왼쪽 벽을 따라갈 것" />
   <step field="포항 서쪽" quest="18436" x="63" y="212" kind="near" text="지도상의 8시 지점에서 탐색" />
   <step field="포항 서쪽" quest="18320" x="343" y="142" kind="near" text="출입구에서 정면 근처에서 생태조사" />
   <step field="폰페이 섬 남쪽 해안" quest="18259" x="200" y="69" kind="near" text="북쪽에서 인식" />

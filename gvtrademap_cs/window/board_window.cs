@@ -1445,7 +1445,7 @@ namespace gvtrademap_cs {
 			menu.Items.Add(new ToolStripSeparator());
 			if (e.state == quest_log.ACTIVE) {
 				menu.Items.Add(who + "달성함 (끝낸 것으로 표시)", null, delegate {
-					foreach (quest_log.entry o in all) m_db.GameInfo.WithChar(o.chr, delegate { m_db.GameInfo.SetDoneName("퀘스트", e.name, true); });		// 이 기록의 캐릭터에게. 목록과 계획은 따라간다
+					foreach (quest_log.entry o in all) m_db.GameInfo.WithChar(o.chr, delegate { m_form.SetQuestDone(e.name); });		// 이 기록의 캐릭터에게. 목록과 계획은 따라간다
 					m_db.GameInfo.SaveDone();
 					rebuild_now();
 				});

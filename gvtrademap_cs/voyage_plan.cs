@@ -465,6 +465,9 @@ namespace gvtrademap_cs
 					Match	d		= Regex.Match(text, @"\[설명\]\n(.*?)(?:\n\[|\z)", RegexOptions.Singleline);
 					string	hint	= treasure_maps.GetHint(d.Groups[1].Value);
 					if(hint != "")	note	= hint;
+					// 번호 없이 적은 공략이 있으면 할 일은 그것으로(자리는 목적지와 설명으로 정하고, 공략에 좌표가 있으면 그 좌표)
+					string	guide	= treasure_maps.GetGuide(g.Groups[1].Value);
+					if(guide != "")	note	= guide;
 					if(hit.Count == 0)	hit	= FindPlaces(hint, 1);
 					if(hit.Count == 0){
 						// 설명은 "동지중해", "기니만"처럼 붙여 쓰기도 한다. 가장 긴 이름
@@ -476,6 +479,13 @@ namespace gvtrademap_cs
 						if(best != "")	hit.Add(best);
 					}
 					spot	= FindRough(hint, (hit.Count > 0)? hit[0]: "", out pos);
+					GvoWorldInfo.Info	at	= (hit.Count > 0)? m_db.World.FindInfo(hit[0]): null;
+					Point	exact;
+					if((guide != "") && ((at == null) || (at.InfoType == GvoWorldInfo.InfoType.Sea)) && FindPos(guide, out exact)){
+						add_step(res, at, exact, true, note);
+						foreach(stop s in res){	s.quest	= name;	s.kind	= kind;	}
+						return res;
+					}
 				}
 				if((hit.Count > 0) || (spot != null)){	add_step(res, (hit.Count > 0)? m_db.World.FindInfo(hit[0]): null, pos, spot != null, note, spot);	steps++;	}
 			}

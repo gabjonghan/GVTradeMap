@@ -4186,6 +4186,8 @@ namespace gvtrademap_cs {
 			m_item_window.SetView(item_window.VIEW_SAIL);
 		}
 		private void add_voyage_quest(string name, string kind, int id, string places, string dest, bool is_replace) {
+			treasure_maps.map m = (kind == voyage_plan.KIND_MAP) ? treasure_maps.FindId(id) : null;
+			if (m != null) name = m.key;		// 백과사전과 도시 창은 이름만 준다. 가진 보물지도와 같은 이름으로 넣는다
 			if (!is_replace && m_voyage.HasQuest(name)) { add_toast("이미 항해 계획에 있습니다: " + name); return; }
 			Point from;
 			string from_name;
@@ -4402,19 +4404,25 @@ namespace gvtrademap_cs {
 		}
 		// 지도를 썼다: 가진 목록에서 빼고 발견물을 찾은 것으로 적는다
 		public void UseTreasure(ship_state ship, treasure_maps.map m) {
-			finish_treasure(ship, m.key);
+			string found = finish_treasure(ship, m);
+			if (ship.voyage.HasQuest(m.key)) ship.voyage.FinishQuest(m.key);
 			m_db.GameInfo.SaveDone();
 			UpdateGameInfoDone();
 			m_item_window.RefreshList();
-			if (ship.voyage.HasQuest(m.key)) ship.voyage.FinishQuest(m.key);
-			add_toast("보물지도를 썼음: 「" + m.key + "」" + (m.HasDiscovery ? " · 발견물 " + m.discovery : ""));
+			add_toast("보물지도를 썼음: 「" + m.key + "」" + found);
 		}
-		private void finish_treasure(ship_state ship, string key) {
-			treasure_maps.map m = treasure_maps.Find(key);
-			if ((m == null) || !m_db.MapLog.End(ship.Profile.id, key, quest_log.DONE) || !m.HasDiscovery) return;
-			List<game_details.discovery> found = game_details.GetDiscoveries().FindAll(delegate(game_details.discovery d) { return d.name == m.discovery; });
-			if (found.Count != 1) return;		// 이름이 같은 발견물이 둘이면 어느 것인지 모른다
-			m_db.GameInfo.WithChar(ship.Profile.id, delegate { if (!m_db.GameInfo.IsDoneName(game_details.KIND_DISCOVERY, found[0].key)) m_db.MarkDiscovery(found[0]); });
+		// 지도를 끝냈다: 가진 목록에서 빼고, 서고 지도와 발견물을 그 캐릭터의 끝낸 것으로 적는다. 발견물을 적었는지의 글을 돌려준다
+		// 서고 지도의 기록은 백과사전과 같은 이름(name)으로 한다. 계획과 가진 목록의 이름(key)에는 발견물이 붙어 있을 수 있다
+		private string finish_treasure(ship_state ship, treasure_maps.map m) {
+			m_db.MapLog.End(ship.Profile.id, m.key, quest_log.DONE);
+			List<game_details.discovery> found = m.HasDiscovery ? game_details.GetDiscoveries().FindAll(delegate(game_details.discovery d) { return d.name == m.discovery; }) : new List<game_details.discovery>();
+			m_db.GameInfo.WithChar(ship.Profile.id, delegate {
+				m_db.GameInfo.SetDoneName(voyage_done_kind(voyage_plan.KIND_MAP), m.name, true);
+				if ((found.Count == 1) && !m_db.GameInfo.IsDoneName(game_details.KIND_DISCOVERY, found[0].key)) m_db.MarkDiscovery(found[0]);
+			});
+			if (!m.HasDiscovery) return "";
+			if (found.Count == 1) return " · 발견물 " + m.discovery;
+			return " · 발견물 " + m.discovery + ((found.Count > 1) ? "은(는) 이름이 같은 것이 여럿이라 적지 못했습니다. 백과사전에서 체크하세요" : "은(는) 발견물 목록에 없어 적지 못했습니다");
 		}
 		private string[] get_treasure_lines(ship_state ship) {
 			treasure_maps.map m = ship.seen_map;
@@ -4485,6 +4493,12 @@ namespace gvtrademap_cs {
 		}
 		// 퀘스트의 끝냄(백과사전의 체크 상자와 같은 기록)
 		static private string voyage_done_kind(string kind) { return (kind == voyage_plan.KIND_MAP) ? "서고 지도" : "퀘스트"; }
+		// 퀘스트를 끝낸 것으로(지금 보는 캐릭터의 기록. WithChar 안에서 부른다). 트레져 헌트는 백과사전의 그 줄과 같은 기록이다
+		public void SetQuestDone(string name) {
+			if (!relic_book.IsHunt(m_db.GameInfo, name)) { m_db.GameInfo.SetDoneName(voyage_done_kind(voyage_plan.KIND_QUEST), name, true); return; }
+			relic_book.SetHuntDone(m_db.GameInfo, name, true);
+			quest_done_changed(1u << m_db.GameInfo.DoneChar, name, true);		// 수행 중인 목록과 계획도 따라간다
+		}
 		public bool IsVoyageQuestDone(string kind, string name) {
 			bool r = false;
 			m_db.GameInfo.WithChar(SelectedShip.Profile.id, delegate { r = is_quest_done(kind, name); });		// 항해 화면에서 고른 캐릭터의 기록
@@ -4508,7 +4522,14 @@ namespace gvtrademap_cs {
 				relic_book.item t = relic_book.Find(m_db.GameInfo, quest_names, kind, name);
 				return (t != null) && is_relic_done(t);
 			}
-			return m_db.GameInfo.IsDoneName(voyage_done_kind(kind), name) || ((kind == voyage_plan.KIND_QUEST) && relic_book.IsHuntDone(m_db.GameInfo, name));
+			if ((kind == voyage_plan.KIND_QUEST) && relic_book.IsHunt(m_db.GameInfo, name)) return relic_book.IsHuntDone(m_db.GameInfo, name);
+			treasure_maps.map m = (kind == voyage_plan.KIND_MAP) ? treasure_maps.Find(name) : null;
+			if (m != null) {
+				// 같은 지도를 또 얻을 수 있고 이름이 같은 다른 지도도 있어, 아직 가지고 있으면 끝낸 것이 아니다
+				if (m_db.MapLog.IsActive(m_db.GameInfo.DoneChar, m.key)) return false;
+				name = m.name;
+			}
+			return m_db.GameInfo.IsDoneName(voyage_done_kind(kind), name);
 		}
 		public void SetVoyageQuestDone(string kind, string name) {
 			if (relic_book.IsKind(kind)) {
@@ -4517,15 +4538,17 @@ namespace gvtrademap_cs {
 				add_toast("끝낸 것으로 표시: 「" + name + "」");
 				return;
 			}
-			if (kind == voyage_plan.KIND_MAP) finish_treasure(SelectedShip, name);
-			m_db.GameInfo.WithChar(SelectedShip.Profile.id, delegate {
-				if (kind == voyage_plan.KIND_SURVEY) { foreach (KeyValuePair<game_info.category, game_info.point> p in survey_points(survey_sea(name))) m_db.GameInfo.SetDone(p.Key, p.Value, true); }
+			treasure_maps.map m = (kind == voyage_plan.KIND_MAP) ? treasure_maps.Find(name) : null;
+			string found = (m != null) ? finish_treasure(SelectedShip, m) : "";
+			if (m == null) m_db.GameInfo.WithChar(SelectedShip.Profile.id, delegate {
+				if (kind == voyage_plan.KIND_QUEST) SetQuestDone(name);
+				else if (kind == voyage_plan.KIND_SURVEY) { foreach (KeyValuePair<game_info.category, game_info.point> p in survey_points(survey_sea(name))) m_db.GameInfo.SetDone(p.Key, p.Value, true); }
 				else m_db.GameInfo.SetDoneName(voyage_done_kind(kind), name, true);
 			});
 			m_db.GameInfo.SaveDone();
 			UpdateGameInfoDone();
 			m_item_window.RefreshList();
-			add_toast("끝낸 것으로 표시: 「" + name + "」");
+			add_toast("끝낸 것으로 표시: 「" + name + "」" + found);
 		}
 		// 침몰선 조각지도의 범위가 모두 보이게 옮긴다
 		public void ShowWreck(wreck_map.entry w) {
@@ -4698,7 +4721,7 @@ namespace gvtrademap_cs {
 			game_info info = m_db.GameInfo;
 			m_db.QuestLog.End(m_cur.Profile.id, name, quest_log.DONE);		// 먼저 적는다. 알림은 아래에서 한 번만 낸다
 			info.WithChar(m_cur.Profile.id, delegate {
-				info.SetDoneName(voyage_done_kind(voyage_plan.KIND_QUEST), name, true);
+				SetQuestDone(name);
 				if ((found.Count == 1) && !info.IsDoneName(game_details.KIND_DISCOVERY, found[0].key)) m_db.MarkDiscovery(found[0]);		// 이름이 같은 발견물이 둘이면 어느 것인지 모른다
 			});
 			if (!info.SaveDone()) add_toast("끝낸 것을 저장하지 못했습니다. 디스크 공간을 확인해 주세요", TOAST_ALWAYS);
@@ -5035,16 +5058,21 @@ namespace gvtrademap_cs {
 				ship.told_move = move = ship.told_wait.Value;
 				ship.told_wait = null;
 				ship.told_from = get_told_from(todo, v);
+				// 지도를 닫은 채 읽고 걸어간 뒤에 펼쳤으면 곁의 깃발이 그때의 표식인지 모른다. 할 일에 나오는 표식이 그것 하나일 때만 믿는다
+				List<Point> named = gvo_field_spots.FindNear(todo, v.spots, false);
+				ship.is_told_sure = is_new || ((named.Count == 1) && (named[0] == ship.told_from));
 				ship.told_at = gvo_field_spots.FromTold(v, move, ship.told_from);
 				ship.spot_here = "";
-				gvo_field_spots.Remember(v.field, todo, v.spots, ship.told_from, move);
+				if (ship.is_told_sure) gvo_field_spots.Remember(v.field, todo, v.spots, ship.told_from, move);
 				m_lib.device.SetMustDrawFlag();
 			}
 			if (v.star.IsEmpty) return;
 			if (ship.told_at == v.star) return;
 			if (!ship.told_from.IsEmpty) {
-				gvo_field_spots.SetScale(v.field, ship.told_from, v.star, ship.told_move);
-				gvo_field_spots.Remember(v.field, todo, v.spots, ship.told_from, ship.told_move);		// 1m 의 픽셀이 바뀌었을 수 있다
+				// 별이 표식에서 그쪽에 있으면 맞는 표식이다(1m 의 픽셀도 바뀌었을 수 있어 다시 적는다). 어긋나면 적은 것을 지운다
+				bool? is_same = gvo_field_spots.SetScale(v.field, ship.told_from, v.star, ship.told_move);
+				if (is_same == true) gvo_field_spots.Remember(v.field, todo, v.spots, ship.told_from, ship.told_move);
+				else if (is_same == false) gvo_field_spots.Forget(v.field, todo);
 			}
 			ship.told_at = v.star;
 			ship.spot_here = "";

@@ -93,6 +93,12 @@ def main():
         if "[공략]" not in text and h and to:
             e.text = "[공략]\n1. " + to.group(1).strip() + ", " + h
             maps.add(e)
+        elif "[공략]" in text and to:
+            # 번호 없이 적은 공략은 목적지에서 할 일이다(treasure_maps.GetGuide). 앱은 그 줄 그대로 찾는다
+            m = re.search(r"\[공략\]\n(.*?)(?=\n\[|\Z)", text, re.S)
+            lines = [x.strip() for x in m.group(1).split("\n") if x.strip() and not x.strip().startswith("조이에서 보기")] if m else []
+            if lines and not any(re.match(r"\d+\.\s", x) for x in lines):
+                e.text = "[공략]\n" + to.group(1).strip() + ", " + " / ".join(re.sub(r"^\d+\.(?=\D)", "", x) for x in lines)
         entries.append(e)
     for e in entries:
         on = False
@@ -123,7 +129,8 @@ def main():
             east = south = None
             kind = "near"
             if at is None:
-                s = step.replace(" ", "")
+                # "아테네 북서쪽 나가서 남쪽 큰나무"의 앞은 필드의 이름이다
+                s = step.replace(f, "").replace(" ", "")
                 here = [o for o in objs if not o[1] and norm(o[0].replace(" ", "")) in [norm(m) for m in OBJECTS.findall(s)]]
                 if METERS.search(s) or here or NOT_HERE.search(step) or KILL.search(step) or "유적" in s or "던전" in s or "2차필드" in s or "진입오브젝트" in s:
                     continue
