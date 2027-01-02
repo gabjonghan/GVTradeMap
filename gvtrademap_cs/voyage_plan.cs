@@ -1112,9 +1112,10 @@ namespace gvtrademap_cs
 		 게임에서 달성한 퀘스트가 받아 둔 것(active) 가운데 어느 것인지. 계획에만 있고 받지 않은 것은 보지 않는다(2027-01-01).
 		 마지막으로 들를 곳에 와 있는 것, 그런 것이 없으면 모두 돈 것. 하나로 정해지지 않으면 ""(끝낸 기록은 짐작으로 적지 않는다)
 		---------------------------------------------------------------------------*/
-		public string FindAchieved(List<string> active, string town, Point pos, bool has_pos)
+		// is_strict 면 받은 것이 하나뿐이어도 마지막 들를 곳에 와 있는지 본다(한꺼번에 센 둘째부터. 같은 글을 두 번 세었을 수 있다)
+		public string FindAchieved(List<string> active, string town, Point pos, bool has_pos, bool is_strict = false)
 		{
-			if(active.Count == 1)	return active[0];
+			if((active.Count == 1) && !is_strict)	return active[0];
 			List<string>	last = new List<string>(), here = new List<string>(), all = new List<string>();
 			bool			is_missing	= false;		// 계획에 없어 어디까지 했는지 모르는 것이 있다
 			foreach(string q in active){
@@ -1144,6 +1145,9 @@ namespace gvtrademap_cs
 				return (s.step < steps.Length) && (TalkCount(steps[s.step]) > 0) && ((who == "") || IsTalkWith(steps[s.step], who));
 			});
 			if((last != null) && now.Contains(last))	return last;
+			// 누가 한 말인지 모르면 대화를 이미 세던 곳의 것으로 본다. 그런 곳이 하나가 아니면 계획의 차례대로
+			List<stop>	half	= now.FindAll(delegate(stop s){	return s.talked > 0;	});
+			if((who == "") && (half.Count == 1))	return half[0];
 			if((now.Count > 0) || (who == ""))	return (now.Count > 0)? now[0]: null;
 			return here.Find(delegate(stop s){
 				string[]	steps	= s.Steps;

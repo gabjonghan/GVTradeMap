@@ -92,12 +92,23 @@ namespace gvtrademap_cs
 			if(spread < MIN_SPREAD)	return false;
 			double	low		= double.MaxValue;
 			double	scale	= Math.Min(1, 12.0 / rays.Count);		// 잇달아 본 것은 서로 비슷하므로 그만큼 덜 친다
+			// 자리 1,800 곳 x 방향 80 개를 메인 창에서 견준다. 각도를 구하지 않고 방향과의 탄젠트로 견준다(19ms 걸려 화면이 끊겼다. 4도 안에서는 각도와 1/500 만 다르다)
+			int			num	= rays.Count;
+			double[]	rx	= new double[num], ry = new double[num], ux = new double[num], uy = new double[num];
+			double		unit	= 180 / Math.PI / OK_DEGREE;
+			for(int i=0; i<num; i++){
+				rx[i]	= ((map.X - rays[i].pos.X) % def.GAME_WIDTH + def.GAME_WIDTH * 1.5) % def.GAME_WIDTH - def.GAME_WIDTH / 2;
+				ry[i]	= map.Y - rays[i].pos.Y;
+				ux[i]	= Math.Sin(rays[i].bearing * Math.PI / 180);
+				uy[i]	= -Math.Cos(rays[i].bearing * Math.PI / 180);
+			}
 			for(float y=-MAX_MOVE; y<=MAX_MOVE; y+=0.5f)	for(float x=-MAX_MOVE; x<=MAX_MOVE; x+=0.5f){
 				if(x * x + y * y > MAX_MOVE * MAX_MOVE)	continue;
 				PointF	p	= new PointF(map.X + x, map.Y + y);
 				double	s	= gap(p, old) * gap(p, old) / (sigma * sigma);
-				foreach(ray r in rays){
-					double	e	= error(r, p) / OK_DEGREE;
+				for(int i=0; i<num; i++){
+					double	dx	= rx[i] + x, dy = ry[i] + y, along = dx * ux[i] + dy * uy[i];
+					double	e	= (along > 0)? (dx * uy[i] - dy * ux[i]) / along * unit: 2;
 					s	+= Math.Min(4, e * e) * scale;
 				}
 				if(s < low){	low	= s;	best	= p;	}

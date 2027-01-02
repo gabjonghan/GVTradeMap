@@ -381,9 +381,10 @@ namespace gvtrademap_cs
 				if(!m_places.TryGetValue(city, out d))	d	= m_places[city]	= new Dictionary<string, Point>();
 				// 이름이 같은 건물이 둘이면(교회) 뒤의 것에 번호를 붙인다
 				string	key	= name;
+				bool	is_twin	= is_many || (name == CHURCH) || d.ContainsKey(name + "#2");		// 그림으로는 하나만 찾았어도 둘일 수 있다
 				for(int i=2; d.ContainsKey(key); i++){
 					if(is_near(d[key], at))	return false;		// 이미 안다
-					if(!is_many)	break;		// 하나뿐인 건물이면 새로 본 자리로 고친다(사용자 요청 2027-01-02)
+					if(!is_twin || is_same(d[key], at))	break;		// 하나뿐인 건물이면 새로 본 자리로 고친다(사용자 요청 2027-01-02)
 					key	= name + "#" + i.ToString();
 				}
 				d[key]	= at;
@@ -418,6 +419,8 @@ namespace gvtrademap_cs
 				Console.WriteLine(ex.ToString());
 			}
 		}
+		private const string	CHURCH	= "교회";		// 한 도시에 둘이 있기도 하다(초록 지붕, 빨간 지붕)
+		static private bool is_same(Point a, Point b){	return (Math.Abs(a.X - b.X) <= 15) && (Math.Abs(a.Y - b.Y) <= 15);	}		// 다른 건물일 수 없게 가깝다(그림의 크기가 14x15)
 		static private bool is_near(Point a, Point b){	return (Math.Abs(a.X - b.X) <= 7) && (Math.Abs(a.Y - b.Y) <= 7);	}
 		/// <summary>기억한 온전한 이름의 자리.</summary>
 		static private Dictionary<string, Point> get_places(string city)
@@ -442,10 +445,13 @@ namespace gvtrademap_cs
 				res[k.Key]	= (at.Count > 0)? at: new List<Point>(k.Value);
 			}
 			foreach(KeyValuePair<string, Point> n in known){
-				string	name	= n.Key;
-				if((name.IndexOf('#') >= 0) || (Array.IndexOf(MANY, name) >= 0))	continue;
+				string	name	= n.Key.Split('#')[0];
+				if((Array.IndexOf(MANY, name) >= 0))	continue;
 				// 그림으로 찾은 것보다 사람이 마우스를 올려 본 자리가 먼저다(사용자 요청 2027-01-02)
-				if(!res.ContainsKey(name) || (res[name].Count <= 1))	res[name]	= new List<Point>();
+				// 교회처럼 둘일 수 있는 것은 그 자리의 것만 바꾸고 다른 하나는 둔다
+				bool	is_twin	= (name == CHURCH) || known.ContainsKey(name + "#2");
+				if(!res.ContainsKey(name) || (!is_twin && (res[name].Count <= 1)))	res[name]	= new List<Point>();
+				if(is_twin)	res[name].RemoveAll(delegate(Point p){	return is_same(p, n.Value);	});
 				if(!res[name].Exists(delegate(Point p){	return is_near(p, n.Value);	}))	res[name].Add(n.Value);
 			}
 			return res;

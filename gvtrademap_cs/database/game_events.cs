@@ -145,7 +145,7 @@ namespace gvtrademap_cs
 			m_list.Clear();
 			if(!File.Exists(fname))	return;
 			try{
-				foreach(string line in File.ReadAllLines(fname, Encoding.UTF8)){
+				foreach(string line in safe_file.ReadLines(fname)){
 					string[]	a	= line.Split('\t');
 					int			rep, minutes, days;
 					entry		e	= new entry();
@@ -177,7 +177,7 @@ namespace gvtrademap_cs
 					sb.Append(String.Join("\t", a)).Append("\r\n");
 				}
 				Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(m_fname)));
-				File.WriteAllText(m_fname, sb.ToString(), Encoding.UTF8);
+				safe_file.WriteText(m_fname, sb.ToString());
 			}catch{
 			}
 		}

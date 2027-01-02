@@ -767,6 +767,8 @@ namespace gvtrademap_cs
 				if(by != null)	lock(m_sync){	m_followed	= by;	}
 			}
 			List<string>	talkers	= new List<string>(), news = read_new_chat(full);
+			// 한 번 읽을 때 하나까지만 센다. 같은 글을 두 번 읽어 다른 퀘스트를 달성한 것으로 적는 것보다 놓치는 편이 낫다
+			if(!m_chat_rows.WasFirst && news.Exists(IsQuestDone))	System.Threading.Interlocked.Increment(ref m_quest_done);
 			foreach(string l in news){
 				if(l.IndexOf("다음목표", StringComparison.Ordinal) >= 0)	talkers.Add(QUEST_TARGET + l);		// 켤 때 떠 있던 글이어도 된다. 거기까지는 이미 끝냈다
 				if(m_chat_rows.WasFirst){
@@ -774,7 +776,6 @@ namespace gvtrademap_cs
 					if(IsQuestInfoAll(l) && !talkers.Contains(QUEST_INFO_OLD))	talkers.Add(QUEST_INFO_OLD);
 					continue;
 				}
-				if(IsQuestDone(l))	m_is_quest_done	= true;
 				if(IsQuestInfo(l))	talkers.Add(QUEST_INFO);
 				if(IsQuestInfoAll(l))	talkers.Add(QUEST_INFO_ALL);
 				// "학자 : …". 한 번 말을 걸어 여러 줄이 나와도 한 번으로 센다
@@ -1251,14 +1252,9 @@ namespace gvtrademap_cs
 				foreach(WinOcr.Line l in ocr.Read(big))	if(l.text.Trim() != "")	r.Add(l.text.Replace(" ", ""));
 			return r;
 		}
-		private volatile bool	m_is_quest_done;
+		private int		m_quest_done;		// 아직 꺼내지 않은 달성의 수. 이름이 가려져 기다리는 동안 둘을 보고하기도 한다
 		private readonly List<string>	m_talkers	= new List<string>();		// 채팅에 말을 남긴 사람. 말을 건 횟수를 센다
-		public bool TakeQuestDone()
-		{
-			bool	r	= m_is_quest_done;
-			m_is_quest_done	= false;
-			return r;
-		}
+		public int TakeQuestDone(){	return System.Threading.Interlocked.Exchange(ref m_quest_done, 0);	}
 		public List<string> TakeTalkers()
 		{
 			lock(m_sync){
@@ -1885,7 +1881,7 @@ namespace gvtrademap_cs
 		/// <summary>앞 캐릭터의 것이거나 누구의 것인지 모르는 퀘스트·조사의 일을 버린다. 남기면 다음 캐릭터에게 적힌다(2027-01-01)</summary>
 		public void DropPersonal()
 		{
-			m_is_quest_done	= false;
+			TakeQuestDone();
 			lock(m_sync){
 				m_given_up	= m_give_up_hint	= null;
 				m_surveyed	= "";

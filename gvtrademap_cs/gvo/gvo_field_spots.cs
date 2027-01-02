@@ -277,8 +277,9 @@ namespace gvtrademap_cs
 		{
 			return (int)Math.Round(Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y)) / Scale(field));
 		}
-		/// <summary>거리로 짚지 않은 단계: 유적의 안이나 입구면(is_ruin) 그 입구, 아니면 글에 나오는 바위·꽃("큰바위 근처")</summary>
-		static public List<Point> FindNear(string step, List<spot> spots, bool is_ruin)
+		/// <summary>거리로 짚지 않은 단계: 유적의 안이나 입구면(is_ruin) 그 입구, 아니면 글에 나오는 바위·꽃("큰바위 근처").
+		/// is_marker 면 찾을 곳이 아니라 그 바위·꽃 자신의 자리(게임이 거리를 재는 곳)</summary>
+		static public List<Point> FindNear(string step, List<spot> spots, bool is_ruin, bool is_marker = false)
 		{
 			List<Point>	r	= new List<Point>();
 			string		t	= step.Replace(" ", "");
@@ -293,7 +294,7 @@ namespace gvtrademap_cs
 			// "큰바위의 북쪽에서": 그쪽 곁
 			Match	side	= Regex.Match(t.Substring(o.Index + o.Length), "^(?:에서|의|부근|주변|바로|약간|조금|,)*정?([동서남북]{1,2})쪽");
 			int		dx = 0, dy = 0;
-			foreach(char c in side.Groups[1].Value){	dx	+= (c == '동')? 1: (c == '서')? -1: 0;	dy	+= (c == '남')? 1: (c == '북')? -1: 0;	}
+			if(!is_marker)	foreach(char c in side.Groups[1].Value){	dx	+= (c == '동')? 1: (c == '서')? -1: 0;	dy	+= (c == '남')? 1: (c == '북')? -1: 0;	}
 			foreach(spot s in hit)	if((one == null) || (s == one))	r.Add(new Point(s.at.X + dx * SIDE, s.at.Y + dy * SIDE));
 			return r;
 		}

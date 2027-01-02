@@ -264,32 +264,36 @@ namespace gvtrademap_cs {
 		 설정 항목 기록
 		---------------------------------------------------------------------------*/
 		public void WriteSettings() {
-			// 항로도 기록
-			m_searoute.Write(def.SEAROUTE_FULLFNAME);
-			// 즐겨찾기 항로도 기록
-			m_searoute.WriteFavorite(def.FAVORITE_SEAROUTE_FULLFNAME);
-			// 휴지통 항로도 기록
-			m_searoute.WriteTrash(def.TRASH_SEAROUTE_FULLFNAME);
+			foreach (Action a in GetSaveJobs(false)) a();
+		}
+		/// <summary>저장할 것을 하나씩 나눈 것. 켜 둔 동안에는 한꺼번에 쓰면 화면이 멈칫하므로 하나씩 돌아가며 쓴다</summary>
+		public List<Action> GetSaveJobs(bool is_auto) {
+			List<Action> r = new List<Action>();
+			// 휴지통, 즐겨찾기, 항로도. 항해가 이 셋을 오가므로 나누지 않고, 밀려난 항해가 빠지지 않게 받는 쪽부터 쓴다
+			r.Add(delegate {
+				if (is_auto) m_searoute.WriteTrashIfChanged(def.TRASH_SEAROUTE_FULLFNAME);
+				else m_searoute.WriteTrash(def.TRASH_SEAROUTE_FULLFNAME);
+				m_searoute.WriteFavorite(def.FAVORITE_SEAROUTE_FULLFNAME);
+				m_searoute.Write(def.SEAROUTE_FULLFNAME);
+			});
 
-			// 상세 정보 기록
-			m_world_info.WriteDomains(def.LOCAL_NEW_DOMAINS_INDEX_FULLFNAME);
-			foreach (GvoWorldInfo.Server v in def.SERVERS) {
-				m_market_states[(int)v].Save(def.ServerPath(v) + def.MARKET_STATE_FNAME);
-				m_market_prices[(int)v].Save(def.ServerPath(v) + def.MARKET_PRICE_FNAME);
-			}
-			m_chars.Save();
-			m_timers.Save();
-			m_learned_price.Save(def.LEARNED_PRICE_FULLFNAME);
+			// 상세 정보
+			r.Add(delegate { m_world_info.WriteDomains(def.LOCAL_NEW_DOMAINS_INDEX_FULLFNAME); });
+			r.Add(delegate {
+				foreach (GvoWorldInfo.Server v in def.SERVERS) {
+					m_market_states[(int)v].Save(def.ServerPath(v) + def.MARKET_STATE_FNAME);
+					m_market_prices[(int)v].Save(def.ServerPath(v) + def.MARKET_PRICE_FNAME);
+				}
+			});
+			r.Add(delegate { m_chars.Save(); m_timers.Save(); m_learned_price.Save(def.LEARNED_PRICE_FULLFNAME); });
 
-			// 메모 기록
-			m_world_info.WriteMemo(def.MEMO_PATH);
+			// 메모, 메모 아이콘
+			r.Add(delegate { m_world_info.WriteMemo(def.MEMO_PATH); });
+			r.Add(delegate { m_map_mark.Write(def.MEMO_ICONS_FULLFNAME); m_game_info.WriteSetting(); });
 
-			// 메모 아이콘 기록
-			m_map_mark.Write(def.MEMO_ICONS_FULLFNAME);
-			m_game_info.WriteSetting();
-
-			// 위험해역 변동 시스템 정보 기록
-			m_sea_area.WriteSetting();
+			// 위험해역 변동 시스템 정보
+			r.Add(delegate { m_sea_area.WriteSetting(); });
+			return r;
 		}
 
 		/*-------------------------------------------------------------------------

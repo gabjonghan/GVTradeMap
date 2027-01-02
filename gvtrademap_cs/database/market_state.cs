@@ -136,7 +136,7 @@ namespace gvtrademap_cs
 			m_list.Clear();
 			if(!File.Exists(file))	return;
 			try{
-				foreach(string line in File.ReadAllLines(file, Encoding.UTF8)){
+				foreach(string line in safe_file.ReadLines(file)){
 					string[]	s	= line.Split('\t');
 					if(s.Length < 4)	continue;
 					int			st;
@@ -162,7 +162,7 @@ namespace gvtrademap_cs
 				foreach(entry e in m_list){
 					lines.Add(e.city + "\t" + e.category + "\t" + ((int)e.st).ToString() + "\t" + e.time.Ticks.ToString());
 				}
-				File.WriteAllLines(file, lines.ToArray(), Encoding.UTF8);
+				safe_file.WriteLines(file, lines.ToArray());
 				m_is_changed	= false;
 			}catch{
 			}

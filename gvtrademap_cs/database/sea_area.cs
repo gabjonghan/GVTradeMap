@@ -572,29 +572,25 @@ namespace gvtrademap_cs {
 			string fname = def.ServerPath(server) + def.SEAAREA_FNAME;
 			if (!File.Exists(fname)) return;		// 파일을 찾을 수 없습니다
 
-			string line = "";
 			try {
-				using (StreamReader sr = new StreamReader(
-					fname, Encoding.GetEncoding("UTF-8"))) {
+				foreach (string line in safe_file.ReadLines(fname)) {
+					if (line == "") continue;
 
-					while ((line = sr.ReadLine()) != null) {
-						if (line == "") continue;
+					string[] split = line.Split(new char[] { ',' });
+					if (split.Length < 2) continue;
 
-						string[] split = line.Split(new char[] { ',' });
-						if (split.Length < 2) continue;
-
-						SetType(split[0], sea_area_once.sea_type.normal + Useful.ToInt32(split[1], 0), "", server);
-						// 바뀐 때와 출처는 뒤에 더한 칸이라 옛 파일에는 없다
-						sea_area_once area = find(split[0]);
-						if (area == null) continue;
-						sea_area_once.state once = area.Of(server);
-						long ticks;
-						once.changed = ((split.Length > 2) && long.TryParse(split[2], out ticks) && (ticks > 0) && (ticks < DateTime.MaxValue.Ticks)) ? new DateTime(ticks) : DateTime.MinValue;
-						once.source = (split.Length > 3) ? split[3] : "";
-					}
+					SetType(split[0], sea_area_once.sea_type.normal + Useful.ToInt32(split[1], 0), "", server);
+					// 바뀐 때와 출처는 뒤에 더한 칸이라 옛 파일에는 없다
+					sea_area_once area = find(split[0]);
+					if (area == null) continue;
+					sea_area_once.state once = area.Of(server);
+					long ticks;
+					once.changed = ((split.Length > 2) && long.TryParse(split[2], out ticks) && (ticks > 0) && (ticks < DateTime.MaxValue.Ticks)) ? new DateTime(ticks) : DateTime.MinValue;
+					once.source = (split.Length > 3) ? split[3] : "";
 				}
 			} catch {
-				// 읽기실패
+				// 읽기실패. 덮어쓰기 전에 한 벌 남긴다
+				safe_file.MarkUnread(fname);
 			}
 		}
 
@@ -606,18 +602,12 @@ namespace gvtrademap_cs {
 		}
 		private void write(string fname, GvoWorldInfo.Server server) {
 			try {
-				using (StreamWriter sw = new StreamWriter(
-					fname, false, Encoding.GetEncoding("UTF-8"))) {
-
-					string str;
-					foreach (sea_area_once d in m_groups) {
-						str = d.name + ",";
-						sea_area_once.state st = d.Of(server);
-						str += (int)st.type;
-						str += "," + st.changed.Ticks.ToString() + "," + st.source;
-						sw.WriteLine(str);
-					}
+				List<string> lines = new List<string>();
+				foreach (sea_area_once d in m_groups) {
+					sea_area_once.state st = d.Of(server);
+					lines.Add(d.name + "," + ((int)st.type).ToString() + "," + st.changed.Ticks.ToString() + "," + st.source);
 				}
+				safe_file.WriteLines(fname, lines);
 			} catch {
 				// 기록 실패
 			}

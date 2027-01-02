@@ -248,7 +248,7 @@ namespace gvtrademap_cs
 			m_list.Clear();
 			if(!File.Exists(file))	return;
 			try{
-				foreach(string line in File.ReadAllLines(file, Encoding.UTF8)){
+				foreach(string line in safe_file.ReadLines(file)){
 					string[]	s	= line.Split('\t');
 					if(s.Length < 7)	continue;
 					int		price, percent, tr;
@@ -279,7 +279,7 @@ namespace gvtrademap_cs
 					lines.Add(e.city + "\t" + e.item + "\t" + (e.is_sell? "1": "0") + "\t" + e.price.ToString() + "\t" + e.percent.ToString()
 								+ "\t" + ((int)e.tr).ToString() + "\t" + e.time.Ticks.ToString() + "\t" + e.source + "\t" + e.country + "\t" + String.Join(";", e.history.ToArray()) + "\t" + e.grade);
 				}
-				File.WriteAllLines(file, lines.ToArray(), Encoding.UTF8);
+				safe_file.WriteLines(file, lines);
 				m_is_changed	= false;
 			}catch{
 			}
@@ -317,7 +317,7 @@ namespace gvtrademap_cs
 			m_list.Clear();
 			if(!File.Exists(file))	return;
 			try{
-				foreach(string line in File.ReadAllLines(file, Encoding.UTF8)){
+				foreach(string line in safe_file.ReadLines(file)){
 					string[]	s	= line.Split('\t');
 					int		p;
 					if((s.Length < 3) || !int.TryParse(s[2], out p) || (p <= 0))	continue;
@@ -339,7 +339,7 @@ namespace gvtrademap_cs
 			try{
 				List<string>	lines	= new List<string>();
 				foreach(KeyValuePair<string, int> e in m_list)	lines.Add(e.Key + "\t" + e.Value.ToString());
-				File.WriteAllLines(file, lines.ToArray(), Encoding.UTF8);
+				safe_file.WriteLines(file, lines);
 				m_is_changed	= false;
 			}catch{
 			}

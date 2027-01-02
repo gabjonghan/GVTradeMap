@@ -188,7 +188,7 @@ FILE_STAMPS["guide/88_rare_goods.xml"] = ("inven", "2024-08-27")   # tools/make_
 # 목록이나 상세를 2026-12-26 뒤에 (더) 받은 분류
 JOY_DATES = {"research": "2026-12-30", "researchAction": "2026-12-30", "transmutation": "2026-12-30", "relicClue": "2026-12-30"}
 JOY_DATES.update(dict.fromkeys(("itemShop", "itemEffect", "ornament", "debateCombo", "marineNpc", "major", "ganador", "extraArmor"), "2027-01-01"))
-JOY_DATES.update(dict.fromkeys(("shipBaseMaterial", "specialEquipment", "shipDecor"), "2027-01-02"))
+JOY_DATES.update(dict.fromkeys(("shipBaseMaterial", "specialEquipment", "shipDecor", "crest", "liner", "gradePerformance", "figurehead"), "2027-01-02"))
 for _c, _f, _n, _m in JOY_LISTS:
     GAMEINFO_MENUS["guide/%s.xml" % _f] = _m
     FILE_STAMPS["guide/%s.xml" % _f] = ("joy", JOY_DATES.get(_c, "2026-12-26"))

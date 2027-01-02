@@ -34,6 +34,24 @@ namespace gvtrademap_cs
 				}
 			}
 		}
+		/// <summary>없으면 "". 끝내 읽지 못하면 기억해 두고 예외를 낸다</summary>
+		static public string ReadText(string fname)
+		{
+			if(!File.Exists(fname))	return "";
+			for(int i=0; ; i++){
+				try{
+					return File.ReadAllText(fname, Encoding.UTF8);
+				}catch(Exception){
+					if(i >= 9){	MarkUnread(fname);	throw;	}
+					Thread.Sleep(100);
+				}
+			}
+		}
+		/// <summary>있는데 읽지 못한 파일. 비어 있는 것으로 알고 지우면 안 된다</summary>
+		static public bool IsUnread(string fname)
+		{
+			lock(m_unread)	return m_unread.ContainsKey(Path.GetFullPath(fname));
+		}
 		/// <summary>내용을 다 알아보지 못했다. 덮어쓰기 전에 한 벌 남긴다</summary>
 		static public void MarkUnread(string fname)
 		{
@@ -53,6 +71,21 @@ namespace gvtrademap_cs
 			foreach(string l in lines)	sb.Append(l).Append("\r\n");
 			WriteText(fname, sb.ToString());
 		}
+		static public void WriteLines(string fname, string[] lines){	WriteLines(fname, new List<string>(lines));	}
+		// 켜 둔 동안 되풀이해 저장하므로 달라진 것이 없으면 쓰지 않는다
+		static private bool is_same(string fname, byte[] data)
+		{
+			try{
+				FileInfo	f	= new FileInfo(fname);
+				if(!f.Exists || (f.Length != data.Length))	return false;
+				byte[]		old	= File.ReadAllBytes(fname);
+				if(old.Length != data.Length)	return false;
+				for(int i=0; i<old.Length; i++)	if(old[i] != data[i])	return false;
+				return true;
+			}catch(Exception){
+				return false;
+			}
+		}
 		/// <summary>실패하면 예외를 내고 앞의 파일은 그대로 둔다</summary>
 		static public void WriteBytes(string fname, byte[] data)
 		{
@@ -63,7 +96,7 @@ namespace gvtrademap_cs
 			if(is_unread){
 				if(File.Exists(fname))	File.Copy(fname, get_backup(fname));
 				lock(m_unread)	m_unread.Remove(fname);
-			}
+			}else if(is_same(fname, data))	return;
 			string	tmp	= fname + "." + Thread.CurrentThread.ManagedThreadId.ToString() + ".tmp";		// 두 창의 읽기가 같은 파일을 함께 쓰기도 한다
 			try{
 				using(FileStream f = new FileStream(tmp, FileMode.Create, FileAccess.Write)){

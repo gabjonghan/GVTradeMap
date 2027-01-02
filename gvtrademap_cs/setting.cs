@@ -1221,13 +1221,18 @@ namespace gvtrademap_cs
 		static private string protect(string text)
 		{
 			if(String.IsNullOrEmpty(text))	return "";
+			if((text == m_plain) && (m_cipher != ""))	return m_cipher;		// 암호문은 만들 때마다 달라 늘 바뀐 것으로 보인다
 			try{
-				return Convert.ToBase64String(System.Security.Cryptography.ProtectedData.Protect(
+				string	r	= Convert.ToBase64String(System.Security.Cryptography.ProtectedData.Protect(
 							System.Text.Encoding.UTF8.GetBytes(text), null, System.Security.Cryptography.DataProtectionScope.CurrentUser));
+				m_plain		= text;
+				m_cipher	= r;
+				return r;
 			}catch{
 				return "";
 			}
 		}
+		static private string	m_plain = "", m_cipher = "";
 		static private string unprotect(string text)
 		{
 			if(String.IsNullOrEmpty(text))	return "";

@@ -982,7 +982,7 @@ namespace gvtrademap_cs {
 			/*-------------------------------------------------------------------------
 			 기록
 			---------------------------------------------------------------------------*/
-			public void Write(StreamWriter sw) {
+			public void Write(TextWriter sw) {
 				if (IsEnableDraw) sw.WriteLine("draw,1");
 				else sw.WriteLine("draw,0");
 				sw.WriteLine("date," + Useful.TojbbsDateTimeString(m_date));
@@ -1188,6 +1188,7 @@ namespace gvtrademap_cs {
 			load_routes_sub(m_favorite_sea_routes, favorite_file_name);
 			// 휴지통 항로도 읽기
 			load_routes_sub(m_trash_sea_routes, trash_file_name);
+			note_trash();		// 여기서 바로 기억한다. 첫 저장 전에 밀려난 항해가 어느 파일에도 없게 된다(2027-01-02)
 		}
 
 		/*-------------------------------------------------------------------------
@@ -1292,22 +1293,19 @@ namespace gvtrademap_cs {
 		 sub
 		---------------------------------------------------------------------------*/
 		private bool load_routes_sub(List<Voyage> list, string file_name) {
-			string line = "";
+			if (!File.Exists(file_name)) return false;
 			try {
-				using (StreamReader sr = new StreamReader(
-					file_name, Encoding.GetEncoding("UTF-8"))) {
-
-					while ((line = sr.ReadLine()) != null) {
-						if (line == "start routes") {
-							add_sea_routes(list);
-							get_newest_sea_routes(list).StartLoad();
-						} else {
-							get_newest_sea_routes(list).LoadFromLine(line);
-						}
+				foreach (string line in safe_file.ReadLines(file_name)) {
+					if (line == "start routes") {
+						add_sea_routes(list);
+						get_newest_sea_routes(list).StartLoad();
+					} else {
+						get_newest_sea_routes(list).LoadFromLine(line);
 					}
 				}
 			} catch {
-				// 읽기실패
+				// 읽기실패. 덮어쓰기 전에 한 벌 남긴다
+				safe_file.MarkUnread(file_name);
 				return false;
 			}
 			return true;
@@ -1758,6 +1756,18 @@ namespace gvtrademap_cs {
 		public bool WriteTrash(string file_name) {
 			return write(m_trash_sea_routes, file_name);
 		}
+		// 켜 둔 동안의 저장용. 만 건까지 쌓이므로 옮기거나 지운 것이 있을 때만 쓴다
+		private int m_trash_count;
+		private Voyage m_trash_last;
+		public void WriteTrashIfChanged(string file_name) {
+			if ((m_trash_sea_routes.Count == m_trash_count) && (trash_last == m_trash_last)) return;
+			if (WriteTrash(file_name)) note_trash();
+		}
+		private Voyage trash_last { get { return (m_trash_sea_routes.Count > 0) ? m_trash_sea_routes[m_trash_sea_routes.Count - 1] : null; } }
+		private void note_trash() {
+			m_trash_count = m_trash_sea_routes.Count;
+			m_trash_last = trash_last;
+		}
 
 		/*-------------------------------------------------------------------------
 		 항로도 기록
@@ -1765,17 +1775,15 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		static private bool write(List<Voyage> list, string file_name) {
 			try {
-				using (StreamWriter sw = new StreamWriter(
-					file_name, false, Encoding.GetEncoding("UTF-8"))) {
+				StringWriter sw = new StringWriter();
+				foreach (Voyage p in list) {
+					// 비어 있으면 기록하지 않는다
+					if (p.IsEmpty) continue;
 
-					foreach (Voyage p in list) {
-						// 비어 있으면 기록하지 않는다
-						if (p.IsEmpty) continue;
-
-						sw.WriteLine("start routes");
-						p.Write(sw);
-					}
+					sw.WriteLine("start routes");
+					p.Write(sw);
 				}
+				safe_file.WriteText(file_name, sw.ToString());
 			} catch {
 				return false;
 			}

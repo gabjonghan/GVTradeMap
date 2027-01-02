@@ -44,7 +44,7 @@ namespace gvtrademap_cs
 			try{
 				if(!File.Exists(FILE))	return;
 				CultureInfo	c	= CultureInfo.InvariantCulture;
-				foreach(string line in File.ReadAllLines(FILE)){
+				foreach(string line in safe_file.ReadLines(FILE)){
 					string[]	a	= line.Trim().Split('\t');
 					if(a.Length < 6)	continue;
 					entry	e	= new entry();
@@ -102,7 +102,7 @@ namespace gvtrademap_cs
 					lines.Add(String.Join("\t", new string[]{ e.area.X.ToString("0", c), e.area.Y.ToString("0", c), e.area.Width.ToString("0", c), e.area.Height.ToString("0", c),
 						e.stars.ToString(c), e.time.ToString("yyyy-MM-dd HH:mm", c), e.is_shown? "1": "0" }));
 				}
-				File.WriteAllLines(FILE, lines.ToArray());
+				safe_file.WriteLines(FILE, lines.ToArray());
 			}catch{
 				// 이번 실행에서만 쓴다
 			}

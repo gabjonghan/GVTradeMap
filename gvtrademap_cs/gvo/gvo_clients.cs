@@ -178,6 +178,7 @@ namespace gvtrademap_cs
 		public string		told_key	= "";
 		public Point		told_at, told_from, told_move;
 		public bool			is_told_sure;			// told_from 이 거리를 잰 그 표식임을 안다(temp\quest_spots.txt 에 적어도 된다)
+		public DateTime		told_time;				// 그 거리를 읽은 때
 		public Point?		told_wait;				// 측량 지도가 닫혀 있을 때 나온 거리. 지도를 펼치면 쓴다
 		public int			city_old	= -1;		// 마지막에 보인 city_to
 		public int				goal_to;			// 다음 체크포인트를 본 방향

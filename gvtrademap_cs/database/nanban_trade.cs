@@ -121,7 +121,7 @@ namespace gvtrademap_cs
 					sb.Append(s.city).Append('\t').Append(s.type).Append('\t').Append(s.time.ToString(TIME_FORMAT, CultureInfo.InvariantCulture)).Append('\t')
 						.Append(String.Join(",", s.points)).Append('\t').Append(String.Join(";", h.ToArray())).Append("\r\n");
 				}
-				File.WriteAllText(stock_file, sb.ToString(), Encoding.UTF8);
+				safe_file.WriteText(stock_file, sb.ToString());
 			}catch{
 			}
 		}
@@ -129,7 +129,7 @@ namespace gvtrademap_cs
 		{
 			try{
 				if(!File.Exists(stock_file))	return;
-				foreach(string l in File.ReadAllLines(stock_file, Encoding.UTF8)){
+				foreach(string l in safe_file.ReadLines(stock_file)){
 					string[]	a	= l.Split('\t');
 					stock		s	= new stock();
 					if((a.Length < 5) || !DateTime.TryParseExact(a[2], TIME_FORMAT, CultureInfo.InvariantCulture, DateTimeStyles.None, out s.time))	continue;
@@ -223,7 +223,7 @@ namespace gvtrademap_cs
 			load_stocks();
 			try{
 				if(!File.Exists(fname))	return;
-				foreach(string l in File.ReadAllLines(fname, Encoding.UTF8)){
+				foreach(string l in safe_file.ReadLines(fname)){
 					string[]	a	= l.Split('\t');
 					mark		m	= new mark();
 					if((a.Length < 3) || !DateTime.TryParseExact(a[2], "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out m.time))	continue;
@@ -240,7 +240,7 @@ namespace gvtrademap_cs
 				foreach(KeyValuePair<string, mark> kv in m_marks)
 					sb.Append(kv.Key).Append('\t').Append(kv.Value.name).Append('\t').Append(kv.Value.time.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)).Append("\r\n");
 				Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(m_fname)));
-				File.WriteAllText(m_fname, sb.ToString(), Encoding.UTF8);
+				safe_file.WriteText(m_fname, sb.ToString());
 			}catch{
 			}
 		}

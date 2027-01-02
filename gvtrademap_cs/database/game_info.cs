@@ -461,7 +461,7 @@ namespace gvtrademap_cs
 			try{
 				m_done_char	= char_list.Instance[0].id;
 				if(!File.Exists(done_fname))	return;
-				List<string>	lines	= new List<string>(File.ReadAllLines(done_fname, Encoding.UTF8));
+				List<string>	lines	= new List<string>(safe_file.ReadLines(done_fname));
 				m_is_hide_done	= lines.Contains(HIDE_DONE_LINE);
 				read_done(lines, 0, null);
 				rename_done();
@@ -591,11 +591,7 @@ namespace gvtrademap_cs
 				if(m_is_hide_done)	lines.Add(HIDE_DONE_LINE);
 				foreach(char_profile p in char_list.Instance.List)	lines.Add("#char\t" + p.id.ToString() + "\t" + p.name);
 				foreach(KeyValuePair<string, uint> kv in m_done)	lines.Add("=" + kv.Value.ToString("X") + "\t" + kv.Key);
-				// 쓰다가 실패해도 앞의 기록이 남게 다른 이름으로 다 쓴 뒤에 바꾼다
-				string	tmp	= done_fname + ".new";
-				File.WriteAllLines(tmp, lines.ToArray(), Encoding.UTF8);
-				if(File.Exists(done_fname))	File.Replace(tmp, done_fname, null);
-				else						File.Move(tmp, done_fname);
+				safe_file.WriteLines(done_fname, lines);
 				return true;
 			}catch(Exception ex){
 				Console.WriteLine(ex.ToString());
@@ -614,7 +610,7 @@ namespace gvtrademap_cs
 					if(c.visible)	visible.Add(c.name);
 				}
 			}else if(File.Exists(m_setting_fname)){
-				visible.AddRange(File.ReadAllLines(m_setting_fname, Encoding.UTF8));
+				visible.AddRange(safe_file.ReadLines(m_setting_fname));
 			}
 
 			m_categories.Clear();
@@ -659,7 +655,7 @@ namespace gvtrademap_cs
 				if(c.visible)	visible.Add(c.name);
 			}
 			try{
-				File.WriteAllLines(m_setting_fname, visible.ToArray(), Encoding.UTF8);
+				safe_file.WriteLines(m_setting_fname, visible.ToArray());
 			}catch(Exception ex){
 				// 표시 상태를 못 남겨도 다른 설정 저장을 막지 않는다
 				Console.WriteLine(ex.ToString());

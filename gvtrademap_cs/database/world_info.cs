@@ -773,7 +773,7 @@ namespace gvtrademap_cs {
 			string filename = !File.Exists(local_domaininfo_file_name) ? init_file_name : local_domaininfo_file_name;
 			try {
 				XmlDocument xmlDocument = new XmlDocument();
-				xmlDocument.Load(filename);
+				xmlDocument.LoadXml(safe_file.ReadText(filename));
 				if (xmlDocument.DocumentElement == null || xmlDocument.DocumentElement.ChildNodes.Count <= 0)
 					return;
 				foreach (XmlNode node in xmlDocument.DocumentElement.ChildNodes) {
@@ -784,6 +784,7 @@ namespace gvtrademap_cs {
 					}
 				}
 			} catch (Exception ex) {
+				if (filename == local_domaininfo_file_name) safe_file.MarkUnread(filename);
 				Console.WriteLine("load_domains_xml()");
 				Console.WriteLine(ex.ToString());
 			}
@@ -798,7 +799,10 @@ namespace gvtrademap_cs {
 					if (info.CityInfo != null)
 						info.CityInfo.WriteDomainXml((XmlNode)xmlDocument.DocumentElement);
 				}
-				xmlDocument.Save(file_name);
+				using (MemoryStream ms = new MemoryStream()) {
+					xmlDocument.Save(ms);
+					safe_file.WriteBytes(file_name, ms.ToArray());
+				}
 			} catch (Exception ex) {
 				Console.WriteLine("WriteDomains()");
 				Console.WriteLine(ex.ToString());
@@ -1092,12 +1096,7 @@ namespace gvtrademap_cs {
 				if (!File.Exists(path)) return;  // 파일을 찾을 수 없습니다
 
 				try {
-					using (StreamReader sr = new StreamReader(
-						path, Encoding.GetEncoding("UTF-8"))) {
-
-						// 전부 로드
-						m_memo = sr.ReadToEnd();
-					}
+					m_memo = safe_file.ReadText(path);
 					div_memo_lines();
 				} catch {
 					// 읽기실패
@@ -1114,16 +1113,14 @@ namespace gvtrademap_cs {
 
 				// 메모 정보가 없으면 기록하지 않는다
 				if (m_memo == "") {
+					if (safe_file.IsUnread(path)) return;		// 비운 것이 아니라 읽지 못한 것이다
 					// 파일이 있으면 삭제한다
 					file_ctrl.RemoveFile(path);
 					return;
 				}
 
 				try {
-					using (StreamWriter sw = new StreamWriter(
-						path, false, Encoding.GetEncoding("UTF-8"))) {
-						sw.Write(Memo);
-					}
+					safe_file.WriteText(path, Memo);
 				} catch {
 					// 기록 실패
 				}

@@ -64,10 +64,19 @@ def read_body(cat, pid):
     if start < 0:
         return ""
     out = []
+    width = 0                   # 표의 칸 수(머리줄에서)
     for l in lines[start + 2:]:
         c = [x.strip() for x in l.split("\t")]
         if c[0].startswith("정보 등록"):
             break
+        if len(c) >= 3 and all(c):
+            width = len(c)
+        elif len(c) < 3:
+            width = 0
+        # 값이 없는 칸을 빼면 뒤의 값이 다른 칸의 것으로 보인다. 뒤에 값이 더 있으면 "-" 로 남긴다
+        used = [k for k, x in enumerate(c) if x]
+        if used:
+            c = [x or ("-" if (k < used[-1] and (k > used[0] or len(c) == width)) else "") for k, x in enumerate(c)]
         t = "  ".join(x for x in c if x)
         if t or (out and out[-1]):
             out.append(t)
@@ -165,6 +174,10 @@ def make(cat, fname, title, menu):
     ]
     if cat in GROUP_PAGES and bodies < len(rows):
         text.insert(1, "%d 건 가운데 %d 건은 상세 글을 아직 모으지 못해 목록의 짧은 내용만 있습니다." % (len(rows), len(rows) - bodies))
+    elif bodies:
+        lack = sum(1 for r in rows if not os.path.exists(os.path.join(RAW, cat, "pages", r["id"] + ".txt")))
+        if lack:
+            text.insert(1, "%d 건 가운데 %d 건은 상세 글을 아직 모으지 못해 목록의 짧은 내용만 있습니다." % (len(rows), lack))
     out = [dblayout.HEAD, '<gameinfo name=%s%s>' % (A(title), "" if cat in CHECKS else ' check="0"'), "  <text>%s</text>" % dblayout.text("\n".join(text))]
     n = 0
     for g in sorted(order) if len(order) > 1 else order:

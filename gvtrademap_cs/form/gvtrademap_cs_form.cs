@@ -535,6 +535,24 @@ namespace gvtrademap_cs {
 			if (m_display_menu != null) m_display_menu.Dispose();
 			m_display_menu = null;
 
+			store_view();
+			// ini 기록
+			m_lib.IniManager.Save();
+
+			// GvoDatabase 에서 기록해야 하는 정보의 기록
+			// 화면 읽기를 기다리는 데 몇 초 걸릴 수 있으므로 저장이 먼저다(Windows 를 끌 때는 5초쯤 뒤에 강제로 닫힌다)
+			m_db.WriteSettings();
+			wait_finish_thread(m_share_t);		// 통신이 끝나기를 오래 기다리기도 한다
+			foreach (game_hud h in m_huds) if (h != null) h.Dispose();
+			foreach (game_hud h in m_dials) if (h != null) h.Dispose();
+			foreach (game_hud h in m_spot_huds) if (h != null) h.Dispose();
+			foreach (game_hud h in m_skies) if (h != null) h.Dispose();
+			m_clients.Dispose();
+			if (m_discord != null) m_discord.Dispose();
+			m_discord = null;
+		}
+		// 창의 자리와 화면의 상태를 설정에 옮긴다
+		private void store_view() {
 			// 메모를 갱신한다
 			m_item_window.UpdateMemo();
 
@@ -569,18 +587,29 @@ namespace gvtrademap_cs {
 			if ((m_view_map >= MapIndex.Map1) && (m_db != null) && (m_db.GameInfo != null)) {
 				m_lib.setting.SetMapView(m_view_map, map_view.Capture(m_lib.setting, m_db.GameInfo, map_view.HasNames(m_lib.setting.GetMapView(m_view_map))));
 			}
-			// ini 기록
-			m_lib.IniManager.Save();
-
-			// GvoDatabase 에서 기록해야 하는 정보의 기록
-			foreach (game_hud h in m_huds) if (h != null) h.Dispose();
-			foreach (game_hud h in m_dials) if (h != null) h.Dispose();
-			foreach (game_hud h in m_spot_huds) if (h != null) h.Dispose();
-			foreach (game_hud h in m_skies) if (h != null) h.Dispose();
-			m_clients.Dispose();
-			if (m_discord != null) m_discord.Dispose();
-			m_discord = null;
-			m_db.WriteSettings();
+		}
+		/*-------------------------------------------------------------------------
+		 켜 둔 동안에도 저장한다(2027-01-02: 저장 없이 닫혀 20분의 기록이 사라졌다. 게임의 보안 모듈 안에서 튕기기도 한다).
+		 3초에 하나씩 돌아가며 써서 모두 도는 데 30초쯤 걸린다
+		---------------------------------------------------------------------------*/
+		private const int SAVE_STEP = 3000;
+		private List<Action> m_save_jobs;
+		private int m_save_index;
+		private int m_save_tick = Environment.TickCount;
+		private void auto_save() {
+			if (is_load || smoke_option.is_perf_log || (Environment.TickCount - m_save_tick < SAVE_STEP)) return;
+			if (m_save_jobs == null) {
+				m_save_jobs = m_db.GetSaveJobs(true);
+				m_save_jobs.Add(delegate { store_view(); m_lib.IniManager.SaveChanged(); });
+				m_lib.IniManager.SaveChanged();
+			}
+			try {
+				m_save_jobs[m_save_index]();
+			} catch (Exception ex) {
+				Console.WriteLine(ex.ToString());		// 다음 차례에 다시 쓴다
+			}
+			m_save_index = (m_save_index + 1) % m_save_jobs.Count;
+			m_save_tick = Environment.TickCount;
 		}
 
 		/*-------------------------------------------------------------------------
@@ -594,7 +623,6 @@ namespace gvtrademap_cs {
 
 			wait_finish_thread(m_load_map_t);
 			wait_finish_thread(m_load_info_t);
-			wait_finish_thread(m_share_t);
 			wait_finish_thread(m_chat_log_t);
 		}
 
@@ -1388,7 +1416,7 @@ namespace gvtrademap_cs {
 			if (quest != null) read_quest(quest);
 			// 큰 창이 이름을 가렸던 동안에는 누구인지 다시 확인한다. 그때 꺼내면 버려지므로 두었다가 받는다(2P 의 것을 놓쳤다, 2027-01-01)
 			if (!is_wait) foreach (gvo_screen_reader.quest_text q in m_screen_reader.TakeQuestTaken()) take_quest(FindGameQuest(q));
-			if (!is_wait && m_screen_reader.TakeQuestDone()) finish_quest();
+			if (!is_wait) for (int i = 0, n = m_screen_reader.TakeQuestDone(); i < n; i++) finish_quest("", i > 0);
 			// 누구인지 확실해지면 그동안 본 것을 모두 적는다
 			if (!is_wait) foreach (string own in m_screen_reader.TakeOwnQuests()) see_own_quest(own);
 			if (m_screen_reader.SurveyNames == null) {
@@ -2375,6 +2403,7 @@ namespace gvtrademap_cs {
 
 			// 게임 화면에서 읽은 도시·동맹국
 			do_screen_reader();
+			auto_save();
 			do_nation_rank();
 			do_discord();
 
@@ -4697,11 +4726,11 @@ namespace gvtrademap_cs {
 			add_toast("「" + p.name + "」 정보 " + (p.is_all ? "모두 입수" : p.count.ToString() + "개 입수") + ((next != null) ? "  →  다음 " + next.name : ""), TOAST_ALWAYS);
 			m_lib.device.SetMustDrawFlag();
 		}
-		private void finish_quest(string name = "") {
+		private void finish_quest(string name = "", bool is_strict = false) {
 			if (name == "") {
 				// 받아 둔 것 가운데서만 고른다. 계획에만 넣어 둔 것이 달성한 것으로 적혔다(2027-01-01)
 				List<string> active = m_db.QuestLog.GetActive(m_cur.Profile.id).ConvertAll(delegate(quest_log.entry e) { return e.name; });
-				name = m_voyage.FindAchieved(active, m_cur.LandPlace, m_cur.pos, m_cur.HasPos);
+				name = m_voyage.FindAchieved(active, m_cur.LandPlace, m_cur.pos, m_cur.HasPos, is_strict);
 				if (name == "") {
 					add_toast("퀘스트 달성: 어느 것인지 몰라 적지 않음. " + ((active.Count > 0) ? "내 퀘스트 창에서 그 퀘스트를 열면 적습니다" : "백과사전의 퀘스트에서 체크해 주세요"), TOAST_ALWAYS, GvoWorldInfo.Server.Unknown, active_text());
 					return;
@@ -4924,7 +4953,7 @@ namespace gvtrademap_cs {
 			if (q == null) return;
 			string got = town_name;
 			if ((got == "") && !String.IsNullOrEmpty(q.place) && (q.place.IndexOf(',') < 0)) got = q.place.Trim();		// 받는 곳이 하나뿐인 퀘스트
-			m_db.QuestLog.Take(m_cur.Profile.id, q.name, got);
+			m_db.QuestLog.Take(m_cur.Profile.id, q.name, got, true);
 			m_lib.device.SetMustDrawFlag();
 			if (m_lib.setting.route_quest) plan_quest(q, got);
 			else add_toast("퀘스트 받음: 「" + q.name + "」", TOAST_WHERE);
@@ -5059,16 +5088,18 @@ namespace gvtrademap_cs {
 			Point move;
 			bool is_new = ship.client.reader.TakeTold(out move);
 			if (ship.told_key != key) { ship.told_key = key; ship.told_at = ship.told_from = ship.told_move = Point.Empty; ship.told_wait = null; }
-			if (is_new) ship.told_wait = move;
+			if (is_new) { ship.told_wait = move; ship.told_time = DateTime.Now; }
 			if (v == null) return;
 			if (ship.told_wait.HasValue && !v.me.IsEmpty) {
 				ship.told_move = move = ship.told_wait.Value;
 				ship.told_wait = null;
 				ship.told_from = get_told_from(todo, v);
 				// 지도를 닫은 채 읽고 걸어간 뒤에 펼쳤으면 곁의 깃발이 그때의 표식인지 모른다. 할 일에 나오는 표식이 그것 하나일 때만 믿는다
-				List<Point> named = gvo_field_spots.FindNear(todo, v.spots, false);
+				List<Point> named = gvo_field_spots.FindNear(todo, v.spots, false, true);
 				ship.is_told_sure = is_new || ((named.Count == 1) && (named[0] == ship.told_from));
-				ship.told_at = gvo_field_spots.FromTold(v, move, ship.told_from);
+				// 확실하지 않아도 읽은 지 얼마 안 되었고 곁에 그런 표식이 있으면 보인다. 아니면 엉뚱한 곳을 가리키느니 공략으로 어림한 자리를 둔다
+				bool is_shown = ship.is_told_sure || (((DateTime.Now - ship.told_time).TotalSeconds < TOLD_FRESH) && (gvo_field_spots.GetMarker(v) != v.me) && ((named.Count == 0) || named.Contains(ship.told_from)));
+				ship.told_at = is_shown ? gvo_field_spots.FromTold(v, move, ship.told_from) : Point.Empty;
 				ship.spot_here = "";
 				if (ship.is_told_sure) gvo_field_spots.Remember(v.field, todo, v.spots, ship.told_from, move);
 				m_lib.device.SetMustDrawFlag();
@@ -5079,17 +5110,18 @@ namespace gvtrademap_cs {
 				// 별이 표식에서 그쪽에 있으면 맞는 표식이다(1m 의 픽셀도 바뀌었을 수 있어 다시 적는다). 어긋나면 적은 것을 지운다
 				bool? is_same = gvo_field_spots.SetScale(v.field, ship.told_from, v.star, ship.told_move);
 				if (is_same == true) gvo_field_spots.Remember(v.field, todo, v.spots, ship.told_from, ship.told_move);
-				else if (is_same == false) gvo_field_spots.Forget(v.field, todo);
+				else if ((is_same == false) && ship.is_told_sure) gvo_field_spots.Forget(v.field, todo);
 			}
 			ship.told_at = v.star;
 			ship.spot_here = "";
 		}
+		private const int TOLD_FRESH = 20;		// 초. 어림값
 		// 거리를 잰 표식: 곁의 깃발. 걷다가 지도를 펼쳐 곁에 없으면 할 일에 나오는 바위 가운데 가장 가까운 것
 		static private Point get_told_from(string todo, gvo_field_spots.view v) {
 			Point r = gvo_field_spots.GetMarker(v);
 			if (r != v.me) return r;
 			double min = double.MaxValue;
-			foreach (Point p in gvo_field_spots.FindNear(todo, v.spots, false)) {
+			foreach (Point p in gvo_field_spots.FindNear(todo, v.spots, false, true)) {
 				double d = Math.Sqrt((p.X - v.me.X) * (p.X - v.me.X) + (p.Y - v.me.Y) * (p.Y - v.me.Y));
 				if (d < min) { min = d; r = p; }
 			}

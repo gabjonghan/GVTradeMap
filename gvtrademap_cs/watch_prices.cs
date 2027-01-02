@@ -181,7 +181,7 @@ namespace gvtrademap_cs
 		{
 			try{
 				if(!File.Exists(m_file))	return;
-				foreach(string line in File.ReadAllLines(m_file, Encoding.UTF8)){
+				foreach(string line in safe_file.ReadLines(m_file)){
 					if(line == "#off"){	m_is_show	= false;	continue;	}
 					if(line.StartsWith("#opt\t")){	Opt.Unpack(line);	continue;	}
 					string[]		c	= line.Split('\t');
@@ -205,7 +205,7 @@ namespace gvtrademap_cs
 					lines.Add(kv.Key.ToString() + "\t" + String.Join("\t", kv.Value.ToArray()));
 				}
 				Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(m_file)));
-				File.WriteAllLines(m_file, lines.ToArray(), Encoding.UTF8);
+				safe_file.WriteLines(m_file, lines.ToArray());
 			}catch{
 			}
 		}

@@ -40,8 +40,8 @@ namespace gvtrademap_cs
 		}
 		public bool IsActive(int chr, string name){	return find(chr, name) != null;	}
 		private entry find(int chr, string name){	return m_list.Find(delegate(entry e){	return (e.chr == chr) && (e.state == ACTIVE) && (e.name == name);	});	}
-		/// <summary>받았다. 이미 받아 둔 것이면 false</summary>
-		public bool Take(int chr, string name, string city)
+		/// <summary>받았다. 이미 받아 둔 것이면 false. is_new 는 지금 새로 받은 것을 본 때다: 포기한 뒤 바로 다시 받아도 받은 때와 도시를 새로 적는다</summary>
+		public bool Take(int chr, string name, string city, bool is_new = false)
 		{
 			entry	e	= find(chr, name);
 			if(e != null){
@@ -53,6 +53,7 @@ namespace gvtrademap_cs
 			if(e != null){
 				e.state	= ACTIVE;
 				e.ended	= DateTime.MinValue;
+				if(is_new){	e.taken	= DateTime.Now;	if(city != "")	e.city	= city;	}
 				Save();
 				return true;
 			}
