@@ -22,32 +22,6 @@
 <gameinfo name="렐릭 피스" check="0" menu="트레져 헌트·레거시" src="joy" at="2026-12-30">
   <text>렐릭 피스 목록입니다. 끝냄을 적지 않는 참고 표이고 지도에는 표시되지 않습니다. 내용 칸은 조이 목록의 칸 그대로입니다.
 출처: 대항해시대 조이 https://www.ssjoy.org/dho/relicClue (2026-12 수집)</text>
-  <group name="렐릭 피스">
-    <point name="신대륙의 소문" />
-    <point name="스페인어 역사서의 조각" />
-    <point name="고대 문자가 새겨진 돌" />
-    <point name="동서교역의 증명1" note="퀘스트: 모래 폭풍의 바다로 향하는 선박" />
-    <point name="동서교역의 증명2" note="퀘스트: 모래 폭풍의 바다로 향하는 선박" />
-    <point name="번영했던 도시로 가는 길" note="퀘스트: 예로부터 번영했던 도시" />
-    <point name="고대 도시의 소문1" />
-    <point name="운대산의 옛이야기" />
-    <point name="남겨진 고문서2" />
-    <point name="사서 조각1" />
-    <point name="고대 도시의 소문2" />
-    <point name="사서 조각2" />
-    <point name="시선의 이야기" />
-    <point name="당서1" />
-    <point name="융성했던 도시의 기록1" note="퀘스트: 삼채 전래" />
-    <point name="당서2" />
-    <point name="융성했던 도시의 기록2" note="퀘스트: 동쪽나라로부터 승려가 오다" />
-    <point name="서예 명가의 비문" />
-    <point name="천가한의 소문1" note="퀘스트: 당 시대 황제에 대해" />
-    <point name="천가한의 소문2" />
-    <point name="항주의 옛날 이야기" />
-    <point name="고문서 조각1" />
-    <point name="고문서 조각2" />
-    <point name="남겨진 고문서1" />
-  </group>
   <group name="고대 도시">
     <point name="스페인어 역사서의 조각" />
     <point name="고고학자의 논문" />
@@ -883,6 +857,32 @@
     <point name="여해적의 기록 조각" />
     <point name="브르타뉴의 옛날 이야기 조각" />
     <point name="잉글랜드 민요" />
+  </group>
+  <group name="테마 없음">
+    <point name="신대륙의 소문" />
+    <point name="스페인어 역사서의 조각" />
+    <point name="고대 문자가 새겨진 돌" />
+    <point name="동서교역의 증명1" note="퀘스트: 모래 폭풍의 바다로 향하는 선박" />
+    <point name="동서교역의 증명2" note="퀘스트: 모래 폭풍의 바다로 향하는 선박" />
+    <point name="번영했던 도시로 가는 길" note="퀘스트: 예로부터 번영했던 도시" />
+    <point name="고대 도시의 소문1" />
+    <point name="운대산의 옛이야기" />
+    <point name="남겨진 고문서2" />
+    <point name="사서 조각1" />
+    <point name="고대 도시의 소문2" />
+    <point name="사서 조각2" />
+    <point name="시선의 이야기" />
+    <point name="당서1" />
+    <point name="융성했던 도시의 기록1" note="퀘스트: 삼채 전래" />
+    <point name="당서2" />
+    <point name="융성했던 도시의 기록2" note="퀘스트: 동쪽나라로부터 승려가 오다" />
+    <point name="서예 명가의 비문" />
+    <point name="천가한의 소문1" note="퀘스트: 당 시대 황제에 대해" />
+    <point name="천가한의 소문2" />
+    <point name="항주의 옛날 이야기" />
+    <point name="고문서 조각1" />
+    <point name="고문서 조각2" />
+    <point name="남겨진 고문서1" />
   </group>
   <group name="프랑스 전란">
     <point name="논문 조각" />

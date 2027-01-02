@@ -1543,7 +1543,7 @@ namespace gvtrademap_cs {
 				return;
 			}
 			List<quest_advice.item> list = w.result;
-			if (list == null) add_dim("뱃길을 견주는 중…");
+			if (list == null) add_dim(w.is_fail ? "뱃길을 재지 못해 곧 다시 잽니다" : "뱃길을 견주는 중…" + ((w.total > 0) ? " " + (w.count * 100 / w.total).ToString() + "%" : ""));
 			else if (list.Count == 0) add_dim("경로가 비슷한 것이 없습니다");
 			else foreach (quest_advice.item t in list) {
 				game_quest q = t.quest, p = t.pair;

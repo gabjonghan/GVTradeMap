@@ -149,9 +149,11 @@ JOY_LISTS = [
     ("research", "44_research", "연구", "캐릭터"),
     ("researchAction", "45_research_action", "연구 행동", "캐릭터"),
     ("transmutation", "46_transmutation", "변성연금", "캐릭터"),
+    ("debateCombo", "47_debate_combo", "논전 콤보", "캐릭터"),
     ("cityNpc", "40_city_npc", "도시 인물", "인물"),
     ("aide", "41_aide_list", "부관 목록", "인물"),
     ("ganador", "42_ganador", "가나돌", "인물"),
+    ("marineNpc", "43_marine_npc", "해상 NPC 목록", "인물"),
     ("cannon", "50_cannon", "대포", "선박"),
     ("studdingSail", "51_studding_sail", "보조돛", "선박"),
     ("figurehead", "52_figurehead", "선수상", "선박"),
@@ -166,6 +168,8 @@ JOY_LISTS = [
     ("gradeBonus", "61_grade_bonus", "그레이드 보너스", "선박"),
     ("equippedEffect", "65_equipped_effect", "장비효과", "아이템"),
     ("treasureBox", "66_treasure_box", "트레져박스", "아이템"),
+    ("itemShop", "67_item_shop", "아이템 샵", "아이템"),
+    ("itemEffect", "68_item_effect", "아이템 효과", "아이템"),
     ("nation", "70_nation", "국가", "세계"),
     ("culture", "71_culture", "문화", "세계"),
     ("region", "72_region", "지역", "세계"),
@@ -175,14 +179,19 @@ JOY_LISTS = [
     ("historicalEvent", "76_historical_event", "역사적 사건", "세계"),
     ("furniture", "80_furniture", "가구", "아파트"),
     ("installationEffect", "81_installation_effect", "설치 효과", "아파트"),
+    ("ornament", "82_ornament", "장식품", "아파트"),
     ("event", "85_event", "이벤트 목록", "이벤트"),
     ("relicClue", "86_relic_piece", "렐릭 피스", "트레져 헌트·레거시"),
 ]
 FILE_STAMPS["guide/87_era_goods.xml"] = ("joy", "2026-12-30")
 FILE_STAMPS["guide/88_rare_goods.xml"] = ("inven", "2024-08-27")   # tools/make_rare_goods.py
+# 목록이나 상세를 2026-12-26 뒤에 (더) 받은 분류
+JOY_DATES = {"research": "2026-12-30", "researchAction": "2026-12-30", "transmutation": "2026-12-30", "relicClue": "2026-12-30"}
+JOY_DATES.update(dict.fromkeys(("itemShop", "itemEffect", "ornament", "debateCombo", "marineNpc", "major", "ganador", "extraArmor"), "2027-01-01"))
+JOY_DATES.update(dict.fromkeys(("shipBaseMaterial", "specialEquipment", "shipDecor"), "2027-01-02"))
 for _c, _f, _n, _m in JOY_LISTS:
     GAMEINFO_MENUS["guide/%s.xml" % _f] = _m
-    FILE_STAMPS["guide/%s.xml" % _f] = ("joy", "2026-12-30" if _c in ("research", "researchAction", "transmutation", "relicClue") else "2026-12-26")
+    FILE_STAMPS["guide/%s.xml" % _f] = ("joy", JOY_DATES.get(_c, "2026-12-26"))
 
 
 def rel_of(path):

@@ -115,6 +115,9 @@ namespace gvtrademap_cs
 			return m_is_loaded;
 		}
 		// 한 자리에서 여러 자리까지의 뱃길(측량 좌표). 못 가면 float.MaxValue. 지름길을 고를 때만 쓰는 어림값(8방향)이다
+		// 한 번에 32 MB 라 돌려 쓴다(32비트 앱이라 매번 새로 잡으면 이어진 자리가 모자랄 수 있다). 다 쓰면 FreeBuffers
+		static private readonly Stack<int[]>	m_bufs	= new Stack<int[]>();
+		static public void FreeBuffers(){	lock(m_bufs)	m_bufs.Clear();	}
 		public float[] SeaDistances(Point from, List<Point> to)
 		{
 			float[]	res	= new float[to.Count];
@@ -128,9 +131,11 @@ namespace gvtrademap_cs
 				if(s < 0)	return res;
 				for(int i=0; i<goal.Length; i++){	goal[i]	= snap(to[i]);	if(goal[i] >= 0)	left[goal[i]]	= true;	}
 			}
-			{
+			int[]		d	= null;
+			lock(m_bufs)	if(m_bufs.Count > 0)	d	= m_bufs.Pop();
+			if(d == null)	d	= new int[W * H];
+			try{
 				// 곧은 걸음 5, 비스듬한 걸음 7. 값이 작아 통 8 개를 돌려 쓴다
-				int[]		d	= new int[W * H];
 				for(int i=0; i<d.Length; i++)	d[i]	= int.MaxValue;
 				List<int>[]	box	= new List<int>[8];
 				for(int i=0; i<8; i++)	box[i]	= new List<int>();
@@ -162,6 +167,8 @@ namespace gvtrademap_cs
 				}
 				for(int i=0; i<goal.Length; i++)	if((goal[i] >= 0) && (d[goal[i]] != int.MaxValue))	res[i]	= d[goal[i]] / 5f * CELL;
 				return res;
+			}finally{
+				lock(m_bufs)	if(m_bufs.Count < 3)	m_bufs.Push(d);
 			}
 		}
 		// 갈 수 있는 칸인가. m_strict 이면 땅에 닿은 칸도 못 간다(해안선과 1 픽셀을 띄운다. 사용자 지적 2026-12-27:
@@ -1189,7 +1196,7 @@ namespace gvtrademap_cs
 		// 배가 둘이면 같은 곳의 번호를 표 하나에 칸을 나눠 쓴다: [1P 3|2P 4]. 칸의 색이 그 배의 항로 색이다
 		// (사용자 지적 2027-01-01: 두 계획의 번호가 같은 자리에 포개져 읽을 수 없었다). 차례는 계획마다 따로 센다
 		private class mark_cell{	public string text;	public int color;	public Rectangle size;	public float w;	}
-		static public void DrawMarks(List<KeyValuePair<string, route_planner>> list)
+		static public void DrawMarks(List<KeyValuePair<string, route_planner>> list, GvoWorldInfo world)
 		{
 			list	= list.FindAll(delegate(KeyValuePair<string, route_planner> l){	return l.Value.Marks.Count > 0;	});
 			if(list.Count == 0)	return;
@@ -1207,7 +1214,9 @@ namespace gvtrademap_cs
 				if(at < 0){	at	= tags.Count;	tags.Add(new KeyValuePair<Point, List<mark_cell>>(m.Key, new List<mark_cell>()));	}
 				tags[at].Value.Add(c);
 			}
-			List<RectangleF>	used	= new List<RectangleF>();
+			List<RectangleF>	used	= new List<RectangleF>(), icons	= new List<RectangleF>();
+			int		serial;
+			if(world != null)	world.GetIconBoxes(icons, out serial);		// 지도 그림의 픽셀 x 지도 배율
 			lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(delegate(Vector2 offset, LoopXImage image){
 				float	rate	= image.ImageSize.X / (float)def.GAME_WIDTH;
 				Vector2	client	= lib.device.client_size;
@@ -1216,13 +1225,37 @@ namespace gvtrademap_cs
 					if((p.X < -50) || (p.Y < -50) || (p.X > client.X + 50) || (p.Y > client.Y + 50))	continue;
 					float	line	= (float)Math.Max(1, Math.Round(dpi)), w = line, h = t.Value[0].size.Height;
 					foreach(mark_cell c in t.Value)	w	+= c.w + line;
+					// 가까운 다른 도시의 기호(이 자리를 기준으로). 이 도시의 기호는 뺀다
+					float	scale	= image.ImageScale, loop = image.ImageSize.X * scale, mx = t.Key.X * rate * scale, my = t.Key.Y * rate * scale;
+					List<RectangleF>	near	= new List<RectangleF>();
+					foreach(RectangleF b in icons){
+						float	bx	= b.X - mx, by = b.Y - my;
+						bx	-= loop * (float)Math.Round(bx / loop);
+						if((Math.Abs(bx) > 200 * dpi) || (Math.Abs(by) > 200 * dpi))	continue;
+						near.Add(new RectangleF(bx, by, b.Width, b.Height));
+					}
+					// 바로 옆 도시의 기호도 이 자리를 덮을 수 있다. 가운데가 가장 가까운 것 하나만 이 도시의 것이다
+					int		own	= -1;
+					float	own_len	= float.MaxValue;
+					for(int i=0; i<near.Count; i++){
+						float	ox	= near[i].X + near[i].Width / 2, oy = near[i].Y + near[i].Height / 2, len = ox * ox + oy * oy;
+						if(near[i].Contains(0, 0) && (len < own_len)){	own	= i;	own_len	= len;	}
+					}
+					if(own >= 0)	near.RemoveAt(own);
 					// 배가 하나면 도시 기호 자리에 겹친다(옆에 두면 이름을 가린다). 둘이면 표가 넓어 기호의 왼쪽에 붙인다(이름은 대개 오른쪽이다)
-					float	x	= (int)(is_two? p.X - 9 * dpi - w: p.X - w / 2);
+					float	x	= is_two? -9 * dpi - w: -w / 2;
 					RectangleF	r	= RectangleF.Empty;
-					for(int i=0; i<12; i++){		// 가까운 다른 곳의 표와 겹치면 아래, 위의 차례로 비킨다
-						int	step	= ((i & 1) != 0)? (i + 1) / 2: -i / 2;
-						r	= new RectangleF(x, (int)(p.Y - h / 2 + step * (h / 2)) - line, w, h + line * 2);
-						if(!used.Exists(delegate(RectangleF o){	return o.IntersectsWith(r);	}))	break;
+					float	best	= float.MaxValue;
+					// 가까운 다른 곳의 표나 다른 도시의 기호와 겹치면 아래, 위, 옆으로 비킨다(사그레스의 표가 리스본을 덮었다. 사용자 화면 2027-01-01)
+					for(int i=0; i<36; i++){
+						int		k	= i % 12, side	= i / 12, step	= ((k & 1) != 0)? (k + 1) / 2: -k / 2;
+						float	dx	= (side == 0)? 0: (is_two? ((side == 1)? -h / 2: -h): ((side == 1)? -w / 2: w / 2));
+						RectangleF	c	= new RectangleF(x + dx, step * (h / 2) - h / 2 - line, w, h + line * 2);
+						RectangleF	at	= new RectangleF((int)(p.X + c.X), (int)(p.Y + c.Y), c.Width, c.Height);
+						float	cost	= (step * step * 12 + side * 8) * dpi * dpi;		// 멀리 비킬수록 나쁘다
+						foreach(RectangleF n in near){	RectangleF	o	= RectangleF.Intersect(n, c);	cost	+= o.Width * o.Height;	}
+						if(used.Exists(delegate(RectangleF o){	return o.IntersectsWith(at);	}))	cost	+= 100000;
+						if(cost < best){	best	= cost;	r	= at;	}
 					}
 					used.Add(r);
 					// z 를 0 으로 둔다. 뒤로 두면 항로 선이 표 위로 지나간다

@@ -30,7 +30,10 @@ namespace gvtrademap_cs
 			public List<KeyValuePair<game_quest, List<Point>>>	quests	= new List<KeyValuePair<game_quest, List<Point>>>();
 			public volatile List<item>	result;
 			public float				seen_extra	= -1;	// 보고 있는 퀘스트를 계획에 더하면 늘어나는 거리. 계획이 없으면 -1
-			public volatile bool		is_stop;
+			public volatile bool		is_stop, is_fail;	// 그만둘 것, 셈하다 잘못됨(잠시 뒤 다시 한다)
+			public int					fail_at;
+			public volatile int			total;		// 잴 자리의 수와 잰 수(화면의 %)
+			public int					count;
 			public bool					is_all;		// 고르지 않고 모두 셈한다(가진 보물지도)
 		}
 		public const int		MAX	= 6;
@@ -40,9 +43,50 @@ namespace gvtrademap_cs
 		static private long key(Point p){	return (long)p.X * 100000 + p.Y;	}
 		static private long key(Point a, Point b){	return key(a) * 10000000000L % 9007199254740881L ^ key(b);	}
 
-		// 뒤에서 부른다. 한 번에 한 도시의 것을 모두 셈한다
+		// 뒤에서 부른다. 잘못되면 적어 두어 다시 하게 한다(그대로 두면 "견주는 중"이 영영 남는다)
+		static public void Start(route_planner planner, work w)
+		{
+			System.Threading.ThreadPool.QueueUserWorkItem(delegate{
+				try{
+					Run(planner, w);
+				}catch(Exception ex){
+					Console.WriteLine(ex.ToString());
+					w.fail_at	= Environment.TickCount;
+					w.is_fail	= true;
+				}finally{
+					route_planner.FreeBuffers();
+				}
+			});
+		}
+		// 지금 셈한 것(또는 셈하는 것)을 그대로 쓰면 되는가
+		static public bool IsSame(work now, string key)
+		{
+			return (now != null) && (now.key == key) && !(now.is_fail && (unchecked(Environment.TickCount - now.fail_at) >= RETRY));
+		}
+		private const int		RETRY	= 10000;
+		// 새로 셈하는 동안 보일 앞의 값. 그사이 받거나 끝낸 것은 뺀다. 보일 것이 없으면 null
+		static public List<item> Keep(work old, work w)
+		{
+			if((old == null) || (old.result == null))	return null;
+			Predicate<game_quest>	has	= delegate(game_quest q){	return (q == null) || w.quests.Exists(delegate(KeyValuePair<game_quest, List<Point>> x){	return x.Key == q;	});	};
+			List<item>	r	= old.result.FindAll(delegate(item t){	return has(t.quest) && has(t.pair);	});
+			return (r.Count > 0)? r: null;
+		}
+		// 한 번에 한 도시의 것을 모두 셈한다
 		static public void Run(route_planner planner, work w)
 		{
+			if(!w.is_all && (w.plan.Count == 0) && !w.goal.HasValue && (w.seen == null)){
+				// 기준이 없으면 모든 자리에서 재야 해서 큰 도시는 30초쯤 걸린다. 조금씩 재고 사이사이 다른 배와 보물지도의 셈에 자리를 내준다
+				List<Point>	ports	= new List<Point>();
+				ports.Add(w.start);
+				foreach(KeyValuePair<game_quest, List<Point>> q in w.quests)	foreach(Point p in q.Value)	if(!ports.Contains(p))	ports.Add(p);
+				w.total	= ports.Count;
+				for(int i=0; (i<ports.Count) && !w.is_stop; i+=6){
+					lock(m_sync)	fill(planner, w, ports.GetRange(i, Math.Min(6, ports.Count - i)), ports);
+					w.count	= Math.Min(i + 6, ports.Count);
+					System.Threading.Thread.Sleep(1);
+				}
+			}
 			lock(m_sync){
 				if(w.is_stop)	return;
 				List<Point>	all	= new List<Point>();

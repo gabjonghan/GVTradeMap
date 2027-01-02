@@ -2750,10 +2750,9 @@ namespace gvtrademap_cs {
 
 			// 본인 배의 위치 등 그리기
 			m_myship_info.ArrowColor = (m_rec.slot == 0) ? route_planner.GetColor(m_ships[0].planner.BaseColor, 0, 1) : route_planner.GetColor(ROUTE_COLOR_2P, 0, 1);
-			m_myship_info.Draw();
-
-			// 장소
+			// 장소. 둘레를 어둡게 하므로 배는 그 뒤에 그린다(화살표는 모아 두지 않고 바로 그려져 막에 덮였다)
 			m_spot.Draw();
+			m_myship_info.Draw();
 			// 품목 시세의 말풍선
 			bool is_same = IsSamePlan;
 			// 계획이 같고 함께 있으면 한 줄만 그린다. 항로는 저마다 계산해 변침점이 조금씩 다르므로 선이 같은지만 보면 두 줄이 된다(사용자 지적 2027-01-01)
@@ -2769,7 +2768,7 @@ namespace gvtrademap_cs {
 			List<KeyValuePair<string, route_planner>> marks = new List<KeyValuePair<string, route_planner>>();
 			if (is_same) marks.Add(new KeyValuePair<string, route_planner>(m_ships[0].Label + "·" + m_ships[1].Label, line_ship.planner));		// 번호는 항해 화면에 보이는 쪽
 			else foreach (ship_state ship in m_ships) if (is_active_ship(ship)) marks.Add(new KeyValuePair<string, route_planner>(ship.Label, ship.planner));
-			route_planner.DrawMarks(marks);
+			route_planner.DrawMarks(marks, m_db.World);
 			m_wreck_map.Draw();
 			// 여기까지를 먼저 그려 창 위로 지도의 글이 올라오지 않게 한다
 			m_lib.device.SetDepthTest(false);
@@ -4479,17 +4478,10 @@ namespace gvtrademap_cs {
 				w.key += "," + m.id.ToString();
 				w.quests.Add(new KeyValuePair<game_quest, List<Point>>(new game_quest() { name = m.key, id = m.id }, ports));
 			}
-			if ((ship.map_work != null) && (ship.map_work.key == w.key)) return;
+			if (quest_advice.IsSame(ship.map_work, w.key)) return;
 			if (ship.map_work != null) { ship.map_work.is_stop = true; w.result = ship.map_work.result; }		// 새로 잴 때까지 앞의 값을 보인다
 			ship.map_work = w;
-			route_planner planner = ship.planner;
-			System.Threading.ThreadPool.QueueUserWorkItem(delegate {
-				try {
-					quest_advice.Run(planner, w);
-				} catch (Exception ex) {
-					Console.WriteLine(ex.ToString());
-				}
-			});
+			quest_advice.Start(ship.planner, w);
 		}
 		// 퀘스트의 끝냄(백과사전의 체크 상자와 같은 기록)
 		static private string voyage_done_kind(string kind) { return (kind == voyage_plan.KIND_MAP) ? "서고 지도" : "퀘스트"; }
@@ -4820,6 +4812,26 @@ namespace gvtrademap_cs {
 		 함께 받기 좋은 퀘스트(quest_advice). 도시에 있는 동안 m_cur 의 것을 셈한다.
 		 공략에서 들를 곳을 읽는 데 시간이 들어 매 프레임 조금씩 하고, 거리는 뒤에서 구한다
 		---------------------------------------------------------------------------*/
+		private readonly Dictionary<string, string> m_field_ports = new Dictionary<string, string>();
+		// 걸어 들어가는 곳이면 배를 대는 도시, 배를 바로 대는 상륙지면 가장 가까운 도시. 모르면 ""
+		private string field_port(string place) {
+			if (String.IsNullOrEmpty(place)) return "";
+			string r;
+			if (m_field_ports.TryGetValue(place, out r)) return r;
+			GvoWorldInfo.Info i = m_db.World.FindInfo(place);
+			r = ((i == null) || (i.InfoType == GvoWorldInfo.InfoType.Sea)) ? "" : m_voyage.Make(i).port;
+			i = (r != "") ? m_db.World.FindInfo(r) : null;
+			if ((i == null) || (i.InfoType != GvoWorldInfo.InfoType.City)) {
+				r = "";
+				float best = float.MaxValue;
+				if (i != null) foreach (GvoWorldInfo.Info c in m_db.World.World) {
+					if ((c.InfoType != GvoWorldInfo.InfoType.City) || (c.GetCount(GvoWorldInfo.Info.GroupIndex._14) == 0)) continue;
+					float len = (float)voyage_plan.Distance(voyage_plan.PortPos(c), voyage_plan.PortPos(i));
+					if (len < best) { best = len; r = c.Name; }
+				}
+			}
+			return m_field_ports[place] = r;
+		}
 		private void update_advice() {
 			ship_state ship = m_cur;
 			string city = town_name;
@@ -4836,6 +4848,8 @@ namespace gvtrademap_cs {
 					if ((i != null) && (i.InfoType == GvoWorldInfo.InfoType.City)) { city = s.port; break; }
 				}
 			}
+			// 계획도 없이 필드에 있으면 걸어 들어온 항구의 것을 보인다
+			if (city == "") city = field_port((ship.Where != "") ? ship.LandPlace : ship.Profile.last_place);
 			if (city == "") {
 				if (ship.advice != null) { ship.advice.is_stop = true; ship.advice = null; }
 				ship.advice_city = "";
@@ -4891,17 +4905,10 @@ namespace gvtrademap_cs {
 					if (((seen == null) || (q.Key.name != seen.name)) && !m_voyage.HasQuest(q.Key.name) && !m_db.QuestLog.IsActive(ship.Profile.id, q.Key.name) && !is_quest_done(voyage_plan.KIND_QUEST, q.Key.name)) w.quests.Add(q);
 			});
 			w.key = city + "/" + ship.Profile.id.ToString() + "/" + m_voyage.Version.ToString() + "/" + active + "/" + ((w.seen != null) ? seen.id.ToString() : "") + "/" + w.quests.Count.ToString();
-			if ((ship.advice != null) && (ship.advice.key == w.key)) return;
-			if (ship.advice != null) ship.advice.is_stop = true;
+			if (quest_advice.IsSame(ship.advice, w.key)) return;
+			if (ship.advice != null) { ship.advice.is_stop = true; w.result = quest_advice.Keep(ship.advice, w); }		// 새로 잴 때까지 앞의 값을 보인다(도시가 바뀌면 위에서 지웠다)
 			ship.advice = w;
-			route_planner planner = ship.planner;
-			System.Threading.ThreadPool.QueueUserWorkItem(delegate {
-				try {
-					quest_advice.Run(planner, w);
-				} catch (Exception ex) {
-					Console.WriteLine(ex.ToString());
-				}
-			});
+			quest_advice.Start(ship.planner, w);
 		}
 		// 그 퀘스트를 받은 뒤 배를 대는 곳들. 모르면 null
 		private List<Point> get_quest_ports(game_quest q, Point start) {

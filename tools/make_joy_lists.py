@@ -94,7 +94,7 @@ def page_value(cat, pid, label):
     return m.group(1).strip() if m else ""
 
 
-GROUP_COLS = {"relicClue": "테마"}                             # "분류" 말고 다른 칸으로 구역을 나누는 목록
+GROUP_COLS = {"relicClue": "테마", "ornament": "제작자", "marineNpc": "국적"}                             # "분류" 말고 다른 칸으로 구역을 나누는 목록
 GROUP_PAGES = {"research": "분류", "researchAction": "분류", "transmutation": "정책"}      # 목록에 없어 상세 쪽에서 읽는 구역
 
 
@@ -134,6 +134,8 @@ def make(cat, fname, title, menu):
         parts, group = [], ""
         for k, v in enumerate(rest):
             label = labels[k] if ok else ""
+            if label == "발견물 카드":          # "A카드 소유 B카드 소유"(그림의 설명 글)
+                v = ", ".join(x.strip() for x in v.split("카드 소유") if x.strip())
             if not v or v == r["name"] or (is_new and label == name_col):
                 continue
             if label == GROUP_COLS.get(cat, "분류"):
@@ -148,15 +150,18 @@ def make(cat, fname, title, menu):
             group = page_value(cat, r["id"], GROUP_PAGES[cat]) or "그 밖"
         if body:
             bodies += 1
+        if not group and cat in GROUP_COLS:
+            group = "%s 없음" % GROUP_COLS[cat]
         if group not in groups:
             groups[group] = []
             order.append(group)
         groups[group].append((r["name"], " / ".join(parts), body))
+    list_title = title if title.endswith("목록") else title + " 목록"
     text = [
-        "%s 목록입니다. %s 지도에는 표시되지 않습니다. 내용 칸은 조이 목록의 칸 그대로입니다." % (title, CHECKS[cat])
+        "%s입니다. %s 지도에는 표시되지 않습니다. 내용 칸은 조이 목록의 칸 그대로입니다." % (list_title, CHECKS[cat])
         if cat in CHECKS else
-        "%s 목록입니다. 끝냄을 적지 않는 참고 표이고 지도에는 표시되지 않습니다. 내용 칸은 조이 목록의 칸 그대로입니다." % title,
-        "출처: 대항해시대 조이 https://www.ssjoy.org/dho/%s (2026-12 수집)" % cat,
+        "%s입니다. 끝냄을 적지 않는 참고 표이고 지도에는 표시되지 않습니다. 내용 칸은 조이 목록의 칸 그대로입니다." % list_title,
+        "출처: 대항해시대 조이 https://www.ssjoy.org/dho/%s (%s 수집)" % (cat, dblayout.JOY_DATES.get(cat, "2026-12-26")[:7]),
     ]
     if cat in GROUP_PAGES and bodies < len(rows):
         text.insert(1, "%d 건 가운데 %d 건은 상세 글을 아직 모으지 못해 목록의 짧은 내용만 있습니다." % (len(rows), len(rows) - bodies))

@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  gameinfo  분류 하나
+    name     분류 이름 (화면에 나오는 이름)
+    check    0 = 체크 상자가 없는 참고 표
+    menu     백과사전에서 이 분류가 놓이는 묶음 (캐릭터, 인물, 선박 … 없으면 발견물 또는 자료)
+  text      분류 설명
+  group     구역 (해역, 장소, 테마, 앨범 …)
+    name     구역 이름
+    reward, npc, place  (메모리얼 앨범) 완성 보상 아이템, 보상을 주는 사람, 그 사람이 있는 곳
+    kind, note, id      (메모리얼 앨범) 앨범의 분류, 앨범 설명, 조이 쪽 번호
+  point     항목 하나. 본문 = 상세 글
+    name     이름
+    x, y     게임 좌표 (없으면 자리를 모르는 항목: 목록에만 나온다)
+    note     한 줄 설명
+    src      이 줄의 출처 (없으면 파일의 src 와 같다)
+    at       이 줄을 수집한 날 (없으면 파일의 at 과 같다)
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
+<gameinfo name="아이템 샵" check="0" menu="아이템" src="joy" at="2027-01-01">
+  <text>아이템 샵 목록입니다. 끝냄을 적지 않는 참고 표이고 지도에는 표시되지 않습니다. 내용 칸은 조이 목록의 칸 그대로입니다.
+출처: 대항해시대 조이 https://www.ssjoy.org/dho/itemShop (2027-01 수집)</text>
+  <group name="경험치/숙련도">
+    <point name="신뢰 증서" note="판매: 1,500원" />
+    <point name="해신의 아뮬렛(15일)" note="판매: 판매 종료" />
+    <point name="뇌신의 아뮬렛(15일)" note="판매: 판매 종료" />
+    <point name="바다의 부적(1시간)" note="판매: 판매 종료" />
+    <point name="번개의 부적(1시간)" note="판매: 판매 종료" />
+    <point name="불꽃의 부적(1시간)" note="판매: 판매 종료" />
+    <point name="항속&amp;경험치UP 팩" note="판매: 판매 종료" />
+    <point name="항속&amp;숙련도UP 팩" note="판매: 판매 종료" />
+    <point name="뇌신의 강화 팬던트(1일)" note="판매: 판매 종료" />
+    <point name="해신의 강화 팬던트(1일)" note="판매: 판매 종료" />
+    <point name="염신의 강화 팬던트(1일)" note="판매: 판매 종료" />
+    <point name="해신의 보석(30일)" note="판매: 판매 종료" />
+    <point name="뇌신의 보석(30일)" note="판매: 판매 종료" />
+    <point name="염신의 보석(30일)" note="판매: 판매 종료" />
+    <point name="해왕의 보석(30일)" note="판매: 판매 종료" />
+    <point name="뇌왕의 보석(30일)" note="판매: 판매 종료" />
+  </group>
+  <group name="기타">
+    <point name="비전 밀약의 문서(1시간)" note="판매: 1,000원" />
+    <point name="특별발주증서" note="판매: 2,000원" />
+    <point name="함선 개장 비전서" note="판매: 600원" />
+    <point name="함선 개장 기법서" note="판매: 900원" />
+    <point name="함선 재설계 기술서" note="판매: 700원" />
+    <point name="개장 특별대우 지시서" note="판매: 900원" />
+    <point name="투기장 보상 우대 편지(5시간)" note="판매: 1,500원" />
+    <point name="대포 장인의 연금 도구" note="판매: 900원" />
+    <point name="무기 장인의 단련 도구" note="판매: 700원" />
+    <point name="방어구 장인의 단련 도구" note="판매: 700원" />
+    <point name="고액 특별 투자증서" note="판매: 2,800원" />
+    <point name="특별 의뢰 알선서" note="판매: 700원" />
+    <point name="장인의 비전" note="판매: 1,200원" />
+    <point name="내 방 개장준비 안내서" note="판매: 700원" />
+    <point name="개인 농장 재개발 절차서" note="판매: 800원" />
+    <point name="기능서 기록 절차서" note="판매: 800원" />
+    <point name="특별 구명도구" note="판매: 500원" />
+    <point name="나드 향유(15일)" note="판매: 2,000원" />
+    <point name="신조의 컨페티(15일)" note="판매: 2,000원" />
+    <point name="기술 활용 종이조각(상급편)" note="판매: 1,600원" />
+    <point name="바지 저고리 (8주년 한정판매)" note="판매: 판매 종료" />
+    <point name="치마 저고리 (8주년 한정판매) ♀" note="판매: 판매 종료" />
+    <point name="구군복 (캐시)" note="판매: 판매 종료" />
+    <point name="치마 저고리 (캐시) ♀" note="판매: 판매 종료" />
+    <point name="바지 저고리 (캐시)" note="판매: 판매 종료" />
+    <point name="극비 망명 신청서" note="판매: 26,000원" />
+    <point name="유니콘의 책" note="판매: 1,000원" />
+    <point name="우로보로스의 책" note="판매: 1,200원" />
+    <point name="날개 없는 용의 책" note="판매: 500원" />
+    <point name="라이자 전용 군복 ♀" note="판매: 판매 종료" />
+    <point name="빅토리아의 드레스 ♀" note="판매: 판매 종료" />
+    <point name="저스틴의 개척복 ♀" note="판매: 판매 종료" />
+    <point name="일레느의 드레스 ♀" note="판매: 판매 종료" />
+    <point name="발렌슈타인의 군복 ♂" note="판매: 판매 종료" />
+    <point name="로렌조의 약식 정장 ♂" note="판매: 판매 종료" />
+    <point name="발타자르 전용 군복 ♂" note="판매: 판매 종료" />
+    <point name="알베로의 경장 ♂" note="판매: 판매 종료" />
+    <point name="쥴리앙의 가운 ♂" note="판매: 판매 종료" />
+    <point name="프레드릭의 재킷 ♂" note="판매: 판매 종료" />
+    <point name="선박 교환권(NO.17)" note="판매: 900원" />
+    <point name="선박 교환권(NO.87)" note="판매: 1,700원" />
+    <point name="선체 특수효과 도료 5" note="판매: 판매 종료" />
+    <point name="선체 특수효과 도료 6" note="판매: 판매 종료" />
+    <point name="선체 특수효과 도료 7" note="판매: 판매 종료" />
+    <point name="학술협회장의 서간" note="판매: 판매 종료" />
+    <point name="치천사의 베일(1일)" note="판매: 1,200원" />
+    <point name="특별 위임 항해 허가증" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.1)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.2)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.3)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.12)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.14)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.15)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.24)" note="판매: 판매 종료" />
+    <point name="오월 신사의 모자 ♂" note="판매: 판매 종료" />
+    <point name="오월 신사의 예복 ♂" note="판매: 판매 종료" />
+    <point name="오월 여왕의 왕관 ♀" note="판매: 판매 종료" />
+    <point name="오월 여왕의 드레스 ♀" note="판매: 판매 종료" />
+    <point name="함선 개장 지도서" note="판매: 판매 종료" />
+    <point name="선체 특수효과 도료 10" note="판매: 판매 종료" />
+    <point name="선체 특수효과 도료 11" note="판매: 판매 종료" />
+    <point name="선체 특수효과 도료 12" note="판매: 판매 종료" />
+    <point name="선체 특수효과 도료 13" note="판매: 판매 종료" />
+    <point name="선체 특수효과 도료 1" note="판매: 판매 종료" />
+    <point name="선체 특수효과 도료 2" note="판매: 판매 종료" />
+    <point name="선체 특수효과 도료 3" note="판매: 판매 종료" />
+    <point name="선체 특수효과 도료 4" note="판매: 판매 종료" />
+    <point name="선체 특수효과 도료 14" note="판매: 판매 종료" />
+    <point name="영국탐정의 코트" note="판매: 판매 종료" />
+    <point name="선체 특수효과 도료 8" note="판매: 판매 종료" />
+    <point name="선체 특수효과 도료 9" note="판매: 판매 종료" />
+    <point name="선체 특수효과 도료 15" note="판매: 판매 종료" />
+    <point name="특수조선 강화 허가증" note="판매: 판매 종료" />
+    <point name="상급 사육자 자격증" note="판매: 판매 종료" />
+    <point name="명인 목수의 특급 수리 도구" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.7)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.8)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.9)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.13)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.16)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.17)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.27)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.30)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.31)" note="판매: 판매 종료" />
+    <point name="특수주문 마스케라" note="판매: 판매 종료" />
+    <point name="특수주문 카르네바레아비트" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.10)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.11)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.18)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.19)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.28)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.29)" note="판매: 판매 종료" />
+    <point name="페어리" note="판매: 판매 종료" />
+    <point name="트윈 버드" note="판매: 판매 종료" />
+    <point name="파라오" note="판매: 판매 종료" />
+    <point name="투탕카멘" note="판매: 판매 종료" />
+    <point name="군신의 문장" note="판매: 판매 종료" />
+    <point name="대상인의 금 주머니" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.26)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.23)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.35)" note="판매: 판매 종료" />
+    <point name="부관 추천장(NO.34)" note="판매: 판매 종료" />
+    <point name="20주년 기념 엑스 로퍼 ♂" note="판매: 판매 종료" />
+    <point name="20주년 기념 엑스 팔다 ♀" note="판매: 판매 종료" />
+    <point name="20주년 기념 엑스 밴더 ♂" note="판매: 판매 종료" />
+    <point name="20주년 기념 엑스 트리코니오 ♀" note="판매: 판매 종료" />
+    <point name="20주년 기념 트리코른" note="판매: 판매 종료" />
+    <point name="20주년 기념 엑스 앵커" note="판매: 판매 종료" />
+    <point name="선박 교환권(NO.251)" note="판매: 판매 종료" />
+    <point name="선박 교환권(NO.319)" note="판매: 판매 종료" />
+    <point name="20주년 기념 보물상자" note="판매: 판매 종료" />
+    <point name="오월 여왕의 드레스 ♀(파파야 기간 한정판매)" note="판매: 판매 종료" />
+    <point name="오월 신사의 예복 ♂(파파야 기간 한정판매)" note="판매: 판매 종료" />
+    <point name="오월 여왕의 왕관 ♀(파파야 기간 한정판매)" note="판매: 판매 종료" />
+    <point name="오월 신사의 모자 ♂(파파야 기간 한정판매)" note="판매: 판매 종료" />
+    <point name="버핑 가죽 도구 봉지" note="판매: 판매 종료" />
+    <point name="붉은 도구 주머니" note="판매: 판매 종료" />
+    <point name="푸른 도구 주머니" note="판매: 판매 종료" />
+    <point name="자주색 도구 주머니" note="판매: 판매 종료" />
+    <point name="녹색 도구 주머니" note="판매: 판매 종료" />
+    <point name="특별 부관 추천장" note="판매: 판매 종료" />
+    <point name="함선 개장 지침서" note="판매: 판매 종료" />
+    <point name="습득 기술 지침 의뢰서" note="판매: 판매 종료" />
+    <point name="부관 학교 성과 보고서(대)" note="판매: 판매 종료" />
+    <point name="부관의 육전 비법" note="판매: 판매 종료" />
+    <point name="가방 확장 의뢰서" note="판매: 판매 종료" />
+    <point name="계류 선박 추가 허가" note="판매: 판매 종료" />
+    <point name="대여금고 확장 의뢰서" note="판매: 판매 종료" />
+    <point name="도크 증설 의뢰서" note="판매: 판매 종료" />
+    <point name="바인더 확장 의뢰서" note="판매: 판매 종료" />
+    <point name="장인의 보석연마 도구 상자" note="판매: 판매 종료" />
+    <point name="장인의 보석 가공 수칙" note="판매: 판매 종료" />
+    <point name="문장 창고 증축 도구" note="판매: 판매 종료" />
+    <point name="선박 데코 창고 증축 도구" note="판매: 판매 종료" />
+    <point name="선원 장비 창고 증축 도구" note="판매: 판매 종료" />
+    <point name="선박 교환권(NO.204)" note="판매: 900원" />
+    <point name="선박 교환권(NO.57)" note="판매: 1,700원" />
+    <point name="선박 교환권(NO.242)" note="판매: 3,000원" />
+    <point name="선박 교환권(NO.328)" note="판매: 2,700원" />
+    <point name="부관 추천장 박스(NO.1)" note="판매: 12,000원" />
+    <point name="부관 추천장 박스(NO.2)" note="판매: 18,000원" />
+  </group>
+  <group name="부가서비스">
+    <point name="소속 변경 신청서" note="판매: 1,100원" />
+    <point name="대여금고 확장 허가증(30일)" note="판매: 1,000원" />
+    <point name="기공 습득 교도서(7일)" note="판매: 2,800원" />
+    <point name="선장의 비전서(30일)" note="판매: 3,500원" />
+    <point name="전문 의뢰 알선서" note="판매: 800원" />
+    <point name="고액 유통품 교환권(NO.2)" note="판매: 판매 종료" />
+    <point name="고액 유통품 교환권(NO.3)" note="판매: 판매 종료" />
+    <point name="고액 유통품 교환권(NO.4)" note="판매: 판매 종료" />
+    <point name="아이템 교환권(NO.3)" note="판매: 판매 종료" />
+    <point name="장인의 풀 리그드 세일 (거래불가)" note="판매: 판매 종료" />
+    <point name="강화 풀 리그드 세일 (거래불가)" note="판매: 판매 종료" />
+    <point name="소맷부리가 좁은 일본 의복 (캐시) ♀" note="판매: 판매 종료" />
+    <point name="가문 문장을 수놓은 일본 옷 (캐시)" note="판매: 판매 종료" />
+    <point name="기술 활용 종이조각" note="판매: 1,200원" />
+    <point name="남성용 이발용구 6" note="판매: 판매 종료" />
+    <point name="여성용 이발용구 6" note="판매: 판매 종료" />
+    <point name="성탄절용 알바 (캐시)" note="판매: 판매 종료" />
+    <point name="성탄절용 미트라" note="판매: 판매 종료" />
+    <point name="산타 클로스 의상 (초록) ♂" note="판매: 판매 종료" />
+    <point name="산타 클로스 의상 (초록) ♀" note="판매: 판매 종료" />
+    <point name="영국식 버틀러 수트 (파랑) ♂" note="판매: 판매 종료" />
+    <point name="영국식 메이드드레스 (파랑) ♀" note="판매: 판매 종료" />
+    <point name="영국풍 헤드드레스 ♀" note="판매: 판매 종료" />
+    <point name="10주년 기념 노점 양탄자 염료" note="판매: 판매 종료" />
+    <point name="선박 금고(NO.2) 장기 사용증" note="판매: 5,000원" />
+    <point name="브리드 베일 ♀" note="판매: 판매 종료" />
+    <point name="로브 드 스와레 ♂" note="판매: 판매 종료" />
+    <point name="로브 드 마리 ♀" note="판매: 판매 종료" />
+    <point name="일류 이발사의 도구 상자" note="판매: 판매 종료" />
+    <point name="12주년 기념행운권" note="판매: 판매 종료" />
+    <point name="윈터 기프트 박스" note="판매: 판매 종료" />
+    <point name="여자용 이발용구5" note="판매: 판매 종료" />
+    <point name="남자용 이발용구5" note="판매: 판매 종료" />
+    <point name="섬머 기프트 박스" note="판매: 판매 종료" />
+    <point name="우편배달부의 제복" note="판매: 판매 종료" />
+    <point name="어도러블 드레스 ♀" note="판매: 판매 종료" />
+    <point name="레갈리아 수트 ♂" note="판매: 판매 종료" />
+    <point name="엑스 로퍼 ♂" note="판매: 판매 종료" />
+    <point name="엑스 팔다 ♀" note="판매: 판매 종료" />
+    <point name="엑스 밴더 ♂" note="판매: 판매 종료" />
+    <point name="엑스 트리코니오 ♀" note="판매: 판매 종료" />
+    <point name="10주년 기념 트리코른" note="판매: 판매 종료" />
+    <point name="엑스 앵커" note="판매: 판매 종료" />
+    <point name="부관 응원 티켓(15일)" note="판매: 판매 종료" />
+    <point name="건축물 증산 허가증" note="판매: 판매 종료" />
+    <point name="개척 특별 기법서" note="판매: 판매 종료" />
+    <point name="아이템 교환권(NO.1)" note="판매: 판매 종료" />
+    <point name="스킬 노트 사용증(30일)" note="판매: 판매 종료" />
+    <point name="선박 금고 사용증(30일)" note="판매: 판매 종료" />
+    <point name="공유 창고(NO.1) 사용증(30일)" note="판매: 판매 종료" />
+    <point name="공유 창고(NO.2) 사용증(30일)" note="판매: 판매 종료" />
+    <point name="선장의 지침서(15일)" note="판매: 2,000원" />
+    <point name="★보안관의 부츠" note="판매: 판매 종료" />
+    <point name="★보안관 소녀 의상 ♀" note="판매: 판매 종료" />
+    <point name="★보안관 자켓 ♂" note="판매: 판매 종료" />
+    <point name="★보안관의 모자" note="판매: 판매 종료" />
+    <point name="★보안관의 글러브" note="판매: 판매 종료" />
+    <point name="전투 기능 특상급 지도서" note="판매: 3,800원" />
+    <point name="비전 밀약의 서신(1일)" note="판매: 7,000원" />
+    <point name="노점 양탄자 염료1" note="판매: 판매 종료" />
+    <point name="노점 양탄자 염료2" note="판매: 판매 종료" />
+    <point name="노점 양탄자 염료3" note="판매: 판매 종료" />
+    <point name="영국식 메이드드레스 (검정) ♀" note="판매: 판매 종료" />
+    <point name="영국식 버틀러 수트 (검정) ♂" note="판매: 판매 종료" />
+    <point name="트라데스칸트 애용의 모험복 ♂" note="판매: 판매 종료" />
+    <point name="조피 특주 드레스 ♀" note="판매: 판매 종료" />
+    <point name="홀리 기프트 박스" note="판매: 판매 종료" />
+    <point name="크리스티나의 약장 ♀" note="판매: 판매 종료" />
+    <point name="구스타프 2세 아돌프 약장 ♂" note="판매: 판매 종료" />
+    <point name="전투 기능 특상급 지침서" note="판매: 판매 종료" />
+    <point name="선장의 비전서(영구제)" note="판매: 판매 종료" />
+    <point name="창고&amp;금고 팩" note="판매: 판매 종료" />
+    <point name="풀 인벤토리 팩" note="판매: 판매 종료" />
+    <point name="모험 기능 특급지도서(1일)" note="판매: 판매 종료" />
+    <point name="교역 기능 특급지도서(1일)" note="판매: 판매 종료" />
+    <point name="전투 기능 특급지도서(1일)" note="판매: 판매 종료" />
+    <point name="여신 아프로디테의 전신 거울" note="판매: 판매 종료" />
+    <point name="캐릭터명 변경 신청서" note="판매: 판매 종료" />
+    <point name="부관 습득술 지침서" note="판매: 판매 종료" />
+    <point name="선반 확장도구" note="판매: 판매 종료" />
+    <point name="수납장 확장도구" note="판매: 판매 종료" />
+    <point name="저장소 확장도구" note="판매: 판매 종료" />
+    <point name="창고 확장도구" note="판매: 판매 종료" />
+    <point name="캐비닛 확장도구" note="판매: 판매 종료" />
+  </group>
+  <group name="항해">
+    <point name="중남미 서해안 임시 입항증" note="판매: 1,500원" />
+    <point name="남태평양 임시 입항증" note="판매: 1,700원" />
+    <point name="동남 아시아 임시 입항증" note="판매: 1,900원" />
+    <point name="인도 임시 입항증" note="판매: 1,000원" />
+    <point name="중남미 동해안 임시 입항증" note="판매: 1,500원" />
+    <point name="유럽 임시 입항증" note="판매: 500원" />
+    <point name="풍신의 아뮬렛(15일)" note="판매: 판매 종료" />
+    <point name="풍신의 팬던트(1시간)" note="판매: 판매 종료" />
+    <point name="풍신의 보석(30일)" note="판매: 판매 종료" />
+    <point name="아네모이의 보석(30일)" note="판매: 판매 종료" />
+    <point name="제피로스의 보석(30일)" note="판매: 판매 종료" />
+  </group>
+</gameinfo>
