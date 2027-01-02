@@ -50,6 +50,8 @@ namespace gvtrademap_cs
 			m_filterd_list		= new List<sea_area_once_from_dd>();
 
 			InitializeComponent();
+
+			Useful.SetDoubleBuffered(this);		// 목록이 깜박이지 않게
 			Useful.SetFontMeiryo(this, def.MEIRYO_POINT);
 
 			listView1.Columns.Add("서버",		80);

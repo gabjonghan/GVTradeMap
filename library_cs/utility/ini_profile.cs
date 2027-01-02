@@ -4,6 +4,7 @@
 //
 //-------------------------------------------------------------------------
 using System;
+using System.Collections.Generic;
 using System.Text;
 using System.Runtime.InteropServices;
 
@@ -46,6 +47,33 @@ namespace Utility.Ini
 		{
 			IniProfile	ini	= new IniProfile(m_file_name);
 			Save(ini);
+		}
+
+		//-------------------------------------------------------------------------
+		/// <summary>
+		/// 앞서 부른 뒤로 바뀐 것만 기록한다. 처음에는 파일에 있는 값과 견준다
+		/// (한 항목마다 파일을 다시 쓰므로 모두 쓰면 0.4초쯤 멈춘다)
+		/// </summary>
+		public void SaveChanged()
+		{
+			changed_ini	ini	= new changed_ini(m_file_name, m_saved);
+			Save(ini);
+			m_saved		= ini.now;
+		}
+		private Dictionary<string, string>	m_saved;
+		private class changed_ini : IniProfile
+		{
+			private readonly Dictionary<string, string>	m_old;
+			public readonly Dictionary<string, string>	now	= new Dictionary<string, string>();
+			public changed_ini(string file_name, Dictionary<string, string> old) : base(file_name){	m_old	= old;	}
+			public override void SetProfile(string group_name, string name, string value)
+			{
+				string	key	= group_name + "\n" + name, v;
+				if(m_old == null)	v	= base.GetProfile(group_name, name, "\x01");		// 아직 없는 칸은 \x01 이 돌아온다
+				else if(!m_old.TryGetValue(key, out v))	v	= null;
+				if(v != value)	base.SetProfile(group_name, name, value);
+				now[key]	= value;
+			}
 		}
 	}
 

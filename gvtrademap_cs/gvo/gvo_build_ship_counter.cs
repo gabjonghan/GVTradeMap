@@ -27,7 +27,7 @@ namespace gvtrademap_cs
 	{
 		private const int					COUNTER_MAX	= 999;	// 999 일에서 최대치에 도달한다
 	
-		private GlobalSettings						m_setting;
+		private readonly char_profile	m_char;		// 누구의 조선인가
 
 		private bool						m_is_now_build;		// 조선 중이면 true
 		private string						m_ship_name;		// 선박명
@@ -41,30 +41,37 @@ namespace gvtrademap_cs
 		/*-------------------------------------------------------------------------
 		 
 		---------------------------------------------------------------------------*/
-		public gvo_build_ship_counter(GlobalSettings _setting)
+		public gvo_build_ship_counter(char_profile who)
 			: base()
 		{
 			// 최대치에 도달하는 일수를 설정한다
 			base.CounterMax			= COUNTER_MAX;
 
-			// 설정항목
-			m_setting				= _setting;
 
-			// 
-			base.Days				= m_setting.build_ship_days;
-			m_is_now_build			= m_setting.is_now_build_ship;
-			m_ship_name				= m_setting.build_ship_name;
+			m_char					= who;
+			Reload();
+		}
+		public string ShipName			{	get{	return m_ship_name;			}}
+		// 명단에 적힌 값에서 다시 시작한다
+		public void Reload()
+		{
+			base.Reset();
+			base.Days				= m_char.build_days;
+			m_is_now_build			= m_char.is_build;
+			m_ship_name				= m_char.build_name;
+			m_is_just_done			= false;
 			m_finish_days			= get_build_ship_days(m_ship_name);	// 일수를 얻는다
 		}
 
 		/*-------------------------------------------------------------------------
 		 설정항목업데이트
 		---------------------------------------------------------------------------*/
+		public void Store(){	update_settings();	}
 		private void update_settings()
 		{
-			m_setting.build_ship_days		= base.get_true_days();
-			m_setting.is_now_build_ship		= m_is_now_build;
-			m_setting.build_ship_name		= m_ship_name;
+			m_char.build_days		= base.get_true_days();
+			m_char.is_build		= m_is_now_build;
+			m_char.build_name		= m_ship_name;
 		}
 
 		/*-------------------------------------------------------------------------
@@ -103,10 +110,37 @@ namespace gvtrademap_cs
 			if(!m_is_now_build)			return;
 
 			// 일수 카운트 갱신
+			int	old	= base.GetDays();
 			base.UpdateBase(days);
+			// 필요한 날이 방금 찼다(알림은 한 번만. 사용자 요청 2026-12-26)
+			if((m_finish_days > 0) && (old < m_finish_days) && (base.GetDays() >= m_finish_days))	m_is_just_done	= true;
 
 			// 설정항목업데이트
 			update_settings();
+		}
+
+		/*-------------------------------------------------------------------------
+		 정보 창의 막대에 쓸 글. 완성 일수를 알면 남은 날을 적는다(사용자 요청 2026-12-26)
+		---------------------------------------------------------------------------*/
+		private bool	m_is_just_done;
+		// 완성 일수가 방금 찼으면 true 를 한 번 돌려준다
+		public bool TakeJustDone()
+		{
+			bool	ret	= m_is_just_done;
+			m_is_just_done	= false;
+			return ret;
+		}
+		public string GetBarLabel()
+		{
+			// 건조 중이 아닐 때도 같은 이름으로 둔다(사용자 지적 2026-12-26). 지난 날만 아는 조선일 때만 "조선일수"
+			return (m_is_now_build && (m_finish_days <= 0))? "조선일수": "남은조선";
+		}
+		public string GetBarString()
+		{
+			if(!m_is_now_build)	return "없음";
+			if(m_finish_days <= 0)	return base.GetDays().ToString() + "일";
+			int	rest	= m_finish_days - base.GetDays();
+			return (rest > 0)? rest.ToString() + "일": "완성";
 		}
 
 		/*-------------------------------------------------------------------------
@@ -159,7 +193,9 @@ namespace gvtrademap_cs
 			// 전각 숫자를 반각으로 변환한다
 			name	= Useful.AdjustNumber(name);
 
-			Match	m	= Useful.match(@"([0-9]+)일", name);
+			// 자동 인식이 붙이는 끝의 "(N일)" 이 먼저다. 배 이름에 "1일호"처럼 숫자가 있어도 그것을 쓰지 않게(리뷰 지적 2026-12-26)
+			Match	m	= Useful.match(@"\(([0-9]+)일\)\s*$", name);
+			if(m == null)	m	= Useful.match(@"([0-9]+)일", name);
 			if(m == null)	return -1;		// 일수가 포함되지 않았다
 
 			// 일수로 변환

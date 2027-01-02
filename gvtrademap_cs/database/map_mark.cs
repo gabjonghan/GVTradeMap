@@ -14,7 +14,6 @@ using System.Text;
 using Utility;
 using System.Drawing;
 using System.IO;
-using Microsoft.DirectX;
 
 /*-------------------------------------------------------------------------
 
@@ -165,20 +164,16 @@ namespace gvtrademap_cs
 		{
 			if(!File.Exists(fname))		return;
 
-			string line = "";
 			try{
-				using (StreamReader	sr	= new StreamReader(
-					fname, Encoding.GetEncoding("UTF-8"))) {
+				foreach(string line in safe_file.ReadLines(fname)){
+					if(line == "")		continue;
 
-					while((line = sr.ReadLine()) != null){
-						if(line == "")		continue;
-
-						data	d	= new data(m_lib);
-						if(d.Load(line))	m_datas.Add(d);
-					}
+					data	d	= new data(m_lib);
+					if(d.Load(line))	m_datas.Add(d);
 				}
 			}catch{
-				// 읽기실패
+				// 읽기실패. 덮어쓰거나 지우기 전에 한 벌 남긴다
+				safe_file.MarkUnread(fname);
 			}
 		}
 
@@ -188,24 +183,16 @@ namespace gvtrademap_cs
 		public bool Write(string fname)
 		{
 			if(m_datas.Count <= 0){
+				if(safe_file.IsUnread(fname))	return false;		// 비운 것이 아니라 읽지 못한 것이다
 				// 파일이 있으면 삭제한다
 				file_ctrl.RemoveFile(fname);
 				return true;
 			}
 	
 			try{
-				using (StreamWriter	sw	= new StreamWriter(
-					fname, false, Encoding.GetEncoding("UTF-8"))) {
-
-					foreach(data d in m_datas){
-						string	str		= "";
-						str				+= d.position.X + "\t";
-						str				+= d.position.Y + "\t";
-						str				+= ((int)d.type).ToString() + "\t";
-						str				+= d.memo;
-						sw.WriteLine(str);
-					}
-				}
+				List<string>	lines	= new List<string>();
+				foreach(data d in m_datas)	lines.Add(d.position.X + "\t" + d.position.Y + "\t" + ((int)d.type).ToString() + "\t" + d.memo);
+				safe_file.WriteLines(fname, lines);
 			}catch{
 				return false;
 			}

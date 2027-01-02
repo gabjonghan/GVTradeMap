@@ -17,7 +17,7 @@ using System.IO;
 using System.Collections.Generic;
 using System.Text;
 using System.Drawing;
-using Microsoft.DirectX;
+using Utility;
 using directx;
 
 /*-------------------------------------------------------------------------

@@ -56,6 +56,8 @@ namespace gvtrademap_cs
 
 			InitializeComponent();
 
+			Useful.SetDoubleBuffered(this);		// 목록이 깜박이지 않게
+
 			Useful.SetFontMeiryo(this, def.MEIRYO_POINT);
 
 			m_now_find			= false;
@@ -428,6 +430,7 @@ namespace gvtrademap_cs
 			Point		pos	= new Point(e.X, e.Y);
 
 			ItemDatabaseCustom.Data			db		= tag.Database;
+			get_item_page_menu().Enabled	= (db != null) && db.HasItemPage;
 			if(db == null){
 				// 아이템 DB 와 일치하지 않는다
 				open_recipe_wiki0_ToolStripMenuItem.Enabled		= false;
@@ -445,13 +448,33 @@ namespace gvtrademap_cs
 						open_recipe_wiki0_ToolStripMenuItem.Enabled	= true;
 						open_recipe_wiki1_ToolStripMenuItem.Enabled	= false;
 					}else{
-						// 레시피 이외
+						// 레시피 이외. 배는 레시피로 만들지 않는다
 						open_recipe_wiki0_ToolStripMenuItem.Enabled	= false;
-						open_recipe_wiki1_ToolStripMenuItem.Enabled	= true;
+						open_recipe_wiki1_ToolStripMenuItem.Enabled	= !db.IsShip;
 					}
 				}
 			}
 			contextMenuStrip1.Show(listView1, pos);
+		}
+
+		/*-------------------------------------------------------------------------
+		 아이템의 페이지를 여는 메뉴 항목
+		 처음 쓸 때 레시피 검색 항목의 위에 넣는다
+		---------------------------------------------------------------------------*/
+		private ToolStripMenuItem		m_item_page_menu;
+		private ToolStripMenuItem get_item_page_menu()
+		{
+			if(m_item_page_menu != null)	return m_item_page_menu;
+
+			m_item_page_menu		= new ToolStripMenuItem(ItemDatabaseCustom.Data.ItemPageMenuText);
+			m_item_page_menu.Click	+= delegate{
+				GvoDatabase.Find	tag		= get_selected_item_tag();
+				if((tag == null) || (tag.Database == null))		return;
+				tag.Database.OpenItemPage();
+			};
+			int	index	= contextMenuStrip1.Items.IndexOf(open_recipe_wiki0_ToolStripMenuItem);
+			contextMenuStrip1.Items.Insert(Math.Max(0, index), m_item_page_menu);
+			return m_item_page_menu;
 		}
 
 		/*-------------------------------------------------------------------------

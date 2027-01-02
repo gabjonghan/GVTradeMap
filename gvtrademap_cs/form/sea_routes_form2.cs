@@ -19,8 +19,6 @@ using System.Collections;
 
 using directx;
 using gvo_base;
-using Microsoft.DirectX;
-using Microsoft.DirectX.Direct3D;
 using Utility;
 
 /*-------------------------------------------------------------------------
@@ -49,6 +47,8 @@ namespace gvtrademap_cs {
 
 			InitializeComponent();
 
+			Useful.SetDoubleBuffered(this);		// 목록이 깜박이지 않게
+
 			Useful.SetFontMeiryo(this, def.MEIRYO_POINT);
 
 			m_disable_update_select = false;
@@ -71,14 +71,29 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 페이지 초기화
 		---------------------------------------------------------------------------*/
+		// 항해 기록의 칸(사용자 요청 2026-12-26: 출발·도착·항해일수·속도)
+		static private void init_columns(ListView view) {
+			// 창의 기본 너비(약 650)에 다 들어가게 단위는 칸 이름에 적는다
+			view.Columns[0].Width = 48;
+			view.Columns.Add("출발", 108);
+			view.Columns.Add("도착", 108);
+			view.Columns.Add("일수", 52, HorizontalAlignment.Right);
+			view.Columns.Add("평균kt", 62, HorizontalAlignment.Right);
+			view.Columns.Add("최고kt", 62, HorizontalAlignment.Right);
+			view.Columns.Add("해리", 62, HorizontalAlignment.Right);
+			view.Columns.Add("출발 시각", 100);
+		}
+		// 출발·도착 칸의 글: 게임 화면에서 읽은 도시 이름. 못 읽은 항해는 항로의 끝점에서 가까운 장소를 "?" 와 좌표로
+		private string port_text(string name, Vector2 map_pos, string game_pos) {
+			if (name != "") return name;
+			GvoWorldInfo.Info info = m_db.World.FindInfo_WithoutSea(transform.ToPoint(map_pos));
+			return ((info != null) ? info.Name + "? " : "") + "(" + game_pos + ")";
+		}
 		private void init_page1() {
 			// 헤더 컬럼을 추가해 둔다
 			// 컬럼 크기는 기억해 둘 필요가 있다
 			listView1.Columns.Add("표시", 50);
-			listView1.Columns.Add("시작 위치", 160);
-			listView1.Columns.Add("종료 위치", 160);
-			listView1.Columns.Add("항해 일수", 60);
-			listView1.Columns.Add("항해 시간", 170);
+			init_columns(listView1);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -88,10 +103,7 @@ namespace gvtrademap_cs {
 			// 헤더 컬럼을 추가해 둔다
 			// 컬럼 크기는 기억해 둘 필요가 있다
 			listView2.Columns.Add("표시", 50);
-			listView2.Columns.Add("시작 위치", 160);
-			listView2.Columns.Add("종료 위치", 160);
-			listView2.Columns.Add("항해 일수", 60);
-			listView2.Columns.Add("항해 시간", 170);
+			init_columns(listView2);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -101,10 +113,7 @@ namespace gvtrademap_cs {
 			// 헤더 컬럼을 추가해 둔다
 			// 컬럼 크기는 기억해 둘 필요가 있다
 			listView3.Columns.Add("표시", 50);
-			listView3.Columns.Add("시작 위치", 160);
-			listView3.Columns.Add("종료 위치", 160);
-			listView3.Columns.Add("항해 일수", 60);
-			listView3.Columns.Add("항해 시간", 170);
+			init_columns(listView3);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -491,10 +500,7 @@ namespace gvtrademap_cs {
 			SeaRoutes.Voyage ii = get_route(view.db, e.ItemIndex);
 			if (ii == null) {
 				ListViewItem item = new ListViewItem("---", 0);
-				item.SubItems.Add("---");
-				item.SubItems.Add("---");
-				item.SubItems.Add("---");
-				item.SubItems.Add("---");
+				for (int k = 0; k < 7; k++) item.SubItems.Add("---");
 				e.Item = item;
 			} else {
 				e.Item = create_item(ii, view != m_view3);
@@ -505,11 +511,6 @@ namespace gvtrademap_cs {
 		 아이템을 작성한다
 		---------------------------------------------------------------------------*/
 		private ListViewItem create_item(SeaRoutes.Voyage i, bool is_draw_show_flag) {
-			GvoWorldInfo.Info info1 = m_db.World.FindInfo_WithoutSea(transform.ToPoint(i.MapPoint1st));
-			string _1st_name = (info1 != null) ? info1.Name : "";
-			GvoWorldInfo.Info info2 = m_db.World.FindInfo_WithoutSea(transform.ToPoint(i.MapPointLast));
-			string last_name = (info2 != null) ? info2.Name : "";
-
 			string show_str = (i.IsEnableDraw) ? "표시" : "숨김";
 			if (!is_draw_show_flag) show_str = "---";
 
@@ -517,10 +518,16 @@ namespace gvtrademap_cs {
 			item.UseItemStyleForSubItems = false;
 			item.Tag = i;
 			//			item.ToolTipText				= i.TooltipString;
-			item.SubItems.Add(_1st_name + "(" + i.GamePoint1stStr + ")");
-			item.SubItems.Add(last_name + "(" + i.GamePointLastString + ")");
+			item.SubItems.Add(port_text(i.From, i.MapPoint1st, i.GamePoint1stStr));
+			item.SubItems.Add(port_text(i.To, i.MapPointLast, i.GamePointLastString));
 			item.SubItems.Add(i.MaxDaysString);
-			item.SubItems.Add(i.DateTimeString);
+			float avg = i.AverageKnot;
+			item.SubItems.Add((avg > 0) ? avg.ToString("0.0") : "");
+			item.SubItems.Add((i.MaxKnot > 0) ? i.MaxKnot.ToString("0.0") : "");
+			float miles = i.DistanceMiles;
+			item.SubItems.Add((miles >= 1) ? miles.ToString("#,0") : "");
+			item.SubItems.Add((i.DateTime.Year > 1) ? i.DateTime.ToString("MM/dd HH:mm") : "");
+			item.ToolTipText = port_text(i.From, i.MapPoint1st, i.GamePoint1stStr) + " → " + port_text(i.To, i.MapPointLast, i.GamePointLastString) + "  " + i.DateTimeString + "\n출발·도착은 게임 화면 자동 인식으로 읽은 도시입니다. \"?\" 가 붙은 이름은 읽지 못해 항로의 끝점에서 가까운 장소로 어림한 것입니다.\n평균 속도 = 거리 / 항해 일수(게임의 하루 = 60초), 최고 속도는 항해 중에 잰 값입니다.";
 
 			if (is_draw_show_flag) {
 				item.SubItems[0].ForeColor = (i.IsEnableDraw) ? Color.Blue : Color.Red;

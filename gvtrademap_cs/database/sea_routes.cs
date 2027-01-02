@@ -20,8 +20,6 @@ using System.Collections.Generic;
 using System.Text;
 using System.Drawing;
 
-using Microsoft.DirectX;
-using Microsoft.DirectX.Direct3D;
 
 using Utility;
 using directx;
@@ -387,6 +385,11 @@ namespace gvtrademap_cs {
 			private int m_minimum_draw_days;	// 그릴 최저 항해 일수
 			private DateTime m_date;					// 항해시간
 			private bool m_is_selected;		 // 항로도 목록에서 선택되어 있을 때 true
+			// 항해 기록(2026-12-26): 게임 화면에서 읽은 출발항·도착항, 항해 중의 최고 속도
+			private string m_from = "";
+			private string m_to = "";
+			private float m_max_knot;
+			private float m_distance = -1;		// 항로의 길이(측량 좌표 단위). -1 은 아직 구하지 않음
 
 			/*-------------------------------------------------------------------------
 			 
@@ -466,6 +469,41 @@ namespace gvtrademap_cs {
 			public string GamePointLastString { get { return get_pos_str(GamePointLast); } }
 
 			public DateTime DateTime { get { return m_date; } }
+
+			// 출발항·도착항(게임 화면에서 읽은 도시 이름. 못 읽었으면 "")
+			public string From { get { return m_from; } set { m_from = value ?? ""; } }
+			public string To { get { return m_to; } set { m_to = value ?? ""; } }
+			public string With = "";	// 함대로 함께 간 캐릭터의 이름. 그동안은 한 줄로만 적는다
+			public string Who = "";		// 부 캐릭터(2P)의 항해이면 그 이름("2P 이름"). 주 캐릭터는 ""
+			// 항해 중에 잰 최고 속도(kt. 재지 못했으면 0)
+			public float MaxKnot { get { return m_max_knot; } }
+			public void NoteSpeed(float knot) { if (knot > m_max_knot) m_max_knot = knot; }
+			// 항로의 길이(측량 좌표 단위. 한 바퀴 16384). 기록한 점을 이은 길이라 실제보다 조금 짧다
+			public float Distance {
+				get {
+					if (m_distance >= 0) return m_distance;
+					float sum = 0;
+					for (int k = 1; k < m_routes.Count; k++) {
+						Vector2 a = transform.map_pos2_game_pos(m_routes[k - 1].Position, m_lib.loop_image);
+						Vector2 b = transform.map_pos2_game_pos(m_routes[k].Position, m_lib.loop_image);
+						float dx = Math.Abs(a.X - b.X);
+						if (dx > def.GAME_WIDTH / 2) dx = def.GAME_WIDTH - dx;		// 좌우가 이어진다
+						float dy = a.Y - b.Y;
+						sum += (float)Math.Sqrt(dx * dx + dy * dy);
+					}
+					m_distance = sum;
+					return sum;
+				}
+			}
+			// 거리(해리). 적도 한 바퀴 40075.1 km = 16384
+			public float DistanceMiles { get { return Distance * (40075.1f / 16384f) / 1.852f; } }
+			// 평균 속도(kt). 게임의 하루는 현실 60 초이므로 거리 / (일수 x 60 초). 일수를 모르면 0
+			public float AverageKnot {
+				get {
+					if (m_max_days <= 0) return 0;
+					return speed_calculator.MapToKnotSpeed(Distance / (m_max_days * 60f));
+				}
+			}
 			public string DateTimeString {
 				get {
 					if (m_date.Ticks == 0) {
@@ -532,6 +570,7 @@ namespace gvtrademap_cs {
 			}
 			public void AddPoint(SeaRoutePoint p) {
 				m_routes.Add(p);
+				m_distance = -1;
 				m_is_build_line_routes = false; // 항로선 구축 리퀘스트
 			}
 
@@ -926,6 +965,11 @@ namespace gvtrademap_cs {
 								m_date = Useful.ToDateTime(split[1]);
 							}
 							break;
+						case "from": m_from = split[1]; break;
+						case "to": m_to = split[1]; break;
+						case "who": Who = split[1]; break;
+						case "with": With = split[1]; break;
+						case "maxknot": m_max_knot = (float)Convert.ToDouble(split[1], System.Globalization.CultureInfo.InvariantCulture); break;
 						default:
 							break;
 					}
@@ -938,10 +982,15 @@ namespace gvtrademap_cs {
 			/*-------------------------------------------------------------------------
 			 기록
 			---------------------------------------------------------------------------*/
-			public void Write(StreamWriter sw) {
+			public void Write(TextWriter sw) {
 				if (IsEnableDraw) sw.WriteLine("draw,1");
 				else sw.WriteLine("draw,0");
 				sw.WriteLine("date," + Useful.TojbbsDateTimeString(m_date));
+				if (m_from != "") sw.WriteLine("from," + m_from.Replace(",", " "));
+				if (m_to != "") sw.WriteLine("to," + m_to.Replace(",", " "));
+				if (Who != "") sw.WriteLine("who," + Who.Replace(",", " "));
+				if (With != "") sw.WriteLine("with," + With.Replace(",", " "));
+				if (m_max_knot > 0) sw.WriteLine("maxknot," + m_max_knot.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
 
 				foreach (SeaRoutePopupPointsBB b in m_popups) {
 					foreach (SeaRoutePopupPoint p in b.Points) {
@@ -1085,10 +1134,17 @@ namespace gvtrademap_cs {
 
 		// 추가 시용
 		private int m_color_index;
-		private int m_old_days;
-		private Point m_old_day_pos;
-		private Point m_old_pos;
-		private bool m_is_1st;
+		private bool m_is_color_used;
+		// 기록 중인 배 하나. 게임을 둘 켜면 1P(0)와 2P(1)의 항로를 따로 잇는다(사용자 요청 2026-12-31)
+		private class track {
+			public bool is_1st = true;
+			public int color, old_days;
+			public Point old_pos;
+			public Voyage live;					// 이번 실행에서 시작한 마지막 항해(없으면 null)
+			public string port = "";			// 마지막으로 읽은 도시
+			public bool is_port_fresh;		// 마지막 측량 뒤에 읽은 것인가
+		}
+		private track[] m_tracks = new track[] { new track(), new track() };
 
 		// 선택 중에는 선택된 항로도만 그린다
 		private bool m_is_select_mode;
@@ -1132,6 +1188,7 @@ namespace gvtrademap_cs {
 			load_routes_sub(m_favorite_sea_routes, favorite_file_name);
 			// 휴지통 항로도 읽기
 			load_routes_sub(m_trash_sea_routes, trash_file_name);
+			note_trash();		// 여기서 바로 기억한다. 첫 저장 전에 밀려난 항해가 어느 파일에도 없게 된다(2027-01-02)
 		}
 
 		/*-------------------------------------------------------------------------
@@ -1164,10 +1221,10 @@ namespace gvtrademap_cs {
 							// 추가
 							if (old_color_index != color_index) {
 								// 색이 바뀌면 그룹을 추가
-								add_sea_routes();
+								add_sea_routes(m_sea_routes);
 								old_color_index = color_index;
 							}
-							add_point(new SeaRoutePoint(x, y, color_index));
+							get_newest_sea_routes().AddPoint(new SeaRoutePoint(x, y, color_index));
 						} catch {
 						}
 					}
@@ -1195,10 +1252,10 @@ namespace gvtrademap_cs {
 							// 추가
 							if ((color_index >= 101) && (color_index <= 111)) {
 								// 재해
-								add_accident(new SeaRoutePopupPoint(x, y, color_index, days));
+								get_newest_sea_routes().AddAccident(new SeaRoutePopupPoint(x, y, color_index, days));
 							} else {
 								// 날짜
-								add_popup(new SeaRoutePopupPoint(x, y, color_index, days));
+								get_newest_sea_routes().AddPopup(new SeaRoutePopupPoint(x, y, color_index, days));
 							}
 						} catch {
 						}
@@ -1236,22 +1293,19 @@ namespace gvtrademap_cs {
 		 sub
 		---------------------------------------------------------------------------*/
 		private bool load_routes_sub(List<Voyage> list, string file_name) {
-			string line = "";
+			if (!File.Exists(file_name)) return false;
 			try {
-				using (StreamReader sr = new StreamReader(
-					file_name, Encoding.GetEncoding("UTF-8"))) {
-
-					while ((line = sr.ReadLine()) != null) {
-						if (line == "start routes") {
-							add_sea_routes(list);
-							get_newest_sea_routes(list).StartLoad();
-						} else {
-							get_newest_sea_routes(list).LoadFromLine(line);
-						}
+				foreach (string line in safe_file.ReadLines(file_name)) {
+					if (line == "start routes") {
+						add_sea_routes(list);
+						get_newest_sea_routes(list).StartLoad();
+					} else {
+						get_newest_sea_routes(list).LoadFromLine(line);
 					}
 				}
 			} catch {
-				// 읽기실패
+				// 읽기실패. 덮어쓰기 전에 한 벌 남긴다
+				safe_file.MarkUnread(file_name);
 				return false;
 			}
 			return true;
@@ -1274,8 +1328,47 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 항로 정보를 추가한다
 		---------------------------------------------------------------------------*/
-		private void add_sea_routes() {
+		private void add_sea_routes(track t, string who) {
+			if (m_is_color_used && (++m_color_index >= 8)) m_color_index = 0;
+			m_is_color_used = true;
+			t.color = m_color_index;
 			add_sea_routes(m_sea_routes);
+			// 이번 실행에서 시작한 항해. 출발항은 마지막 측량 뒤에 읽은 도시일 때만 적는다(오래전에 읽은 도시를 쓰지 않게)
+			t.live = m_sea_routes[m_sea_routes.Count - 1];
+			t.live.Who = who;
+			if ((t.port != "") && t.is_port_fresh) t.live.From = t.port;
+		}
+		// 항해 기록: 게임 화면에서 도시 안에 있다고 읽혔을 때 부른다
+		// 이번 실행에서 기록한 마지막 항해의 도착항이 되고, 다음 항해의 출발항이 된다
+		// 그 자리(1P·2P)의 배가 다른 캐릭터의 것으로 바뀌었다. 앞 배의 항로와 이어 그리지 않는다
+		public void BreakVoyage(int slot) {
+			m_tracks[slot] = new track();
+		}
+		// 1P 와 2P 를 맞바꾼다. 기록 중인 항해는 끊지 않고 배를 따라간다
+		public void SwapSlots() {
+			Array.Reverse(m_tracks);
+		}
+		// 함대로 함께 가는 캐릭터의 이름을 지금 기록 중인 항해에 적는다
+		public void SetWith(string name, int slot) {
+			track t = m_tracks[slot];
+			if (String.IsNullOrEmpty(name) || (t.live == null) || t.is_port_fresh || (t.live.With == name)) return;
+			t.live.With = name;
+			m_req_redraw_list.Request();
+		}
+		public void SetPort(string name, int slot = 0) {
+			if (String.IsNullOrEmpty(name)) return;
+			track t = m_tracks[slot];
+			t.port = name;
+			t.is_port_fresh = true;
+			if ((t.live != null) && (m_sea_routes.LastIndexOf(t.live) >= 0) && (t.live.To != name)) {
+				t.live.To = name;
+				m_req_redraw_list.Request();
+			}
+		}
+		// 항해 기록: 지금 속도(kt)를 알린다. 항해 중의 최고 속도로 남는다
+		public void NoteSpeed(float knot, int slot = 0) {
+			track t = m_tracks[slot];
+			if ((t.live != null) && !t.is_port_fresh && (knot > 0)) t.live.NoteSpeed(knot);
 		}
 		private void add_sea_routes(List<Voyage> list) {
 			list.Add(new Voyage(m_lib));
@@ -1287,12 +1380,16 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 보관 개수 조정
 		---------------------------------------------------------------------------*/
+		private bool is_live(Voyage v) { return (m_tracks[0].live == v) || (m_tracks[1].live == v); }
 		private void ajust_size() {
 			// 항로도목록조정
 			if (m_sea_routes.Count > 0) {
 				while (m_sea_routes.Count > m_lib.setting.searoutes_group_max) {
-					Voyage once = m_sea_routes[0];
-					m_sea_routes.RemoveAt(0);
+					// 기록 중인 항해는 옮기지 않는다(배가 둘이면 맨 앞의 것도 기록 중일 수 있다)
+					int index = m_sea_routes.FindIndex(delegate(Voyage v) { return !is_live(v); });
+					if (index < 0) break;
+					Voyage once = m_sea_routes[index];
+					m_sea_routes.RemoveAt(index);
 					// 과거 항로도 목록으로 이동시킨다
 					m_trash_sea_routes.Add(once);
 
@@ -1388,6 +1485,7 @@ namespace gvtrademap_cs {
 				if (m_sea_routes.Count > 0) {
 					get_newest_sea_routes().Alpha = 1;
 				}
+				foreach (track t in m_tracks) if (t.live != null) t.live.Alpha = 1;
 			} else {
 				// 전부 불투명
 				foreach (Voyage p in m_sea_routes) {
@@ -1417,6 +1515,7 @@ namespace gvtrademap_cs {
 			if (m_sea_routes.Count > 0) {
 				get_newest_sea_routes().MinimumDrawDays = 0;
 			}
+			foreach (track t in m_tracks) if (t.live != null) t.live.MinimumDrawDays = 0;
 		}
 
 		/*-------------------------------------------------------------------------
@@ -1434,20 +1533,16 @@ namespace gvtrademap_cs {
 
 			m_lib.device.line.Width = size;
 			m_lib.device.line.Antialias = m_lib.setting.enable_line_antialias;
-			m_lib.device.line.Pattern = -1;
-			m_lib.device.line.PatternScale = 1.0f;
 
-			m_lib.device.device.RenderState.ZBufferEnable = false;
-			m_lib.device.line.Begin();
+			m_lib.device.SetDepthTest(false);
 			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_routes_proc), 8f);
-			m_lib.device.line.End();
 
 #if DRAW_SEA_ROUTES_BOUNDINGBOX
 			// debug
 			// 바운딩 박스그리기
 			m_lib.loop_image.EnumDrawCallBack(new loop_x_image.DrawHandler(draw_routes_bb_proc), 8f); 
 #endif
-			m_lib.device.device.RenderState.ZBufferEnable = true;
+			m_lib.device.SetDepthTest(true);
 		}
 
 		/*-------------------------------------------------------------------------
@@ -1539,10 +1634,12 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		private void init_add_points() {
 			m_color_index = 0;
-			m_old_days = 0;
-			m_old_day_pos = new Point(0, 0);
-			m_old_pos = new Point(0, 0);
-			m_is_1st = true;
+			m_is_color_used = false;
+			// 읽은 도시는 남긴다(다음 항해의 출발항)
+			foreach (track t in m_tracks) {
+				t.is_1st = true;
+				t.live = null;
+			}
 		}
 
 		/*-------------------------------------------------------------------------
@@ -1551,7 +1648,8 @@ namespace gvtrademap_cs {
 		 날짜가 지난번보다 작으면 새 색으로 바뀐다
 		 pos 에는 측량 좌표를 넘길 것
 		---------------------------------------------------------------------------*/
-		public void AddPoint(Point pos, int days, int accident) {
+		public void AddPoint(Point pos, int days, int accident, int slot = 0, string who = "") {
+			track t = m_tracks[slot];
 			if (days < 0) return;
 			if (pos.X < 0) return;
 			if (pos.Y < 0) return;
@@ -1559,55 +1657,57 @@ namespace gvtrademap_cs {
 			// 지도 좌표로 변환
 			Vector2 fpos = transform.game_pos2_map_pos(transform.ToVector2(pos), m_lib.loop_image);
 
-			if (m_is_1st) {
+			// 기록 중인 항해를 목록에서 지웠으면 새 항해로 시작한다
+			if (t.is_1st || (t.live == null) || (m_sea_routes.LastIndexOf(t.live) < 0)) {
 				// 처음
-				add_sea_routes();			   // 추가
-				m_old_days = days;
-				m_old_pos = pos;
+				add_sea_routes(t, who);			   // 추가
+				t.old_days = days;
+				t.old_pos = pos;
 				if (days > 0) {
-					add_popup(new SeaRoutePopupPoint(fpos, m_color_index, days));
+					add_popup(t, new SeaRoutePopupPoint(fpos, t.color, days));
 				}
 				// 추가만 하고 라인은 구축하지 않는다
-				add_point(new SeaRoutePoint(fpos, m_color_index));
-				m_is_1st = false;
+				add_point(t, new SeaRoutePoint(fpos, t.color));
+				t.is_1st = false;
 			} else {
 				// 두 번째 이후
-				if (m_old_days != days) {
+				if (t.old_days != days) {
 					// 지난번과 같은 날짜가 아니다
-					if (m_old_days > days) {
+					if (t.old_days > days) {
 						// 한 번 기항했다
-						if (++m_color_index >= 8) m_color_index = 0;
-						add_sea_routes();			   // 추가
+						add_sea_routes(t, who);			   // 추가
 					}
 					// 0 일은 추가하지 않는다
-					if (days > 0) add_popup(new SeaRoutePopupPoint(fpos, m_color_index, days));
-					m_old_days = days;
+					if (days > 0) add_popup(t, new SeaRoutePopupPoint(fpos, t.color, days));
+					t.old_days = days;
 				}
 				// 항로도
-				if (m_old_pos != pos) {
+				if (t.old_pos != pos) {
 					// 지난번과 위치가 다르다
 					// 거리가 너무 가까운 경우에는 추가하지 않는다
-					SeaRoutePoint p1 = new SeaRoutePoint(transform.ToVector2(m_old_pos));
+					SeaRoutePoint p1 = new SeaRoutePoint(transform.ToVector2(t.old_pos));
 					SeaRoutePoint p2 = new SeaRoutePoint(transform.ToVector2(pos));
 					float min = ADD_POINT_MIN * transform.get_rate_to_game_x(m_lib.loop_image);
 					if (p1.LengthSq(p2, (int)m_lib.loop_image.ImageSize.X) >= min) {
-						add_point(new SeaRoutePoint(fpos, m_color_index));
-						m_old_pos = pos;
+						add_point(t, new SeaRoutePoint(fpos, t.color));
+						t.old_pos = pos;
 					}
 				}
 			}
 
 			// 재해
 			if ((accident >= 101) && (accident <= 111)) {
-				add_accident(new SeaRoutePopupPoint(fpos, accident, days));
+				add_accident(t, new SeaRoutePopupPoint(fpos, accident, days));
 			}
+			// 바다에 나왔다. 이 뒤에 다시 도시가 읽혀야 다음 출발항으로 쓴다
+			t.is_port_fresh = false;
 		}
 
 		/*-------------------------------------------------------------------------
 		 popup 을 추가한다
 		---------------------------------------------------------------------------*/
-		private void add_popup(SeaRoutePopupPoint p) {
-			Voyage once = get_newest_sea_routes();
+		private void add_popup(track t, SeaRoutePopupPoint p) {
+			Voyage once = t.live;
 			once.AddPopup(p);
 
 			// 목록 다시 그리기 리퀘스트
@@ -1617,8 +1717,8 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 accident 를 추가한다
 		---------------------------------------------------------------------------*/
-		private void add_accident(SeaRoutePopupPoint p) {
-			Voyage once = get_newest_sea_routes();
+		private void add_accident(track t, SeaRoutePopupPoint p) {
+			Voyage once = t.live;
 			once.AddAccident(p);
 
 			// 목록 다시 그리기 리퀘스트
@@ -1628,8 +1728,8 @@ namespace gvtrademap_cs {
 		/*-------------------------------------------------------------------------
 		 SeaRoutePoint 를 추가한다
 		---------------------------------------------------------------------------*/
-		private void add_point(SeaRoutePoint p) {
-			Voyage once = get_newest_sea_routes();
+		private void add_point(track t, SeaRoutePoint p) {
+			Voyage once = t.live;
 			once.AddPoint(p);
 
 			// 목록 다시 그리기 리퀘스트
@@ -1656,6 +1756,18 @@ namespace gvtrademap_cs {
 		public bool WriteTrash(string file_name) {
 			return write(m_trash_sea_routes, file_name);
 		}
+		// 켜 둔 동안의 저장용. 만 건까지 쌓이므로 옮기거나 지운 것이 있을 때만 쓴다
+		private int m_trash_count;
+		private Voyage m_trash_last;
+		public void WriteTrashIfChanged(string file_name) {
+			if ((m_trash_sea_routes.Count == m_trash_count) && (trash_last == m_trash_last)) return;
+			if (WriteTrash(file_name)) note_trash();
+		}
+		private Voyage trash_last { get { return (m_trash_sea_routes.Count > 0) ? m_trash_sea_routes[m_trash_sea_routes.Count - 1] : null; } }
+		private void note_trash() {
+			m_trash_count = m_trash_sea_routes.Count;
+			m_trash_last = trash_last;
+		}
 
 		/*-------------------------------------------------------------------------
 		 항로도 기록
@@ -1663,17 +1775,15 @@ namespace gvtrademap_cs {
 		---------------------------------------------------------------------------*/
 		static private bool write(List<Voyage> list, string file_name) {
 			try {
-				using (StreamWriter sw = new StreamWriter(
-					file_name, false, Encoding.GetEncoding("UTF-8"))) {
+				StringWriter sw = new StringWriter();
+				foreach (Voyage p in list) {
+					// 비어 있으면 기록하지 않는다
+					if (p.IsEmpty) continue;
 
-					foreach (Voyage p in list) {
-						// 비어 있으면 기록하지 않는다
-						if (p.IsEmpty) continue;
-
-						sw.WriteLine("start routes");
-						p.Write(sw);
-					}
+					sw.WriteLine("start routes");
+					p.Write(sw);
 				}
+				safe_file.WriteText(file_name, sw.ToString());
 			} catch {
 				return false;
 			}
@@ -1872,11 +1982,11 @@ namespace gvtrademap_cs {
 		 최신항로도가 삭제된 상황에 대응
 		---------------------------------------------------------------------------*/
 		public void RemoveSeaRoutes(List<Voyage> remove_list) {
-			// 최신 항로도를 삭제할지 여부를 얻는다
-			if (is_newest_sea_routes(remove_list)) {
-				// 최신이 사라지므로
-				// 시작 직후 상태로 만든다
-				init_add_points();
+			// 기록 중인 항해를 지우면 그 배만 시작 직후 상태로 만든다
+			foreach (track t in m_tracks) {
+				if ((t.live == null) || !remove_list.Contains(t.live)) continue;
+				t.is_1st = true;
+				t.live = null;
 			}
 
 			// 삭제

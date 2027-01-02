@@ -51,7 +51,7 @@ namespace gvtrademap_cs
 			ShowInTaskbar	= false;
 			StartPosition	= FormStartPosition.CenterParent;
 			AutoScaleMode	= AutoScaleMode.None;
-			float	dpi		= Useful.GetDpiRatio();
+			float	dpi		= Useful.GetSystemDpiRatio();
 			ClientSize		= new Size((int)(280 * dpi), (int)(112 * dpi));
 
 			Label	label1	= new Label();
@@ -90,17 +90,18 @@ namespace gvtrademap_cs
 		/*-------------------------------------------------------------------------
 		 건조 중이 아니면 시작하고, 건조 중이면 초기화한다
 		---------------------------------------------------------------------------*/
-		static public void StartOrResetBuildShip(IWin32Window owner, GvoDatabase db)
+		static public void StartOrResetBuildShip(IWin32Window owner, GvoDatabase db, int slot, string who)
 		{
-			if(db.BuildShipCounter.IsNowBuild){
-				if(MessageBox.Show(owner, "조선 카운터를 초기화할까요?", "확인", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes){
-					db.BuildShipCounter.FinishBuildShip();
+			if(db.Chars[slot].Build.IsNowBuild){
+				if(MessageBox.Show(owner, who + "조선 카운터를 초기화할까요?", "확인", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes){
+					db.Chars[slot].Build.FinishBuildShip();
 				}
 				return;
 			}
 			using(build_ship_form dlg = new build_ship_form()){
+				if(who != "")	dlg.Text	= who + dlg.Text;
 				if(dlg.ShowDialog(owner) == DialogResult.OK){
-					db.BuildShipCounter.StartBuildShip(dlg.ship_name);
+					db.Chars[slot].Build.StartBuildShip(dlg.ship_name);
 				}
 			}
 		}
@@ -108,10 +109,10 @@ namespace gvtrademap_cs
 		/*-------------------------------------------------------------------------
 		 이자 카운터를 초기화한다
 		---------------------------------------------------------------------------*/
-		static public void ResetInterest(IWin32Window owner, GvoDatabase db)
+		static public void ResetInterest(IWin32Window owner, GvoDatabase db, int slot, string who)
 		{
-			if(MessageBox.Show(owner, "이자 카운터를 초기화할까요?", "확인", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes){
-				db.InterestDays.ManualReset();
+			if(MessageBox.Show(owner, who + "이자 카운터를 초기화할까요?", "확인", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes){
+				db.Chars[slot].Interest.ManualReset();
 			}
 		}
 	}

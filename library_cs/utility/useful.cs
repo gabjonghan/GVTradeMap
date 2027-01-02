@@ -302,7 +302,7 @@ namespace Utility
 		//-------------------------------------------------------------------------
 		/// <summary>
 		/// Assembly 를 로드한다.
-		/// MDX1.1 이 설치되어 있는지 여부를 알 수 있다.
+		/// 참조하는 DLL 이 모두 있는지 여부를 알 수 있다.
 		/// 읽기에 실패한 AssemblyName 을 반환한다.
 		/// 읽기에 성공한 경우에는 null 을 반환한다.
 		/// </summary>
@@ -763,16 +763,170 @@ namespace Utility
 
 		//-------------------------------------------------------------------------
 		/// <summary>
+		/// 대화상자와 목록의 기본 글꼴을 맑은 고딕으로 바꾼다. 창을 만들기 전에 호출할 것.
+		/// WinForms 의 기본값인 굴림은 화면 배율 100% 에서 점 글자로 찍힌다(사용자 지적 2027-01-01). 정하는 함수가 없어 필드에 직접 넣는다
+		/// </summary>
+		static public void SetDefaultFont()
+		{
+			ToolStripManager.Renderer	= new menu_renderer();
+			try{
+				System.Reflection.FieldInfo	f	= typeof(Control).GetField("defaultFont", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+				Font	font	= new Font("맑은 고딕", 9);
+				if((f != null) && (font.Name == "맑은 고딕"))	f.SetValue(null, font);
+			}catch(Exception ex){
+				Console.WriteLine(ex.ToString());		// 못 바꾸면 종전 글꼴로 쓴다
+			}
+		}
+
+		// 메뉴의 체크 표시. WinForms 의 그림은 주 모니터의 배율로 커져서, 배율이 낮은 모니터의 메뉴에서는 잘린다(사용자 지적 2027-01-01)
+		private class menu_renderer : ToolStripProfessionalRenderer
+		{
+			protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
+			{
+				if(!(e.Item is ToolStripMenuItem) || (e.Item.Image != null)){	base.OnRenderItemCheck(e);	return;	}
+				float		dpi	= (e.ToolStrip != null)? e.ToolStrip.DeviceDpi / 96.0f: 1;
+				int			s	= Math.Min((int)(18 * dpi), e.Item.Height - 2);
+				Rectangle	r	= new Rectangle((int)(4 * dpi), (e.Item.Height - s) / 2, s, s);
+				using(Brush back = new SolidBrush(ColorTable.CheckBackground))		e.Graphics.FillRectangle(back, r);
+				using(Pen line = new Pen(ColorTable.ButtonSelectedBorder))			e.Graphics.DrawRectangle(line, r);
+				System.Drawing.Drawing2D.SmoothingMode	old	= e.Graphics.SmoothingMode;
+				e.Graphics.SmoothingMode	= System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+				using(Pen pen = new Pen(Color.FromArgb(30, 30, 30), 1.7f * dpi)){
+					e.Graphics.DrawLines(pen, new PointF[]{
+						new PointF(r.X + s * 0.26f, r.Y + s * 0.52f),
+						new PointF(r.X + s * 0.44f, r.Y + s * 0.70f),
+						new PointF(r.X + s * 0.76f, r.Y + s * 0.32f) });
+				}
+				e.Graphics.SmoothingMode	= old;
+			}
+		}
+
+		//-------------------------------------------------------------------------
+		/// <summary>
 		/// 이 프로세스의 DPI 인식을 켠다. 창을 만들기 전에 호출할 것
 		/// </summary>
 		static public void EnableDpiAware()
 		{
+			// 모니터마다 배율이 다를 때 창을 옮겨도 흐려지지 않게 모니터별 배율(v2)을 먼저 청한다
+			// (Windows 10 1703 부터. 안 되면 종전처럼 시스템 배율 하나로)
+			try{
+				if(set_process_dpi_awareness_context(new IntPtr(-4))){
+					m_per_monitor	= true;
+					Application.Idle	+= delegate{	FixNewFormsDpi();	};		// 대화상자(ShowDialog)가 떠 있는 동안에도 불리게
+					return;
+				}
+			}catch(EntryPointNotFoundException){
+			}catch(Exception){
+			}
 			try{
 				win32.user32.SetProcessDPIAware();
 			}catch(EntryPointNotFoundException){
 				// Vista 미만에는 없다
 			}
 		}
+		[System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SetProcessDpiAwarenessContext", SetLastError = true)]
+		private static extern bool set_process_dpi_awareness_context(IntPtr context);
+		[System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "GetDpiForWindow")]
+		private static extern uint get_dpi_for_window(IntPtr hwnd);
+		static private bool	m_per_monitor	= false;
+
+		/// <summary>모니터별 배율로 동작하는가</summary>
+		static public bool IsPerMonitorDpi		{	get{	return m_per_monitor;	}}
+
+		//-------------------------------------------------------------------------
+		/// <summary>
+		/// 창이 놓인 모니터의 배율. 모니터별 배율이 아니면 시스템 배율
+		/// </summary>
+		static public float GetWindowDpiRatio(IntPtr hwnd)
+		{
+			if(m_per_monitor && (hwnd != IntPtr.Zero)){
+				try{
+					uint	dpi	= get_dpi_for_window(hwnd);
+					if(dpi >= 48)	return dpi / 96.0f;
+				}catch{
+				}
+			}
+			return GetDpiRatio();
+		}
+
+		//-------------------------------------------------------------------------
+		/// <summary>
+		/// 메인 창이 놓인 모니터의 배율을 알린다(창이 다른 배율의 모니터로 옮겨졌을 때).
+		/// 그리기와 새로 여는 창의 크기가 이 값을 따른다
+		/// </summary>
+		static public void SetDpiRatio(float ratio)
+		{
+			if(ratio < 0.5f)	return;
+			m_dpi_ratio	= ratio;
+		}
+
+		//-------------------------------------------------------------------------
+		/// <summary>
+		/// 목록(ListView)과 나무(TreeView)를 이중 버퍼로 그리게 한다. root 아래의 것을 모두 찾아 켠다.
+		/// 켜지 않으면 줄을 다시 그릴 때마다 지웠다 그려 깜박인다(사용자 요청 2026-12-25).
+		/// 컨트롤을 모두 만든 뒤에 부를 것
+		/// </summary>
+		static public void SetDoubleBuffered(Control root)
+		{
+			if(root == null)	return;
+			try{
+				if(root is ListView){
+					typeof(Control).GetProperty("DoubleBuffered", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(root, true, null);
+				}else if(root is TreeView){
+					// TVM_SETEXTENDEDSTYLE, TVS_EX_DOUBLEBUFFER. 창 핸들이 다시 만들어지면 풀리므로 그때마다 다시 켠다
+					TreeView	tree	= (TreeView)root;
+					EventHandler	set	= delegate{
+						send_message(tree.Handle, 0x112C, (IntPtr)0x0004, (IntPtr)0x0004);
+					};
+					tree.HandleCreated	+= set;
+					if(tree.IsHandleCreated)	set(tree, EventArgs.Empty);
+				}
+			}catch{
+			}
+			if((root is ListView) || (root is TreeView))	follow_dpi(root);
+			foreach(Control c in root.Controls)	SetDoubleBuffered(c);
+		}
+
+		// 창이 배율이 다른 모니터로 옮겨지면 목록의 칸 너비와 나무의 줄 높이를 그 배율에 맞춘다
+		// (창과 글자는 WinForms 가 맞추지만 이 둘은 그대로 남는다)
+		static private System.Collections.Generic.List<Control>	m_no_follow	= new System.Collections.Generic.List<Control>();
+		/// <summary>배율이 바뀌면 스스로 칸을 다시 만드는 목록은 건드리지 않게 한다</summary>
+		static public void NoFollowDpi(Control c)
+		{
+			if(!m_no_follow.Contains(c))	m_no_follow.Add(c);
+		}
+		static private void follow_dpi(Control c)
+		{
+			if(!m_per_monitor || m_follow.ContainsKey(c))	return;
+			// 배치는 시스템 배율로 한다(GetSystemDpiRatio). 다른 배율의 모니터에 뜬 창은 FixNewFormsDpi 가 맞춘다
+			m_follow[c]	= (int)Math.Round(GetSystemDpiRatio() * 96);
+			c.Disposed	+= delegate{	m_follow.Remove(c);	};
+			c.DpiChangedAfterParent	+= delegate{	scale_follow(c, c.DeviceDpi);	};
+		}
+		static private System.Collections.Generic.Dictionary<Control, int>	m_follow	= new System.Collections.Generic.Dictionary<Control, int>();
+		static private void scale_follow(Control c, int now)
+		{
+			int	last;
+			if(!m_follow.TryGetValue(c, out last) || (now <= 0) || (now == last))	return;
+			m_follow[c]	= now;
+			if(m_no_follow.Contains(c))	return;
+			float		rate	= (float)now / last;
+			ListView	list	= c as ListView;
+			if(list != null){
+				foreach(ColumnHeader h in list.Columns){
+					if(h.Width > 0)	h.Width = Math.Max(1, (int)Math.Round(h.Width * rate));
+				}
+			}
+			TreeView	tree	= c as TreeView;
+			if(tree != null)	tree.ItemHeight = Math.Max(1, (int)Math.Round(tree.ItemHeight * rate));
+		}
+		static private void scale_follow_all(Control root, int now)
+		{
+			scale_follow(root, now);
+			foreach(Control c in root.Controls)	scale_follow_all(c, now);
+		}
+		[System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessage")]
+		private static extern IntPtr send_message(IntPtr hwnd, int msg, IntPtr wparam, IntPtr lparam);
 
 		//-------------------------------------------------------------------------
 		/// <summary>
@@ -781,9 +935,192 @@ namespace Utility
 		/// <returns>배율</returns>
 		static public float GetDpiRatio()
 		{
-			using(Graphics g = Graphics.FromHwnd(IntPtr.Zero)){
-				return g.DpiX / 96.0f;
+			// 매 프레임 여러 번 불리므로 한 번만 조사한다. 메인 창이 배율이 다른 모니터로 가면 SetDpiRatio 로 바뀐다
+			if(m_dpi_ratio <= 0)	m_dpi_ratio = GetSystemDpiRatio();
+			return m_dpi_ratio;
+		}
+		static private float	m_dpi_ratio	= 0;
+
+		//-------------------------------------------------------------------------
+		/// <summary>
+		/// 시스템(주 모니터)의 배율. WinForms 창은 글꼴이 이 배율로 만들어지므로 배치도 이 값으로 한다.
+		/// 다른 배율의 모니터에 뜨면 FixNewFormsDpi 가 창 전체를 그 배율로 맞춘다
+		/// </summary>
+		static public float GetSystemDpiRatio()
+		{
+			if(m_system_ratio <= 0){
+				using(Graphics g = Graphics.FromHwnd(IntPtr.Zero)){
+					m_system_ratio	= g.DpiX / 96.0f;
+				}
+			}
+			return m_system_ratio;
+		}
+		static private float	m_system_ratio	= 0;
+
+		//-------------------------------------------------------------------------
+		/// <summary>
+		/// 새로 뜬 창이 시스템 배율과 다른 모니터에 있으면 창 전체(글꼴, 컨트롤의 자리)를 그 모니터의 배율로 맞춘다.
+		/// WinForms 는 창이 모니터 사이를 옮겨 갈 때만 맞추고, 처음부터 다른 배율의 모니터에 뜬 창은 그대로 둔다.
+		/// 그래서 "시스템 배율에서 옮겨 왔다"는 알림을 한 번 보내 같은 처리를 하게 한다.
+		/// 메인 루프와 Application.Idle 에서 부른다
+		/// </summary>
+		static public void FixNewFormsDpi()
+		{
+			if(!m_per_monitor)	return;
+			try{
+				int	sys	= (int)Math.Round(GetSystemDpiRatio() * 96);
+				for(int i=0; i<Application.OpenForms.Count; i++){
+					Form	f	= Application.OpenForms[i];
+					if(!f.IsHandleCreated || !f.Visible || m_fixed_forms.Contains(f))	continue;
+					m_fixed_forms.Add(f);
+					Form	closed	= f;
+					f.Disposed	+= delegate{	m_fixed_forms.Remove(closed);	};
+					int		now	= (int)get_dpi_for_window(f.Handle);
+					// 글꼴을 따로 정한 컨트롤 가운데 아직 보이지 않은 것(설정 창의 다른 쪽 등)은 WinForms 가 글꼴을 맞추지 않는다
+					Dictionary<Control, float>	fonts	= new Dictionary<Control, float>();
+					collect_fonts(f, fonts);
+					int		last	= sys;
+					f.DpiChanged	+= delegate(object s, DpiChangedEventArgs e){
+						int	old	= last, next	= e.DeviceDpiNew;
+						last	= next;
+						closed.BeginInvoke(new MethodInvoker(delegate{	fix_fonts(fonts, old, next, sys);	settle(closed, old, next, sys);	}));
+					};
+					if(now >= 48)	closed.BeginInvoke(new MethodInvoker(delegate{	settle(closed, sys, last, sys);	}));
+					if((now < 48) || (now == sys))	continue;
+					// 뜨는 동안에 이미 그 모니터로 옮겨져 WinForms 가 맞춘 창(핸들을 먼저 만든 설정 창 등).
+					// 또 맞추면 두 번 줄어든다(사용자 지적 2026-12-31). 창의 글꼴이 배율만큼 바뀌어 있는지로 안다
+					if(Math.Abs(f.Font.Size - Control.DefaultFont.Size * now / sys) < 0.3f){
+						foreach(Control c in new List<Control>(fonts.Keys)){
+							// 보이지 않아 맞추지 못한 글꼴은 그대로 두고, 이미 바뀐 것은 시스템 배율의 크기로 적어 둔다
+							bool	is_done	= (now < sys)? fonts[c] <= 8.1f: fonts[c] > 11.5f;
+							if(is_done)	fonts[c]	= fonts[c] * sys / now;
+						}
+						closed.BeginInvoke(new MethodInvoker(delegate{	fix_fonts(fonts, sys, now, sys);	}));
+						scale_follow_all(f, now);
+						last	= now;
+						continue;
+					}
+
+					FieldInfo	field	= typeof(Control).GetField("deviceDpi", BindingFlags.Instance | BindingFlags.NonPublic);
+					if(field == null)	continue;
+					field.SetValue(f, sys);
+					// 기억해 둔 크기로 뜨는 창(KeepSizeOnDpiFix)은 크기를 그대로 두고, 나머지는 배율만큼 바꾼다
+					Rectangle	b		= f.Bounds;
+					bool		keep	= m_keep_size.Contains(f);
+					rect		r		= new rect();
+					r.left		= b.Left;
+					r.top		= b.Top;
+					r.right		= b.Left + (keep? b.Width: (int)Math.Round(b.Width * (double)now / sys));
+					r.bottom	= b.Top + (keep? b.Height: (int)Math.Round(b.Height * (double)now / sys));
+					send_dpi_changed(f.Handle, 0x02E0, (IntPtr)((now << 16) | now), ref r);
+					scale_follow_all(f, now);		// 컨트롤은 이미 그 모니터의 배율로 알고 있어 스스로는 맞추지 않는다
+				}
+			}catch{
 			}
 		}
+		// 글꼴을 따로 정한 컨트롤과 시스템 배율에서의 크기. 창 자신의 글꼴은 WinForms 가 맞춘다
+		static private readonly MethodInfo	m_is_font_set	= typeof(Control).GetMethod("IsFontSet", BindingFlags.Instance | BindingFlags.NonPublic);
+		static private void collect_fonts(Control root, Dictionary<Control, float> fonts)
+		{
+			if(m_is_font_set == null)	return;
+			foreach(Control c in root.Controls){
+				if(!(c is Form) && (bool)m_is_font_set.Invoke(c, null))	fonts[c]	= c.Font.Size;
+				collect_fonts(c, fonts);
+			}
+		}
+		/*-------------------------------------------------------------------------
+		 배율을 맞춘 뒤의 마무리(사용자 지적 2027-01-01: 100% 모니터에서 어떤 글자는 두 번 줄고 어떤 글자는 그대로 크다)
+		 WinForms 는 숨은 쪽의 글꼴을 빠뜨리거나 두 번 바꾼다. 앱이 쓰는 글꼴은 9 와 9.75 뿐이므로,
+		 지금 크기가 어느 것이 몇 번 바뀐 값인지 찾아 바른 크기로 되돌린다. 이름표의 크기도 글자에 다시 맞춘다
+		---------------------------------------------------------------------------*/
+		static private readonly float[]	BASE_FONTS	= new float[]{ 9, 9.75f };
+		static private void settle(Form f, int old, int now, int sys)
+		{
+			if(f.IsDisposed)	return;
+			float[]	r	= new float[]{ 1, (float)now / sys, (float)old / sys };
+			settle_fonts(f, r, r[1]);
+			if((now != sys) || (old != sys)){
+				settle_controls(f);
+				watch_pages(f);
+			}
+		}
+		static private void settle_fonts(Control root, float[] r, float target)
+		{
+			foreach(Control c in root.Controls){
+				if((m_is_font_set != null) && !(c is Form) && (bool)m_is_font_set.Invoke(c, null)){
+					Font	f	= c.Font;
+					float	size	= 0, best	= 0.12f;
+					foreach(float b in BASE_FONTS)	foreach(float x in r)	foreach(float y in r){
+						float	d	= Math.Abs(f.Size - b * x * y);
+						if(d < best){	best	= d;	size	= b * target;	}
+					}
+					if((size > 0) && (Math.Abs(f.Size - size) > 0.12f))	c.Font	= new Font(f.FontFamily, size, f.Style, f.Unit, f.GdiCharSet);
+				}
+				settle_fonts(c, r, target);
+			}
+		}
+		// 이름표·체크 상자는 크기를, 글 상자·고르는 상자는 글꼴을 다시 넣는다(앞 배율의 글꼴로 그려지는 것이 있다)
+		static private void settle_controls(Control root)
+		{
+			foreach(Control c in root.Controls){
+				if((c is Label) || (c is ButtonBase)){
+					if(c.AutoSize && (c.Dock == DockStyle.None)){	c.AutoSize	= false;	c.AutoSize	= true;	}
+				}else if((c is TextBoxBase) || (c is ComboBox)){
+					bool	is_set	= (m_is_font_set != null) && (bool)m_is_font_set.Invoke(c, null);
+					Font	f		= c.Font;
+					c.Font			= new Font(f.FontFamily, f.Size + 1, f.Style, f.Unit, f.GdiCharSet);
+					c.Font			= is_set? f: null;
+				}
+				settle_controls(c);
+			}
+		}
+		// 숨어 있던 쪽은 처음 보일 때 다시 맞춘다(보이지 않는 동안에는 맞춰지지 않는다)
+		static private void watch_pages(Control root)
+		{
+			foreach(Control c in root.Controls){
+				if((c is ScrollableControl) && !c.Visible){
+					Control			page	= c;
+					EventHandler	proc	= null;
+					proc	= delegate{
+						if(!page.Visible || !page.IsHandleCreated)	return;
+						page.VisibleChanged	-= proc;
+						page.BeginInvoke(new MethodInvoker(delegate{	if(!page.IsDisposed)	settle_controls(page);	}));
+					};
+					page.VisibleChanged	+= proc;
+				}
+				watch_pages(c);
+			}
+		}
+		// 앞 배율의 크기 그대로 남은 글꼴만 새 배율로 바꾼다
+		static private void fix_fonts(Dictionary<Control, float> fonts, int old, int now, int sys)
+		{
+			if(old == now)	return;
+			foreach(KeyValuePair<Control, float> i in fonts){
+				if(i.Key.IsDisposed)	continue;
+				Font	f	= i.Key.Font;
+				if(Math.Abs(f.Size - i.Value * old / sys) > 0.3f)	continue;
+				i.Key.Font	= new Font(f.FontFamily, i.Value * now / sys, f.Style, f.Unit, f.GdiCharSet);
+			}
+		}
+		static private System.Collections.Generic.List<Form>	m_fixed_forms	= new System.Collections.Generic.List<Form>();
+		static private System.Collections.Generic.List<Form>	m_keep_size		= new System.Collections.Generic.List<Form>();
+		/// <summary>
+		/// 떠 있는 창 안에서 크기를 다시 정할 때 쓸 배율. 창을 만들 때는 시스템 배율로 배치하지만,
+		/// 뜬 뒤에는 창이 놓인 모니터의 배율로 맞춰져 있다
+		/// </summary>
+		static public float GetLayoutDpiRatio(Form f)
+		{
+			if(m_per_monitor && (f != null) && f.IsHandleCreated && m_fixed_forms.Contains(f))	return f.DeviceDpi / 96.0f;
+			return GetSystemDpiRatio();
+		}
+		/// <summary>크기를 기억했다가 되돌리는 창. 처음 뜰 때 배율을 맞추면서 크기는 바꾸지 않는다</summary>
+		static public void KeepSizeOnDpiFix(Form f)
+		{
+			if(!m_keep_size.Contains(f))	m_keep_size.Add(f);
+		}
+		[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+		private struct rect{	public int left, top, right, bottom;	}
+		[System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessage")]
+		private static extern IntPtr send_dpi_changed(IntPtr hwnd, int msg, IntPtr wparam, ref rect lparam);
 	}
 }

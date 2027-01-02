@@ -188,11 +188,21 @@ namespace gvo_base {
 		 찾으면 윈도우 핸들을 반환한다
 		 찾지 못하면 null 을 반환한다
 		---------------------------------------------------------------------------*/
+		[System.Runtime.InteropServices.DllImport("user32.dll")]
+		private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+		[System.Runtime.InteropServices.DllImport("user32.dll")]
+		private static extern IntPtr GetWindowDpiAwarenessContext(IntPtr hwnd);
 		static public IntPtr FindGvoWindow(out Rectangle rect) {
+			return FindGvoWindow(out rect, true);
+		}
+		// is_physical_size: 크기를 게임이 그리는 픽셀로 구한다. 창의 DC 에서 읽을 때만 쓴다.
+		// 데스크톱의 DC(Aero 설정)는 위치와 크기가 같은 좌표계여야 하므로 종전 값을 그대로 쓴다
+		static public IntPtr FindGvoWindow(out Rectangle rect, bool is_physical_size) {
+			return GetWindowArea(FindGvoWindow(), out rect, is_physical_size);
+		}
+		// 찾아 둔 게임 창의 자리와 크기(게임 창이 둘일 때 어느 창인지 정해 두고 쓴다)
+		static public IntPtr GetWindowArea(IntPtr hwnd, out Rectangle rect, bool is_physical_size) {
 			rect = new Rectangle();
-
-			// 윈도우를 찾는다
-			IntPtr hwnd = FindGvoWindow();
 
 			if (hwnd == IntPtr.Zero) return IntPtr.Zero;
 
@@ -200,6 +210,23 @@ namespace gvo_base {
 			Point p = new Point();
 			user32.GetClientRect(hwnd, ref rect);
 			user32.ClientToScreen(hwnd, ref p);
+			// 게임 창이 화면 배율이 다른 모니터에 있으면 위의 크기는 실제 픽셀 수가 아니다(1280 이 1536 으로).
+			// 창의 DC 는 게임이 그린 픽셀이라 오른쪽·아래에서 재는 자리(측량 좌표, 나침반, 채팅)가 어긋난다.
+			// 게임을 Windows 가 늘여 보이게 했으면(DPIUNAWARE) 화면의 픽셀(1920)도 아니다.
+			// 게임 창 자신의 배율 기준으로 재면 어느 설정에서나 DC 의 크기와 같다
+			if (is_physical_size) try {
+				IntPtr old = SetThreadDpiAwarenessContext(GetWindowDpiAwarenessContext(hwnd));
+				if (old != IntPtr.Zero) {
+					Rectangle real = new Rectangle();
+					if (user32.GetClientRect(hwnd, ref real) && (real.Width > 0) && (real.Height > 0)) {
+						rect.Width = real.Width;
+						rect.Height = real.Height;
+					}
+					SetThreadDpiAwarenessContext(old);
+				}
+			} catch (EntryPointNotFoundException) {
+				// Windows 10 1607 보다 옛 것
+			}
 
 			// 크기가 0 이면 최소화된 상태다
 			if (rect.Width <= 0) return IntPtr.Zero;
@@ -242,9 +269,11 @@ namespace gvo_base {
 		/*-------------------------------------------------------------------------
 		 화면을 캡처한다
 		---------------------------------------------------------------------------*/
+		// 읽을 게임 창. Zero 면 읽지 않는다(null 이면 찾아서 읽는다)
+		public IntPtr? Window = null;
 		private bool capture_dol_window() {
 			Rectangle rect;
-			IntPtr hwnd = FindGvoWindow(out rect);
+			IntPtr hwnd = GetWindowArea(Window ?? FindGvoWindow(), out rect, capture_mode == mode.xp);
 			if (hwnd == IntPtr.Zero) return false;	  // 찾지 못했다
 
 			if (capture_mode == mode.xp) {
@@ -506,8 +535,8 @@ namespace gvo_base {
 			// 초기값
 			m_angle = -1;
 
-			// 캡처가 성공하지 않았으면 분석하지 않는다
-			if (!capture_success) return;
+			// 바다가 아니면(일수가 없으면) 분석하지 않는다. 측량을 끈 창에도 나침반은 있다: 함대에서 측량을 한쪽만 켰을 때 저마다의 나침반을 쓴다
+			if (!capture_days_success) return;
 
 			// 대략적인 분해능으로 조사한다
 			int index = analize_angle_1st_step();

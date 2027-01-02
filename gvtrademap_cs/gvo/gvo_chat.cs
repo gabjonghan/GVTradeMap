@@ -109,13 +109,13 @@ namespace gvtrademap_cs
 				foreach(sea_area_type d in list){
 					switch(d.type){
 					case sea_type.normal:
-						m_sea_area.SetType(d.name, sea_area.sea_area_once.sea_type.normal);
+						m_sea_area.SetType(d.name, sea_area.sea_area_once.sea_type.normal, "로그", m_sea_area.RecordServer);
 						break;
 					case sea_type.safty:
-						m_sea_area.SetType(d.name, sea_area.sea_area_once.sea_type.safty);
+						m_sea_area.SetType(d.name, sea_area.sea_area_once.sea_type.safty, "로그", m_sea_area.RecordServer);
 						break;
 					case sea_type.lawless:
-						m_sea_area.SetType(d.name, sea_area.sea_area_once.sea_type.lawless);
+						m_sea_area.SetType(d.name, sea_area.sea_area_once.sea_type.lawless, "로그", m_sea_area.RecordServer);
 						break;
 					}
 				}

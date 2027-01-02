@@ -28,7 +28,7 @@ namespace gvtrademap_cs
 	---------------------------------------------------------------------------*/
 	public class interest_days : gvo_day_counter
 	{
-		private GlobalSettings						m_setting;
+		private readonly char_profile	m_char;		// 누구의 이자일수인가
 
 		/*-------------------------------------------------------------------------
 		 
@@ -37,11 +37,21 @@ namespace gvtrademap_cs
 		/*-------------------------------------------------------------------------
 		 
 		---------------------------------------------------------------------------*/
-		public interest_days(GlobalSettings _setting)
+		public interest_days(char_profile who)
 			: base()
 		{
-			m_setting				= _setting;
-			base.Days				= m_setting.interest_days;
+			m_char	= who;
+			Reload();
+		}
+		// 명단에 적힌 값에서 다시 시작한다
+		public void Reload()
+		{
+			base.Reset();
+			base.Days				= m_char.interest_days;
+		}
+		public void Store()
+		{
+			m_char.interest_days	= base.get_true_days();
 		}
 
 		/*-------------------------------------------------------------------------
@@ -58,7 +68,7 @@ namespace gvtrademap_cs
 			}
 
 			// 설정 저장용으로 기억해 둔다
-			m_setting.interest_days		= base.get_true_days();
+			Store();
 		}
 
 		/*-------------------------------------------------------------------------
@@ -68,7 +78,7 @@ namespace gvtrademap_cs
 		public void ManualReset()
 		{
 			base.Reset();
-			m_setting.interest_days		= base.get_true_days();
+			Store();
 		}
 
 		/*-------------------------------------------------------------------------

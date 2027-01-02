@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [칸 이름] 영문 이름의 뜻 (tools/dblayout.py 의 LEGENDS 가 넣는다. 여기서 고치지 말 것)
+  gameinfo  분류 하나
+    name     분류 이름 (화면에 나오는 이름)
+    check    0 = 체크 상자가 없는 참고 표
+    menu     백과사전에서 이 분류가 놓이는 묶음 (캐릭터, 인물, 선박 … 없으면 발견물 또는 자료)
+  text      분류 설명
+  group     구역 (해역, 장소, 테마, 앨범 …)
+    name     구역 이름
+    reward, npc, place  (메모리얼 앨범) 완성 보상 아이템, 보상을 주는 사람, 그 사람이 있는 곳
+    kind, note, id      (메모리얼 앨범) 앨범의 분류, 앨범 설명, 조이 쪽 번호
+  point     항목 하나. 본문 = 상세 글
+    name     이름
+    x, y     게임 좌표 (없으면 자리를 모르는 항목: 목록에만 나온다)
+    note     한 줄 설명
+    src      이 줄의 출처 (없으면 파일의 src 와 같다)
+    at       이 줄을 수집한 날 (없으면 파일의 at 과 같다)
+  맨 위 요소의 src, at  파일 전체의 출처와 수집한 날. 줄에 src·at 이 따로 있으면 그 줄은 그것을 따른다
+    src 값   joy = 대항해시대 조이에서 직접 수집, dhosql = 1차 자료(오프라인 조이 DB), inven = 인벤, original = 원본 교역MAP, map = 지도 그림에서 계산, manual = 손으로 적음
+    at 값    수집한 날(연-월-일) 또는 자료의 기준 달(연-월). unknown = 모름
+-->
+<gameinfo name="호칭별 시대 물품" check="0" menu="캐릭터" src="joy" at="2026-12-30">
+  <text>시대가 걸린 물품은 월드 클락이 그 시대이거나, 그 시대의 호칭 "때를 아는 자"를 달고 있으면 팝니다. "15세기-1 호칭"은 "때를 아는 자(15세기-1)"입니다. 내용은 파는 곳과 기본 가격입니다.
+출처: 대항해시대 조이 https://www.ssjoy.org/dho/title 과 도시 상세 (2026-12 수집)</text>
+  <group name="신화시대 호칭">
+    <point name="코르슬렛 드레스(시대 한정 구입)" note="간디아 도구 60,000" />
+    <point name="크레타의 로인크로스(시대 한정 구입)" note="간디아 도구 30,000" />
+    <point name="크레타의 머리 장식(시대 한정 구입)" note="간디아 도구 20,000" />
+    <point name="크레타의 헤드드레스(시대 한정 구입)" note="간디아 도구 20,000" />
+  </group>
+  <group name="기원전 호칭">
+    <point name="바빌로니안 드레스(구입)" note="바스라 도구 60,000" />
+    <point name="바빌로니안 샌들(구입)" note="바스라 도구 5,000" />
+    <point name="바빌로니안 튜닉(구입)" note="바스라 도구 25,000" />
+    <point name="바빌로니안 헤드밴드(구입)" note="바스라 도구 20,000" />
+  </group>
+  <group name="14세기 호칭">
+    <point name="고탈(구입)" note="제너두 도구 20,000" />
+    <point name="몽골 갑옷(구입)" note="제너두 도구 20,000" />
+    <point name="몽골 투구(구입)" note="제너두 도구 20,000" />
+    <point name="부스테 델(구입)" note="제너두 도구 20,000" />
+    <point name="부스테 델(구입)♀" note="제너두 도구 20,000" />
+    <point name="운겐 말가이(구입)" note="제너두 도구 20,000" />
+    <point name="잔진 말가이(구입)" note="제너두 도구 20,000" />
+  </group>
+  <group name="15세기-1 호칭">
+    <point name="라벤더" note="안코나 교역 591" />
+    <point name="부케가르니" note="몽펠리에 교역 262" />
+    <point name="사향" note="안코나 교역 2,615" />
+    <point name="상아" note="트리에스테 교역 2,495" />
+    <point name="어릿광대 제스터의 모자" note="함부르크 도구 51,400" />
+    <point name="조젯" note="단치히 교역 2,625" />
+    <point name="진주" note="아덴 교역" />
+    <point name="쿠엔카 타일" note="발렌시아 교역 1,126" />
+    <point name="터키 융단" note="사사리 교역 3,670" />
+    <point name="허브 비니거" note="도버 교역 157" />
+    <point name="호박(보석)" note="브레멘 교역 2,467" />
+    <point name="화염단지" note="몽펠리에 도구 800,000" />
+  </group>
+  <group name="15세기-2 호칭">
+    <point name="대리석" note="사사리 교역 975" />
+    <point name="라 퓨셀의 군기" note="파리 도구 3,000" />
+    <point name="모드 디자인집 제4권" note="마르세이유 도구 300,000" />
+    <point name="목재" note="안코나 교역 590" />
+    <point name="부케가르니" note="몽펠리에 교역 262" />
+    <point name="사향" note="안코나 교역 2,615" />
+    <point name="상아" note="트리에스테 교역 2,495" />
+    <point name="소녀전사의 부적" note="마르세이유 도구 100,000" />
+    <point name="양피지" note="칼리아리 교역" />
+    <point name="어릿광대 제스터의 모자" note="함부르크 도구 51,400" />
+    <point name="유채화" note="그로닝겐 교역 1,977 / 칼비 교역 1,960" />
+    <point name="조젯" note="단치히 교역 2,625" />
+    <point name="진주" note="아덴 교역" />
+    <point name="쿠엔카 타일" note="발렌시아 교역 1,126" />
+    <point name="호박(보석)" note="브레멘 교역 2,467" />
+    <point name="화승격발식 사격총" note="프랑크 프루트 도구 3,000" />
+    <point name="화승총" note="브레멘 교역" />
+    <point name="화염단지" note="몽펠리에 도구 800,000" />
+  </group>
+  <group name="15세기-3 호칭">
+    <point name="강철포탄" note="이스탄불 도구 5,000" />
+    <point name="도구제작의 기법서" note="카파 도구 50,000" />
+    <point name="모드 디자인집 제4권" note="마르세이유 도구 300,000" />
+    <point name="부케가르니" note="몽펠리에 교역 262" />
+    <point name="사향" note="안코나 교역 2,615" />
+    <point name="삼" note="산티아고 교역 9" />
+    <point name="상아" note="트리에스테 교역 2,495" />
+    <point name="어릿광대 제스터의 모자" note="함부르크 도구 51,400" />
+    <point name="유채화" note="그로닝겐 교역 1,977" />
+    <point name="육상전용 소도구 주조편" note="런던 도구 10,000" />
+    <point name="조젯" note="단치히 교역 2,625" />
+    <point name="주석(교역품)" note="브레멘 교역" />
+    <point name="지라하복크" note="트레비존드 도구 60,200" />
+    <point name="쿠엔카 타일" note="발렌시아 교역 1,126" />
+    <point name="크로스보우" note="플리머스 교역" />
+    <point name="투자 신청서" note="피렌체 도구 1,000" />
+    <point name="호박(보석)" note="브레멘 교역 2,467" />
+    <point name="화염단지" note="몽펠리에 도구 800,000" />
+  </group>
+  <group name="15세기-4 호칭">
+    <point name="고급의류" note="몽펠리에 교역" />
+    <point name="대리석상" note="칼리아리 교역 1,776" />
+    <point name="도구제작의 기법서" note="카파 도구 50,000" />
+    <point name="모드 디자인집 제4권" note="마르세이유 도구 300,000" />
+    <point name="반달형 칼 제련응용" note="이스탄불 도구 50,000" />
+    <point name="사향" note="안코나 교역 2,615" />
+    <point name="상아" note="트리에스테 교역 2,495" />
+    <point name="시베트" note="트레비존드 교역 2,625" />
+    <point name="육상전용 소도구 주조편" note="런던 도구 10,000" />
+    <point name="지라하복크" note="트레비존드 도구 60,200" />
+    <point name="쿠엔카 타일" note="발렌시아 교역 1,126" />
+    <point name="크로스보우" note="플리머스 교역" />
+    <point name="터키 융단" note="사사리 교역 3,670" />
+    <point name="투자 신청서" note="피렌체 도구 1,000" />
+  </group>
+  <group name="15세기-5 호칭">
+    <point name="고급의류" note="몽펠리에 교역" />
+    <point name="대리석상" note="칼리아리 교역 1,776" />
+    <point name="대포" note="안코나 교역 2,275" />
+    <point name="도구제작의 기법서" note="카파 도구 50,000" />
+    <point name="매혹의 향기" note="로마 도구 1,000" />
+    <point name="반달형 칼 제련응용" note="이스탄불 도구 50,000" />
+    <point name="설탕" note="칼비 교역" />
+    <point name="시베트" note="트레비존드 교역 2,625" />
+    <point name="신비한 향신료" note="런던 도구 10,000 / 런던 상인조합 마스터 1,000 / 리스본 도구 10,000 / 리스본 상인조합 마스터 1,000 / 베네치아 도구 10,000 / 베네치아 상인조합 마스터 1,000" />
+    <point name="지라하복크" note="트레비존드 도구 60,200" />
+    <point name="쿠엔카 타일" note="발렌시아 교역 1,126" />
+    <point name="터키 융단" note="사사리 교역 3,670" />
+    <point name="투자 신청서" note="피렌체 도구 1,000" />
+  </group>
+  <group name="16세기-1 호칭">
+    <point name="강욕상인의 철쇄" note="암스테르담 도구 3,000 / 암스테르담 상인조합 마스터 300" />
+    <point name="고급의류" note="몽펠리에 교역" />
+    <point name="대리석상" note="칼리아리 교역 1,776" />
+    <point name="대포" note="안코나 교역 2,275" />
+    <point name="도구제작의 기법서" note="카파 도구 50,000" />
+    <point name="반달형 칼 제련응용" note="이스탄불 도구 50,000" />
+    <point name="보석세공" note="칼리아리 교역 3,295" />
+    <point name="시베트" note="트레비존드 교역 2,625" />
+    <point name="신비한 향신료" note="런던 도구 10,000 / 런던 상인조합 마스터 1,000 / 리스본 도구 10,000 / 리스본 상인조합 마스터 1,000 / 베네치아 도구 10,000 / 베네치아 상인조합 마스터 1,000" />
+    <point name="윙 후사르 갑옷(시대 한정 구입)" note="뤼베크 도구 200,000" />
+    <point name="지라하복크" note="트레비존드 도구 60,200" />
+    <point name="터키 융단" note="사사리 교역 3,670" />
+    <point name="화승총" note="트리에스테 교역 1,465" />
+    <point name="후사르 투구(시대 한정 구입)" note="뤼베크 도구 61,000" />
+  </group>
+  <group name="16세기-2 호칭">
+    <point name="각성제" note="마르세이유 도구 10,000" />
+    <point name="강욕상인의 철쇄" note="암스테르담 도구 3,000 / 암스테르담 상인조합 마스터 300" />
+    <point name="귀금속의 제련법" note="세비야 도구 200,000" />
+    <point name="납광석" note="파루 교역 394" />
+    <point name="도구제작의 기법서" note="카파 도구 50,000" />
+    <point name="동광석" note="파루 교역 496" />
+    <point name="반달형 칼 제련응용" note="이스탄불 도구 50,000" />
+    <point name="보석세공" note="칼리아리 교역 3,295" />
+    <point name="시베트" note="트레비존드 교역 2,625" />
+    <point name="신비한 향신료" note="런던 도구 10,000 / 런던 상인조합 마스터 1,000 / 리스본 도구 10,000 / 리스본 상인조합 마스터 1,000 / 베네치아 도구 10,000 / 베네치아 상인조합 마스터 1,000" />
+    <point name="윙 후사르 갑옷(시대 한정 구입)" note="뤼베크 도구 200,000" />
+    <point name="지라하복크" note="트레비존드 도구 60,200" />
+    <point name="터키 융단" note="사사리 교역 3,670" />
+    <point name="한손검" note="트리에스테 교역 775" />
+    <point name="화승총" note="트리에스테 교역 1,465" />
+    <point name="후사르 투구(시대 한정 구입)" note="뤼베크 도구 61,000" />
+  </group>
+  <group name="16세기-3 호칭">
+    <point name="강욕상인의 철쇄" note="암스테르담 도구 3,000 / 암스테르담 상인조합 마스터 300" />
+    <point name="개량형 사분의" note="파루 도구 250,000" />
+    <point name="귀금속의 제련법" note="세비야 도구 200,000" />
+    <point name="납광석" note="파루 교역 394" />
+    <point name="동광석" note="파루 교역 496" />
+    <point name="보석세공" note="칼리아리 교역 3,295" />
+    <point name="신비한 향신료" note="런던 도구 10,000 / 런던 상인조합 마스터 1,000" />
+    <point name="윙 후사르 갑옷(시대 한정 구입)" note="뤼베크 도구 200,000" />
+    <point name="제독 코트(구입)" note="칼레 도구 144,000" />
+    <point name="청금석" note="세바스토폴 교역 4,331" />
+    <point name="한손검" note="트리에스테 교역 775" />
+    <point name="화승총" note="트리에스테 교역 1,465" />
+    <point name="후사르 투구(시대 한정 구입)" note="뤼베크 도구 61,000" />
+  </group>
+  <group name="16세기-4 호칭">
+    <point name="납광석" note="파루 교역 394" />
+    <point name="동광석" note="파루 교역 496" />
+    <point name="윙 후사르 갑옷(시대 한정 구입)" note="뤼베크 도구 200,000" />
+    <point name="전염병 특효약" note="런던 도구 5,000 / 런던 거래상인 2,248" />
+    <point name="제독 코트(구입)" note="칼레 도구 144,000" />
+    <point name="청금석" note="세바스토폴 교역 4,331" />
+    <point name="프란넬" note="도버 교역 849" />
+    <point name="한손검" note="트리에스테 교역 775" />
+    <point name="후사르 투구(시대 한정 구입)" note="뤼베크 도구 61,000" />
+  </group>
+  <group name="16세기-5 호칭">
+    <point name="굉음탄" note="런던 도구 500" />
+    <point name="대포" note="히혼 교역 2,826" />
+    <point name="모드 디자인집 제4권" note="마르세이유 도구 300,000" />
+    <point name="윙 후사르 갑옷(시대 한정 구입)" note="뤼베크 도구 200,000" />
+    <point name="전염병 특효약" note="런던 도구 5,000 / 런던 거래상인 2,248" />
+    <point name="제독 코트(구입)" note="칼레 도구 144,000" />
+    <point name="청금석" note="세바스토폴 교역 4,331" />
+    <point name="포탄" note="도버 교역 1,479" />
+    <point name="프란넬" note="도버 교역 849 / 코친 교역 1,225" />
+    <point name="한자 동맹 인장" note="암스테르담 도구 5,000 / 암스테르담 상인조합 마스터 400" />
+    <point name="화약" note="그로닝겐 교역 766" />
+    <point name="후사르 투구(시대 한정 구입)" note="뤼베크 도구 61,000" />
+  </group>
+  <group name="17세기-1 호칭">
+    <point name="강철" note="비스뷔 교역 875" />
+    <point name="나막신(구입)" note="오슬로 도구 18,600 / 예테보리 도구 18,600" />
+    <point name="머스켓총" note="비스뷔 교역 3,500" />
+    <point name="모드 디자인집 제4권" note="마르세이유 도구 300,000" />
+    <point name="민족의상" note="도버 교역 4,374" />
+    <point name="베르메르의 터번(시대 한정 구입)" note="앤트워프 도구 83,500" />
+    <point name="스웨덴 민족 의상(구입)♀" note="스톡홀름 도구 76,000 / 예테보리 도구 76,000" />
+    <point name="스웨덴 민족 의상(구입)♂" note="스톡홀름 도구 76,000 / 예테보리 도구 76,000" />
+    <point name="장식 퀴래스(시대 한정 구입)" note="스톡홀름 도구 164,000" />
+    <point name="탄환" note="비스뷔 교역 652" />
+    <point name="포렌담 모자(시대 한정 구입)" note="앤트워프 도구 13,000" />
+    <point name="화승총" note="비스뷔 교역 2,362" />
+  </group>
+  <group name="17세기-2 호칭">
+    <point name="강철" note="비스뷔 교역 875" />
+    <point name="나막신(구입)" note="오슬로 도구 18,600 / 예테보리 도구 18,600" />
+    <point name="머스켓총" note="비스뷔 교역 3,500" />
+    <point name="모드 디자인집 제4권" note="마르세이유 도구 300,000" />
+    <point name="민족의상" note="도버 교역 4,374" />
+    <point name="베르메르의 터번(시대 한정 구입)" note="앤트워프 도구 83,500" />
+    <point name="스웨덴 민족 의상(구입)♀" note="스톡홀름 도구 76,000 / 예테보리 도구 76,000" />
+    <point name="스웨덴 민족 의상(구입)♂" note="스톡홀름 도구 76,000 / 예테보리 도구 76,000" />
+    <point name="장식 퀴래스(시대 한정 구입)" note="스톡홀름 도구 164,000" />
+    <point name="탄환" note="비스뷔 교역 652" />
+    <point name="포렌담 모자(시대 한정 구입)" note="앤트워프 도구 13,000" />
+    <point name="화승총" note="비스뷔 교역 2,362" />
+  </group>
+  <group name="17세기-3 호칭">
+    <point name="강철" note="비스뷔 교역 875" />
+    <point name="나막신(구입)" note="오슬로 도구 18,600 / 예테보리 도구 18,600" />
+    <point name="단검" note="포트 로얄 암상인 762" />
+    <point name="담배" note="포트 로얄 암상인 538" />
+    <point name="데킬라" note="포트 로얄 암상인 1,192" />
+    <point name="동아시아의 축제 보따리" note="헤르데르 도구 10,000,000 / 동인도회사가 아시아의 축제에서 가지고 돌아온 보따리. 마음에 드는 물건을 1개 얻을 수 있다. (17세기 3,4,5 호칭 착용시에만 구매 가능)" />
+    <point name="럼주" note="포트 로얄 암상인 540" />
+    <point name="베르메르의 터번(시대 한정 구입)" note="앤트워프 도구 83,500" />
+    <point name="브랜디" note="포트 로얄 암상인 981" />
+    <point name="스웨덴 민족 의상(구입)♀" note="스톡홀름 도구 76,000 / 예테보리 도구 76,000" />
+    <point name="스웨덴 민족 의상(구입)♂" note="스톡홀름 도구 76,000 / 예테보리 도구 76,000" />
+    <point name="탄환" note="포트 로얄 암상인 882" />
+    <point name="포렌담 모자(시대 한정 구입)" note="앤트워프 도구 13,000" />
+    <point name="화약" note="포트 로얄 암상인 921" />
+  </group>
+  <group name="17세기-4 호칭">
+    <point name="강철" note="비스뷔 교역 875" />
+    <point name="나막신(구입)" note="오슬로 도구 18,600 / 예테보리 도구 18,600" />
+    <point name="단검" note="포트 로얄 암상인 762" />
+    <point name="담배" note="포트 로얄 암상인 538" />
+    <point name="데킬라" note="포트 로얄 암상인 1,192" />
+    <point name="동아시아의 축제 보따리" note="헤르데르 도구 10,000,000 / 동인도회사가 아시아의 축제에서 가지고 돌아온 보따리. 마음에 드는 물건을 1개 얻을 수 있다. (17세기 3,4,5 호칭 착용시에만 구매 가능)" />
+    <point name="럼주" note="포트 로얄 암상인 540" />
+    <point name="버커니어 드레스(구입)" note="포트 로얄 밀매상인 20,000" />
+    <point name="베르메르의 터번(시대 한정 구입)" note="앤트워프 도구 83,500" />
+    <point name="보석세공" note="포트 로얄 암상인 5,273" />
+    <point name="브랜디" note="포트 로얄 암상인 981" />
+    <point name="스웨덴 민족 의상(구입)♀" note="스톡홀름 도구 76,000 / 예테보리 도구 76,000" />
+    <point name="스웨덴 민족 의상(구입)♂" note="스톡홀름 도구 76,000 / 예테보리 도구 76,000" />
+    <point name="카리브 해적 의상 봉제법" note="포트 로얄 주점 안의 여성 취객에게서 17세기 4시기 호칭을 달고 있을 때 뜹니다." />
+    <point name="탄환" note="포트 로얄 암상인 882" />
+    <point name="토르투가 파이렛(시대 한정 구입)" note="포트 로얄 밀매상인 20,000" />
+    <point name="토르투가 햇(시대 한정 구입)" note="포트 로얄 밀매상인 15,000" />
+    <point name="파이렛 바이코르느(시대 한정 구입)" note="포트 로얄 밀매상인 15,000" />
+    <point name="파이렛 부츠(시대 한정 구입)" note="포트 로얄 밀매상인 10,000" />
+    <point name="포렌담 모자(시대 한정 구입)" note="앤트워프 도구 13,000" />
+    <point name="화승총" note="포트 로얄 암상인 2,176" />
+    <point name="화약" note="포트 로얄 암상인 921" />
+  </group>
+  <group name="17세기-5 호칭">
+    <point name="강철" note="비스뷔 교역 875" />
+    <point name="동아시아의 축제 보따리" note="헤르데르 도구 10,000,000 / 동인도회사가 아시아의 축제에서 가지고 돌아온 보따리. 마음에 드는 물건을 1개 얻을 수 있다. (17세기 3,4,5 호칭 착용시에만 구매 가능)" />
+    <point name="머스켓총" note="비스뷔 교역 3,500" />
+    <point name="탄환" note="비스뷔 교역 652" />
+    <point name="화승총" note="비스뷔 교역 2,362" />
+  </group>
+  <group name="18세기-1 호칭">
+    <point name="강철" note="비스뷔 교역 875" />
+    <point name="나막신(구입)" note="오슬로 도구 18,600 / 예테보리 도구 18,600" />
+    <point name="러시아의 전통 음식" note="상트 페테르부르크 도구 100,000" />
+    <point name="러시안 부츠(구입)" note="상트 페테르부르크 도구 10,000" />
+    <point name="머스켓총" note="비스뷔 교역 3,500" />
+    <point name="보야르(구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="비늘 갑옷(시대 한정 구입)" note="상트 페테르부르크 도구 20,000" />
+    <point name="사라판(시대 한정 구입)" note="상트 페테르부르크 도구 20,000" />
+    <point name="샤프카(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="스웨덴 민족 의상(구입)♀" note="스톡홀름 도구 76,000 / 예테보리 도구 76,000" />
+    <point name="스웨덴 민족 의상(구입)♂" note="스톡홀름 도구 76,000 / 예테보리 도구 76,000" />
+    <point name="시크렛(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="장식 퀴래스(시대 한정 구입)" note="스톡홀름 도구 164,000" />
+    <point name="쥬얼리 글러브(시대 한정 구입)" note="상트 페테르부르크 도구 10,000" />
+    <point name="카프탄(시대 한정 구입)" note="상트 페테르부르크 도구 20,000" />
+    <point name="코사크 카프탄(시대 한정 구입)" note="상트 페테르부르크 도구 20,000" />
+    <point name="코사크 캡(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="코코쉬닉(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="키치카(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="탄환" note="비스뷔 교역 652" />
+    <point name="페레즈&amp;반 카프탄(시대 한정 구입)" note="상트 페테르부르크 도구 20,000" />
+    <point name="해달 우샨카(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="화승총" note="비스뷔 교역 2,362" />
+  </group>
+  <group name="18세기-2 호칭">
+    <point name="러시아의 전통 음식" note="상트 페테르부르크 도구 100,000" />
+    <point name="러시안 부츠(구입)" note="상트 페테르부르크 도구 10,000" />
+    <point name="보야르(구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="비늘 갑옷(시대 한정 구입)" note="상트 페테르부르크 도구 20,000" />
+    <point name="사라판(시대 한정 구입)" note="상트 페테르부르크 도구 20,000" />
+    <point name="샤프카(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="시크렛(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="쥬얼리 글러브(시대 한정 구입)" note="상트 페테르부르크 도구 10,000" />
+    <point name="카프탄(시대 한정 구입)" note="상트 페테르부르크 도구 20,000" />
+    <point name="코사크 카프탄(시대 한정 구입)" note="상트 페테르부르크 도구 20,000" />
+    <point name="코사크 캡(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="코코쉬닉(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="키치카(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="페레즈&amp;반 카프탄(시대 한정 구입)" note="상트 페테르부르크 도구 20,000" />
+    <point name="해달 우샨카(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+  </group>
+  <group name="18세기-3 호칭">
+    <point name="러시아의 전통 음식" note="상트 페테르부르크 도구 100,000" />
+    <point name="러시안 부츠(구입)" note="상트 페테르부르크 도구 10,000" />
+    <point name="보야르(구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="비늘 갑옷(시대 한정 구입)" note="상트 페테르부르크 도구 20,000" />
+    <point name="사라판(시대 한정 구입)" note="상트 페테르부르크 도구 20,000" />
+    <point name="샤프카(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="시크렛(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="알렉산드라이트" note="상트 페테르부르크 교역 2,732" />
+    <point name="쥬얼리 글러브(시대 한정 구입)" note="상트 페테르부르크 도구 10,000" />
+    <point name="카프탄(시대 한정 구입)" note="상트 페테르부르크 도구 20,000" />
+    <point name="코사크 카프탄(시대 한정 구입)" note="상트 페테르부르크 도구 20,000" />
+    <point name="코사크 캡(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="코코쉬닉(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="키치카(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+    <point name="페레즈&amp;반 카프탄(시대 한정 구입)" note="상트 페테르부르크 도구 20,000" />
+    <point name="해달 우샨카(시대 한정 구입)" note="상트 페테르부르크 도구 15,000" />
+  </group>
+  <group name="19세기 호칭">
+    <point name="건 슬링거의 옷(구입)" note="타코마 도구 76,000" />
+    <point name="건 슬링거의 조끼(구입)" note="타코마 도구 76,000" />
+    <point name="멕시칸 부츠(시대 한정 구입)" note="샌프란시스코 도구 44,000" />
+    <point name="멕시칸 솜브레로(시대 한정 구입)" note="샌프란시스코 도구 35,000" />
+    <point name="백랍" note="타코마 교역 976" />
+    <point name="북미식 로즈우드 선박재료" note="샌프란시스코 공방 15,000,000" />
+    <point name="북미식 티크 선박재료" note="샌프란시스코 공방 10,000,000" />
+    <point name="북미의 주점 요리·서부 편" note="샌프란시스코 주점 주인" />
+    <point name="셔츠 &amp; 청바지(시대 한정 구입)" note="샌프란시스코 도구 20,000" />
+    <point name="아이스와인" note="타코마 교역 901" />
+    <point name="워크 부츠(시대 한정 구입)" note="타코마 도구 8,000" />
+    <point name="트라헤 드 바케로(시대 한정 구입)" note="샌프란시스코 도구 65,000" />
+  </group>
+</gameinfo>

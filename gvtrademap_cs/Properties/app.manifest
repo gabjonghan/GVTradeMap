@@ -23,4 +23,10 @@
 	  </applicationRequestMinimum>
 	</security>
   </trustInfo>
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+	<application>
+	  <!-- Windows 10 / 11. 모니터별 화면 배율(app.config 의 DpiAwareness)에 필요하다 -->
+	  <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}" />
+	</application>
+  </compatibility>
 </asmv1:assembly>

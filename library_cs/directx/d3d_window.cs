@@ -9,8 +9,7 @@
  using
 ---------------------------------------------------------------------------*/
 using System.Drawing;
-using Microsoft.DirectX;
-using Microsoft.DirectX.Direct3D;
+using Utility;
 using System.Collections.Generic;
 using System.Windows.Forms;
 
@@ -47,6 +46,8 @@ namespace directx {
 			private d3d_device m_device;
 
 			private mode m_window_mode;
+			private bool m_is_visible = true;	  // false 면 그리지 않고 마우스도 받지 않는다
+			public bool is_visible { get { return m_is_visible; } set { m_is_visible = value; } }
 			private bool m_is_draw_header;		  // 헤더를 그릴 때 true
 													// 헤더를 그리지 않을 때는 최소화할 수 없다
 
@@ -286,6 +287,7 @@ namespace directx {
 			 그리기
 			---------------------------------------------------------------------------*/
 			public void Draw() {
+				if (!m_is_visible) return;
 				if (m_window_mode == mode.small) {
 					// 최소화
 					int color = m_title_color;
@@ -306,10 +308,12 @@ namespace directx {
 					}
 					m_device.DrawLineRect(new Vector3(m_pos.X, m_pos.Y, m_z), m_size, m_frame_color);
 
-					// 최소화 버튼
-					m_device.DrawFillRect(new Vector3(m_pos.X + m_size.X - 10, m_pos.Y, m_z), new Vector2(10, 10), Color.LightGray.ToArgb());
-					m_device.DrawLineRect(new Vector3(m_pos.X + m_size.X - 10, m_pos.Y, m_z), new Vector2(10, 10), Color.Black.ToArgb());
-					m_device.DrawLine(new Vector3(m_pos.X + m_size.X - 7, m_pos.Y + 7, m_z), new Vector2(m_pos.X + m_size.X - 2, m_pos.Y + 7), Color.FromArgb(50, 50, 50).ToArgb());
+					// 최소화 버튼. 헤더가 없으면 최소화할 수 없다
+					if (is_draw_header) {
+						m_device.DrawFillRect(new Vector3(m_pos.X + m_size.X - 10, m_pos.Y, m_z), new Vector2(10, 10), Color.LightGray.ToArgb());
+						m_device.DrawLineRect(new Vector3(m_pos.X + m_size.X - 10, m_pos.Y, m_z), new Vector2(10, 10), Color.Black.ToArgb());
+						m_device.DrawLine(new Vector3(m_pos.X + m_size.X - 7, m_pos.Y + 7, m_z), new Vector2(m_pos.X + m_size.X - 2, m_pos.Y + 7), Color.FromArgb(50, 50, 50).ToArgb());
+					}
 
 					if (m_client_size.Y >= 0) {
 						// 그리기 범위를 클라이언트 영역으로 한정한다
@@ -388,6 +392,7 @@ namespace directx {
 				return HitTest(new Vector2(pos.X, pos.Y));
 			}
 			public hit_check HitTest(Vector2 pos) {
+				if (!m_is_visible) return hit_check.outside;
 				if (m_window_mode == mode.small) {
 					if (pos.X < m_pos.X) return hit_check.outside;
 					//					if(pos.X >= m_pos.X + m_size.X)				return hit_check.outside;

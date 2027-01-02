@@ -17,7 +17,6 @@ using System.Collections.Generic;
 using System.Text;
 using Utility;
 using System.Drawing;
-using Microsoft.DirectX;
 using directx;
 
 /*-------------------------------------------------------------------------
@@ -126,7 +125,6 @@ namespace gvtrademap_cs
 		private List<ShareShipListBB>		m_share_bb1;		// 공유 정보(BB 포함)
 		private List<ShareShipListBB>		m_share_bb2;		// 공유 정보(BB 포함)
 
-		private bool						m_req_textured_font_reflesh;	// 텍스쳐 폰트의 리프레시 리퀘스트
 		private int							m_network_access_count;			// 공유 정보를 얻으면 +1
 	
 		/*-------------------------------------------------------------------------
@@ -151,7 +149,6 @@ namespace gvtrademap_cs
 			m_share_bb1						= new List<ShareShipListBB>();
 			m_share_bb2						= new List<ShareShipListBB>();
 			m_share_side					= false;
-			m_req_textured_font_reflesh		= false;
 			m_network_access_count			= 0;
 		}
 
@@ -229,7 +226,6 @@ namespace gvtrademap_cs
 
 			// 텍스쳐 폰트 리프레시 리퀘스트
 			if(++m_network_access_count >= TEXTURED_FONT_REFLESH_INTERVAL){
-				m_req_textured_font_reflesh		= true;
 				m_network_access_count			= 0;
 			}
 		}
@@ -239,22 +235,16 @@ namespace gvtrademap_cs
 		---------------------------------------------------------------------------*/
 		public void Draw()
 		{
-			// 리프레시 리퀘스트
-			if(m_req_textured_font_reflesh){
-				m_lib.device.textured_font.Clear();
-				m_req_textured_font_reflesh	= false;
-			}
-	
 			// 그리기 플래그가 서 있지 않을 때는 그리지 않음
 			if(!m_lib.setting.draw_share_routes)		return;
 
 			// 각도
-			m_lib.device.device.RenderState.ZBufferEnable	= false;
+			m_lib.device.SetDepthTest(false);
 			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_angle_proc), 64f);
 	
 			// 이름
 			m_lib.loop_image.EnumDrawCallBack(new LoopXImage.DrawHandler(draw_name_proc), 256f);
-			m_lib.device.device.RenderState.ZBufferEnable	= true;
+			m_lib.device.SetDepthTest(true);
 
 			// 아이콘
 			m_lib.device.sprites.BeginDrawSprites(m_lib.icons.texture);
@@ -337,9 +327,6 @@ namespace gvtrademap_cs
 
 			m_lib.device.line.Width			= 1;
 			m_lib.device.line.Antialias		= m_lib.setting.enable_line_antialias;
-			m_lib.device.line.Pattern		= -1;
-			m_lib.device.line.PatternScale	= 1.0f;
-			m_lib.device.line.Begin();
 	
 			foreach(ShareRoutes.ShareShip s in list){
 				if(s.Position.X < 0)			continue;
@@ -361,7 +348,6 @@ namespace gvtrademap_cs
 				points[1]	= pos + (s.AngleVector * ANGLE_LINE_LENGTH);
 				m_lib.device.line.Draw(points, Color.FromArgb(200, 64, 64, 64));
 			}
-			m_lib.device.line.End();
 		}
 
 		/*-------------------------------------------------------------------------
